@@ -154,9 +154,9 @@ Open <http://localhost:3000> and sign in as `admin` with that password. Capisco 
 
 ## Modules
 
-The core is the framework; ready-made integrations are **modules** that live in their own repository
-(`octryx-ai/capisco-modules`, published separately later) and are shipped separately, for example a Prometheus
-connector. A module is a jar built
+The core is the framework; ready-made integrations are **modules** that live in their own repository,
+[`octryx-ai/capisco-modules`](https://github.com/octryx-ai/capisco-modules), and are shipped separately, for example
+the Prometheus connector. A module is a jar built
 only against `modules/capisco-module-api` - it never sees core classes.
 
 Modules contribute through Java's `ServiceLoader` only - a module jar registers no Spring beans, and its classes are

@@ -1,0 +1,17 @@
+{
+  "props.keyvalue.emptyPlaceholder": "No record selected",
+  "props.keyvalue.fields": "Field list with labels (JSON)",
+  "props.keyvalue.fieldsHint": "Without one every field of the record is listed. \"template\" allows placeholders.",
+  "props.keyvalue.labelWidth": "Label width",
+  "props.keyvalue.maxFields": "Max. fields",
+  "props.keyvalue.pageQuery": "Page query (preferred, first row)",
+  "props.keyvalue.showEmpty": "Show empty values",
+  "props.keyvalue.striped": "Colour the rows alternately",
+  "props.keyvalue.summaryAllFields": "All fields of the record",
+  "props.keyvalue.fieldList": "Field list",
+  "props.keyvalue.labelPlaceholder": "e.g. Amount",
+  "props.keyvalue.template": "Template (optional)",
+  "props.keyvalue.summaryLabelWidth": "Labels {{width}}",
+  "props.keyvalue.summaryStriped": "striped",
+  "props.keyvalue.summaryHidesEmpty": "hides empty"
+}

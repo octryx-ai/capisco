@@ -1,0 +1,7 @@
+{
+  "props.calendar.clickHint": "A click on a day sends that day as x (the drill shows the rows of the day).",
+  "props.calendar.colorSteps": "Colour classes",
+  "props.calendar.colorStepsHint": "3 to 9 classes of equal width from 0 (or the smallest negative value) to the largest value; the legend names them.",
+  "props.calendar.dateField": "Date column",
+  "props.calendar.rowLimitHint": "One row per day is enough; a year is 366 rows."
+}

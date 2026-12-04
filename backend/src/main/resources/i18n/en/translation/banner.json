@@ -1,0 +1,7 @@
+{
+  "banner.dismiss": "Dismiss",
+  "banner.fewer": "Show fewer",
+  "banner.more": "Learn more",
+  "banner.moreCount": "+{{count}} more",
+  "banner.until": "until {{time}}"
+}

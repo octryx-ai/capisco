@@ -1,0 +1,11 @@
+{
+  "props.modal.closeEvent": "Close on event",
+  "props.modal.closeLabel": "Text of the close button",
+  "props.modal.closeOnOverlay": "A click on the overlay closes the dialog",
+  "props.modal.content": "Content (HTML allowed)",
+  "props.modal.openEvent": "Open on event",
+  "props.modal.openEventHint": "An event with detail.target = \"{{id}}\" opens this dialog (without a target: all of them).",
+  "props.modal.sectionDialog": "Dialog",
+  "props.modal.sectionEvents": "Open & close",
+  "props.modal.width": "Width"
+}

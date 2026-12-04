@@ -1,0 +1,23 @@
+{
+  "help.back": "Back",
+  "help.close": "Close help",
+  "help.loadFailed": "Help could not be loaded",
+  "help.noResults": "Nothing found",
+  "help.noneHere": "No help for this page yet",
+  "help.notAvailableIn": "Not yet available in {{language}}",
+  "help.notFound": "This help page does not exist",
+  "help.openInWindow": "Open in its own window",
+  "help.results": "Search results",
+  "help.search": "Search help",
+  "help.searchInstead": "Search above to find other help pages.",
+  "help.title": "Help",
+  "help.tryAgain": "Please try again in a moment.",
+  "help.closeImage": "Close image",
+  "help.edit": "Edit this help page",
+  "help.editPage": "Edit",
+  "help.enlargeImage": "Enlarge image",
+  "help.image": "Image",
+  "help.resize": "Help panel width",
+  "help.resizeHint": "Drag to change the width, double-click to reset",
+  "help.toStart": "To the start page"
+}

@@ -1,0 +1,497 @@
+{
+  "type": "aggrid", "label": "AG Grid Table", "category": "Data",
+  "purpose": "Full-featured data grid (AG Grid): sorting, column filters, saved personal views/column chooser, CSV export, formatted/mapped columns, link columns, row selection published to the page, and an action bar (workflow/http/four-eyes). Use it for order-management work lists and any multi-row result the user must search, select and act on. Use 'keyvalue' (or 'contentviewtable') for ONE record shown as label/value pairs (detail panel of the selected row); 'list' for a short read-only list of rows rendered as title/subtitle lines (mapping lists, recent items); 'contentviewtable' for a configured label/value detail card with per-row formatting, badges and links; 'pivot' for cross-tab aggregates, 'delimitedtable' for a single delimited text field.",
+  "data": {
+    "needsQuery": true, "queryProperty": "queryName", "expects": "many rows",
+    "fields": [
+      {"property":"columnConfigs","meaning":"keys are result column names to format","required":false},
+      {"property":"columnOrder","meaning":"array of result column names","required":false},
+      {"property":"linkColumns","meaning":"keys are result columns; params values are row fields","required":false},
+      {"property":"selectionParamField","meaning":"row field written to the page parameter on selection","required":false},
+      {"property":"filterableFields","meaning":"array of result columns allowed as filter fields","required":false}
+    ],
+    "notes": "Data paths in priority order: 1) properties.queryName = named page query (recommended; central, shared; columns from the first row's keys; the query definition owns limit and placeholders). 2) component.dataset + properties.query = own SQL via /api/datasets/<id>/query (supports dataLimit, filter templates, defaultSystemFilters, serverPagination auto/always, 'load more'). 3) component.dataSource + properties.query = external data source, queried by the backend directly (viewer: page run endpoint with dataSourceKey; no dataLimit, no server mode). Without any source: sample rows in the editor, error text in the viewer. Own-query placeholders resolve against the PAGE selection window.capiscoSelectedRow (aggrid has no listenTo): a detail grid with 'WHERE order_id = ${order_id}' stays empty until another grid selects a row and reloads on every 'row-selected' from another component. Columns shown = columns of the executed result (not the dataset schema); columnConfigs only formats them."
+  },
+  "properties": [
+    {
+      "name": "content", "in": "component", "type": "string", "default": "New AG Grid table", "setByCreateNew": true, "required": false,
+      "description": "Table title shown in the header bar. Accepts a t: translation key. Placeholders are resolved for display against the page selection (window.capiscoSelectedRow): ${field}, ${param.x}, ${filter.x}, ${input.x}, ${user.x}, ${tenant.field} (tenant name); additions whose placeholders are empty are dropped from the title. Empty = 'AG Grid table'."
+    },
+    {
+      "name": "dataSource", "in": "component", "type": "string", "default": "", "setByCreateNew": true, "required": false,
+      "description": "Key of an external data source (its external database name). Used only when no dataset is set: own SQL (properties.query) runs on that source, queried by the backend directly (viewer: POST /api/appbuilder/v2/pages/<id>/run with dataSourceKey). This path cannot do server-side filtering/paging and ignores dataLimit. Leave '' and use queryName or dataset."
+    },
+    {
+      "name": "query", "in": "properties", "type": "string", "default": "SELECT * FROM table", "setByCreateNew": true, "required": false,
+      "description": "Own SQL, used only with dataset or dataSource and only when queryName is empty. Placeholders (resolved with SQL literal quoting: numbers bare, text quoted/escaped, NULL for a present-but-null row field): ${field} = field of the page's selected row (window.capiscoSelectedRow, set by any grid), ${param.x} = URL page parameter, ${filter.x} = filter bar value, ${input.x} = action dialog input, ${user.username}, ${user.language}. If an unquoted ${param.x} or a ${field} has no value the query is NOT sent and the grid shows no rows; a quoted '${param.x}' and all ${filter.x}/${input.x} are optional (write e.g. ('${filter.status}' = '' OR status = '${filter.status}')). Filter templates/system filters are applied by wrapping: SELECT * FROM (<query>) base WHERE ... . createNew sets the placeholder 'SELECT * FROM table' - replace or clear it."
+    },
+    {
+      "name": "pageSize", "in": "properties", "type": "string", "default": "10", "setByCreateNew": true, "required": false,
+      "description": "Rows per page as string (parseInt); also the server-mode page size. Panel offers 10/20/50/100."
+    },
+    {
+      "name": "columnConfigs", "in": "properties", "type": "json-object", "default": "{}", "setByCreateNew": true, "required": false,
+      "description": "JSON string: object keyed by result column name (exact field/alias spelling) -> column config. Sparse: unlisted result columns are still shown with default formatting (but are not offered in the end-user column chooser). Invalid JSON = treated as {}. Header text: title (t: key allowed) else translated field label (field.<name>) else the name.",
+      "structure": {
+        "keyedBy": "result column name",
+        "valueShape": {
+          "field": "string, same as the key (written by the editor; not required at runtime)", "title": "string, header text; t:key allowed",
+          "format": "enum 'string'|'number'|'currency'|'percent'|'date'|'datetime'|'timestamp' - DISPLAY format and filter type; takes precedence over dataType",
+          "dataType": "enum 'string'|'number'|'date'|'datetime'|'timestamp'|'boolean' - used when format is absent; else the type detected from data is used",
+          "dateFormat": "string pattern for date/datetime/timestamp, e.g. 'dd.MM.yyyy HH:mm', 'yyyy-MM-dd'. Defaults follow the date order of the UI language (e.g. 'dd/MM/yyyy' for en, plus HH:mm or HH:mm:ss) - BUT for datetime/timestamp without dateFormat the cell shows an ISO-like UTC 'yyyy-MM-dd HH:mm:ss' string",
+          "timeZone": "string IANA zone (e.g. 'Europe/Paris'); converts only values carrying Z/offset; naive timestamps keep their digits; only used together with dateFormat for datetime/timestamp",
+          "decimals": "number 0-8; fixed decimals for number/currency/percent",
+          "numberLocale": "string BCP47 locale for number formatting, e.g. 'fr-FR'; default: the UI language's locale",
+          "numberPrecision": "'fixed'|'currency'. 'currency' = format the amount with the minor units of the row's currency (needs currencyField or currencyCode; invalid/missing currency shows the raw value)",
+          "currencyField": "string, column holding the ISO 4217 code per row",
+          "currencyCode": "string, fixed ISO 4217 code when no currencyField",
+          "currencyDecimals": "object {\"JPY\":0,...} explicit minor units override", "align": "'left'|'right'|'center' (empty = left)",
+          "width": "string px, e.g. '120' (fixed width, no flex)", "minWidth": "number >= 32",
+          "flex": "number 1-100; when set, overrides width and makes the column flexible",
+          "sticky": "boolean, pin left (there is no 'pinned' key)",
+          "hidden": "boolean. true without 'audience' = internal column (never shown to end users). There is no 'hide' key",
+          "audience": "'default' (visible) | 'optional' (hidden, user can add via column chooser) | 'internal' (never shown/exported; still available as row context for links, selection, actions)",
+          "visibleRoles": "string comma list of roles (ROLE_ prefix optional); column hidden for users without one of them (visible in editor)",
+          "visibleGroups": "string comma list of groups; only affects whether the column is offered as a filter field",
+          "sortable": "boolean, default true", "filterable": "boolean, default true (AG Grid column filter + filter field eligibility)",
+          "allowFilter": "boolean, filter eligibility independent of visibility (true makes a hidden column filterable)",
+          "filterInput": "'auto'|'value'|'reference' - input used by the system filter dialog for this column",
+          "sortNulls": "'grid'|'database'|'first'|'last' - NULL ordering in server-mode SQL",
+          "exportable": "boolean, false = excluded from CSV", "wrapText": "boolean, wrap inside the cell with auto row height",
+          "translate": "boolean, machine-translate cell text into the viewer's language (only if the column has no other renderer)",
+          "useCustomRenderer": "enum 'mapping'|'mapping-list'|'flag'|'progress'|'colorScale'|'badge'|'icon'|'button'|'tenant'. NOTE the key is useCustomRenderer, not customRenderer. flag = country flag emoji + value (accepts ISO numeric '250', alpha-2 'FR'); tenant = tenant name from the tenant register instead of id; badge uses badgeBgColor/badgeTextColor; progress uses progressStartColor/progressEndColor and colorRange.min/max; colorScale uses colorStops (+ colorScaleMin/Max); icon/button are generic value->icon/button renderers (button click does nothing but log)",
+          "valueMappings": "array of {sourceValue?: string, sourceValues?: string[], displayValue: string, textValue?: string, customRenderer?: 'badge'|'icon'|'flag'|'button' (per-value style; empty=text), backgroundColor?, textColor?, iconName? (Lucide name or FontAwesome class), iconColor?, iconDisplayMode?: 'icon'|'icon-text', customStyle?: {css}, tooltip? (hover text, t:key allowed, e.g. the meaning of a short code)} - code->label lookup; applied even without useCustomRenderer; non-matching values show raw",
+          "mappingListId": "string, numeric id of a central mapping list (Lists admin); resolved server-side and cached; local valueMappings win, unmatched values fall back to the list. Also used by link columns and the system filter dialog",
+          "displayFormat": "string template for mapped cells using ${sourceValue}, ${displayValue}, ${textValue}, ${sourceValues}, e.g. '${sourceValue} | ${displayValue}'",
+          "multiValueSeparator": "string; cell holds several values separated by it: with wrapText each on its own line, otherwise one line + list in tooltip",
+          "referencePresentation": "'compact'|'plain' - explicit reference rendering via mapping list; with referenceLabel 'display'|'text'|'source', referenceLookup 'source'|'source-or-label', mappingPrecedence 'reference'|'local'",
+          "colorStops": "array of {value: string number, color: '#hex', label?} for colorScale",
+          "colorScaleMin": "string number, stretch stops onto this lower bound", "colorScaleMax": "string number, upper bound",
+          "colorRange": "{min, max, startColor, endColor} legacy for progress/colorScale", "badgeBgColor": "string color",
+          "badgeTextColor": "string color", "progressStartColor": "string color", "progressEndColor": "string color",
+          "formatProfileId": "string, id of a shared page format profile whose settings are inherited (local keys win)"
+        },
+        "example": {
+          "order_id": {"field":"order_id","title":"t:order.orderId","width":"120","sticky":true},
+          "status": {
+            "field": "status", "title": "t:order.status", "dataType": "string", "useCustomRenderer": "mapping",
+            "valueMappings": [
+              {"sourceValue":"OPEN","displayValue":"Open","customRenderer":"badge","backgroundColor":"#dbe6f5","textColor":"#26497f"},
+              {
+                "sourceValues": ["CLOSED_REJECTED","CLOSED_APPROVED"], "displayValue": "Closed", "customRenderer": "badge",
+                "backgroundColor": "#e0efe7", "textColor": "#14532d"
+              }
+            ]
+          },
+          "created_at": {
+            "field": "created_at", "title": "t:order.createdAt", "format": "timestamp", "dataType": "timestamp",
+            "dateFormat": "dd.MM.yyyy HH:mm", "timeZone": "Europe/Paris"
+          },
+          "amount": {
+            "field": "amount", "title": "t:order.amount", "format": "number", "dataType": "number", "numberPrecision": "currency",
+            "currencyField": "currency", "align": "right"
+          },
+          "currency": {"field":"currency","audience":"internal","hidden":true,"exportable":false},
+          "customer_country": {"field":"customer_country","title":"t:order.customerCountry","useCustomRenderer":"flag","width":"110"}
+        }
+      }
+    },
+    {
+      "name": "filters", "in": "properties", "type": "json-array", "default": "[]", "setByCreateNew": true, "required": false,
+      "description": "JSON string array of filter TEMPLATES (fields offered in the filter panel, optionally with preset values). Only effective on the own-query path (dataset/dataSource + query): templates with a value become WHERE conditions on the wrapped query. Templates with a value are also shown as active editable chips. IMPORTANT: with enforceRequiredFilters on (default) and no template marked required:true, ALL templates count as mandatory and the grid does not load until each has a value.",
+      "structure": {
+        "itemShape": {
+          "column": "string, result column (required)",
+          "operator": "'equals'|'not_equals'|'greater_than'|'less_than'|'contains'|'starts_with'|'ends_with'|'in_list' (comma list)|'between' (value {from,to}, 'a..b', or value+valueTo) ; empty = equals",
+          "value": "string preset ('' = no preset). '${tenant.own}' = the user's own tenant. A relative period object {type:'relative',from:{type,amount,unit},to:{...}} (types Last|Next|Now|Today|Yesterday|Tomorrow|Fixed; units minutes|hours|days|weeks|months) becomes BETWEEN",
+          "valueTo": "string, upper bound for between", "enabled": "boolean, false = ignored",
+          "required": "boolean, must have a value before loading", "label": "string display name in the filter bar; t:key allowed",
+          "type": "optional data type override", "expression": "optional raw SQL expression used as value when value is empty"
+        },
+        "example": [
+          {"column":"status","operator":"equals","value":"OPEN","enabled":true,"required":false,"label":"t:order.status"},
+          {"column":"tenant_id","operator":"equals","value":"${tenant.own}","enabled":true,"required":true}
+        ]
+      }
+    },
+    {
+      "name": "showCheckbox", "in": "properties", "type": "string", "default": "true", "setByCreateNew": true, "required": false,
+      "description": "'true' = adds a '__checkbox__' column with a DECORATIVE check button (reads row.checked, click only logs). It does NOT select rows. createNew sets 'true'; set 'false' and use showRowSelector for real checkbox selection."
+    },
+    {
+      "name": "stickyCheckbox", "in": "properties", "type": "string", "default": "true", "setByCreateNew": true, "required": false,
+      "description": "'true' = pin the decorative checkbox column left."
+    },
+    {
+      "name": "enableRowSelection", "in": "properties", "type": "string", "default": "true", "setByCreateNew": true, "required": false,
+      "description": "String 'true'/'false'. Panel-only: in the current code it only disables the rowSelectionMode select in the editor; the grid itself always allows selection (clicking a row always selects it and publishes it to the page)."
+    },
+    {
+      "name": "enableColumnResize", "in": "properties", "type": "string", "default": "true", "setByCreateNew": true, "required": false,
+      "description": "Anything but 'false' allows resizing."
+    },
+    {
+      "name": "enableColumnMove", "in": "properties", "type": "string", "default": "true", "setByCreateNew": true, "required": false,
+      "description": "'false' = columns cannot be dragged."
+    },
+    {
+      "name": "enableSorting", "in": "properties", "type": "string", "default": "true", "setByCreateNew": true, "required": false,
+      "description": "Anything but 'false' enables header sorting (per column also sortable)."
+    },
+    {
+      "name": "enableFilter", "in": "properties", "type": "string", "default": "true", "setByCreateNew": true, "required": false,
+      "description": "Anything but 'false' enables AG Grid column-header filters (type from format/dataType: number, date, datetime/timestamp with time, boolean, else text)."
+    },
+    {
+      "name": "theme", "in": "properties", "type": "enum", "default": "ag-theme-alpine", "setByCreateNew": true, "required": false,
+      "description": "Grid theme; unknown values fall back to ag-theme-alpine. Non-dark variants follow the app palette and dark mode.",
+      "values": ["ag-theme-alpine","ag-theme-alpine-dark","ag-theme-balham","ag-theme-balham-dark","ag-theme-material"]
+    },
+    {
+      "name": "rowHeight", "in": "properties", "type": "string", "default": "40", "setByCreateNew": true, "required": false,
+      "description": "Row height px as string. Default 40."
+    },
+    {
+      "name": "headerHeight", "in": "properties", "type": "string", "default": "40", "setByCreateNew": true, "required": false,
+      "description": "Header height px as string. Default 40."
+    },
+    {
+      "name": "animateRows", "in": "properties", "type": "string", "default": "true", "setByCreateNew": true, "required": false,
+      "description": "Anything but 'false' animates row changes."
+    },
+    {
+      "name": "pagination", "in": "properties", "type": "string", "default": "true", "setByCreateNew": true, "required": false,
+      "description": "String; anything but 'false' shows AG Grid's pager (browser mode). In server mode a separate pager is shown instead."
+    },
+    {
+      "name": "maxHeight", "in": "properties", "type": "string", "default": "500", "setByCreateNew": true, "required": false,
+      "description": "Grid height cap in px (string, parseInt). Default 500."
+    },
+    {
+      "name": "dataset", "in": "component", "type": "string", "default": null, "setByCreateNew": false, "required": false,
+      "description": "Dataset id (as string) for the widget's own SQL in properties.query (POST /api/datasets/<id>/query). Takes precedence over dataSource. Ignored when queryName is set. Only this path supports server-side filtering/sorting/paging (serverPagination) and 'load more'. Picking a dataset in the panel with an empty query fills query from the dataset definition (VIRTUAL: its SQL; STATIC: SELECT * FROM <table>)."
+    },
+    {
+      "name": "queryName", "in": "properties", "type": "string", "default": null, "setByCreateNew": false, "required": false,
+      "description": "Name of a named page query (layout.queries[].name). Recommended data path for order lists: when set it REPLACES dataset/dataSource/query; rows come from the central page-query store (one request per query for all widgets), columns are derived from the first row's keys. Filter templates, system filters, dataLimit and serverPagination do not modify that query (the query definition owns SQL, placeholders and row limit); use ${filter.x}/${param.x} inside the named query instead."
+    },
+    {
+      "name": "dataLimit", "in": "properties", "type": "string", "default": null, "setByCreateNew": false, "required": false,
+      "description": "Row limit for the own-query dataset path (positive integer as string). Empty = build default REACT_APP_TABLE_ROW_LIMIT, else no client limit (server cap dataset.query.max-rows, default 20000). When the result is cut off the grid says 'at least N' and offers 'load more' (limit x5 per click, max 20000) or 'show all rows' (switches to server mode). Ignored for queryName and dataSource."
+    },
+    {
+      "name": "autoLoad", "in": "properties", "type": "string", "default": "true", "setByCreateNew": false, "required": false,
+      "description": "'false' = do not load on mount (the user loads via refresh or by applying filters). Anything else = load automatically. Even with 'false' the grid loads if its query contains ${param.x} placeholders and ALL of them have values (context navigation). With queryName it only suppresses this grid's own trigger; rows still appear whenever the page query has data."
+    },
+    {
+      "name": "serverPagination", "in": "properties", "type": "enum", "default": "auto", "setByCreateNew": false, "required": false,
+      "description": "Server-side filter/sort/paging for the own-query DATASET path only. 'auto' (default/empty): browser filtering until a load reports more rows than dataLimit, then server mode. 'always'/'true': always server mode. 'never'/'false': always browser over the loaded rows. In server mode the base query is wrapped with WHERE/ORDER BY/LIMIT OFFSET built from AG Grid column filters, a separate pager above the grid is shown and AG Grid's own pager is off. Not available for queryName or dataSource (falls back to browser with a notice).",
+      "values": ["auto","always","never","true","false"]
+    },
+    {
+      "name": "countMode", "in": "properties", "type": "enum", "default": "capped", "setByCreateNew": false, "required": false,
+      "description": "Server mode total count: 'capped' counts up to countCap then shows 'more than N'; 'exact' counts everything within countBudgetMs; 'off' no count query (pager only knows if a next page exists).",
+      "values": ["capped","exact","off"]
+    },
+    {
+      "name": "countCap", "in": "properties", "type": "string", "default": "10000", "setByCreateNew": false, "required": false,
+      "description": "Cap for countMode 'capped' (positive integer as string). Fallback: window.__APP_TABLE_COUNT_CAP__, then 10000."
+    },
+    {
+      "name": "countBudgetMs", "in": "properties", "type": "string", "default": "1000", "setByCreateNew": false, "required": false,
+      "description": "Time budget in ms for the count query; slower counts are cancelled and the total is omitted for this query. Fallback: window.__APP_TABLE_COUNT_BUDGET_MS__, REACT_APP_TABLE_COUNT_BUDGET_MS, then 1000."
+    },
+    {
+      "name": "columnOrder", "in": "properties", "type": "json-array", "default": null, "setByCreateNew": false, "required": false,
+      "description": "JSON string array of field names: preferred column order. Listed fields that exist in the result come first in this order, the rest follow in result order. Without it the key order of columnConfigs is used. End users' personal views can still reorder.",
+      "structure": {
+        "itemShape": "string field name",
+        "example": ["order_id","status","created_at","amount","customer_country","progress_pct","internal_note","currency"]
+      }
+    },
+    {
+      "name": "linkColumns", "in": "properties", "type": "json-object", "default": null, "setByCreateNew": false, "required": false,
+      "description": "JSON string: object keyed by column name -> link config; the cell becomes a link (its text stays the formatted / mapped value). Empty cells get no link. Two forms: INTERNAL (pageId) opens /appbuilder/<pageId>/view?<param>=<row value> in the same tab by default; EXTERNAL (url) opens a URL template in a new tab by default. Clicking a link does not change the selection.",
+      "structure": {
+        "keyedBy": "column name (the column must be in the result)",
+        "internalForm": "a page link as in common.pageLinks (pageId, params, constParams, requiredParams, openIn) plus target (default '_self'), label (link text, t:key allowed; replaces the cell text) and labelField (row field shown as link text)",
+        "externalForm": {
+          "url": "string template with ${field} placeholders from the row, e.g. 'https://erp.example/order?id=${order_id}'. Relative paths are prefixed with the app base path. If any placeholder stays unresolved the cell is plain text",
+          "target": "string, default '_blank' (rel=noopener noreferrer)", "label": "as above", "labelField": "as above"
+        },
+        "example": {
+          "order_id": {"pageId":12,"params":{"orderId":"order_id"},"requiredParams":["orderId"]},
+          "external_ref": {"url":"https://legacy.example/order?id=${order_id}","target":"_blank","label":"Open in legacy"}
+        }
+      }
+    },
+    {
+      "name": "defaultSystemFilters", "in": "properties", "type": "json-array", "default": null, "setByCreateNew": false, "required": false,
+      "description": "JSON string array of filters applied as active, user-editable chips when the Default view opens (typically a relative time window). Same item shape as filters (column, operator, value, valueTo, enabled, type, label); the panel writes timestamp defaults as operator 'between' with a relative value. Only effective on the own-query path. '${tenant.own}' resolves to the user's tenant.",
+      "structure": {
+        "itemShape": "same as filters items",
+        "example": [
+          {
+            "column": "created_at", "operator": "between", "enabled": true, "type": "timestamp",
+            "value": {"type":"relative","from":{"type":"Last","amount":7,"unit":"days"},"to":{"type":"Now"}}, "label": "Last 7 days"
+          }
+        ]
+      }
+    },
+    {
+      "name": "filterableFields", "in": "properties", "type": "json-array", "default": null, "setByCreateNew": false, "required": false,
+      "description": "JSON string array of field names allowed as filter fields (allow-list). Empty/unset = every configured, non-hidden, permitted column plus columns named in filters. Columns with filterable:false / allowFilter:false or failing visibleRoles/visibleGroups are always excluded. Invalid JSON = no fields.",
+      "structure": {"itemShape":"string field name","example":["status","customer_country","created_at"]}
+    },
+    {
+      "name": "requiredFilterMode", "in": "properties", "type": "enum", "default": "all", "setByCreateNew": false, "required": false,
+      "description": "With required templates: 'all' = every required template needs a value, 'any' = one is enough.",
+      "values": ["all","any"]
+    },
+    {
+      "name": "enforceRequiredFilters", "in": "properties", "type": "string", "default": "true", "setByCreateNew": false, "required": false,
+      "description": "String; 'false' disables the mandatory-filter gate; anything else enforces it (see filters)."
+    },
+    {
+      "name": "showFilterPanel", "in": "properties", "type": "string", "default": "false", "setByCreateNew": false, "required": false,
+      "description": "'true' = show the filter/tab panel (saved views tabs, system filter chips, add filter) to end users on the published page. Default hidden in the viewer (always visible in the editor). AG Grid column-header filters are independent of this. A filterbar widget in table mode (displayMode 'table', targetComponentId = this grid's id) can host these controls instead."
+    },
+    {
+      "name": "compactFilters", "in": "properties", "type": "string", "default": "false", "setByCreateNew": false, "required": false,
+      "description": "'true' = in the viewer, the filter panel is collapsed into a <details> summary showing the active filters."
+    },
+    {
+      "name": "rowSelectionMode", "in": "properties", "type": "enum", "default": "multiple", "setByCreateNew": false, "required": false,
+      "description": "AG Grid selection mode. 'multiple' allows Ctrl/Cmd/Shift-click and checkbox multi-select; a plain click always replaces the selection.",
+      "values": ["single","multiple"]
+    },
+    {
+      "name": "suppressRowClickSelection", "in": "properties", "type": "string", "default": "false", "setByCreateNew": false,
+      "required": false,
+      "description": "'true' = AG Grid does not select on row click (passed to AG Grid). Note the grid's own capture-phase click handler still selects and publishes the row."
+    },
+    {
+      "name": "showRowSelector", "in": "properties", "type": "string", "default": "false", "setByCreateNew": false, "required": false,
+      "description": "'true' = adds a real AG Grid selection checkbox column (with header select-all). Use this for multi-select actions."
+    },
+    {
+      "name": "stickyRowSelector", "in": "properties", "type": "string", "default": "false", "setByCreateNew": false, "required": false,
+      "description": "'true' = pin the row selector column left."
+    },
+    {
+      "name": "rowSelectorWidth", "in": "properties", "type": "string", "default": "50", "setByCreateNew": false, "required": false,
+      "description": "Width px of the row selector column, clamped 32-96."
+    },
+    {
+      "name": "checkboxWidth", "in": "properties", "type": "string", "default": "60", "setByCreateNew": false, "required": false,
+      "description": "Width px of the decorative checkbox column, clamped 32-96."
+    },
+    {
+      "name": "selectionParam", "in": "properties", "type": "string", "default": null, "setByCreateNew": false, "required": false,
+      "description": "Page URL parameter name (^[A-Za-z][A-Za-z0-9_-]{0,39}$) that the selected row writes (single selection). Other widgets then use ${param.<name>}; the value survives reload and the grid re-selects the matching row after data loads. Viewer only."
+    },
+    {
+      "name": "selectionParamField", "in": "properties", "type": "string", "default": null, "setByCreateNew": false, "required": false,
+      "description": "Row field whose value is written to selectionParam. Empty = same name as selectionParam. If the row has no such field nothing is written."
+    },
+    {
+      "name": "rowClickEventName", "in": "properties", "type": "string", "default": null, "setByCreateNew": false, "required": false,
+      "description": "Optional extra document CustomEvent fired on row click with detail {data: row, componentId}. 'row-selected' is ignored here (that event is always sent by the selection logic)."
+    },
+    {
+      "name": "showSelectedRowInfo", "in": "properties", "type": "string", "default": "false", "setByCreateNew": false, "required": false,
+      "description": "'true' = small debug strip 'Selected row: N fields'."
+    },
+    {
+      "name": "showActionBar", "in": "properties", "type": "string", "default": "false", "setByCreateNew": false, "required": false,
+      "description": "'true' = render the action bar (actionButtons) above the grid. Without it actionButtons are not shown."
+    },
+    {
+      "name": "compactActions", "in": "properties", "type": "string", "default": "false", "setByCreateNew": false, "required": false,
+      "description": "'true' = action bar collapsed in a <details> 'Actions · N selected'."
+    },
+    {
+      "name": "actionButtons", "in": "properties", "type": "json-array", "default": null, "setByCreateNew": false, "required": false,
+      "description": "JSON string array of action buttons shown in the action bar (needs showActionBar 'true'). Click flow: role check (visibleRoles) -> selection check -> request dialog (requestDialogId, else requestFields) -> confirmation -> execute. Execution: requiresApproval -> submit a four-eyes request (POST /api/approvals {pageId, componentId, buttonId, rows, inputs}; the BACKEND later executes the button config stored in the saved page layout); actionType 'http' -> fetch; anything else -> run the workflow named in 'workflow'. Invalid JSON = no buttons.",
+      "structure": {
+        "itemShape": {
+          "id": "string, unique per grid (required; approvals reference it), e.g. 'action-assign'",
+          "label": "string, t:key allowed (required)",
+          "actionType": "'workflow' (default) | 'http' | 'write' | 'kv'. 'write' and 'kv' are executed server-side ONLY with requiresApproval:true; without it they fall through to the workflow path and fail",
+          "workflow": "string, workflow NAME (case-insensitive, must be published under /workflows). Payload POSTed to /api/workflows/<id>/execute = {...first selected row (limited to workflowFields), ...dialog inputs, ...workflowInput, rows: [all selected rows], rowCount}",
+          "workflowInput": "string holding a JSON OBJECT of fixed values merged into the payload, e.g. '{\"action\":\"assign\"}' (invalid -> error dialog)",
+          "workflowFields": "string comma list of row fields to send; empty = all fields",
+          "httpUrl": "string, for 'http'. Relative = backend URL prefix. Placeholders: ${field} (first selected row), ${param.x}, ${filter.x}, ${input.x}, ${selection.field} (JSON array of that field over all selected rows), ${selection.count}",
+          "httpMethod": "'GET'|'POST'|'PUT'|'DELETE' (default POST)",
+          "httpBodyTemplate": "string body (non-GET) with the same placeholders, sent as application/json",
+          "showResponseDialog": "boolean, http only; false = no dialog on success (failures always shown). Default true",
+          "requiresSelection": "boolean; true = at least one row must be selected",
+          "multiSelectAllowed": "boolean; true = all selected rows are passed; false = only the first, and >1 selected rows is rejected when requiresSelection",
+          "confirmationRequired": "boolean, ask before executing",
+          "confirmationMessage": "string, custom confirmation text (NOT t: resolved)",
+          "requestFields": "string holding a JSON ARRAY of input fields shown before execution: [{name, label (t: ok), type: 'text'|'number'|'password'|'date'|'datetime'|'select'|'checkbox', options?: [{value,label}|string], mappingList?: list NAME, default?, mandatory?: boolean}]. Values are available as ${input.name} and merged into the workflow payload",
+          "requestDialogId": "number, centrally managed dialog (takes precedence over requestFields)",
+          "responseDialogId": "number, managed dialog shown after a successful workflow run",
+          "requiresApproval": "boolean, four-eyes: submitted instead of executed; a second user approves",
+          "approverRole": "string role required to approve (empty = any second user; ADMIN always)", "writeDatasetId": "number (write)",
+          "writeTable": "string (write)", "writeOperation": "'INSERT'|'UPDATE'|'DELETE' (write)",
+          "writeValuesTemplate": "string JSON with ${field}/${input.x} placeholders (write)",
+          "writeWhereTemplate": "string JSON, e.g. '{\"order_id\":\"${order_id}\"}' (write)", "kvDatasourceId": "number (kv)",
+          "kvBodyTemplate": "string JSON kv/write request with placeholders (kv)",
+          "visibleRoles": "string comma list; button hidden for other users", "disabled": "boolean; shown greyed, not clickable",
+          "disabledReason": "string tooltip, t: allowed", "icon": "string Lucide name or FontAwesome class", "iconColor": "string color",
+          "bgColor": "string; empty/'transparent' = neutral outlined button", "textColor": "string; omit unless bgColor is set"
+        },
+        "example": [
+          {
+            "id": "action-assign", "label": "t:order.assignToMe", "icon": "UserCheck", "actionType": "workflow", "workflow": "order_assign",
+            "workflowInput": "{\"action\":\"assign\"}", "workflowFields": "order_id,tenant_id", "requiresSelection": true,
+            "multiSelectAllowed": true, "confirmationRequired": true, "confirmationMessage": "Assign the selected orders to you?",
+            "bgColor": "transparent"
+          }
+        ]
+      }
+    },
+    {
+      "name": "rowActions", "in": "properties", "type": "json-array", "default": null, "setByCreateNew": false, "required": false,
+      "description": "JSON string array of small buttons shown in every row, in an extra column pinned to the right (not exported, not in the column chooser or saved views; independent of showActionBar). A click first makes exactly that row the page selection, the same way a row click does (window.capiscoSelectedRow/Rows, capiscoSelectedRowOwner = this grid's id, row-selected, selectionParam) - so a formbuilder with context.selection.owner = this grid id sees it - and then, with drawerId, dispatches appbuilder-open-drawer {target: drawerId, data: row}. Invalid JSON = no column; items without id or label are skipped; at most 6.",
+      "structure": {
+        "itemShape": {
+          "id": "string, unique per grid (required)", "label": "string, 't:key' allowed (required)",
+          "icon": "optional icon name (Lucide PascalCase, e.g. 'Link', 'Unlink'; react-icons / FontAwesome names also work)",
+          "tone": "'primary' | 'neutral' (default) | 'danger'",
+          "drawerId": "optional id of a container with presentation 'drawer'; opened with the row as data ({{drawer.<field>}} inside)",
+          "visibleWhen": "optional {{...}} binding evaluated PER ROW: {{row.<field>}} is that grid row (selection, queries, params, user, vars also available); falsy hides the button in that row. The page-level binding pass leaves rowActions untouched."
+        },
+        "example": "[{\"id\":\"link\",\"label\":\"t:records.merge\",\"icon\":\"Link\",\"tone\":\"primary\",\"drawerId\":\"link-drawer\"},{\"id\":\"split\",\"label\":\"t:records.notDuplicate\",\"icon\":\"Unlink\",\"tone\":\"danger\",\"drawerId\":\"split-drawer\",\"visibleWhen\":\"{{row.status === 'open'}}\"}]"
+      }
+    },
+    {
+      "name": "paginationPageSizes", "in": "properties", "type": "json-array", "default": null, "setByCreateNew": false, "required": false,
+      "description": "JSON string array of page-size options for the pager selector, e.g. '[25,50,100]' (1-500; pageSize is added automatically). Invalid = AG Grid default selector.",
+      "structure": {"itemShape":"integer 1-500","example":[25,50,100]}
+    },
+    {
+      "name": "paginationAutoPageSize", "in": "properties", "type": "string", "default": "false", "setByCreateNew": false, "required": false,
+      "description": "'true' = AG Grid derives page size from the height (browser mode only)."
+    },
+    {
+      "name": "heightMode", "in": "properties", "type": "enum", "default": "fixed", "setByCreateNew": false, "required": false,
+      "description": "'fixed' = height maxHeight; 'adaptive' = fit rows of one page incl. footer, max maxHeight; 'content' = fit loaded rows, max maxHeight; 'viewport' = fill the remaining work area, max adaptive height.",
+      "values": ["fixed","adaptive","content","viewport"]
+    },
+    {
+      "name": "domLayout", "in": "properties", "type": "enum", "default": "normal", "setByCreateNew": false, "required": false,
+      "description": "AG Grid domLayout.", "values": ["normal","autoHeight","print"]
+    },
+    {
+      "name": "selectionTone", "in": "properties", "type": "enum", "default": null, "setByCreateNew": false, "required": false,
+      "description": "'quiet' = subtle selected-row background.", "values": ["","quiet"]
+    },
+    {
+      "name": "titleIcon", "in": "properties", "type": "string", "default": null, "setByCreateNew": false, "required": false,
+      "description": "Icon name shown before the title (Lucide name / FontAwesome class)."
+    },
+    {
+      "name": "titleIconColor", "in": "properties", "type": "string", "default": "#4a5058", "setByCreateNew": false, "required": false,
+      "description": "Title icon color."
+    },
+    {
+      "name": "csvSeparator", "in": "properties", "type": "string", "default": ";", "setByCreateNew": false, "required": false,
+      "description": "CSV export separator (';', ',', '\\t', '|')."
+    },
+    {
+      "name": "csvCharset", "in": "properties", "type": "enum", "default": "UTF-8", "setByCreateNew": false, "required": false,
+      "description": "CSV encoding; UTF-8-BOM for Excel.", "values": ["UTF-8","UTF-8-BOM","ISO-8859-1","windows-1252"]
+    },
+    {
+      "name": "csvExportColumns", "in": "properties", "type": "enum", "default": "visible", "setByCreateNew": false, "required": false,
+      "description": "'all' = all permitted exportable columns, else visible ones only. exportable:false / internal columns are never exported.",
+      "values": ["visible","all"]
+    },
+    {
+      "name": "csvColumnHeader", "in": "properties", "type": "enum", "default": "label", "setByCreateNew": false, "required": false,
+      "description": "Header row shows column label or technical field name.", "values": ["label","field"]
+    },
+    {
+      "name": "csvListMapped", "in": "properties", "type": "string", "default": "true", "setByCreateNew": false, "required": false,
+      "description": "'false' = export raw codes instead of mapped labels."
+    },
+    {
+      "name": "csvIncludeHeaders", "in": "properties", "type": "string", "default": "true", "setByCreateNew": false, "required": false,
+      "description": "'false' = no header row."
+    },
+    {
+      "name": "pageId", "in": "properties", "type": "string", "default": null, "setByCreateNew": false, "required": false,
+      "description": "Page id under which personal views/filters are stored. Normally not needed (taken from the rendered page / window.appBuilderPageId)."
+    },
+    {
+      "name": "_reloadTimestamp", "in": "properties", "type": "string", "default": null, "setByCreateNew": false, "required": false,
+      "description": "Internal: the editor's 'Reload the table' button writes Date.now(); any change forces a reload. Do not set by hand."
+    }
+  ],
+  "events": {
+    "emits": [
+      "row-selected (document; detail {data: leading selected row or null when cleared, componentId}) - also sets window.capiscoSelectedRow, window.capiscoSelectedRows, window.capiscoSelectedRowOwner, window.capiscoSelectionPageId",
+      "rows-selected (document; detail {data: all selected rows, componentId})",
+      "<rowClickEventName> (document; detail {data: clicked row, componentId}) when configured",
+      "appbuilder-data-changed (detail {source: button id}) after a successful http action - every grid on the page reloads",
+      "appbuilder-approvals-changed after an approval request was submitted",
+      "appbuilder-query-refresh (detail {componentId}) when it starts loading", "assistant-context-changed on selection changes",
+      "page URL parameter <selectionParam> when configured",
+      "appbuilder-open-drawer (document; detail {target: drawerId, data: row}) after a rowActions button with drawerId selected its row"
+    ],
+    "listensTo": [
+      "row-selected from another component: reloads if its own query contains row placeholders ${field} (not param./filter./input.)",
+      "appbuilder-filters-changed (filter bar): reloads", "appbuilder-data-changed: reloads",
+      "appbuilder-approvals-changed: refreshes pending-approval badges on four-eyes buttons"
+    ],
+    "eventHandlers": []
+  },
+  "minimalExample": {
+    "id": "aggrid-1", "type": "aggrid", "content": "Orders", "dataSource": "",
+    "properties": {
+      "queryName": "orderList", "query": "", "pageSize": "25", "columnConfigs": "{}", "filters": "[]", "showCheckbox": "false",
+      "stickyCheckbox": "false", "enableRowSelection": "true", "enableColumnResize": "true", "enableColumnMove": "true",
+      "enableSorting": "true", "enableFilter": "true", "theme": "ag-theme-alpine", "rowHeight": "40", "headerHeight": "40",
+      "animateRows": "true", "pagination": "true", "maxHeight": "500"
+    }
+  },
+  "fullExample": {
+    "id": "aggrid-1", "type": "aggrid", "content": "t:order.listTitle", "dataSource": "",
+    "properties": {
+      "queryName": "orderList", "query": "", "pageSize": "25", "pagination": "true", "paginationPageSizes": "[25,50,100]",
+      "maxHeight": "600", "heightMode": "fixed",
+      "columnConfigs": "{\"order_id\":{\"field\":\"order_id\",\"title\":\"t:order.orderId\",\"width\":\"120\",\"sticky\":true},\"status\":{\"field\":\"status\",\"title\":\"t:order.status\",\"dataType\":\"string\",\"useCustomRenderer\":\"mapping\",\"valueMappings\":[{\"sourceValue\":\"OPEN\",\"displayValue\":\"Open\",\"customRenderer\":\"badge\",\"backgroundColor\":\"#dbe6f5\",\"textColor\":\"#26497f\"},{\"sourceValues\":[\"CLOSED_REJECTED\",\"CLOSED_APPROVED\"],\"displayValue\":\"Closed\",\"customRenderer\":\"badge\",\"backgroundColor\":\"#e0efe7\",\"textColor\":\"#14532d\"}]},\"created_at\":{\"field\":\"created_at\",\"title\":\"t:order.createdAt\",\"format\":\"timestamp\",\"dataType\":\"timestamp\",\"dateFormat\":\"dd.MM.yyyy HH:mm\",\"timeZone\":\"Europe/Paris\"},\"amount\":{\"field\":\"amount\",\"title\":\"t:order.amount\",\"format\":\"number\",\"dataType\":\"number\",\"numberPrecision\":\"currency\",\"currencyField\":\"currency\",\"align\":\"right\"},\"currency\":{\"field\":\"currency\",\"audience\":\"internal\",\"hidden\":true,\"exportable\":false},\"customer_country\":{\"field\":\"customer_country\",\"title\":\"t:order.customerCountry\",\"useCustomRenderer\":\"flag\",\"width\":\"110\"},\"progress_pct\":{\"field\":\"progress_pct\",\"title\":\"Progress %\",\"format\":\"number\",\"decimals\":0,\"align\":\"right\",\"useCustomRenderer\":\"colorScale\",\"colorStops\":[{\"value\":\"0\",\"color\":\"#c02f2f\"},{\"value\":\"50\",\"color\":\"#a2670f\"},{\"value\":\"100\",\"color\":\"#1c7a52\"}]},\"internal_note\":{\"field\":\"internal_note\",\"title\":\"t:order.note\",\"audience\":\"optional\",\"hidden\":true,\"wrapText\":true,\"translate\":true,\"visibleRoles\":\"REVIEWER,ADMIN\"}}",
+      "columnOrder": "[\"order_id\",\"status\",\"created_at\",\"amount\",\"customer_country\",\"progress_pct\",\"internal_note\",\"currency\"]",
+      "linkColumns": "{\"order_id\":{\"pageId\":12,\"params\":{\"orderId\":\"order_id\"},\"requiredParams\":[\"orderId\"]}}",
+      "filters": "[]", "showCheckbox": "false", "stickyCheckbox": "false", "showRowSelector": "true", "stickyRowSelector": "true",
+      "enableRowSelection": "true", "rowSelectionMode": "multiple", "selectionParam": "orderId", "selectionParamField": "order_id",
+      "enableColumnResize": "true", "enableColumnMove": "true", "enableSorting": "true", "enableFilter": "true", "theme": "ag-theme-alpine",
+      "selectionTone": "quiet", "rowHeight": "40", "headerHeight": "40", "animateRows": "true", "showActionBar": "true",
+      "actionButtons": "[{\"id\":\"action-assign\",\"label\":\"t:order.assignToMe\",\"icon\":\"UserCheck\",\"actionType\":\"workflow\",\"workflow\":\"order_assign\",\"workflowInput\":\"{\\\"action\\\":\\\"assign\\\"}\",\"workflowFields\":\"order_id,tenant_id\",\"requiresSelection\":true,\"multiSelectAllowed\":true,\"confirmationRequired\":true,\"confirmationMessage\":\"Assign the selected orders to you?\",\"bgColor\":\"transparent\"}]",
+      "csvSeparator": ";", "csvCharset": "UTF-8-BOM", "titleIcon": "Briefcase"
+    }
+  },
+  "pitfalls": [
+    "Almost every boolean/number is a STRING: 'true'/'false', '25'. Most toggles are 'anything but \"false\" is on' (pagination, enableSorting, enableFilter, enableColumnResize, animateRows, autoLoad, enforceRequiredFilters); opt-in toggles need exactly 'true' (showActionBar, showFilterPanel, showRowSelector, showCheckbox, compactActions, compactFilters).",
+    "columnConfigs, columnOrder, linkColumns, filters, defaultSystemFilters, filterableFields, paginationPageSizes and actionButtons are JSON stored as STRINGS; inside actionButtons, workflowInput and requestFields are again JSON strings (double-escaped). Invalid JSON silently drops the whole feature.",
+    "createNew sets showCheckbox 'true', which adds a decorative check column that does NOT select rows. For multi-select with checkboxes set showCheckbox 'false' and showRowSelector 'true'.",
+    "createNew sets query 'SELECT * FROM table'. With queryName the query is ignored, but with a dataset it would run as-is; clear it or write real SQL.",
+    "actionButtons are invisible unless showActionBar is 'true'.",
+    "Workflow actions do NOT trigger a reload afterwards (only successful http actions dispatch appbuilder-data-changed); the user must refresh, or the workflow result must be reflected otherwise.",
+    "actionType 'write' and 'kv' only work with requiresApproval:true (executed by the backend after approval). Approval requests reference componentId+buttonId in the SAVED page layout, so ids must be stable and the page saved/published.",
+    "The editor's default new button has bgColor 'transparent' and textColor '#ffffff' - with a transparent background textColor is applied, giving white text on a light surface. Omit textColor unless bgColor is a real color.",
+    "With queryName, filter templates, defaultSystemFilters, required-filter gating, dataLimit and serverPagination have no effect on the data (they only act on the own-query dataset path). Put ${filter.x}/${param.x} into the named query instead; AG Grid column filters still filter the loaded rows in the browser.",
+    "Filter templates without any required:true are ALL mandatory while enforceRequiredFilters is on: the own-query grid will not load until every template has a value. Mark the optional ones explicitly or set enforceRequiredFilters 'false'.",
+    "format wins over dataType for display AND filter type. format 'currency' renders the configured currencyCode in the UI language's number format (without a code: a plain number with 2 decimals) and gets a TEXT filter; for multi-currency amounts use format 'number' + numberPrecision 'currency' + currencyField. format 'percent' shows value/100 as percent (12.5 -> 12.5%).",
+    "datetime/timestamp columns without dateFormat display a UTC ISO-like string ('2026-10-28 13:45:00'), ignoring timeZone. Set dateFormat (and timeZone) explicitly for local display.",
+    "Column keys are hidden/sticky/width/flex - there is no hide/pinned/customRenderer at column level (customRenderer exists only inside valueMappings items; the column key is useCustomRenderer).",
+    "Unconfigured result columns are shown but cannot be toggled in the end-user column chooser; only columns present in columnConfigs (and permitted) are offered. Internal/optional columns stay available as row context for links, selection and actions.",
+    "External link urls substitute ${field} with SQL-literal rules: numbers are inserted bare, text values get single quotes ('C-1'). Use numeric ids in external URLs or build the URL in the query.",
+    "Own-query SQL with an unquoted ${param.x} or a ${field} that has no value is not sent at all; the grid just shows no rows (no error). A detail grid driven by another grid's selection therefore starts empty by design.",
+    "enableRowSelection 'false' does not disable selection at runtime; clicking a row always selects it and replaces the page selection (row-selected) - avoid putting two independent master grids on one page.",
+    "Server mode (serverPagination) needs component.dataset; it falls back to browser filtering with a notice for dataSource, named queries, untranslatable column filters, or datasets spanning several sources.",
+    "rowActions buttons do nothing but select their row unless drawerId is set; the drawer id is a CONTAINER id (presentation 'drawer'), not a widget id."
+  ]
+}

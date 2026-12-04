@@ -1,0 +1,11 @@
+{
+  "props.pageQuery.loading": "Loading",
+  "props.pageQuery.timeout": "Query timeout",
+  "props.pageQuery.timeoutHint": "Empty: server default",
+  "props.pageQuery.runOnLoad": "Run on page load",
+  "props.pageQuery.inputDelay": "Input delay",
+  "props.pageQuery.refreshInterval": "Refresh automatically",
+  "props.pageQuery.refreshIntervalHint": "Empty: off. At least {{min}} s.",
+  "props.pageQuery.refreshFrom": "Live update from filter",
+  "props.pageQuery.refreshFromHint": "Name of a page filter with off / 15s / 30s / 1m / 5m. Set: the viewer decides, the fixed refresh is ignored."
+}

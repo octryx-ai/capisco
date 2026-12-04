@@ -1,0 +1,19 @@
+/* The instance shell colours of the workbench presentation: sidebar and header from the --apb-* shell tokens. */
+.apb-instance-shell .apb-shell-sidebar { background: var(--apb-sidebar-bg,#153450)!important; color: var(--apb-sidebar-text,#e8f0f7)!important;
+  border-color: var(--apb-shell-border,#284961)!important; }
+.apb-instance-shell .apb-shell-sidebar :is(a,button,div,span,svg) { color: inherit; }
+.apb-instance-shell .apb-shell-sidebar :is(.bg-gray-50,.bg-white) { background: var(--apb-nav-surface,#1c415e)!important;
+  color: var(--apb-nav-text,#e8f0f7)!important; }
+.apb-instance-shell .apb-shell-sidebar :is(.hover\:bg-gray-50:hover,.hover\:bg-gray-100:hover) { background: var(--apb-nav-hover,#284e6c)!important;
+  color: var(--apb-nav-hover-text,#e8f0f7)!important; }
+.apb-instance-shell .apb-shell-sidebar :is(.border-gray-200,.border-gray-700) { border-color: var(--apb-shell-border,#284961)!important; }
+.apb-instance-shell .apb-shell-header { background: var(--apb-header-bg,#153450)!important; color: var(--apb-header-text,#e8f0f7)!important;
+  border-color: var(--apb-shell-border,#284961)!important; }
+.apb-instance-shell .apb-shell-header :is(button,svg) { color: inherit; }
+.apb-instance-shell .apb-shell-header :is(span,a,div) { color: inherit; }
+.apb-instance-shell .apb-shell-header select { color: var(--apb-header-text,#e8f0f7); background: var(--apb-header-bg,#153450); }
+.apb-instance-shell .apb-shell-header option { color: var(--apb-heading,#152438); background: var(--apb-surface,#fff); }
+.apb-workbench-shell .apb-shell-sidebar { transition-property: width!important; }
+.apb-workbench-shell .apb-shell-sidebar.w-64 { width: 208px; }
+.apb-instance-shell .apb-shell-sidebar .bg-blue-50 { background: var(--apb-nav-hover,#284e6c)!important;
+  color: var(--apb-nav-hover-text,#e8f0f7)!important; }

@@ -1,0 +1,26 @@
+/*
+ * The editor toolbar is a size container: below 1320px of content width the button labels collapse
+ * to zero width (still named for assistive technology), below 1020px the heading hides. The thresholds
+ * measure the toolbar, not the window, so an open sidebar counts.
+ */
+.app-builder-toolbar {
+  container-type: inline-size;
+  container-name: apb-toolbar;
+}
+
+@container apb-toolbar (max-width: 1320px) {
+  /*
+   * Not `display: none`: the text has to stay in the accessibility tree,
+   * otherwise the button loses its name the moment the window gets narrow.
+   */
+  .apb-btn-label {
+    display: inline-block;
+    width: 0;
+    overflow: hidden;
+    white-space: nowrap;
+  }
+}
+
+@container apb-toolbar (max-width: 1020px) {
+  .apb-toolbar-title { display: none; }
+}

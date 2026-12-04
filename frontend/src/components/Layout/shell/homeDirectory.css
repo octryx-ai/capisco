@@ -1,0 +1,86 @@
+/* ── Platform & Build Quiet Directory on Home ────────────────────────── */
+.cs-platform-band {
+  margin-top: 24px;
+  background: var(--cs-surface);
+  border: 1px solid var(--cs-border);
+  border-radius: 6px;
+  overflow: hidden;
+}
+.cs-platform-head {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 12px;
+  padding: 10px 14px;
+  flex-wrap: wrap;
+  background: var(--cs-surface-raised);
+}
+.cs-platform-pills { display: flex; align-items: center; gap: 6px; flex-wrap: wrap; }
+.cs-pill-tab {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  height: 26px;
+  padding: 0 9px;
+  border: 1px solid var(--cs-border);
+  border-radius: 4px;
+  background: var(--cs-surface);
+  color: var(--cs-ink);
+  font-size: 12px;
+  font-weight: 500;
+  cursor: pointer;
+  transition: border-color .12s ease, background .12s ease, color .12s ease;
+}
+.cs-pill-tab:hover { border-color: var(--cs-border-strong); }
+.cs-pill-tab[data-active='true'] {
+  border-color: var(--cs-accent);
+  background: var(--cs-accent-soft);
+  color: var(--cs-accent);
+}
+.cs-pill-tab small {
+  font: 500 10.5px/1 ui-monospace, SFMono-Regular, Menlo, monospace;
+  color: var(--cs-ink-muted);
+}
+.cs-pill-tab[data-active='true'] small { color: var(--cs-accent); }
+
+.cs-platform-drawer {
+  padding: 12px 14px 14px;
+  border-top: 1px solid var(--cs-border);
+  display: flex;
+  flex-direction: column;
+  gap: 12px;
+}
+.cs-platform-group-title {
+  font-size: 10.5px;
+  font-weight: 600;
+  text-transform: uppercase;
+  letter-spacing: .06em;
+  color: var(--cs-ink-muted);
+  margin-bottom: 6px;
+}
+.cs-platform-grid {
+  display: grid;
+  grid-template-columns: repeat(auto-fill, minmax(195px, 1fr));
+  gap: 6px;
+}
+.cs-tool-link {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  height: 32px;
+  padding: 0 10px;
+  border: 1px solid var(--cs-border);
+  border-radius: 4px;
+  background: var(--cs-surface);
+  color: var(--cs-ink);
+  font-size: 12.5px;
+  cursor: pointer;
+  text-align: left;
+  min-width: 0;
+  transition: border-color .12s ease, background .12s ease;
+}
+.cs-tool-link:hover { border-color: var(--cs-accent); background: var(--cs-surface-raised); }
+.cs-tool-link span { flex: 1; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+.cs-tool-link svg:first-child { color: var(--cs-ink-muted); flex: none; }
+.cs-tool-chev { color: var(--cs-ink-muted); opacity: .5; flex: none; }
+.cs-tool-link:hover .cs-tool-chev { opacity: 1; color: var(--cs-accent); }

@@ -1,0 +1,11 @@
+/* ── Focus Editor Resizable Splitter ─────────────────────────────────────── */
+.ab-focus-splitter {
+  width: 5px;
+  cursor: col-resize;
+  background: var(--apb-border);
+  transition: background 0.12s ease;
+}
+.ab-focus-splitter:hover,
+.ab-focus-splitter[data-active='true'] {
+  background: var(--cs-accent);
+}

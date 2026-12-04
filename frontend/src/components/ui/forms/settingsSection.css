@@ -1,0 +1,58 @@
+/* ── Settings section ──────────────────────────────────────────────────── */
+.cx-section {
+  background: var(--apb-surface);
+  border: 1px solid var(--apb-border);
+  border-radius: var(--apb-radius, 4px);
+}
+.cx-section + .cx-section {
+  margin-top: 12px;
+}
+.cx-form-page > .cx-section + .cx-section {
+  margin-top: 0;
+}
+.cx-section__head {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 12px;
+  padding: 10px 16px;
+  border-bottom: 1px solid var(--apb-border);
+}
+.cx-section__head--bare {
+  border-bottom: 0;
+  padding-bottom: 0;
+}
+.cx-section__titles {
+  min-width: 0;
+}
+.cx-section__title {
+  margin: 0;
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  font-size: 13px;
+  font-weight: 600;
+  line-height: 1.4;
+  color: var(--apb-heading);
+}
+.cx-section__help {
+  margin: 1px 0 0;
+  font-size: 12px;
+  line-height: 1.45;
+  color: var(--apb-muted);
+}
+.cx-section__actions {
+  display: flex;
+  align-items: center;
+  gap: 6px;
+  flex-shrink: 0;
+}
+.cx-section__body {
+  padding: 4px 16px;
+}
+.cx-section__body--pad {
+  padding: 12px 16px;
+}
+.cx-section__body--flush {
+  padding: 0;
+}

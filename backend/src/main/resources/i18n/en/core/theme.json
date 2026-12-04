@@ -1,0 +1,6 @@
+{
+  "theme.tokens.referenceRadius": "Reference corner radius (px)",
+  "theme.tokens.referenceIconSize": "Reference icon size (px)",
+  "theme.tokens.referenceFillStrength": "Reference fill strength (0–100)",
+  "theme.tokens.referenceBorderStrength": "Reference border strength (0–100)"
+}

@@ -1,0 +1,74 @@
+{
+  "name": "tileWithoutQuery-pos-sql-without-dataset-and-dataset-without-sql",
+  "layout": {
+    "version": "1.0",
+    "containers": [
+      {
+        "id": "c1",
+        "type": "container",
+        "components": [
+          {
+            "id": "a",
+            "type": "chart",
+            "content": "SQL only",
+            "properties": {
+              "query": "SELECT a FROM t"
+            }
+          },
+          {
+            "id": "b",
+            "type": "heatmap",
+            "dataset": "7",
+            "properties": {}
+          },
+          {
+            "id": 7,
+            "type": "histogram",
+            "properties": {
+              "dataset": 9
+            }
+          }
+        ]
+      }
+    ]
+  },
+  "context": {},
+  "expected": [
+    {
+      "rule": "tileWithoutQuery",
+      "severity": "error",
+      "key": "noQuery:containers[0].components[0]",
+      "textKey": "pageCheck.static.tileWithoutDataset",
+      "tileId": "a",
+      "tileType": "chart",
+      "values": {
+        "tile": "SQL only",
+        "type": "chart"
+      }
+    },
+    {
+      "rule": "tileWithoutQuery",
+      "severity": "error",
+      "key": "noQuery:containers[0].components[1]",
+      "textKey": "pageCheck.static.tileWithoutSql",
+      "tileId": "b",
+      "tileType": "heatmap",
+      "values": {
+        "tile": "b",
+        "type": "heatmap"
+      }
+    },
+    {
+      "rule": "tileWithoutQuery",
+      "severity": "error",
+      "key": "noQuery:containers[0].components[2]",
+      "textKey": "pageCheck.static.tileWithoutSql",
+      "tileId": "7",
+      "tileType": "histogram",
+      "values": {
+        "tile": "7",
+        "type": "histogram"
+      }
+    }
+  ]
+}

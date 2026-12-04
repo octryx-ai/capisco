@@ -1,0 +1,10 @@
+{
+  "pageQueries.loadOnFirstUse": "Load when a widget first uses the query",
+  "pageQueries.loadOnFirstUseHint": "For queryName consumers in tabs. After the first use, normal filter, selection and refresh rules apply.",
+  "pageQuery.autoRunOnInput": "Refresh when a bound input changes",
+  "pageQuery.inputMinChars": "Minimum characters per input",
+  "pageQuery.contextLabel": "Unique context query (optional)",
+  "pageQuery.invalidContext": "Missing or cyclic context query.",
+  "dataset.query.error.query_timeout": "The query reached its time limit. Choose a smaller time window or reload.",
+  "dataset.query.error.query_cancelled": "The query was stopped. Reload if needed."
+}

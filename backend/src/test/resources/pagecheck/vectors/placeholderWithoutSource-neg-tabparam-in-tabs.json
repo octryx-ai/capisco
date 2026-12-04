@@ -1,0 +1,24 @@
+{
+  "name": "placeholderWithoutSource-neg-tabparam-in-tabs",
+  "layout": {
+    "version": "1.0",
+    "containers": [
+      {
+        "id": "c1",
+        "type": "container",
+        "components": [
+          {
+            "id": "reiter",
+            "type": "dynamictabs",
+            "dataset": "7",
+            "properties": {
+              "query": "SELECT * FROM order_lines WHERE id = $tabParam"
+            }
+          }
+        ]
+      }
+    ]
+  },
+  "context": {},
+  "expected": []
+}

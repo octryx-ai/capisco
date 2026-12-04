@@ -1,0 +1,76 @@
+/* Prompt composer: textarea, example chips and character counter. */
+
+.ab-gen-prompt-bar {
+  padding: 12px 16px;
+  border-bottom: 1px solid var(--apb-border);
+  background: var(--apb-surface);
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+}
+
+.ab-gen-prompt-row {
+  display: flex;
+  gap: 10px;
+  align-items: flex-end;
+}
+
+.ab-gen-textarea-wrap {
+  flex: 1;
+  position: relative;
+}
+
+.ab-gen-textarea {
+  width: 100%;
+  min-height: 60px;
+  max-height: 120px;
+  padding: 8px 10px;
+  font-size: 13px;
+  line-height: 1.45;
+  color: var(--apb-heading);
+  background: var(--apb-surface-sunken);
+  border: 1px solid var(--apb-border-field, var(--apb-border));
+  border-radius: var(--apb-radius-sm);
+  resize: vertical;
+}
+
+.ab-gen-textarea:focus {
+  outline: none;
+  border-color: var(--cs-accent);
+  box-shadow: 0 0 0 2px var(--cs-accent-soft);
+}
+
+.ab-gen-examples {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 6px;
+  font-size: 11px;
+  color: var(--apb-muted);
+}
+
+.ab-gen-chip {
+  display: inline-flex;
+  align-items: center;
+  gap: 4px;
+  padding: 3px 8px;
+  font-size: 11px;
+  color: var(--apb-text);
+  background: var(--apb-surface-sunken);
+  border: 1px solid var(--apb-border);
+  border-radius: var(--apb-radius-sm);
+  cursor: pointer;
+}
+
+.ab-gen-chip:hover {
+  border-color: var(--cs-accent);
+  color: var(--cs-accent);
+  background: var(--cs-accent-soft);
+}
+
+.ab-gen-count {
+  margin-left: auto;
+  font-family: ui-monospace, SFMono-Regular, Menlo, monospace;
+  font-size: 11px;
+  color: var(--apb-muted);
+}

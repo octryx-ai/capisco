@@ -1,0 +1,55 @@
+{
+  "type": "accordion", "label": "Accordion", "category": "Layout",
+  "purpose": "Collapsible sections of static HTML/text defined in JSON (help texts, procedure steps, explanations). Sections hold text only, not widgets - to collapse widgets use the generic collapsible/disclosureGroup options or a container with sectionTabs; use tabs for switching views.",
+  "data": {"needsQuery":false,"queryProperty":null,"expects":"none","fields":[]},
+  "properties": [
+    {
+      "name": "content", "in": "component", "type": "string", "default": "", "setByCreateNew": true, "required": false,
+      "description": "Not used by this widget."
+    },
+    {
+      "name": "sections", "in": "properties", "type": "json-array",
+      "default": "[\n  {\n    \"id\": \"sec1\",\n    \"title\": \"Section 1\",\n    \"content\": \"<p>Content 1</p>\"\n  },\n  {\n    \"id\": \"sec2\",\n    \"title\": \"Section 2\",\n    \"content\": \"<p>Content 2</p>\"\n  }\n]",
+      "setByCreateNew": true, "required": false,
+      "description": "JSON string: sections in order. An entry needs at least id, title or label; missing id = 'sec<n>'. Invalid JSON = nothing (editor shows samples).",
+      "structure": {
+        "itemShape": {
+          "id": "string, unique (used by defaultOpen and events)", "title": "string, 't:key' allowed (alias 'label'); fallback id",
+          "content": "HTML (sanitised: no script/style/iframe/on*) or plain text, 't:key' allowed; ${param.x}, ${filter.x}, ${input.x}, {{...}} resolved (no row fields)"
+        },
+        "example": [
+          {"id":"how","title":"t:help.howToReview","content":"<p>Check the <b>order status</b> first.</p>"},
+          {"id":"sla","title":"SLA","content":"<p>Close within 48 h.</p>"}
+        ]
+      }
+    },
+    {
+      "name": "allowMultiple", "in": "properties", "type": "boolean", "default": "true", "setByCreateNew": true, "required": false,
+      "description": "String; only 'false' means one open section at a time (empty/'true' = several)."
+    },
+    {
+      "name": "defaultOpen", "in": "properties", "type": "string", "default": "", "setByCreateNew": true, "required": false,
+      "description": "Section ids open initially: comma list 'how,sla' or JSON array string. Empty = all closed. With allowMultiple 'false' only the first id is used."
+    },
+    {
+      "name": "contentIsHtml", "in": "properties", "type": "boolean", "default": "true", "setByCreateNew": true, "required": false,
+      "description": "String; only 'false' renders content as plain text (line breaks kept). Default: sanitised HTML."
+    }
+  ],
+  "events": {"emits":["appbuilder-accordion-toggled (detail {componentId, sectionId, open, openIds}; viewer only)"],"listensTo":[],"eventHandlers":[]},
+  "minimalExample": {
+    "id": "accordion-1", "type": "accordion",
+    "properties": {"sections":"[{\"id\":\"s1\",\"title\":\"What to check\",\"content\":\"<p>Verify the customer contact.</p>\"}]"}
+  },
+  "fullExample": {
+    "id": "review-help", "type": "accordion", "content": "",
+    "properties": {
+      "sections": "[{\"id\":\"how\",\"title\":\"t:help.howToReview\",\"content\":\"<p>Check the <b>order status</b> and the delivery history first.</p>\"},{\"id\":\"sla\",\"title\":\"SLA\",\"content\":\"<ul><li>Open: 48 h</li><li>Escalated: 4 h</li></ul>\"}]",
+      "allowMultiple": "false", "defaultOpen": "how", "contentIsHtml": "true"
+    }
+  },
+  "pitfalls": [
+    "Section content cannot reference fields of the selected row (${column} resolves to empty).",
+    "Sanitising removes <script>, <style>, <iframe>, on* handlers and javascript: links."
+  ]
+}

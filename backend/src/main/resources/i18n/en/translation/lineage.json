@@ -1,0 +1,10 @@
+{
+  "lineage.filterNodes": "Filter nodes…",
+  "lineage.inspectInStudio": "Inspect in Studio",
+  "lineage.issuesOnly": "Issues only",
+  "lineage.title": "Data & Event Lineage",
+  "lineage.colInputs": "Inputs (parameters & filters)",
+  "lineage.colQueries": "Queries & datasets",
+  "lineage.colWidgets": "Widgets",
+  "lineage.colActions": "Events & actions"
+}

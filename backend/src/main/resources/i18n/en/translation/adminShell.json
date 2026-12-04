@@ -1,0 +1,11 @@
+{
+  "componentProps.common.add": "Add",
+  "componentProps.common.cancel": "Cancel",
+  "componentProps.common.close": "Close",
+  "componentProps.common.delete": "Delete",
+  "componentProps.common.loading": "Loading...",
+  "componentProps.common.save": "Save",
+  "adminShell.actions": "Actions",
+  "adminShell.loading": "Loading...",
+  "nogroups": "No groups found."
+}

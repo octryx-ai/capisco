@@ -1,0 +1,208 @@
+/*
+ * One dark-mode palette for shell and business pages, following the table's dark theme. Only
+ * backgrounds and borders, because the same greys are text colours in light mode; utils/surface.ts
+ * mirrors these values.
+ */
+.dark {
+  --dark-surface: #161b22;
+  --dark-surface-raised: #1c2128;
+  --dark-surface-alternate: #191f27;
+  --dark-page: #0e1116;
+  --dark-border: #2b313a;
+}
+
+/*
+ * Unified operational workspace tokens (shared by Shell, Start Page,
+ * App Builder Studio, Runtime Widgets, and AG Grid).
+ */
+:root {
+  --cs-page: #f5f6f8;
+  --cs-surface: #ffffff;
+  --cs-surface-raised: #f8f9fb;
+  --cs-surface-sunken: #eef1f5;
+  --cs-border: #dce1e7;
+  --cs-border-strong: #c5cdd6;
+  --cs-ink: #182026;
+  --cs-ink-muted: #5c7080;
+  --cs-accent: #2d72d2;
+  --cs-accent-hover: #215db0;
+  --cs-accent-soft: rgba(45, 114, 210, 0.10);
+  --cs-ok: #238551;
+  --cs-ok-soft: rgba(35, 133, 81, 0.11);
+  --cs-ok-ink: #165e38;
+  --cs-warn: #c87619;
+  --cs-warn-soft: rgba(200, 118, 25, 0.12);
+  --cs-warn-ink: #8a4f0c;
+  --cs-danger: #cd4246;
+  --cs-danger-soft: rgba(205, 66, 70, 0.11);
+  --cs-danger-ink: #9e2b2f;
+}
+
+.dark {
+  --cs-page: #0e1116;
+  --cs-surface: #161b22;
+  --cs-surface-raised: #1c2128;
+  --cs-surface-sunken: #0b0e13;
+  --cs-border: #2b313a;
+  --cs-border-strong: #3a424e;
+  --cs-ink: #e6edf3;
+  --cs-ink-muted: #8b949e;
+  --cs-accent: #4c90f0;
+  --cs-accent-hover: #6ea7f5;
+  --cs-accent-soft: rgba(76, 144, 240, 0.16);
+  --cs-ok: #32a467;
+  --cs-ok-soft: rgba(50, 164, 103, 0.16);
+  --cs-ok-ink: #72ca9b;
+  --cs-warn: #ec9a3c;
+  --cs-warn-soft: rgba(236, 154, 60, 0.16);
+  --cs-warn-ink: #fbb360;
+  --cs-danger: #e76a6e;
+  --cs-danger-soft: rgba(231, 106, 110, 0.16);
+  --cs-danger-ink: #f59295;
+}
+
+/*
+ * The App Builder colours, referenced as var(--apb-*) across the editor: light as before, dark from
+ * the shared palette.
+ */
+:root {
+  --apb-surface: #ffffff;
+  --apb-surface-sunken: #f9fafb;
+  /*
+   * The third step: active tab, disabled input field, header row of a list. It keeps these surfaces apart from
+   * the panel tone, so the active tab stays distinguishable from the inactive one.
+   */
+  --apb-surface-alt: #f3f4f6;
+  --apb-border: #e8e9ec;
+  /*
+   * Field borders are a step darker than surface borders so a control is findable in a form. The
+   * placeholder is lighter than muted, so an empty field does not read as filled.
+   */
+  --apb-border-field: #d1d5db;
+  --apb-placeholder: #9ca3af;
+  /*
+   * Body and heading a touch deeper and cooler than Tailwind's defaults. The
+   * hierarchy in this design is carried by size and weight rather than by
+   * boxes, so the two have to be clearly apart: 8.14:1 against 17.76:1.
+   */
+  --apb-text: #4a5058;
+  --apb-heading: #16181d;
+  /*
+   * Muted but readable: holds 4.5:1 on all three surface steps (5.28 white, 5.05 sunken, 4.80
+   * raised).
+   */
+  --apb-muted: #656c7a;
+  /*
+   * The accent is quiet on purpose and appears only where something can be done: a link, the primary
+   * action, the focus ring. It carries 6.60:1 on white.
+   */
+  --apb-primary: #2f5ba8;
+  /*
+   * Green as meaning (default view, confirmed state); it gets lighter in dark mode, where this value
+   * would fail contrast.
+   */
+  --apb-success: #047857;
+  --apb-hover: rgba(127, 127, 127, 0.12);
+
+  /*
+   * A row separator, not a border: just enough to guide the eye along a line. Borders stay for what
+   * actually encloses something.
+   */
+  --apb-border-row: #f0f0f2;
+
+  /*
+   * Green as a dot, never as a word: at 3.33:1 it would fail as text, so the state is always written
+   * next to it in --apb-text.
+   */
+  --apb-state-ok: #22a06b;
+
+  /*
+   * Corner radius: tables and input fields use the smaller step so their edges line up with the
+   * columns.
+   */
+  /*
+   * The type scale, nothing between the steps: 11 meta, 12 label, 14 body, 16 section, 18 group,
+   * 24 page, 48 display.
+   */
+  --apb-text-meta: 11px;
+  --apb-text-label: 12px;
+  --apb-text-body: 14px;
+  --apb-text-section: 16px;
+  --apb-text-group: 18px;
+  --apb-text-page: 24px;
+  --apb-text-display: 48px;
+
+  /*
+   * The rhythm between blocks, not the padding inside controls: 4 tight, 8 related, 12 group, 16
+   * block, 24 section. A 2px optical nudge on an icon is deliberately not on the scale.
+   */
+  --apb-space-tight: 4px;
+  --apb-space-related: 8px;
+  --apb-space-group: 12px;
+  --apb-space-block: 16px;
+  --apb-space-section: 24px;
+
+  --apb-radius: 4px;
+  --apb-radius-sm: 3px;
+
+  /*
+   * Two row heights, not the six that grew here by accident (px-6 py-4 down to
+   * px-2 py-1 across 440 files). Compact for data, roomy for administration.
+   */
+  --apb-row: 34px;
+  --apb-row-roomy: 42px;
+
+  /*
+   * Shadow only for what genuinely floats - a dialog, a dropdown. A card that
+   * casts a shadow while lying still is the single loudest app signal there is,
+   * and this application had 360 of them.
+   */
+  --apb-shadow: 0 1px 2px rgba(16, 24, 40, 0.04);
+  --apb-shadow-float: 0 12px 32px -8px rgba(16, 24, 40, 0.18);
+}
+
+.dark {
+  --apb-surface: var(--dark-surface);
+  --apb-surface-sunken: var(--dark-page);
+  --apb-surface-alt: var(--dark-surface-raised);
+  --apb-border: var(--dark-border);
+  --apb-border-field: #3a424e;
+  --apb-placeholder: #6e7781;
+  --apb-text: #d0d7de;
+  --apb-heading: #e6edf3;
+  --apb-muted: #8b949e;
+  --apb-primary: #4c90f0;
+  --apb-success: #32a467;
+  --apb-hover: rgba(139, 148, 158, 0.14);
+  /* The same three, in the tones this mode already uses elsewhere. */
+  --apb-border-row: rgba(240, 246, 252, 0.07);
+  --apb-state-ok: #32a467;
+  --apb-shadow: 0 1px 2px rgba(0, 0, 0, 0.4);
+  --apb-shadow-float: 0 14px 36px -8px rgba(0, 0, 0, 0.65);
+}
+
+/*
+ * AG Grid surface synchronization: every grid theme inherits the exact
+ * operational workspace tokens in both light and dark mode.
+ */
+:is(.ag-theme-alpine, .ag-theme-balham, .ag-theme-material, .ag-theme-quartz, .ag-theme-alpine-dark, .ag-theme-balham-dark, .ag-theme-quartz-dark) {
+  --ag-background-color: var(--apb-surface);
+  --ag-foreground-color: var(--apb-text);
+  --ag-header-background-color: var(--cs-surface-raised, var(--apb-surface-sunken));
+  --ag-header-foreground-color: var(--apb-muted);
+  --ag-odd-row-background-color: var(--apb-surface);
+  --ag-row-hover-color: var(--apb-hover);
+  --ag-selected-row-background-color: var(--cs-accent-soft);
+  --ag-border-color: var(--apb-border);
+  --ag-row-border-color: var(--apb-border-row);
+  --ag-secondary-border-color: var(--apb-border-row);
+  --ag-control-panel-background-color: var(--apb-surface-sunken);
+  --ag-subheader-background-color: var(--apb-surface-sunken);
+  --ag-input-border-color: var(--apb-border-field);
+  --ag-input-focus-border-color: var(--cs-accent);
+  --ag-alpine-active-color: var(--cs-accent);
+  --ag-balham-active-color: var(--cs-accent);
+  --ag-range-selection-border-color: var(--cs-accent);
+  --ag-font-family: inherit;
+  --ag-font-size: 13px;
+}

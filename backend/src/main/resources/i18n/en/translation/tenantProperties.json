@@ -1,0 +1,8 @@
+{
+  "componentProps.property.delete.title": "Delete Property",
+  "componentProps.property.form.name": "Name",
+  "componentProps.property.form.required": "Required Field",
+  "componentProps.property.table.name": "Name",
+  "componentProps.property.table.required": "Required",
+  "componentProps.property.type.text": "Text (long)"
+}

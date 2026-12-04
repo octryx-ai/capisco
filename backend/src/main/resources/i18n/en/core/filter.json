@@ -1,0 +1,9 @@
+{
+  "filter.fromUnit": "From: time unit",
+  "filter.toUnit": "To: time unit",
+  "filter.inputMode": "Filter input",
+  "filter.inputAuto": "Automatic (data type)",
+  "filter.inputValue": "Values and ranges",
+  "filter.inputReference": "Reference choices",
+  "filter.invalidNumberRange": "From must not exceed To."
+}

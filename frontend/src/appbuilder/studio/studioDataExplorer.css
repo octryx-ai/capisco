@@ -1,0 +1,29 @@
+/* ── Data Explorer Cards ─────────────────────────────────────────────── */
+.ab-data-card {
+  padding: 8px 10px;
+  border: 1px solid var(--apb-border);
+  border-radius: var(--apb-radius-sm);
+  background: var(--cs-surface-raised);
+  margin-bottom: 6px;
+}
+.ab-data-card-head {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 6px;
+  margin-bottom: 4px;
+}
+.ab-data-name {
+  font: 600 12px/1.2 ui-monospace, SFMono-Regular, Menlo, monospace;
+  color: var(--apb-heading);
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+.ab-data-meta {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 6px;
+  font: 500 10.5px/1.2 ui-monospace, SFMono-Regular, Menlo, monospace;
+  color: var(--apb-muted);
+}

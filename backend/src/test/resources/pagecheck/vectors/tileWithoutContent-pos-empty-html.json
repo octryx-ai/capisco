@@ -1,0 +1,66 @@
+{
+  "name": "tileWithoutContent-pos-empty-html",
+  "layout": {
+    "version": "1.0",
+    "containers": [
+      {
+        "id": "c1",
+        "type": "container",
+        "components": [
+          {
+            "id": "main_grid",
+            "type": "aggrid",
+            "content": "All Orders",
+            "dataset": "7",
+            "properties": {
+              "query": "SELECT eventid, status FROM orders"
+            }
+          },
+          {
+            "id": "hint",
+            "type": "html",
+            "content": "Order Flag Type",
+            "properties": {
+              "html": "",
+              "listenTo": "capiscoSelectedRow"
+            }
+          },
+          {
+            "id": "dt",
+            "type": "delimitedtable",
+            "properties": {
+              "value": "   "
+            }
+          }
+        ]
+      }
+    ]
+  },
+  "context": {},
+  "expected": [
+    {
+      "rule": "tileWithoutContent",
+      "severity": "error",
+      "key": "noContent:containers[0].components[1]",
+      "textKey": "pageCheck.static.tileWithoutContent",
+      "tileId": "hint",
+      "tileType": "html",
+      "values": {
+        "tile": "Order Flag Type",
+        "field": "html"
+      }
+    },
+    {
+      "rule": "tileWithoutContent",
+      "severity": "error",
+      "key": "noContent:containers[0].components[2]",
+      "textKey": "pageCheck.static.tileWithoutContent",
+      "tileId": "dt",
+      "tileType": "delimitedtable",
+      "values": {
+        "tile": "dt",
+        "field": "value"
+      }
+    }
+  ]
+}

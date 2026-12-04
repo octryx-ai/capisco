@@ -1,0 +1,74 @@
+{
+  "type": "textarea", "label": "Text area", "category": "Input",
+  "purpose": "Multi-line text field (e.g. an order note or comment) that publishes its text as ${input.<stateName>}. Use input for single-line values; use formbuilder when the note must be submitted to a workflow with validation.",
+  "data": {"needsQuery":false,"queryProperty":null,"expects":"none","fields":[],"notes":"Output: ${input.<stateName>} / {{inputs.<stateName>}}."},
+  "properties": [
+    {
+      "name": "content", "in": "component", "type": "string", "default": "", "setByCreateNew": true, "required": false,
+      "description": "Not rendered by this widget (the visible caption is properties.label). Keep empty. Only used as disclosure title fallback when the generic collapsible option is on."
+    },
+    {
+      "name": "label", "in": "properties", "type": "string", "default": "Text area", "setByCreateNew": true, "required": false,
+      "description": "Caption above the control. 't:key' translation keys allowed; {{...}} bindings resolved in the viewer."
+    },
+    {
+      "name": "stateName", "in": "properties", "type": "string", "default": "", "setByCreateNew": true, "required": false,
+      "description": "Publish name. The value is written to window.appBuilderActionInputs[stateName] (and window.appBuilderInputs) and is then usable as ${input.<stateName>} (queries, button serverActionParams/setParams, titles) and as the binding {{inputs.<stateName>}}. The value is ALWAYS also published under the component id; empty = only under the component id. Use a simple identifier (letters, digits, _)."
+    },
+    {
+      "name": "defaultValue", "in": "properties", "type": "string", "default": "", "setByCreateNew": true, "required": false,
+      "description": "Initial text; ${...} placeholders and {{...}} bindings resolved. Re-applied when it changes."
+    },
+    {
+      "name": "rows", "in": "properties", "type": "number", "default": "4", "setByCreateNew": true, "required": false,
+      "description": "Visible text rows. Stored as string ('4'); anything not > 0 falls back to 4."
+    },
+    {
+      "name": "showCounter", "in": "properties", "type": "boolean", "default": false, "setByCreateNew": true, "required": false,
+      "description": "Shows a character counter ('n' or 'n / maxLength'). Boolean or string 'true'."
+    },
+    {
+      "name": "required", "in": "properties", "type": "boolean", "default": false, "setByCreateNew": true, "required": false,
+      "description": "Shows a red * and an inline error after the user touched the control and left it empty. Boolean; the string 'true' is also accepted. It does NOT block anything else on the page (no form submit exists) - a button reading ${input.x} still runs with an empty value."
+    },
+    {
+      "name": "helpText", "in": "properties", "type": "string", "default": "", "setByCreateNew": false, "required": false,
+      "description": "Hint text under the control (replaced by the 'Required field' error while invalid). 't:key' allowed."
+    },
+    {
+      "name": "disabled", "in": "properties", "type": "boolean", "default": false, "setByCreateNew": false, "required": false,
+      "description": "Disables the control. Boolean true or string 'true'."
+    },
+    {
+      "name": "maxLength", "in": "properties", "type": "number", "default": "", "setByCreateNew": false, "required": false,
+      "description": "Maximum characters (HTML maxLength). String or number; not > 0 = unlimited."
+    },
+    {
+      "name": "placeholder", "in": "properties", "type": "string", "default": "", "setByCreateNew": false, "required": false,
+      "description": "Placeholder text. 't:key' allowed."
+    },
+    {
+      "name": "readOnly", "in": "properties", "type": "boolean", "default": false, "setByCreateNew": false, "required": false,
+      "description": "Read-only control. Boolean true or string 'true'."
+    }
+  ],
+  "events": {
+    "emits": [
+      "appbuilder-input-changed (document; detail {componentId, name: stateName || componentId, value}) - on mount, whenever defaultValue changes and on every user change"
+    ],
+    "listensTo": [], "eventHandlers": []
+  },
+  "minimalExample": {"id":"textarea-1","type":"textarea","content":"","properties":{"label":"Order note","stateName":"orderNote"}},
+  "fullExample": {
+    "id": "textarea-2", "type": "textarea", "content": "",
+    "properties": {
+      "label": "t:page.order.note", "stateName": "orderNote", "rows": "6", "maxLength": "2000", "showCounter": true, "required": true,
+      "placeholder": "Add a note", "helpText": "Visible to the whole team"
+    }
+  },
+  "pitfalls": [
+    "Changing the value does NOT re-run page queries that use ${input.x} unless that named query sets autoRunOnInput: true (optional inputDebounceMs, inputMinChars) in layout.queries; otherwise re-run them with a button (refreshQueries) or another trigger.",
+    "No resetKey support (unlike input/select/checkbox): the text stays after a selection change unless defaultValue changes.",
+    "Inside SQL, ${input.x} quotes are doubled but line breaks stay; prefer passing long text to a serverAction/workflow rather than into SQL."
+  ]
+}

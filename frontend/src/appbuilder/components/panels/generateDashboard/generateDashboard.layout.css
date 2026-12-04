@@ -1,0 +1,83 @@
+/* Error banner, two-column body and section headings. */
+
+.ab-gen-banner {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 10px;
+  padding: 9px 16px;
+  font-size: 12px;
+  border-bottom: 1px solid var(--apb-border);
+}
+
+.ab-gen-banner[data-tone='danger'] {
+  background: var(--cs-danger-soft);
+  color: var(--cs-danger-ink);
+}
+
+.ab-gen-banner[data-tone='warn'] {
+  background: var(--cs-warn-soft);
+  color: var(--cs-warn-ink);
+}
+
+.ab-gen-banner-msg {
+  display: inline-flex;
+  align-items: center;
+  gap: 8px;
+}
+
+.ab-gen-body {
+  flex: 1;
+  min-height: 0;
+  display: grid;
+  grid-template-columns: minmax(320px, 400px) minmax(0, 1fr);
+  overflow: hidden;
+}
+
+@media (max-width: 860px) {
+  .ab-gen-body {
+    grid-template-columns: 1fr;
+    overflow-y: auto;
+  }
+}
+
+.ab-gen-sidebar {
+  border-right: 1px solid var(--apb-border);
+  overflow-y: auto;
+  padding: 14px 16px;
+  display: flex;
+  flex-direction: column;
+  gap: 14px;
+  background: var(--apb-surface);
+}
+
+.ab-gen-preview {
+  overflow-y: auto;
+  padding: 14px 16px;
+  background: var(--apb-surface-sunken);
+  display: flex;
+  flex-direction: column;
+  gap: 12px;
+}
+
+.ab-gen-sec-head {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 8px;
+  font-size: 11px;
+  font-weight: 600;
+  text-transform: uppercase;
+  letter-spacing: 0.05em;
+  color: var(--apb-muted);
+  margin: 0 0 8px;
+}
+
+.ab-gen-timings {
+  font-family: ui-monospace, SFMono-Regular, Menlo, monospace;
+  font-size: 11px;
+  font-weight: 500;
+  text-transform: none;
+  letter-spacing: 0;
+  color: var(--apb-muted);
+}

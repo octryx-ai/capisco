@@ -1,0 +1,71 @@
+{
+  "type": "switch", "label": "Toggle", "category": "Input",
+  "purpose": "On/off toggle with on/off texts, publishing true/false, 1/0 or custom texts as ${input.<stateName>}. Same value semantics as checkbox; pick by look.",
+  "data": {"needsQuery":false,"queryProperty":null,"expects":"none","fields":[],"notes":"Output: ${input.<stateName>}."},
+  "properties": [
+    {
+      "name": "content", "in": "component", "type": "string", "default": "", "setByCreateNew": true, "required": false,
+      "description": "Not rendered by this widget (the visible caption is properties.label). Keep empty. Only used as disclosure title fallback when the generic collapsible option is on."
+    },
+    {
+      "name": "label", "in": "properties", "type": "string", "default": "Toggle", "setByCreateNew": true, "required": false,
+      "description": "Caption above the control. 't:key' translation keys allowed; {{...}} bindings resolved in the viewer."
+    },
+    {
+      "name": "stateName", "in": "properties", "type": "string", "default": "", "setByCreateNew": true, "required": false,
+      "description": "Publish name. The value is written to window.appBuilderActionInputs[stateName] (and window.appBuilderInputs) and is then usable as ${input.<stateName>} (queries, button serverActionParams/setParams, titles) and as the binding {{inputs.<stateName>}}. The value is ALWAYS also published under the component id; empty = only under the component id. Use a simple identifier (letters, digits, _)."
+    },
+    {
+      "name": "onLabel", "in": "properties", "type": "string", "default": "On", "setByCreateNew": true, "required": false,
+      "description": "Text shown while on. 't:key' allowed. Fallback 'On' when empty - createNew also sets 'On'."
+    },
+    {
+      "name": "offLabel", "in": "properties", "type": "string", "default": "Off", "setByCreateNew": true, "required": false,
+      "description": "Text shown while off. 't:key' allowed. Fallback: translated 'Off'."
+    },
+    {
+      "name": "valueFormat", "in": "properties", "type": "enum", "default": "boolean", "setByCreateNew": true, "required": false,
+      "description": "Published value: 'boolean' = true/false, 'number' = 1/0, 'text' = trueValue/falseValue.",
+      "values": ["boolean","number","text"]
+    },
+    {
+      "name": "defaultValue", "in": "properties", "type": "boolean", "default": false, "setByCreateNew": true, "required": false,
+      "description": "Initially on when true or 'true'."
+    },
+    {
+      "name": "required", "in": "properties", "type": "boolean", "default": false, "setByCreateNew": true, "required": false,
+      "description": "Must be on: * and an error once touched and off. Blocks nothing."
+    },
+    {
+      "name": "helpText", "in": "properties", "type": "string", "default": "", "setByCreateNew": false, "required": false,
+      "description": "Hint text under the control (replaced by the 'Required field' error while invalid). 't:key' allowed."
+    },
+    {
+      "name": "disabled", "in": "properties", "type": "boolean", "default": false, "setByCreateNew": false, "required": false,
+      "description": "Disables the control. Boolean true or string 'true'."
+    },
+    {
+      "name": "trueValue", "in": "properties", "type": "string", "default": "true", "setByCreateNew": false, "required": false,
+      "description": "Published when on and valueFormat='text' (fallback 'true')."
+    },
+    {
+      "name": "falseValue", "in": "properties", "type": "string", "default": "false", "setByCreateNew": false, "required": false,
+      "description": "Published when off and valueFormat='text' (fallback 'false')."
+    }
+  ],
+  "events": {
+    "emits": [
+      "appbuilder-input-changed (document; detail {componentId, name: stateName || componentId, value}) - on mount, whenever defaultValue changes and on every user change"
+    ],
+    "listensTo": [], "eventHandlers": []
+  },
+  "minimalExample": {
+    "id": "switch-1", "type": "switch", "content": "",
+    "properties": {"label":"Only open orders","stateName":"onlyOpen","onLabel":"On","offLabel":"Off"}
+  },
+  "fullExample": {
+    "id": "switch-2", "type": "switch", "content": "",
+    "properties": {"label":"Escalate","stateName":"escalate","onLabel":"Yes","offLabel":"No","valueFormat":"number","defaultValue":false}
+  },
+  "pitfalls": ["createNew sets onLabel 'On'; set onLabel explicitly for a translated text.","No resetKey support (checkbox has it)."]
+}

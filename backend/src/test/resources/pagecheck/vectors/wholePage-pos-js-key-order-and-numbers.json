@@ -1,0 +1,70 @@
+{
+  "name": "wholePage-pos-js-key-order-and-numbers",
+  "layout": {
+    "version": "1.0",
+    "containers": [
+      {
+        "id": "c1",
+        "type": "container",
+        "components": [
+          {
+            "id": 12.5,
+            "type": "aggrid",
+            "content": 3,
+            "dataset": "7",
+            "properties": {
+              "query": "SELECT a FROM t",
+              "columnConfigs": "{\"2\":{},\"10\":{},\"zeta\":{},\"alpha\":{\"field\":7}}"
+            }
+          },
+          {
+            "id": "nested",
+            "type": "container",
+            "properties": {},
+            "children": [
+              {
+                "id": "inner",
+                "type": "wordcloud",
+                "dataset": 7,
+                "properties": {
+                  "query": "SELECT term\nFROM t\n"
+                }
+              }
+            ]
+          }
+        ]
+      }
+    ]
+  },
+  "context": {},
+  "expected": [
+    {
+      "rule": "columnWithoutData",
+      "severity": "error",
+      "key": "columnWithoutData:containers[0].components[0]",
+      "textKey": "pageCheck.static.columnWithoutData",
+      "tileId": "12.5",
+      "tileType": "aggrid",
+      "values": {
+        "tile": "3",
+        "count": 4,
+        "visible": 4,
+        "returned": 1,
+        "columns": "2, 10, zeta, 7"
+      }
+    },
+    {
+      "rule": "rawHeading",
+      "severity": "hint",
+      "key": "rawHeading:containers[0].components[0]",
+      "textKey": "pageCheck.static.rawHeader",
+      "tileId": "12.5",
+      "tileType": "aggrid",
+      "values": {
+        "tile": "3",
+        "count": 1,
+        "columns": "zeta"
+      }
+    }
+  ]
+}

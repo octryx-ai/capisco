@@ -1,0 +1,109 @@
+{
+  "type": "heatmap", "label": "Grid (heatmap)", "category": "Data",
+  "purpose": "Colour grid (heatmap) of one aggregated value over two category axes, aggregated in the browser from raw rows (e.g. orders by weekday x hour, return rate by customer_country x channel). Use heatmap to see patterns by colour; use pivot when exact numbers, totals and database-side aggregation matter; use confusion for a 2x2 classifier matrix.",
+  "data": {
+    "needsQuery": true, "queryProperty": "queryName", "expects": "many rows",
+    "fields": [
+      {"property":"xField","meaning":"column for the grid columns (x categories); empty -> 'time_window'","required":true},
+      {"property":"yField","meaning":"column for the grid rows (y categories); empty -> 'day'","required":true},
+      {"property":"valueField","meaning":"numeric column aggregated per cell (ignored for agg='count'); empty -> 'amount'","required":false}
+    ],
+    "notes": "Rows may be raw or pre-aggregated (one row per cell + agg='sum'). Multiple rows per cell are combined with agg. Categories: ordered per axis by xSortField/ySortField when set, else by xOrder/yOrder (default auto: numeric or number-prefixed labels ascending, otherwise query order). Empty cells are drawn in the neutral plane colour. Cell labels appear only when they fit; tooltip shows value and row count. Data paths in priority order: 1) queryName = named page query (layout.queries[].name); if the name is set but not defined on the page the widget silently falls back to path 2. 2) component.dataset (dataset id, top level) + properties.query (own SQL, POST /api/datasets/{id}/query with limit=rowLimit). Own SQL resolves {{...}} bindings first, then ${field} from the row in window[listenTo || 'capiscoSelectedRow'], ${param.x}, ${filter.x}, ${input.x}, ${user.language}, ${user.username}, ${t:key}; substituted values are SQL-quoted automatically (numbers bare) unless the placeholder is already inside quotes. Unresolved placeholders become empty and the SQL is still sent (no waiting for a selection). The own query reloads on row-selected (only if the resolved SQL changed) and is forced on appbuilder-filters-changed / appbuilder-data-changed; it does NOT react to appbuilder-input-changed. In view mode with neither path configured the widget shows 'No data source configured'. In the builder (edit mode) with no rows it draws built-in sample data. With a named page query, rowLimit is NOT sent (the page query has its own limit). Rendered inside the shared ChartFrame: title from content (t:key allowed), an automatic subtitle, a legend only from 2 series on, a Table/Chart toggle button (table twin with the drawn values), a truncation note below the chart, and while reloading the previous drawing stays dimmed."
+  },
+  "properties": [
+    {
+      "name": "content", "in": "component", "type": "string", "default": "Grid", "setByCreateNew": true, "required": false,
+      "description": "Title shown in the chart frame. Accepts a t:key (resolveI18n). Empty -> 'Grid'. createNew sets 'Grid'."
+    },
+    {
+      "name": "query", "in": "properties", "type": "string", "default": "", "setByCreateNew": true, "required": false,
+      "description": "Own SQL (used only without a valid queryName; needs component.dataset). Placeholders: {{...}} bindings, ${field} of the listenTo row, ${param.x}, ${filter.x}, ${input.x}, ${user.language}, ${user.username}, ${t:key}."
+    },
+    {
+      "name": "xField", "in": "properties", "type": "string", "default": "", "setByCreateNew": true, "required": true,
+      "description": "Column for the x categories. Empty -> 'time_window' (sample column)."
+    },
+    {
+      "name": "yField", "in": "properties", "type": "string", "default": "", "setByCreateNew": true, "required": true,
+      "description": "Column for the y categories. Empty -> 'day' (sample column)."
+    },
+    {
+      "name": "valueField", "in": "properties", "type": "string", "default": "", "setByCreateNew": true, "required": false,
+      "description": "Numeric column to aggregate. Empty -> 'amount'. Not needed for agg='count'. Non-numeric values are ignored (a cell with only non-numeric values is empty)."
+    },
+    {
+      "name": "agg", "in": "properties", "type": "enum", "default": "sum", "setByCreateNew": true, "required": false,
+      "description": "Cell aggregation. count = number of rows per cell (valueField ignored).", "values": ["sum","avg","count","min","max"]
+    },
+    {
+      "name": "maxCells", "in": "properties", "type": "number", "default": "2500", "setByCreateNew": true, "required": false,
+      "description": "Stored as string (createNew '2500'), parseInt, min 1. Above x*y > maxCells both axes are cut proportionally, keeping the categories with the largest total |value| (count for agg=count); a notice says so."
+    },
+    {
+      "name": "diverging", "in": "properties", "type": "boolean", "default": "false", "setByCreateNew": true, "required": false,
+      "description": "Stored as string; only 'true' switches to a diverging scale around the MEAN of the cells (for deviations). Default sequential scale anchored at 0 for non-negative data."
+    },
+    {
+      "name": "queryName", "in": "properties", "type": "string", "default": null, "setByCreateNew": false, "required": false,
+      "description": "Name of a named page query (layout.queries[].name). Takes precedence over dataset+query. Not set by createNew; empty = use own query."
+    },
+    {
+      "name": "dataset", "in": "component", "type": "string", "default": null, "setByCreateNew": false, "required": false,
+      "description": "Dataset id (as string, e.g. '5') for the widget's own query. Only used when queryName is empty or unknown. Not set by createNew."
+    },
+    {
+      "name": "xOrder", "in": "properties", "type": "enum", "default": "auto", "setByCreateNew": false, "required": false,
+      "description": "Order of the x categories. auto: all numeric -> ascending, all starting with a number ('1 Mon', '2 Tue', '10-20') -> natural ascending, otherwise the query's order (first appearance). natural: always natural ascending (2 before 10, case-insensitive). query: first appearance in the rows.",
+      "values": ["auto","natural","query"]
+    },
+    {
+      "name": "xSortField", "in": "properties", "type": "string", "default": null, "setByCreateNew": false, "required": false,
+      "description": "Optional numeric column whose smallest value per x category orders the categories ascending (e.g. result_ord); takes precedence over xOrder, categories without a value follow in xOrder order. Lets text labels keep a business order without a visible number prefix."
+    },
+    {
+      "name": "yOrder", "in": "properties", "type": "enum", "default": "auto", "setByCreateNew": false, "required": false,
+      "description": "Order of the y categories, as xOrder (e.g. weekday labels '1 Mon' ... '7 Sun' sort Monday first under auto).",
+      "values": ["auto","natural","query"]
+    },
+    {
+      "name": "ySortField", "in": "properties", "type": "string", "default": null, "setByCreateNew": false, "required": false,
+      "description": "Optional numeric sort column for the y categories (e.g. day_no 1-7), as xSortField."
+    },
+    {
+      "name": "rowLimit", "in": "properties", "type": "number", "default": "20000", "setByCreateNew": false, "required": false,
+      "description": "Row limit of the OWN query (string, parseInt). Heatmap reads rowLimit, NOT dataLimit."
+    },
+    {
+      "name": "listenTo", "in": "properties", "type": "string", "default": "capiscoSelectedRow", "setByCreateNew": false, "required": false,
+      "description": "Window variable holding the selected row used for ${field} placeholders in the own query."
+    }
+  ],
+  "events": {
+    "emits": [],
+    "listensTo": [
+      "row-selected (own-query path: reload if resolved SQL changed)", "appbuilder-filters-changed (own-query path: forced reload)",
+      "appbuilder-data-changed (own-query path: forced reload)"
+    ],
+    "eventHandlers": []
+  },
+  "minimalExample": {
+    "id": "heatmap-1", "type": "heatmap", "content": "Orders by weekday and hour",
+    "properties": {"queryName":"orderTimes","xField":"hour_of_day","yField":"weekday","agg":"count"}
+  },
+  "fullExample": {
+    "id": "heatmap-2", "type": "heatmap", "content": "t:page.orders.returnRateGrid", "dataset": "5",
+    "properties": {
+      "query": "SELECT customer_country, channel, avg(CASE WHEN status = 'RETURNED' THEN 1.0 ELSE 0 END) AS return_rate FROM orders WHERE created_at >= now() - interval '30 days' GROUP BY 1, 2",
+      "xField": "channel", "yField": "customer_country", "valueField": "return_rate", "agg": "avg", "maxCells": "600", "diverging": "false",
+      "rowLimit": "5000"
+    }
+  },
+  "pitfalls": [
+    "Empty field properties do NOT mean 'off': the code falls back to the column names of its built-in sample data (e.g. xField -> 'time_window', yField -> 'day', valueField -> 'amount'). In view mode those columns usually do not exist, so the widget renders 'No data'/'No usable values'. Always set the fields.",
+    "The row limit property is 'rowLimit' (not dataLimit like the other chart widgets); dataLimit is ignored here.",
+    "agg='avg' over pre-aggregated rows averages the row values (not weighted) - pre-aggregate exactly one row per cell or send raw rows.",
+    "diverging must be the string 'true'; it centres on the mean of the visible cells, not on 0.",
+    "Numeric-looking category values (e.g. hour 0..23) are sorted numerically; text categories keep query order -> ORDER BY.",
+    "Aggregation happens in the browser over at most rowLimit rows: large raw tables are truncated silently at the SQL limit (only maxCells truncation is noted)."
+  ]
+}

@@ -1,0 +1,28 @@
+/* Page window (link openIn "window"): the linked page on the right over the current page, which stays as it is. */
+.apb-page-window-backdrop { position: fixed; inset: 0; z-index: 1300; background: rgba(15, 18, 24, 0.32); }
+.dark .apb-page-window-backdrop { background: rgba(5, 8, 12, 0.56); }
+.apb-page-window {
+  position: absolute; top: 0; right: 0; bottom: 0; width: min(1680px, 92vw); max-width: 100vw;
+  display: flex; flex-direction: column; background: var(--apb-surface, #ffffff);
+  border-left: 1px solid var(--apb-border, #e8e9ec); box-shadow: 0 0 36px rgba(0, 0, 0, 0.24);
+}
+@media (max-width: 760px) { .apb-page-window { width: 100vw; } }
+.apb-page-window-bar {
+  display: flex; align-items: center; gap: 8px; padding: 8px 12px; border-bottom: 1px solid var(--apb-border, #e8e9ec);
+  background: var(--apb-surface-sunken, #f4f5f7);
+}
+.apb-page-window-bar strong {
+  flex: 1 1 auto; min-width: 0; font-size: 15px; color: var(--apb-heading, #16181d);
+  overflow: hidden; text-overflow: ellipsis; white-space: nowrap;
+}
+.apb-page-window-bar button {
+  display: inline-flex; align-items: center; gap: 6px; height: 32px; padding: 0 8px; flex: 0 0 auto;
+  border: 1px solid transparent; border-radius: var(--apb-radius-sm, 6px); background: transparent;
+  color: var(--apb-text, #4a5058); font-size: 13px; cursor: pointer;
+}
+.apb-page-window-bar button:hover { background: var(--apb-surface, #ffffff); border-color: var(--apb-border, #e8e9ec); }
+.apb-page-window-bar button:focus-visible { outline: 2px solid var(--apb-primary, #2f5ba8); outline-offset: 1px; }
+.apb-page-window-frame { flex: 1 1 auto; width: 100%; border: 0; background: var(--apb-page, var(--apb-surface-sunken, #ffffff)); }
+/* The application frame scrolls its <main>; without that frame the page scrolls in its own box (body is fixed). */
+.apb-page-window-page { height: 100vh; overflow-y: auto; overflow-x: hidden; padding: 12px 16px;
+  background: var(--apb-page, var(--apb-surface-sunken, #f3f4f6)); color: var(--apb-text, #16181d); }

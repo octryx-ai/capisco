@@ -1,0 +1,4 @@
+rootProject.name = 'capisco'
+
+include 'capisco-module-api'
+project(':capisco-module-api').projectDir = file('../modules/capisco-module-api')

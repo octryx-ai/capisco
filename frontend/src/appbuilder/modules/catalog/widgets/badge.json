@@ -1,0 +1,106 @@
+{
+  "type": "badge", "label": "Badge", "category": "Data",
+  "purpose": "Status chip (pill) that maps ONE raw value (status code, priority, decision) to text, colour and icon via a JSON mapping. Use it for a single coloured status next to a header; use recordsummary fields with display 'badge' when the status is one of several facts, aggrid cell styling for status columns in tables.",
+  "data": {
+    "needsQuery": true, "queryProperty": "queryName", "expects": "one row",
+    "fields": [{"property":"field","meaning":"column whose value is mapped","required":false}],
+    "notes": "Row source: 1) queryName -> first row; 2) component.dataset + query -> first row of own SQL (limit 1); 3) the selected row (listenTo, updated on row-selected detail.data). Editor without data shows a sample row."
+  },
+  "properties": [
+    {
+      "name": "content", "in": "component", "type": "string", "default": "", "setByCreateNew": true, "required": false,
+      "description": "Fallback value template when field and valueTemplate are empty."
+    },
+    {
+      "name": "field", "in": "properties", "type": "string", "default": "", "setByCreateNew": true, "required": false,
+      "description": "Column of the row whose value is looked up in mapping. Takes precedence over valueTemplate."
+    },
+    {
+      "name": "valueTemplate", "in": "properties", "type": "string", "default": "", "setByCreateNew": true, "required": false,
+      "description": "Template for the raw value when field is empty, e.g. '${status}' or '${status}_${channel}', {{...}} too; result is trimmed."
+    },
+    {
+      "name": "mapping", "in": "properties", "type": "json-object", "default": "{\"*\":{\"text\":\"Unknown\",\"color\":\"#656c7a\"}}",
+      "setByCreateNew": true, "required": false,
+      "description": "JSON string: raw value -> {text, color, icon, background}. Key '*' = default for unmapped values. Short forms: {\"01\":\"Rejected\"} (text) or {\"01\":\"#c02f2f\"} (colour). Invalid JSON = no mapping (raw value shown in defaultColor).",
+      "structure": {
+        "itemShape": {
+          "<raw value>": "{text: 't:key' allowed, color: '#rrggbb' (6-digit hex needed for the soft tint), icon: icon spec, background: CSS colour (soft variant only)} or short string"
+        },
+        "example": {
+          "NEW": {"text":"New","color":"#2f5ba8"}, "REJECTED": {"text":"t:order.status.rejected","color":"#c02f2f","icon":"AlertTriangle"},
+          "*": {"text":"Unknown","color":"#656c7a"}
+        }
+      }
+    },
+    {
+      "name": "variant", "in": "properties", "type": "enum", "default": "soft", "setByCreateNew": true, "required": false,
+      "description": "soft = tinted background (default), solid = filled with white text, outline = border only.",
+      "values": ["soft","solid","outline"]
+    },
+    {
+      "name": "size", "in": "properties", "type": "enum", "default": "md", "setByCreateNew": true, "required": false,
+      "description": "Chip size (font 11/12/14 px).", "values": ["sm","md","lg"]
+    },
+    {
+      "name": "defaultColor", "in": "properties", "type": "string", "default": "#656c7a", "setByCreateNew": true, "required": false,
+      "description": "Colour when the mapping entry has none (default '#656c7a')."
+    },
+    {
+      "name": "dataset", "in": "component", "type": "string", "default": null, "setByCreateNew": false, "required": false,
+      "description": "Dataset id (as string) for the widget's own SQL in properties.query. Fallback path; prefer queryName."
+    },
+    {
+      "name": "defaultIcon", "in": "properties", "type": "string", "default": "", "setByCreateNew": false, "required": false,
+      "description": "Icon when the mapping entry has none."
+    },
+    {
+      "name": "defaultText", "in": "properties", "type": "string", "default": "", "setByCreateNew": false, "required": false,
+      "description": "Text when the value is empty AND no mapping entry (incl. '*') has a text. 't:' allowed."
+    },
+    {
+      "name": "tooltip", "in": "properties", "type": "string", "default": "", "setByCreateNew": false, "required": false,
+      "description": "Hover text; 't:key' and ${column}/${param.x} of the row allowed."
+    },
+    {
+      "name": "queryName", "in": "properties", "type": "string", "default": "", "setByCreateNew": false, "required": false,
+      "description": "Named page query whose FIRST row is the data context. Empty/unknown = own SQL or the selection."
+    },
+    {
+      "name": "query", "in": "properties", "type": "string", "default": "", "setByCreateNew": false, "required": false,
+      "description": "SQL of the widget's own query, run against component.dataset via POST /api/datasets/<id>/query. Placeholders: ${column} of the selected row (listenTo), ${param.x}, ${filter.x}, ${input.x}, ${user.language}, ${t:key}, {{...}} (SQL-escaped). Only used when queryName is empty or names no existing page query. Only the first row is used."
+    },
+    {
+      "name": "listenTo", "in": "properties", "type": "string", "default": "capiscoSelectedRow", "setByCreateNew": false, "required": false,
+      "description": "Window variable holding the selected row (data context when neither queryName nor own SQL is set; also ${column} in the own SQL). Empty = 'capiscoSelectedRow' (row last selected in any aggrid/table/list)."
+    }
+  ],
+  "events": {
+    "emits": [],
+    "listensTo": ["row-selected (detail.data becomes the row)","appbuilder-filters-changed","appbuilder-data-changed","named query updates"],
+    "eventHandlers": []
+  },
+  "minimalExample": {
+    "id": "badge-status", "type": "badge",
+    "properties": {
+      "queryName": "orderDetail", "field": "status",
+      "mapping": "{\"OPEN\":{\"text\":\"Open\",\"color\":\"#a2670f\"},\"CLOSED\":{\"text\":\"Closed\",\"color\":\"#1c7a52\"},\"*\":{\"text\":\"Unknown\",\"color\":\"#656c7a\"}}"
+    }
+  },
+  "fullExample": {
+    "id": "badge-order-status", "type": "badge", "content": "",
+    "properties": {
+      "queryName": "orderDetail", "field": "status", "valueTemplate": "",
+      "mapping": "{\"NEW\":{\"text\":\"t:order.status.new\",\"color\":\"#2f5ba8\",\"icon\":\"CircleDot\"},\"IN_PROGRESS\":{\"text\":\"t:order.status.inProgress\",\"color\":\"#a2670f\",\"icon\":\"Clock\"},\"CLOSED_REJECTED\":{\"text\":\"t:order.status.rejected\",\"color\":\"#c02f2f\",\"icon\":\"AlertTriangle\"},\"CLOSED_APPROVED\":{\"text\":\"t:order.status.approved\",\"color\":\"#1c7a52\",\"icon\":\"CheckCircle2\"},\"*\":{\"text\":\"Unknown\",\"color\":\"#656c7a\"}}",
+      "variant": "soft", "size": "md", "defaultColor": "#656c7a", "defaultIcon": "", "defaultText": "",
+      "tooltip": "Status of order ${order_id}"
+    }
+  },
+  "pitfalls": [
+    "Keys are matched as exact strings: a numeric column value 1 matches key \"1\", not \"01\".",
+    "The createNew mapping has '*': 'Unknown', so an EMPTY value shows 'Unknown' and defaultText is never used; remove the '*' text if empty should show defaultText.",
+    "The soft tint needs a 6-digit hex colour; 'red' or '#c00' gives a transparent background.",
+    "queryName naming a query that does not exist silently falls back to the selection.",
+    "Mapping texts accept 't:key' but no ${} placeholders."
+  ]
+}

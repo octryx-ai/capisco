@@ -1,0 +1,247 @@
+plugins {
+    id 'org.springframework.boot' version '4.0.8'
+    id 'io.spring.dependency-management' version '1.1.7'
+    id 'java'
+}
+
+group = 'ai.octryx'
+version = '0.0.1'
+description = 'Capisco'
+sourceCompatibility = '21'
+targetCompatibility = '21'
+
+repositories {
+    mavenCentral()
+}
+
+// Security floor for libraries the Spring Boot BOM pins below a fixed version,
+// or that arrive transitively. Raised after a Trivy scan of the boot jar;
+// drop an entry once the BOM catches up.
+ext['tomcat.version'] = '11.0.26'
+ext['activemq.version'] = '6.2.10'
+ext['httpcore5.version'] = '5.4.4'
+ext['jackson-2-bom.version'] = '2.21.7'
+ext['jackson-bom.version'] = '3.1.7'
+// The ClickHouse driver is built against commons-lang3 3.20; the BOM would downgrade it.
+ext['commons-lang3.version'] = '3.20.0'
+// Trivy MEDIUM with a fix: httpclient5 5.5.2 is fixed from 5.6.3,
+// opentelemetry-api 1.32.0 from 1.67.0 (the BOM property moves every transitive OTel module along).
+ext['httpclient5.version'] = '5.6.5'
+ext['opentelemetry.version'] = '1.67.0'
+
+dependencyManagement {
+    dependencies {
+        dependency 'org.bouncycastle:bcprov-jdk18on:1.86'
+        dependency 'org.bouncycastle:bcpkix-jdk18on:1.86'
+        dependency 'org.bouncycastle:bcutil-jdk18on:1.86'
+        dependency 'com.google.protobuf:protobuf-java:3.25.8'
+        dependency 'commons-beanutils:commons-beanutils:1.11.0'
+    }
+}
+
+// org.lz4:lz4-java is abandoned (CVE-2025-66566 has no fix there); the
+// maintained fork keeps the same packages and is a drop-in replacement.
+configurations.configureEach {
+    resolutionStrategy.dependencySubstitution {
+        substitute module('org.lz4:lz4-java') using module('at.yawk.lz4:lz4-java:1.12.0')
+    }
+    // The fork itself also arrives transitively (1.10.4), where the
+    // substitution above does not reach. CVE-2026-106451 is fixed from 1.11.4.
+    resolutionStrategy.force 'at.yawk.lz4:lz4-java:1.12.0'
+    // Trivy HIGH: guava CVE-2026-102554 fixed in 33.7.2;
+    // snappy-java CVE-2026-108106 / CVE-2026-93451 fixed in 1.1.10.9.
+    resolutionStrategy.force 'com.google.guava:guava:33.7.2-jre'
+    resolutionStrategy.force 'org.xerial.snappy:snappy-java:1.1.10.9'
+}
+
+dependencies {
+    // Module SPI. Modules attach to the host only via runtimeOnly (or the
+    // plugins folder on loader.path) - host code cannot import module classes.
+    implementation project(':capisco-module-api')
+
+    // Spring Boot Starter Dependencies
+    implementation 'org.springframework.boot:spring-boot-starter-web'
+    implementation 'org.springframework.boot:spring-boot-starter-logging'
+    implementation 'org.springframework.boot:spring-boot-starter-jdbc'
+    implementation 'org.springframework.boot:spring-boot-starter-kafka'
+    // Scylla/Cassandra direct access (data source connectionMode DIRECT)
+    implementation 'org.apache.cassandra:java-driver-core:4.19.0'
+    // Redis direct access (data source connectionMode DIRECT)
+    implementation 'io.lettuce:lettuce-core'
+    implementation 'org.springframework.boot:spring-boot-starter-activemq'
+    implementation 'org.springframework.boot:spring-boot-starter-actuator'
+    implementation 'org.springframework.boot:spring-boot-starter-security'
+    implementation 'org.springframework.boot:spring-boot-starter'
+    implementation 'org.springframework.boot:spring-boot-starter-data-jpa'
+    implementation 'org.springframework.boot:spring-boot-starter-validation'
+    implementation 'org.springframework.boot:spring-boot-starter-mail'
+
+    // Add Spring Boot DevTools for development only
+    developmentOnly 'org.springframework.boot:spring-boot-devtools'
+
+    // Apache Commons IO for file handling
+    implementation 'commons-io:commons-io:2.22.0'
+
+    // Jakarta Annotation API for @PostConstruct
+    implementation 'jakarta.annotation:jakarta.annotation-api:2.1.1'
+
+    // Apache HttpClient for downloads (version from the Spring Boot BOM)
+    implementation 'org.apache.httpcomponents.client5:httpclient5'
+
+    // Apache Commons Compress for tar.gz file handling
+    implementation 'org.apache.commons:commons-compress:1.28.0'
+
+    // AI Provider Dependencies
+    // HTTP Client for AI Provider API calls
+    implementation 'org.springframework.boot:spring-boot-starter-webflux'
+    
+    // Git for syncing between environments - as a library, so the server does
+    // not depend on a git binary being installed (slim containers lack it).
+    // 6.10.1: Trivy MEDIUM fixed; same 6.10 line, no API change.
+    implementation 'org.eclipse.jgit:org.eclipse.jgit:6.10.1.202505221210-r'
+
+    // Swagger annotations for the API description, declared explicitly.
+    implementation 'io.swagger.core.v3:swagger-annotations:2.2.25'
+
+    // AWS SDK v2: auth, regions and apache-client are the shared base of the
+    // DynamoDB and SQS data sources.
+    implementation platform('software.amazon.awssdk:bom:2.31.54')
+    implementation 'software.amazon.awssdk:sts'
+    implementation 'software.amazon.awssdk:auth'
+    implementation 'software.amazon.awssdk:regions'
+    implementation 'software.amazon.awssdk:apache-client'
+    // DynamoDB data source (KeyValueService)
+    implementation 'software.amazon.awssdk:dynamodb'
+    // SQS data source (QueueService, workflow queue node and trigger)
+    implementation 'software.amazon.awssdk:sqs'
+
+    // Redis data source (KeyValueService)
+    implementation 'redis.clients:jedis:5.1.5'
+
+    // Trino data source (JDBC, sourceType DATABASE with TrinoDriver)
+    implementation 'io.trino:trino-jdbc:459'
+
+    // ClickHouse data source (JDBC over HTTP(S), sourceType DATABASE), not the shaded "all" jar with its own httpcore5.
+    // As a normal dependency its HTTP client resolves to the versions this build pins (security floor above).
+    implementation 'com.clickhouse:clickhouse-jdbc:0.9.9'
+
+
+
+    // HTML cleaning for help pages written in the WYSIWYG editor (help/HelpHtmlSanitizer)
+    implementation 'org.jsoup:jsoup:1.23.2'
+
+    // Jackson for JSON parsing
+    implementation 'com.fasterxml.jackson.datatype:jackson-datatype-jsr310'
+
+    // OpenCSV for CSV processing
+    implementation 'com.opencsv:opencsv:5.7.1'
+
+    // JSON processing
+    implementation 'org.json:json:20240303'
+
+    // OpenTelemetry
+    implementation 'io.opentelemetry:opentelemetry-api:1.67.0'
+    implementation 'io.opentelemetry:opentelemetry-sdk:1.67.0'
+    implementation 'io.opentelemetry:opentelemetry-exporter-otlp:1.67.0'
+    implementation 'io.opentelemetry.instrumentation:opentelemetry-spring-webmvc-3.1:0.16.1'
+
+    // PostgreSQL JDBC Driver
+    implementation 'org.postgresql:postgresql'
+    runtimeOnly 'org.postgresql:postgresql'
+
+    // HikariCP for connection pooling
+    implementation 'com.zaxxer:HikariCP:5.1.0'
+
+    // Lombok (optional)
+    compileOnly 'org.projectlombok:lombok'
+    annotationProcessor 'org.projectlombok:lombok'
+
+    // JWT Libraries - Updated to 0.12.5
+    implementation 'io.jsonwebtoken:jjwt-api:0.12.5'
+    runtimeOnly 'io.jsonwebtoken:jjwt-impl:0.12.5'
+    runtimeOnly('io.jsonwebtoken:jjwt-jackson:0.12.5')
+
+    // Optional dependencies
+    compileOnly 'org.springframework.boot:spring-boot-configuration-processor'
+    implementation("com.github.ulisesbocchio:jasypt-spring-boot-starter:3.0.5")
+
+    // H2: an in-memory database for tests only
+    testRuntimeOnly 'com.h2database:h2'
+
+    // Adding Hibernate Types for JSON support
+    implementation 'io.hypersistence:hypersistence-utils-hibernate-71:3.14.1'
+
+    // New GraalVM JavaScript engine dependencies
+    implementation 'org.graalvm.polyglot:polyglot:24.2.1'
+    implementation 'org.graalvm.polyglot:js:24.2.1'
+    implementation 'org.graalvm.sdk:graal-sdk:24.2.1'
+    // No Groovy or Python script engines: Groovy cannot be sandboxed (see README, "Scripts").
+
+    implementation 'org.springframework:spring-context-support'
+
+    // Test Dependencies
+    testImplementation('org.springframework.boot:spring-boot-starter-test') {
+        exclude group: 'org.mockito', module: 'mockito-core'
+    }
+    testImplementation 'org.springframework.security:spring-security-test'
+}
+
+// Module jars to run with during development, e.g.
+//   ./gradlew bootRun -PmodulesDir=../../capisco-modules/<module>/build/libs
+// (a built boot jar takes them from a folder on loader.path instead, see bootJar below).
+if (project.hasProperty('modulesDir')) {
+    dependencies {
+        runtimeOnly fileTree(dir: project.property('modulesDir'), include: '*.jar')
+    }
+}
+
+tasks.withType(JavaCompile) {
+    options.encoding = 'UTF-8'
+}
+
+tasks.named('test') {
+    useJUnitPlatform()
+}
+
+// The widget catalog served by the MCP tools is merged at build time from one source file per widget
+// (../frontend/src/appbuilder/modules/catalog); the aggregate is never committed.
+def widgetCatalogSources = file('../frontend/src/appbuilder/modules/catalog')
+def widgetCatalogOut = layout.buildDirectory.dir('generated/widget-catalog')
+def generateWidgetCatalog = tasks.register('generateWidgetCatalog') {
+    inputs.dir(widgetCatalogSources)
+    outputs.dir(widgetCatalogOut)
+    doLast {
+        def read = { String name -> new File(widgetCatalogSources, name).getText('UTF-8').trim() }
+        def index = new groovy.json.JsonSlurper().parseText(read('index.json'))
+        def widgets = index.widgets.collect { read("widgets/${it}.json") }
+        def text = '{"version":' + index.version +
+                ',"generatedFrom":"frontend/src/appbuilder/modules/catalog (merged at build time)"' +
+                ',"common":' + read('sharedWidgetMetadata.json') + ',"layout":' + read('layout.json') +
+                ',"queries":' + read('queries.json') + ',"widgets":[' + widgets.join(',') + ']}\n'
+        new groovy.json.JsonSlurper().parseText(text) // fails the build on a broken source file
+        def out = widgetCatalogOut.get().file('appbuilder/widget-catalog.json').asFile
+        out.parentFile.mkdirs()
+        out.setText(text, 'UTF-8')
+    }
+}
+tasks.named('processResources') {
+    from(generateWidgetCatalog)
+}
+
+bootJar {
+    mainClass = 'ai.octryx.capisco.CapiscoApplication'
+    // PropertiesLauncher: module jars in a folder on loader.path join the class path
+    // (java -Dloader.path=plugins/ -jar capisco.jar); without loader.path it starts as before.
+    manifest {
+        attributes 'Main-Class': 'org.springframework.boot.loader.launch.PropertiesLauncher'
+    }
+}
+
+springBoot {
+    mainClass = 'ai.octryx.capisco.CapiscoApplication'
+}
+
+// A fixed builder release instead of the moving ':latest' default; raise it deliberately.
+tasks.named('bootBuildImage') {
+    builder = 'paketobuildpacks/builder-noble-java-tiny:0.0.227'
+}

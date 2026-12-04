@@ -1,0 +1,17 @@
+{
+  "widget.hierarchy.all": "All",
+  "widget.hierarchy.clickZoom": "Click to open this branch",
+  "widget.hierarchy.levelsCut": "At most four levels are drawn.",
+  "widget.hierarchy.noLevels": "No level columns (levelFields) configured",
+  "widget.hierarchy.ofParent": "{{share}} of {{parent}}",
+  "widget.hierarchy.ofTotal": "{{share}} of the total",
+  "widget.hierarchy.other": "Other",
+  "widget.hierarchy.path": "Path",
+  "widget.hierarchy.pointBranchHint": "Send this branch as the clicked point",
+  "widget.hierarchy.rows": "Rows",
+  "widget.hierarchy.selectBranch": "Select this branch",
+  "widget.hierarchy.showRows": "Rows of this branch",
+  "widget.hierarchy.skipped": "{{n}} rows without a positive value were skipped.",
+  "widget.hierarchy.truncated": "The query was cut at its row limit - the totals are incomplete.",
+  "widget.hierarchy.up": "One level up"
+}

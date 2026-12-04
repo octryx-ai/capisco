@@ -1,0 +1,35 @@
+/* ── Inline save bar ───────────────────────────────────────────────────── */
+.cx-savebar {
+  display: flex;
+  align-items: center;
+  justify-content: flex-end;
+  gap: 8px;
+  padding: 8px 16px;
+  border-top: 1px solid var(--apb-border);
+  background: var(--apb-surface-sunken);
+  border-radius: 0 0 var(--apb-radius, 4px) var(--apb-radius, 4px);
+}
+.cx-savebar--sticky {
+  position: sticky;
+  bottom: 0;
+  z-index: 2;
+  border: 1px solid var(--apb-border);
+  border-radius: var(--apb-radius, 4px);
+}
+.cx-savebar__note {
+  margin-right: auto;
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  font-size: 12px;
+  color: var(--apb-muted);
+}
+.cx-savebar__note--dirty {
+  color: var(--cs-warn-ink, #8a4f0c);
+}
+.cx-savebar__dot {
+  width: 6px;
+  height: 6px;
+  border-radius: 999px;
+  background: currentColor;
+}

@@ -1,0 +1,111 @@
+{
+  "type": "gantt", "label": "Gantt", "category": "Analytics",
+  "purpose": "Gantt: start/end bars per row, rows grouped into lanes, a dashed line for now; a bar without an end is open (runs to now, lighter, open end). For order deadlines per team, marketing campaigns, job runs. Use statetimeline for state changes of one entity, eventtimeline for point events.",
+  "data": {
+    "needsQuery": true, "queryProperty": "queryName", "expects": "many rows",
+    "fields": [
+      {"property":"labelField","meaning":"row label (several bars of one label share the row)","required":true},
+      {"property":"startField","meaning":"start time","required":true},
+      {"property":"endField","meaning":"end time (empty value = open bar)","required":false},
+      {"property":"laneField","meaning":"lane / group","required":false}
+    ],
+    "notes": "Chart query: x = label, groupBy[0] = lane, metric 1 = min(start), metric 2 = max(end) (min/max are allowed on time fields). Data paths: 1) queryName = named page query (SQL or kind 'chart'); for a chart query the widget also reads the answer's column roles (x, group, metric, compare) and, where a field property is empty, takes the column of the matching role - the builder writes the fields explicitly anyway; the column label names the value and the column format formats it unless valueFormat is set. 2) component.dataset + properties.query (own SQL, limit dataLimit, ${field} placeholders from window[listenTo || 'capiscoSelectedRow'], reload on row-selected / appbuilder-filters-changed / appbuilder-data-changed). In the editor without rows built-in sample data is drawn (invented). Rendered in the shared ChartFrame: title from content (t:key), subtitle, table twin toggle, notes under the chart, export menu (PNG/CSV/Excel) unless exportMenu='false'."
+  },
+  "properties": [
+    {
+      "name": "content", "in": "component", "type": "string", "default": "Deadlines", "setByCreateNew": true, "required": false,
+      "description": "Title (t:key allowed). Empty -> 'Gantt'. createNew sets 'Deadlines'."
+    },
+    {
+      "name": "query", "in": "properties", "type": "string", "default": "", "setByCreateNew": true, "required": false,
+      "description": "Own SQL (only without queryName; needs component.dataset). Placeholders ${field}, ${param.x}, ${filter.x}, ${input.x}, {{...}}."
+    },
+    {
+      "name": "labelField", "in": "properties", "type": "string", "default": "", "setByCreateNew": true, "required": true,
+      "description": "Row label column. Empty -> x of a chart answer."
+    },
+    {
+      "name": "startField", "in": "properties", "type": "string", "default": "", "setByCreateNew": true, "required": true,
+      "description": "Start column. Empty -> metric 1 of a chart answer."
+    },
+    {
+      "name": "endField", "in": "properties", "type": "string", "default": "", "setByCreateNew": true, "required": false,
+      "description": "End column. Empty -> metric 2 of a chart answer."
+    },
+    {
+      "name": "laneField", "in": "properties", "type": "string", "default": "", "setByCreateNew": true, "required": false,
+      "description": "Lane column. Empty -> first group of a chart answer; none: no lanes."
+    },
+    {
+      "name": "colorField", "in": "properties", "type": "string", "default": "", "setByCreateNew": true, "required": false,
+      "description": "Colour by this column (e.g. status); empty: by lane (or label). Legend from 2 to 12 values."
+    },
+    {
+      "name": "showToday", "in": "properties", "type": "boolean", "default": "true", "setByCreateNew": true, "required": false,
+      "description": "String; 'false' hides the line for now."
+    },
+    {
+      "name": "maxRows", "in": "properties", "type": "number", "default": "200", "setByCreateNew": true, "required": false,
+      "description": "Stored as string: rows drawn (1..1000)."
+    },
+    {
+      "name": "pointClick", "in": "properties", "type": "enum", "default": "", "setByCreateNew": true, "required": false,
+      "description": "Click on a mark emits the page event appbuilder-chart-point (detail v1, same contract as the chart widget): '' = nothing; 'drill' = the drill host shows the rows behind the point (chart page query); 'select' = also announceSelection(row + groups) = cross filter; 'param' = also writes point.x into page parameter pointParam. point.x = the row label (raw), groups { <laneField>: lane } when a lane column is set; row = the source row. 'crossfilter' = the clicked value(s) become page cross-filters (cf.<field>; same value again removes them; Alt+click sends the same point as 'drill' instead). With the page setting crossFilter 'on', '' behaves as 'crossfilter' unless crossFilterEmit is 'off'; without it 'crossfilter' does nothing.",
+      "values": ["","drill","select","param","crossfilter"]
+    },
+    {
+      "name": "exportMenu", "in": "properties", "type": "boolean", "default": "true", "setByCreateNew": true, "required": false,
+      "description": "String; default ON for this widget (any value but 'false'): download button with Image (PNG of the drawing with title/legend, theme colours), Data (CSV ';' + BOM) and Data (Excel) of the table twin values (numbers raw)."
+    },
+    {
+      "name": "colorScheme", "in": "properties", "type": "enum", "default": "stable", "setByCreateNew": true, "required": false,
+      "description": "Bar colour by value (same on every chart of the page) or by position.", "values": ["stable","position"]
+    },
+    {
+      "name": "dataLimit", "in": "properties", "type": "number", "default": "2000", "setByCreateNew": true, "required": false,
+      "description": "Stored as string; row limit of the own query only (a page query has its own limit)."
+    },
+    {
+      "name": "queryName", "in": "properties", "type": "string", "default": null, "setByCreateNew": false, "required": false,
+      "description": "Named page query (layout.queries[].name), SQL or kind 'chart'. Takes precedence over dataset+query. Not set by createNew."
+    },
+    {
+      "name": "dataset", "in": "component", "type": "string", "default": null, "setByCreateNew": false, "required": false,
+      "description": "Dataset id (string) for the own query; only used without a valid queryName. Not set by createNew."
+    },
+    {
+      "name": "listenTo", "in": "properties", "type": "string", "default": "capiscoSelectedRow", "setByCreateNew": false, "required": false,
+      "description": "Window variable with the selected row for ${field} placeholders of the own query."
+    },
+    {
+      "name": "emptyText", "in": "properties", "type": "string", "default": "", "setByCreateNew": false, "required": false,
+      "description": "Text when there are no rows (t:key allowed). Not in the panel."
+    },
+    {
+      "name": "pointParam", "in": "properties", "type": "string", "default": "", "setByCreateNew": false, "required": false,
+      "description": "Page parameter written by pointClick 'param'."
+    }
+  ],
+  "events": {
+    "emits": [
+      "appbuilder-chart-point (only with pointClick set): detail { version: 1, componentId, pageId, queryName, intent, point: { x, groups } (= body.point of POST /pages/{id}/chart/drill), series, value, row, chartType }"
+    ],
+    "listensTo": ["row-selected (own-query path)","appbuilder-filters-changed (own-query path)","appbuilder-data-changed (own-query path)"],
+    "eventHandlers": []
+  },
+  "minimalExample": {
+    "id": "gantt-1", "type": "gantt", "content": "Order deadlines",
+    "properties": {"queryName":"orderDeadlines","labelField":"order_id","startField":"opened_at","endField":"deadline","laneField":"team"}
+  },
+  "fullExample": {
+    "id": "gantt-2", "type": "gantt", "content": "t:page.orders.deadlines",
+    "properties": {
+      "queryName": "orderDeadlines", "labelField": "order_id", "startField": "opened_at", "endField": "deadline", "laneField": "team",
+      "colorField": "status", "pointClick": "select"
+    }
+  },
+  "pitfalls": [
+    "Times are read like every chart time: text without zone is local time of the browser.",
+    "An end before the start is drawn as a zero-length bar at the start."
+  ]
+}

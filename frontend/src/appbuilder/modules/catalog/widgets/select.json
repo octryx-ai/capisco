@@ -1,0 +1,137 @@
+{
+  "type": "select", "label": "Dropdown", "category": "Input",
+  "purpose": "Single choice (dropdown or button row) that publishes the chosen value as ${input.<stateName>} and optionally as a page parameter (pageParam). Use it for a value other widgets/actions read (e.g. a decision or a status to set); use filterbar for global list filters (${filter.x}), multiselect/radiogroup for multiple/visible-at-once choices.",
+  "data": {
+    "needsQuery": false, "queryProperty": "optionsQuery", "expects": "many rows",
+    "fields": [
+      {"property":"labelField","meaning":"column of the optionsQuery rows used as option text","required":false},
+      {"property":"valueField","meaning":"column of the optionsQuery rows used as option value","required":false}
+    ],
+    "notes": "1) optionsQuery (named page query, only if it exists on the page) 2) properties.options JSON. No query is required."
+  },
+  "properties": [
+    {
+      "name": "content", "in": "component", "type": "string", "default": "", "setByCreateNew": true, "required": false,
+      "description": "Not rendered by this widget (the visible caption is properties.label). Keep empty. Only used as disclosure title fallback when the generic collapsible option is on."
+    },
+    {
+      "name": "label", "in": "properties", "type": "string", "default": "Select", "setByCreateNew": true, "required": false,
+      "description": "Caption above the control. 't:key' translation keys allowed; {{...}} bindings resolved in the viewer."
+    },
+    {
+      "name": "stateName", "in": "properties", "type": "string", "default": "", "setByCreateNew": true, "required": false,
+      "description": "Publish name. The value is written to window.appBuilderActionInputs[stateName] (and window.appBuilderInputs) and is then usable as ${input.<stateName>} (queries, button serverActionParams/setParams, titles) and as the binding {{inputs.<stateName>}}. The value is ALWAYS also published under the component id; empty = only under the component id. Use a simple identifier (letters, digits, _)."
+    },
+    {
+      "name": "options", "in": "properties", "type": "json-array",
+      "default": "[{\"label\":\"Option A\",\"value\":\"a\"},{\"label\":\"Option B\",\"value\":\"b\"}]", "setByCreateNew": true,
+      "required": false,
+      "description": "Static options (JSON string or array). Used when optionsQuery is empty or that query does not exist on the page. createNew puts two sample options here - replace them or set '[]' when using optionsQuery.",
+      "structure": {
+        "itemShape": {
+          "label": "string, display text, 't:key' allowed (falls back to value)", "value": "string, published value (falls back to label)",
+          "icon": "optional string, record icon name, rendered only in displayMode 'buttons'",
+          "tone": "optional enum primary|danger|success, colours the button in displayMode 'buttons' only"
+        },
+        "notes": "Plain strings are accepted too. All values are converted to strings.",
+        "example": [{"label":"Rejected","value":"REJECTED","tone":"danger"},{"label":"Approved","value":"APPROVED","tone":"success"}]
+      }
+    },
+    {
+      "name": "optionsQuery", "in": "properties", "type": "string", "default": "", "setByCreateNew": true, "required": false,
+      "description": "Name of a named page query (layout.queries[].name) whose rows become the options. Used only when that query exists on the page; otherwise properties.options is used. Rows may also carry 'icon' and 'tone' columns (buttons mode)."
+    },
+    {
+      "name": "labelField", "in": "properties", "type": "string", "default": "label", "setByCreateNew": true, "required": false,
+      "description": "Column of optionsQuery rows used as text (fallback: the value column). Default 'label'."
+    },
+    {
+      "name": "valueField", "in": "properties", "type": "string", "default": "value", "setByCreateNew": true, "required": false,
+      "description": "Column of optionsQuery rows used as value (fallback: the label column). Default 'value'."
+    },
+    {
+      "name": "defaultValue", "in": "properties", "type": "string", "default": "", "setByCreateNew": true, "required": false,
+      "description": "Initial value; ${...}/{{...}} resolved. If pageParam is set and the URL already carries it, the URL value wins."
+    },
+    {
+      "name": "required", "in": "properties", "type": "boolean", "default": false, "setByCreateNew": true, "required": false,
+      "description": "Shows a red * and an inline error after the user touched the control and left it empty. Boolean; the string 'true' is also accepted. It does NOT block anything else on the page (no form submit exists) - a button reading ${input.x} still runs with an empty value."
+    },
+    {
+      "name": "helpText", "in": "properties", "type": "string", "default": "", "setByCreateNew": false, "required": false,
+      "description": "Hint text under the control (replaced by the 'Required field' error while invalid). 't:key' allowed."
+    },
+    {
+      "name": "disabled", "in": "properties", "type": "boolean", "default": false, "setByCreateNew": false, "required": false,
+      "description": "Disables the control. Boolean true or string 'true'."
+    },
+    {
+      "name": "displayMode", "in": "properties", "type": "enum", "default": "dropdown", "setByCreateNew": false, "required": false,
+      "description": "'dropdown' = native <select> with an empty first entry; 'buttons' = a row of toggle buttons (aria-pressed), supports option icon/tone. Clicking the active button again clears it unless required.",
+      "values": ["dropdown","buttons"]
+    },
+    {
+      "name": "buttonSize", "in": "properties", "type": "enum", "default": "standard", "setByCreateNew": false, "required": false,
+      "description": "displayMode 'buttons': 'compact' = lower, tighter buttons with 12px type (icon kept) - for header action rows.",
+      "values": ["standard","compact"]
+    },
+    {
+      "name": "labelPosition", "in": "properties", "type": "enum", "default": "above", "setByCreateNew": false, "required": false,
+      "description": "Where properties.label goes: 'above' (default), 'inline' = a small muted prefix on the same line as the buttons/dropdown, 'hidden' = not shown but still the accessible name of the group/select.",
+      "values": ["above","inline","hidden"]
+    },
+    {
+      "name": "overflow", "in": "properties", "type": "enum", "default": "wrap", "setByCreateNew": false, "required": false,
+      "description": "displayMode 'buttons': 'wrap' (default) wraps onto more lines; 'menu' keeps ONE line - buttons that do not fit (measured, follows the width) move into a trailing 'More' menu button with a count (menuitemradio items, arrow keys, Escape). The selected option always stays on the line.",
+      "values": ["wrap","menu"]
+    },
+    {
+      "name": "maxVisible", "in": "properties", "type": "number", "default": "", "setByCreateNew": false, "required": false,
+      "description": "overflow 'menu': at most this many buttons on the line even when more would fit (empty = as many as fit)."
+    },
+    {
+      "name": "placeholder", "in": "properties", "type": "string", "default": "", "setByCreateNew": false, "required": false,
+      "description": "Text of the empty first entry (dropdown); default '--'. 't:key' allowed."
+    },
+    {
+      "name": "pageParam", "in": "properties", "type": "string", "default": "", "setByCreateNew": false, "required": false,
+      "description": "Optional page parameter name (letters/digits/_/-, max 40). The choice is also written to the URL as ?<pageParam>=value (usable as ${param.x} / {{params.x}}), the URL value wins on load, and the select follows external changes of that parameter (page-param-changed)."
+    },
+    {
+      "name": "selectFirst", "in": "properties", "type": "boolean", "default": false, "setByCreateNew": false, "required": false,
+      "description": "When nothing is chosen and options are loaded, choose the first option automatically. Boolean or 'true'."
+    },
+    {
+      "name": "resetKey", "in": "properties", "type": "binding", "default": "", "setByCreateNew": false, "required": false,
+      "description": "Binding such as '{{params.orderId}}'; when it changes the value resets to defaultValue (even over a URL value) and the page param is rewritten."
+    }
+  ],
+  "events": {
+    "emits": [
+      "appbuilder-input-changed (document; detail {componentId, name: stateName || componentId, value}) - on mount, whenever defaultValue changes and on every user change",
+      "page-param-changed (only with pageParam; the URL query is updated via replaceState)"
+    ],
+    "listensTo": ["page-param-changed (only with pageParam)"], "eventHandlers": []
+  },
+  "minimalExample": {
+    "id": "select-1", "type": "select", "content": "",
+    "properties": {
+      "label": "Status", "stateName": "newStatus",
+      "options": "[{\"label\": \"Open\", \"value\": \"OPEN\"}, {\"label\": \"In review\", \"value\": \"IN_REVIEW\"}, {\"label\": \"Closed\", \"value\": \"CLOSED\"}]"
+    }
+  },
+  "fullExample": {
+    "id": "select-2", "type": "select", "content": "",
+    "properties": {
+      "label": "t:page.order.decision", "stateName": "decision", "displayMode": "buttons", "options": "[]",
+      "optionsQuery": "decisionOptions", "labelField": "decision_label", "valueField": "decision_code", "required": true,
+      "pageParam": "decision", "resetKey": "{{params.orderId}}", "helpText": "Choose the outcome of this order"
+    }
+  },
+  "pitfalls": [
+    "optionsQuery is ignored when no named query with that name exists on the page - the static options (createNew samples 'Option A/B') then show. Set options to '[]' when using a query.",
+    "In displayMode 'buttons' a value that is no longer among the options is cleared automatically (after the query finished); the dropdown keeps it.",
+    "Changing the value does NOT re-run page queries that use ${input.x} unless that named query sets autoRunOnInput: true (optional inputDebounceMs, inputMinChars) in layout.queries; otherwise re-run them with a button (refreshQueries) or another trigger. pageParam is the exception: queries using ${param.<pageParam>} re-run automatically.",
+    "icon and tone render only in displayMode 'buttons'."
+  ]
+}

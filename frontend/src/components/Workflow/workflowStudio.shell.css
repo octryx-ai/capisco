@@ -1,0 +1,204 @@
+/* Workflow Studio tokens, shell and top header; imported by workflowStudio.css. */
+
+:root {
+  --wf-accent-flow: #2d72d2;
+  --wf-accent-data: #0f9960;
+  --wf-accent-logic: #7157d9;
+  --wf-accent-io: #c87619;
+  --wf-accent-people: #c23030;
+  --wf-accent-control: #5f6b7c;
+  --wf-edge: #8f99a8;
+  --wf-canvas-bg: var(--apb-surface-sunken, #f5f7fa);
+  --wf-canvas-dot: #d0d7e2;
+  --wf-node-shadow: 0 1px 2px rgba(16, 24, 40, 0.06), 0 1px 3px rgba(16, 24, 40, 0.04);
+  --wf-node-shadow-hover: 0 4px 12px -2px rgba(16, 24, 40, 0.12);
+}
+
+html.dark {
+  --wf-accent-flow: #4c90f0;
+  --wf-accent-data: #3dcc91;
+  --wf-accent-logic: #a78bfa;
+  --wf-accent-io: #f59e0b;
+  --wf-accent-people: #f87171;
+  --wf-accent-control: #8a9ba8;
+  --wf-edge: #5c6b7f;
+  --wf-canvas-bg: #0d1117;
+  --wf-canvas-dot: #232d3d;
+  --wf-node-shadow: 0 1px 3px rgba(0, 0, 0, 0.45);
+  --wf-node-shadow-hover: 0 6px 16px -4px rgba(0, 0, 0, 0.65);
+}
+
+/* ── Studio Shell ──────────────────────────────────────────────────────── */
+.wf-studio {
+  display: flex;
+  flex-direction: column;
+  height: 100%;
+  min-height: 0;
+  background: var(--wf-canvas-bg);
+  color: var(--apb-text);
+}
+
+/* ── Top Header (46px primary bar + 32px telemetry strip) ──────── */
+.wf-header {
+  background: var(--apb-surface);
+  border-bottom: 1px solid var(--apb-border);
+  flex-shrink: 0;
+  z-index: 20;
+}
+
+.wf-header__primary {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 12px;
+  min-height: 46px;
+  padding: 6px 14px;
+}
+
+.wf-header__left {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  min-width: 0;
+  flex: 1 1 auto;
+}
+
+.wf-header__back {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  width: 28px;
+  height: 28px;
+  border-radius: var(--apb-radius-sm, 3px);
+  border: 1px solid var(--apb-border);
+  background: var(--apb-surface);
+  color: var(--apb-muted);
+  text-decoration: none;
+  flex-shrink: 0;
+  transition: background-color 0.12s ease, color 0.12s ease, border-color 0.12s ease;
+}
+.wf-header__back:hover {
+  background: var(--apb-hover);
+  color: var(--apb-heading);
+  border-color: var(--apb-border-field, var(--apb-border));
+}
+
+.wf-header__title {
+  margin: 0;
+  font-size: 14.5px;
+  font-weight: 600;
+  letter-spacing: -0.01em;
+  color: var(--apb-heading);
+  cursor: pointer;
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  padding: 2px 6px;
+  border-radius: var(--apb-radius-sm, 3px);
+  transition: background-color 0.12s ease;
+}
+.wf-header__title:hover {
+  background: var(--apb-hover);
+}
+
+.wf-header__title-input {
+  height: 28px;
+  min-width: 180px;
+  max-width: 320px;
+  padding: 0 8px;
+  font-size: 14px;
+  font-weight: 600;
+  color: var(--apb-heading);
+  background: var(--apb-surface-sunken);
+  border: 1px solid var(--cs-accent, #2d72d2);
+  border-radius: var(--apb-radius-sm, 3px);
+  outline: none;
+}
+
+.wf-header__actions {
+  display: flex;
+  align-items: center;
+  gap: 6px;
+  flex-shrink: 0;
+}
+
+.wf-header__meta {
+  display: flex;
+  align-items: center;
+  flex-wrap: wrap;
+  gap: 6px 14px;
+  min-height: 32px;
+  padding: 4px 14px;
+  background: var(--apb-surface-sunken);
+  border-top: 1px solid var(--apb-border);
+  font-size: 11.5px;
+  color: var(--apb-muted);
+}
+
+.wf-meta-field {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+}
+
+.wf-meta-label {
+  font-size: 10.5px;
+  font-weight: 600;
+  letter-spacing: 0.04em;
+  text-transform: uppercase;
+  color: var(--apb-muted);
+}
+
+.wf-meta-code {
+  display: inline-flex;
+  align-items: center;
+  height: 22px;
+  padding: 0 7px;
+  border-radius: var(--apb-radius-sm, 3px);
+  border: 1px solid var(--apb-border);
+  background: var(--apb-surface);
+  color: var(--apb-heading);
+  font-family: ui-monospace, SFMono-Regular, Menlo, monospace;
+  font-size: 11.5px;
+  cursor: pointer;
+}
+.wf-meta-code:hover {
+  border-color: var(--cs-accent, #2d72d2);
+}
+
+.wf-meta-input,
+.wf-meta-select {
+  height: 22px;
+  padding: 0 7px;
+  border-radius: var(--apb-radius-sm, 3px);
+  border: 1px solid var(--apb-border);
+  background: var(--apb-surface);
+  color: var(--apb-heading);
+  font-size: 11.5px;
+  outline: none;
+}
+.wf-meta-input:focus,
+.wf-meta-select:focus {
+  border-color: var(--cs-accent, #2d72d2);
+}
+
+.wf-header__stats {
+  margin-left: auto;
+  display: inline-flex;
+  align-items: center;
+  gap: 10px;
+  font-size: 11px;
+  font-variant-numeric: tabular-nums;
+  color: var(--apb-muted);
+}
+
+.wf-header__template-bar {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  padding: 6px 14px;
+  background: color-mix(in srgb, var(--cs-accent, #2d72d2) 6%, var(--apb-surface));
+  border-top: 1px solid var(--apb-border);
+  font-size: 12px;
+  color: var(--apb-muted);
+}

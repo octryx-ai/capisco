@@ -1,0 +1,21 @@
+{
+  "actions": "Actions",
+  "applyChanges": "Apply changes",
+  "cancel": "Cancel",
+  "close": "Close",
+  "collapse": "Collapse",
+  "copied": "Copied",
+  "copy": "Copy",
+  "delete": "Delete",
+  "downloadCsv": "Download as CSV",
+  "edit": "Edit",
+  "expand": "Expand",
+  "loading": "Loading...",
+  "moveDown": "Move down",
+  "moveUp": "Move up",
+  "ok": "OK",
+  "refresh": "Refresh",
+  "remove": "Remove",
+  "save": "Save",
+  "saveChanges": "Save changes"
+}

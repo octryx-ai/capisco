@@ -1,0 +1,13 @@
+{
+  "props.codeviewer.content": "Fixed content (with ${field} placeholders)",
+  "props.codeviewer.emptyPlaceholder": "No content",
+  "props.codeviewer.field": "Field holding the code/text (optional)",
+  "props.codeviewer.fieldHint": "When a field is set it takes precedence over the fixed content.",
+  "props.codeviewer.fieldPlaceholder": "e.g. config_yaml",
+  "props.codeviewer.header": "Header (optional, \"t:key\" for i18n)",
+  "props.codeviewer.language": "Language (display)",
+  "props.codeviewer.lineNumbers": "Line numbers",
+  "props.codeviewer.maxLines": "Max. lines",
+  "props.codeviewer.wrap": "Line wrapping",
+  "props.codeviewer.summaryFixed": "Fixed content"
+}

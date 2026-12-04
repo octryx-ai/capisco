@@ -1,0 +1,8 @@
+{
+  "scripts.authMissing": "The backend authentication helpers are missing - a script only runs on the server",
+  "scripts.backendMissing": "The backend URL or the API headers are unavailable - a script only runs on the server",
+  "scripts.requestFailed": "The API request failed: {{detail}}",
+  "scripts.runFailed": "The run on the server failed: {{detail}}",
+  "scripts.runFailedStatus": "The run on the server failed: {{status}} - {{detail}}",
+  "scripts.serverUnreachable": "The server cannot be reached - please check your network connection"
+}

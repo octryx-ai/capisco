@@ -1,0 +1,17 @@
+{
+  "businessCalendars.emptyHint": "Create a calendar to let workflow deadlines count working days.",
+  "businessCalendars.active": "Active",
+  "businessCalendars.activeHint": "Active",
+  "businessCalendars.addHoliday": "Add",
+  "businessCalendars.deleted": "Calendar deleted",
+  "businessCalendars.edit": "Edit calendar",
+  "businessCalendars.holidays": "Holidays",
+  "businessCalendars.name": "Name",
+  "businessCalendars.new": "New calendar",
+  "businessCalendars.none": "No calendars yet",
+  "businessCalendars.saveFailed": "Could not save",
+  "businessCalendars.saved": "Calendar saved",
+  "businessCalendars.subtitle": "Which days count as working days. Deadlines in workflows use these.",
+  "businessCalendars.title": "Business calendars",
+  "businessCalendars.weekend": "Non-working days"
+}

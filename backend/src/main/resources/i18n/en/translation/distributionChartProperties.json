@@ -1,0 +1,17 @@
+{
+  "props.boxplot.queryHint": "Raw data, no pre-aggregated measures - the widget computes the quartiles itself.",
+  "props.boxplot.valuePlaceholder": "e.g. duration",
+  "props.histogram.binHint": "A bin width takes precedence over the bin count (max. 200 bins).",
+  "props.histogram.binWidth": "Bin width (optional)",
+  "props.histogram.binWidthPlaceholder": "e.g. 100",
+  "props.histogram.bins": "Bins",
+  "props.histogram.groupFieldHint": "At most 4 groups; the rest are folded into \"Other\" and named in the capping notice.",
+  "props.histogram.groupMode": "Group display",
+  "props.histogram.groupModeOverlay": "Overlaid",
+  "props.histogram.groupModeStacked": "Stacked",
+  "props.histogram.logScale": "Logarithmic count axis",
+  "props.histogram.queryHint": "The query supplies the raw rows; the bins are built in the browser.",
+  "props.histogram.showMarkers": "Marker lines for mean and median",
+  "props.histogram.binWidthShort": "width",
+  "props.histogram.binsCount": "{{count}} bins"
+}

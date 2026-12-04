@@ -1,0 +1,20 @@
+{
+  "basicInfo": "Basic info",
+  "basicInformation": "Basic information",
+  "buttonText": "Button text",
+  "cancelbutton": "Cancel",
+  "copyButtonDefault": "Copy",
+  "copySettings": "Copy settings",
+  "deletebutton": "Delete",
+  "editbutton": "Edit",
+  "icon": "Icon",
+  "label": "Label",
+  "loadingtext": "Loading form data...",
+  "noDataMessage": "No data available",
+  "openEditor": "Open Editor",
+  "refreshbutton": "Refresh",
+  "removeIcon": "Remove icon",
+  "savebutton": "Save",
+  "selectIcon": "Select icon",
+  "type": "Type"
+}

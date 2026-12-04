@@ -1,0 +1,13 @@
+{
+  "widget.receiverOperatingCurve.chance": "Chance (AUC {{auc}})",
+  "widget.receiverOperatingCurve.comparison": "Comparison",
+  "widget.receiverOperatingCurve.curve": "Curve",
+  "widget.receiverOperatingCurve.curveThinned": "Curve thinned out to {{shown}} of {{all}} points (the end points are kept)",
+  "widget.receiverOperatingCurve.fieldsMissing": "Fields missing: either fprField + tprField (precomputed) or labelField + scoreField (raw data).",
+  "widget.receiverOperatingCurve.fprAxis": "False positive rate",
+  "widget.receiverOperatingCurve.model": "Model",
+  "widget.receiverOperatingCurve.notComputable": "ROC cannot be computed: positive or negative samples are missing.",
+  "widget.receiverOperatingCurve.positiveNegative": "{{positives}} positive / {{negatives}} negative",
+  "widget.receiverOperatingCurve.title": "ROC curve",
+  "widget.receiverOperatingCurve.tprAxis": "True positive rate"
+}

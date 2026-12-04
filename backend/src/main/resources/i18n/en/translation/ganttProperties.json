@@ -1,0 +1,12 @@
+{
+  "props.gantt.clickHint": "A bar click sends the row label as x and the lane as group.",
+  "props.gantt.colorField": "Colour column (optional)",
+  "props.gantt.colorFieldHint": "Empty: colour by lane.",
+  "props.gantt.endField": "End column",
+  "props.gantt.endFieldHint": "Empty end = open bar up to now.",
+  "props.gantt.labelField": "Row label column",
+  "props.gantt.laneField": "Lane column (groups)",
+  "props.gantt.rowLimitHint": "One row per bar.",
+  "props.gantt.showToday": "Line for now",
+  "props.gantt.startField": "Start column"
+}

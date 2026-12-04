@@ -1,0 +1,20 @@
+{
+  "events.copiedToClipboard": "Copied to clipboard",
+  "events.onBlur": "On Blur",
+  "events.onChange": "On Change",
+  "events.onClick": "On Click",
+  "events.onDoubleClick": "On Double Click",
+  "events.onEnter": "On Enter",
+  "events.onFilterChange": "On Filter Change",
+  "events.onFocus": "On Focus",
+  "events.onMount": "On Mount",
+  "events.onPageChange": "On Page Change",
+  "events.onReset": "On Reset",
+  "events.onRowClick": "On Row Click",
+  "events.onRowDoubleClick": "On Row Double Click",
+  "events.onSelectionChange": "On Selection Change",
+  "events.onSortChange": "On Sort Change",
+  "events.onSubmit": "On Submit",
+  "events.onUnmount": "On Unmount",
+  "events.onValidationError": "On Validation Error"
+}

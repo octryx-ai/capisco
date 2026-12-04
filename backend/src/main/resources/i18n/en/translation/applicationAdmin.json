@@ -1,0 +1,20 @@
+{
+  "applicationAdmin.title": "Applications & Navigation",
+  "applicationAdmin.description": "Bundle pages into applications shown on the start page and manage their sidebar navigation sections.",
+  "applicationAdmin.new": "New application",
+  "applicationAdmin.tab.applications": "Applications",
+  "applicationAdmin.tab.menus": "Navigation & menus",
+  "applicationAdmin.col.application": "Application",
+  "applicationAdmin.col.type": "Type",
+  "applicationAdmin.col.startPath": "Start path",
+  "applicationAdmin.col.sections": "Sections",
+  "applicationAdmin.col.roles": "Roles",
+  "applicationAdmin.allRoles": "All",
+  "applicationAdmin.empty.title": "No applications yet",
+  "applicationAdmin.empty.text": "Create the first one with \"New application\".",
+  "applications.active": "Active",
+  "applications.moduleEnabled": "Module in operation",
+  "applications.moduleEnabledHint": "Active only takes the tile off the start page. Switching the module out of operation closes everything: menu, UI bundle and the module's own interfaces answer 404 - for administrators too. The way back is here.",
+  "applications.badgeInactive": "inactive",
+  "applications.badgeSwitchedOff": "switched off"
+}

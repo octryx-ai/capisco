@@ -1,0 +1,11 @@
+{
+  "componentProps.role.addform.title": "Create New Application Role",
+  "componentProps.role.delete.title": "Delete Role",
+  "componentProps.role.editform.title": "Edit Application Role",
+  "componentProps.role.form.description": "Description (Optional)",
+  "componentProps.role.table.description": "Description",
+  "componentProps.role.title": "Application Role Management",
+  "roleAdmin.search": "Search roles...",
+  "role.admin.description": "Administrator",
+  "role.user.description": "Standard user"
+}

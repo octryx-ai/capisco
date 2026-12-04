@@ -1,0 +1,66 @@
+{
+  "type": "rating", "label": "Rating", "category": "Input",
+  "purpose": "Star rating (1..maxRating) publishing a number as ${input.<stateName>} (0 = none), e.g. reviewer confidence. Use slider for wider numeric ranges.",
+  "data": {"needsQuery":false,"queryProperty":null,"expects":"none","fields":[],"notes":"Output: ${input.<stateName>} (number)."},
+  "properties": [
+    {
+      "name": "content", "in": "component", "type": "string", "default": "", "setByCreateNew": true, "required": false,
+      "description": "Not rendered by this widget (the visible caption is properties.label). Keep empty. Only used as disclosure title fallback when the generic collapsible option is on."
+    },
+    {
+      "name": "label", "in": "properties", "type": "string", "default": "Rating", "setByCreateNew": true, "required": false,
+      "description": "Caption above the control. 't:key' translation keys allowed; {{...}} bindings resolved in the viewer."
+    },
+    {
+      "name": "stateName", "in": "properties", "type": "string", "default": "", "setByCreateNew": true, "required": false,
+      "description": "Publish name. The value is written to window.appBuilderActionInputs[stateName] (and window.appBuilderInputs) and is then usable as ${input.<stateName>} (queries, button serverActionParams/setParams, titles) and as the binding {{inputs.<stateName>}}. The value is ALWAYS also published under the component id; empty = only under the component id. Use a simple identifier (letters, digits, _)."
+    },
+    {
+      "name": "maxRating", "in": "properties", "type": "number", "default": "5", "setByCreateNew": true, "required": false,
+      "description": "Number of stars, clamped 1..20. Stored as string ('5')."
+    },
+    {
+      "name": "starSize", "in": "properties", "type": "number", "default": "22", "setByCreateNew": true, "required": false,
+      "description": "Star size in px, minimum 12. Stored as string ('22')."
+    },
+    {
+      "name": "color", "in": "properties", "type": "string", "default": "#a2670f", "setByCreateNew": true, "required": false,
+      "description": "CSS colour of filled stars (fallback '#a2670f')."
+    },
+    {
+      "name": "defaultValue", "in": "properties", "type": "number", "default": "0", "setByCreateNew": true, "required": false,
+      "description": "Initial rating (string, resolved, then Number()); non-numeric -> 0."
+    },
+    {
+      "name": "required", "in": "properties", "type": "boolean", "default": false, "setByCreateNew": true, "required": false,
+      "description": "0 stars is invalid once touched (error shown); clicking the active star again does not clear when required."
+    },
+    {
+      "name": "helpText", "in": "properties", "type": "string", "default": "", "setByCreateNew": false, "required": false,
+      "description": "Hint text under the control (replaced by the 'Required field' error while invalid). 't:key' allowed."
+    },
+    {
+      "name": "disabled", "in": "properties", "type": "boolean", "default": false, "setByCreateNew": false, "required": false,
+      "description": "Disables the control. Boolean true or string 'true'."
+    },
+    {
+      "name": "showValue", "in": "properties", "type": "boolean", "default": false, "setByCreateNew": false, "required": false,
+      "description": "Shows the numeric value next to the stars. Boolean or 'true'."
+    }
+  ],
+  "events": {
+    "emits": [
+      "appbuilder-input-changed (document; detail {componentId, name: stateName || componentId, value}) - on mount, whenever defaultValue changes and on every user change"
+    ],
+    "listensTo": [], "eventHandlers": []
+  },
+  "minimalExample": {"id":"rating-1","type":"rating","content":"","properties":{"label":"Confidence","stateName":"confidence"}},
+  "fullExample": {
+    "id": "rating-2", "type": "rating", "content": "",
+    "properties": {
+      "label": "Reviewer confidence", "stateName": "confidence", "maxRating": "5", "starSize": "20", "color": "#a2670f", "defaultValue": "0",
+      "showValue": true, "required": true
+    }
+  },
+  "pitfalls": ["Clicking the selected star again resets to 0 unless required."]
+}

@@ -1,0 +1,13 @@
+{
+  "filterbar.any": "All",
+  "filterbar.apply": "Apply",
+  "filterbar.tenantsFailed": "Tenants could not be loaded",
+  "filterbar.table.alreadyConnected": "A filter widget is already connected to this table.",
+  "filterbar.table.ambiguous": "The target table is ambiguous on this page.",
+  "filterbar.table.chooseTarget": "Choose a target table in the properties.",
+  "filterbar.table.connectedHint": "Filters for {{targetId}}. Fields and saved views come from the table.",
+  "filterbar.table.label": "Table filters",
+  "filterbar.table.noPageContext": "Page context for table filters is unavailable.",
+  "filterbar.table.notConfigured": "Target table is not configured.",
+  "filterbar.table.unavailable": "Target table is unavailable or hidden."
+}

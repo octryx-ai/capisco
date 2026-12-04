@@ -1,0 +1,21 @@
+/*
+ * React Flow writes fixed light colours into its zoom controls with no props to change them, so they
+ * are restyled from the house tokens here.
+ */
+ /* The selector is doubled up: React Flow's stylesheet is imported after this
+    one, so at equal specificity its rule would win on source order - the same
+    trap the toast tokens fell into. */
+.react-flow .react-flow__controls {
+  box-shadow: none;
+  border: 1px solid var(--apb-border);
+  border-radius: var(--apb-radius-sm);
+  overflow: hidden;
+}
+.react-flow .react-flow__controls-button {
+  background: var(--apb-surface);
+  border-bottom: 1px solid var(--apb-border);
+  color: var(--apb-text);
+  fill: currentColor;
+}
+.react-flow .react-flow__controls-button:hover { background: var(--apb-surface-sunken); }
+.react-flow .react-flow__controls-button svg { fill: currentColor; }

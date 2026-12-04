@@ -1,0 +1,12 @@
+{
+  "props.scatter.groupFieldHint": "At most 8 groups; the rest are folded into \"Other\" and named in the capping notice.",
+  "props.scatter.rowLimitHint": "Above the limit the points are thinned out evenly (not cut off) and this is pointed out.",
+  "props.scatter.sizeField": "Size field (optional)",
+  "props.scatter.sizeFieldHint": "Point radius between 4 and 12px; the subtitle names the mapping.",
+  "props.scatter.trendline": "Trend line (linear regression, R² in the subtitle)",
+  "props.scatter.xField": "X field (numeric)",
+  "props.scatter.yField": "Y field (numeric)",
+  "props.scatter.yFieldPlaceholder": "e.g. value",
+  "props.scatter.summaryTrend": "Trend line",
+  "props.scatter.summaryNoTrend": "No trend line"
+}

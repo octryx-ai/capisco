@@ -1,0 +1,23 @@
+{
+  "props.heatmap.aggHint": "Several rows of the same cell are folded together this way. \"Count\" needs no value field.",
+  "props.heatmap.cellLimit": "Cell limit",
+  "props.heatmap.cellLimitHint": "Above the limit the categories with the largest contribution are kept; the notice names the capping.",
+  "props.heatmap.diverging": "Diverging scale (deviation around the mean)",
+  "props.heatmap.divergingHint": "The default is a sequential single-hue scale (light = near zero) for magnitude. Diverging only when the value has a direction.",
+  "props.heatmap.xField": "X field (column category)",
+  "props.heatmap.xFieldPlaceholder": "e.g. time_window",
+  "props.heatmap.yField": "Y field (row category)",
+  "props.heatmap.yFieldPlaceholder": "e.g. weekday",
+  "props.heatmap.summaryDiverging": "Diverging scale",
+  "props.heatmap.summarySequential": "Sequential scale",
+  "props.heatmap.orderSection": "Category order",
+  "props.heatmap.xOrder": "X order",
+  "props.heatmap.yOrder": "Y order",
+  "props.heatmap.xSortField": "X sort field (optional)",
+  "props.heatmap.ySortField": "Y sort field (optional)",
+  "props.heatmap.sortFieldPlaceholder": "e.g. day_no",
+  "props.heatmap.orderAuto": "Automatic",
+  "props.heatmap.orderNatural": "Natural (A–Z, 2 before 10)",
+  "props.heatmap.orderQuery": "Query order",
+  "props.heatmap.orderHint": "Automatic: numbers and labels starting with a number (\"1 Mon\", \"2 Tue\") ascending, other labels in the query's order. A sort field (numeric column, smallest value per category) takes precedence."
+}

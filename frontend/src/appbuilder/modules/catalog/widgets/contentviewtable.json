@@ -1,0 +1,224 @@
+{
+  "type": "contentviewtable", "label": "Content View Table", "category": "Data",
+  "purpose": "Label/value detail card for ONE record (a selected order, a shipment): each configured row shows a label and one or more formatted fields (mapping lists, currency, dates, badges, flags, progress bars, links, copy buttons), optionally in several column pairs with group headers. Use it for order detail tiles; use keyvalue for a quick unconfigured dump of all fields of a row, aggrid (or table) for many rows, list for a compact list of items.",
+  "data": {
+    "needsQuery": true, "queryProperty": "queryName", "expects": "one row",
+    "fields": [
+      {"property":"rows[].variables[].name","meaning":"column of the record shown in that row (inside the rows JSON)","required":true},
+      {
+        "property": "rows[].variables[].formatting.number.currencyField",
+        "meaning": "column holding the ISO alpha currency code for currency formatting", "required": false
+      },
+      {
+        "property": "rows[].concatenation.link.params (values)",
+        "meaning": "columns whose values become URL parameters of an internal page link", "required": false
+      }
+    ],
+    "notes": "Record source in priority order: 1) properties.queryName = named page query; the FIRST row is shown, the page layer runs/re-runs it (on selection, filter, URL param changes); listenTo and row-selected are then ignored. 2) properties.dataset (dataset id, inside properties, NOT top-level) + properties.detailQuery: SQL whose ${field} placeholders are filled from the selected row (window[listenTo] polled every second, or document 'row-selected' event detail.data); also ${param.x}, ${input.x}, ${filter.x}, ${user.username}, ${user.language}. Sent to /api/datasets/<id>/query with limit 1; first row shown; skipped while a placeholder is unresolved; runs without a selection when all placeholders resolve (e.g. only ${param.orderId}). 3) Neither set: the selected row object itself (window[listenTo] / row-selected) is displayed."
+  },
+  "properties": [
+    {
+      "name": "content", "in": "component", "type": "string", "default": "Content View Table", "setByCreateNew": true, "required": false,
+      "description": "Editor label only; not rendered. The visible title is style.tableTitle."
+    },
+    {
+      "name": "rows", "in": "properties", "type": "json-array",
+      "default": "[{\"id\":\"row-0\",\"label\":\"Key\",\"variables\":[{\"id\":\"var-0\",\"name\":\"id_key\",\"valueType\":\"text\"}],\"formatting\":{}}]",
+      "setByCreateNew": true, "required": true,
+      "description": "JSON string: ordered list of displayed rows (label + value cell). Unparseable -> no rows. Legacy rows of shape {label, value:'$var.field', valueType} are converted to one variable automatically.",
+      "structure": {
+        "itemShape": {
+          "id": "string, unique per row (required; used as React key and for copy state)",
+          "label": "string, label cell text; t:key allowed (no ${} substitution in the label cell)",
+          "tooltip": "string, hover text on label and value; t:key and ${field} of the record allowed; shows a small help icon",
+          "copyable": "boolean, shows a copy icon next to the value (copies the raw values joined by concatenation.separator or ' '); suppressed when concatenation.copy.enabled",
+          "column": "number, 0-based index of the column pair (see style.columns); missing/invalid -> 0, too large -> last column",
+          "icon": "string, lucide icon name shown before the label (e.g. 'Flag', 'ShoppingCart')",
+          "variables": "array of variable objects (see variableShape). Exactly one variable and no concatenation -> rendered by its valueType; 2+ variables or any concatenation object -> formatted texts joined (renderers like badge/flag/link are then NOT used)",
+          "concatenation": "object, see concatenationShape (optional)",
+          "formatting": "object (required, may be {}): row style for label and value cells - bold, italic, underline (booleans), textColor, backgroundColor (CSS colours), fontSize, padding (CSS), alignment 'left'|'center'|'right'. cssClass and the number/date/... sub-objects at ROW level are not read; put value formatting on the variable"
+        },
+        "variableShape": {
+          "id": "string, unique", "name": "string, column name in the record (required)", "label": "string, panel only",
+          "valueType": "enum text|number|date|datetime|timestamp|boolean|link|email|phone|image|badge|progress|flag|custom|stringlist. text/custom: raw text; number: formatting.number; date: toLocaleDateString (formatting.date.format containing 'year'/'month'/'long'/'day' picks parts); datetime: toLocaleString; timestamp: epoch seconds/ms or ISO -> toLocaleString; boolean: 'true'/'1'/'yes' -> Yes else No (translated); link: value is the URL ($var.field replaced), formatting.link {text, target '_blank'|'_self' (default _blank), rel, icon:false hides the external icon}; email/phone: mailto:/tel: links; image: <img src=value> max 100px high; badge: formatting.badge {backgroundColor default '#dbe6f5', textColor default '#2f5ba8'}; progress: formatting.progress {min 0, max 100, showValue (default true), display 'percent'|'value', startColor '#1c7a52', endColor '#c02f2f'}; flag: ISO alpha-2 code -> flag emoji (a few numeric ISO codes like 756, 276 are mapped); stringlist: value split by formatting.stringList.separator (default '|'), one line per item with bullet (bulletSymbol default '▪', supports {index}/{letter}; showBullet:false hides; trimWhitespace default true), each item mapped via mappingListId if set",
+          "formatting.number": "{locale (default: the UI language's locale), decimals, useThousandSeparator (default true), prefix, suffix, numberPrecision 'currency' + currencyField (column with alphabetic code e.g. 'EUR') or currencyCode (fixed), currencyDecimals {CODE: n}}. With numberPrecision 'currency' the amount gets the currency's minor-unit decimals; prefix/suffix/decimals are then ignored; non-alphabetic/unknown codes leave the raw value",
+          "formatting.date": "{locale (default: the UI language's locale), format}",
+          "mappingListId": "string, id of a mapping list: the value is replaced by the item's displayValue, and (for text/number/date types) the item's icon/background/text colour are applied",
+          "displayFormat": "string template used when the mapping list resolves: ${sourceValue}, ${displayValue}, ${textValue}",
+          "referencePresentation": "'compact'|'plain': with mappingListId renders a reference chip (ReferenceValue); referenceLabel 'display'|'text'|'source', referenceLookup 'source'|'source-or-label', mappingPrecedence 'reference'|'local'",
+          "formatProfileId": "string, id of a page format profile (layout presentation); its format/decimals/locale/currency/reference settings are inherited, local settings win"
+        },
+        "concatenationShape": {
+          "separator": "string between the formatted variable values (default ' ')", "prefix": "string", "suffix": "string",
+          "link": "{enabled:boolean, linkType 'external' (default) | 'page', urlTemplate (external: placeholders are $var.<field>, e.g. 'https://x/order?id=$var.order_id'; opened in target, default '_blank'), pageId (page: App Builder page id -> /appbuilder/<pageId>/view), params {urlParam: field} (value from the record, falling back to window.capiscoSelectedRow), constParams {urlParam: fixed value}}",
+          "copy": "{enabled:boolean, buttonText (empty -> icon only)}"
+        },
+        "example": [
+          {
+            "id": "row-order", "label": "t:order.field.orderId", "tooltip": "Order key from orders.order_id", "copyable": true, "column": 0,
+            "variables": [{"id":"v-order","name":"order_id","valueType":"text"}], "formatting": {}
+          },
+          {
+            "id": "row-status", "label": "t:order.field.status", "column": 0, "icon": "Flag",
+            "variables": [{"id":"v-status","name":"status","valueType":"text","mappingListId":"12","displayFormat":"${displayValue} (${sourceValue})"}],
+            "formatting": {}
+          },
+          {
+            "id": "row-progress", "label": "Progress", "column": 0,
+            "variables": [
+              {
+                "id": "v-progress", "name": "progress_pct", "valueType": "progress",
+                "formatting": {"progress":{"min":0,"max":100,"display":"value","startColor":"#c02f2f","endColor":"#1c7a52"}}
+              }
+            ],
+            "formatting": {}
+          },
+          {
+            "id": "row-amount", "label": "t:order.field.amount", "column": 1,
+            "variables": [
+              {
+                "id": "v-amount", "name": "amount", "valueType": "number",
+                "formatting": {"number":{"numberPrecision":"currency","currencyField":"currency"}}
+              }
+            ],
+            "formatting": {"bold":true,"alignment":"right"}
+          },
+          {
+            "id": "row-country", "label": "Customer country", "column": 1,
+            "variables": [{"id":"v-country","name":"customer_country","valueType":"flag"}], "formatting": {}
+          },
+          {
+            "id": "row-created", "label": "Created", "column": 1,
+            "variables": [{"id":"v-created","name":"created_at","valueType":"datetime","formatting":{"date":{"locale":"fr-FR"}}}],
+            "formatting": {}
+          },
+          {
+            "id": "row-contact", "label": "E-mail / customer", "column": 1,
+            "variables": [{"id":"v-email","name":"email_masked","valueType":"text"},{"id":"v-cust","name":"customer_id","valueType":"text"}],
+            "concatenation": {
+              "separator": " / ",
+              "link": {
+                "enabled": true, "linkType": "page", "urlTemplate": "", "pageId": 42, "params": {"customerId":"customer_id"},
+                "constParams": {"tab":"history"}
+              },
+              "copy": {"enabled":true,"buttonText":""}
+            },
+            "formatting": {}
+          }
+        ]
+      }
+    },
+    {
+      "name": "style", "in": "properties", "type": "json-object",
+      "default": "{\"headerBackgroundColor\":\"#f9fafb\",\"headerTextColor\":\"#4a5058\",\"rowBackgroundColor\":\"#ffffff\",\"rowAlternateBackgroundColor\":\"#f3f4f6\",\"borderColor\":\"#e8e9ec\",\"width\":\"100%\",\"maxHeight\":\"400px\",\"fontSize\":\"14px\",\"labelFontSize\":\"14px\",\"valueFontSize\":\"14px\"}",
+      "setByCreateNew": true, "required": false,
+      "description": "JSON string: table look. Missing keys fall back to defaults; unparseable -> all defaults. With styleProfile 'theme' the page's shared detail-table style sits between defaults and this local JSON (local wins).",
+      "structure": {
+        "shape": {
+          "tableTitle": "string, title bar text; t:key and ${field} of the record allowed; empty -> no title bar (unless refreshable/exportable)",
+          "showTitle": "boolean, default true", "titleIcon": "string lucide icon name", "titleIconColor": "CSS colour",
+          "showHeader": "boolean, default true: the 'Field | Value' header row",
+          "headerFormatMode": "'default' (header shows literal 'Field'/'Value') | 'hide' (no header row) | 'custom' (uses labelHeaderTitle/valueHeaderTitle)",
+          "labelHeaderTitle": "string (only with headerFormatMode 'custom'; t: resolved only in the CSV export)",
+          "valueHeaderTitle": "string",
+          "columns": "number 1-6, label/value column pairs side by side (default 1); rows go to a pair via rows[].column",
+          "columnGroups": "array of {label (t: allowed), span (number of column pairs)} rendered as a header row above the pairs; remainder gets an empty group",
+          "labelColumnPercent": "number 20-60: label share of a pair in %; setting it fixes the layout (table-layout fixed, long values wrap); unset -> 30% suggestion",
+          "cellPadding": "CSS padding, default '12px 16px'", "minRowHeight": "CSS height, default '48px'", "fontSize": "CSS",
+          "labelFontSize": "CSS", "valueFontSize": "CSS", "headerBackgroundColor": "CSS colour", "headerTextColor": "CSS colour",
+          "rowBackgroundColor": "CSS colour", "rowAlternateBackgroundColor": "CSS colour (odd grid rows)",
+          "borderColor": "CSS colour (surfaces auto-adapt in dark mode)", "width": "CSS width, default '100%'",
+          "maxHeight": "CSS, default '400px' - stored but not applied by the renderer (the tile scrolls within its grid cell)"
+        },
+        "example": {
+          "tableTitle": "t:order.detail.title", "showTitle": true, "titleIcon": "FileText", "columns": 2, "labelColumnPercent": 35,
+          "columnGroups": [{"label":"t:order.group.order","span":1},{"label":"t:order.group.shipment","span":1}], "showHeader": false,
+          "cellPadding": "6px 10px", "minRowHeight": "32px", "fontSize": "13px", "labelFontSize": "13px", "valueFontSize": "13px",
+          "headerBackgroundColor": "#f9fafb", "headerTextColor": "#4a5058", "rowBackgroundColor": "#ffffff",
+          "rowAlternateBackgroundColor": "#f3f4f6", "borderColor": "#e8e9ec", "width": "100%"
+        }
+      }
+    },
+    {
+      "name": "listenTo", "in": "properties", "type": "string", "default": "capiscoSelectedRow", "setByCreateNew": true, "required": false,
+      "description": "Name of the window variable holding the selected row (polled every 1 s). Ignored when queryName is set. In addition, any document 'row-selected' event with detail.data updates the tile regardless of this name."
+    },
+    {
+      "name": "queryName", "in": "properties", "type": "string", "default": "", "setByCreateNew": false, "required": false,
+      "description": "Name of a named page query (layout.queries[].name); its first row is the record. Takes precedence over dataset/detailQuery and listenTo. Unknown name -> 'The configured page query is unavailable.'"
+    },
+    {
+      "name": "requiredQuery", "in": "properties", "type": "string", "default": "", "setByCreateNew": false, "required": false,
+      "description": "Name of another page query that must have loaded a row before this tile shows data (only used together with queryName); while it loads/errs/is empty the tile shows loading/error/'No data available'. No panel field."
+    },
+    {
+      "name": "dataset", "in": "properties", "type": "string", "default": "", "setByCreateNew": false, "required": false,
+      "description": "Dataset id (string) for detailQuery. Lives in properties (not the top-level component.dataset)."
+    },
+    {
+      "name": "detailQuery", "in": "properties", "type": "string", "default": "", "setByCreateNew": false, "required": false,
+      "description": "SQL for path 2; placeholders ${field} (selected row), ${param.x}, ${input.x}, ${filter.x}, ${user.username}, ${user.language} are substituted SQL-safely; only the first result row is used; the same resolved SQL is not re-sent."
+    },
+    {
+      "name": "styleProfile", "in": "properties", "type": "enum", "default": "", "setByCreateNew": false, "required": false,
+      "description": "'theme' applies the page's shared detail-table style (presentation.detailTableStyle) under the local style JSON.",
+      "values": ["theme",""]
+    },
+    {
+      "name": "refreshable", "in": "properties", "type": "boolean", "default": false, "setByCreateNew": false, "required": false,
+      "description": "Real boolean (panel writes true/false; any truthy value incl. the string 'false' turns it on). Shows a refresh icon in the title bar that re-sends the detailQuery."
+    },
+    {
+      "name": "exportable", "in": "properties", "type": "boolean", "default": false, "setByCreateNew": false, "required": false,
+      "description": "Real boolean, truthy check. Shows a CSV download icon: two columns (header labels, value text); file name from the title."
+    },
+    {
+      "name": "exportSeparator", "in": "properties", "type": "string", "default": ";", "setByCreateNew": false, "required": false,
+      "description": "CSV separator for exportable."
+    },
+    {
+      "name": "exportCharset", "in": "properties", "type": "enum", "default": "UTF-8", "setByCreateNew": false, "required": false,
+      "description": "CSV encoding; UTF-8-BOM for Excel; single-byte sets replace unknown characters with '?'.",
+      "values": ["UTF-8","UTF-8-BOM","ISO-8859-1","windows-1252"]
+    }
+  ],
+  "events": {
+    "emits": [],
+    "listensTo": [
+      "row-selected (document event; detail.data = row) - only when queryName is empty",
+      "window[listenTo] polled every second (default capiscoSelectedRow)", "named page query state (queryName / requiredQuery)"
+    ],
+    "eventHandlers": []
+  },
+  "minimalExample": {
+    "id": "contentviewtable-1", "type": "contentviewtable", "content": "Order details",
+    "properties": {
+      "queryName": "orderDetail",
+      "rows": "[{\"id\":\"row-order\",\"label\":\"Order ID\",\"copyable\":true,\"variables\":[{\"id\":\"v-order\",\"name\":\"order_id\",\"valueType\":\"text\"}],\"formatting\":{}},{\"id\":\"row-status\",\"label\":\"Status\",\"variables\":[{\"id\":\"v-status\",\"name\":\"status\",\"valueType\":\"text\",\"mappingListId\":\"12\"}],\"formatting\":{}},{\"id\":\"row-amount\",\"label\":\"Amount\",\"variables\":[{\"id\":\"v-amount\",\"name\":\"amount\",\"valueType\":\"number\",\"formatting\":{\"number\":{\"numberPrecision\":\"currency\",\"currencyField\":\"currency\"}}}],\"formatting\":{\"bold\":true}}]",
+      "style": "{\"tableTitle\":\"Order\",\"showTitle\":true}", "listenTo": "capiscoSelectedRow"
+    }
+  },
+  "fullExample": {
+    "id": "contentviewtable-1", "type": "contentviewtable", "content": "Order details",
+    "properties": {
+      "queryName": "orderDetail",
+      "rows": "[{\"id\":\"row-order\",\"label\":\"t:order.field.orderId\",\"tooltip\":\"Order key from orders.order_id\",\"copyable\":true,\"column\":0,\"variables\":[{\"id\":\"v-order\",\"name\":\"order_id\",\"valueType\":\"text\"}],\"formatting\":{}},{\"id\":\"row-status\",\"label\":\"t:order.field.status\",\"column\":0,\"icon\":\"Flag\",\"variables\":[{\"id\":\"v-status\",\"name\":\"status\",\"valueType\":\"text\",\"mappingListId\":\"12\",\"displayFormat\":\"${displayValue} (${sourceValue})\"}],\"formatting\":{}},{\"id\":\"row-progress\",\"label\":\"Progress %\",\"column\":0,\"variables\":[{\"id\":\"v-progress\",\"name\":\"progress_pct\",\"valueType\":\"progress\",\"formatting\":{\"progress\":{\"min\":0,\"max\":100,\"display\":\"value\",\"startColor\":\"#c02f2f\",\"endColor\":\"#1c7a52\"}}}],\"formatting\":{}},{\"id\":\"row-amount\",\"label\":\"t:order.field.amount\",\"column\":1,\"variables\":[{\"id\":\"v-amount\",\"name\":\"amount\",\"valueType\":\"number\",\"formatting\":{\"number\":{\"numberPrecision\":\"currency\",\"currencyField\":\"currency\"}}}],\"formatting\":{\"bold\":true,\"alignment\":\"right\"}},{\"id\":\"row-country\",\"label\":\"Customer country\",\"column\":1,\"variables\":[{\"id\":\"v-country\",\"name\":\"customer_country\",\"valueType\":\"flag\"}],\"formatting\":{}},{\"id\":\"row-created\",\"label\":\"Created\",\"column\":1,\"variables\":[{\"id\":\"v-created\",\"name\":\"created_at\",\"valueType\":\"datetime\",\"formatting\":{\"date\":{\"locale\":\"fr-FR\"}}}],\"formatting\":{}},{\"id\":\"row-contact\",\"label\":\"E-mail / customer\",\"column\":1,\"variables\":[{\"id\":\"v-email\",\"name\":\"email_masked\",\"valueType\":\"text\"},{\"id\":\"v-cust\",\"name\":\"customer_id\",\"valueType\":\"text\"}],\"concatenation\":{\"separator\":\" / \",\"link\":{\"enabled\":true,\"linkType\":\"page\",\"urlTemplate\":\"\",\"pageId\":42,\"params\":{\"customerId\":\"customer_id\"},\"constParams\":{\"tab\":\"history\"}},\"copy\":{\"enabled\":true,\"buttonText\":\"\"}},\"formatting\":{}}]",
+      "style": "{\"tableTitle\":\"t:order.detail.title\",\"showTitle\":true,\"titleIcon\":\"FileText\",\"columns\":2,\"labelColumnPercent\":35,\"columnGroups\":[{\"label\":\"t:order.group.order\",\"span\":1},{\"label\":\"t:order.group.shipment\",\"span\":1}],\"showHeader\":false,\"cellPadding\":\"6px 10px\",\"minRowHeight\":\"32px\",\"fontSize\":\"13px\",\"labelFontSize\":\"13px\",\"valueFontSize\":\"13px\",\"headerBackgroundColor\":\"#f9fafb\",\"headerTextColor\":\"#4a5058\",\"rowBackgroundColor\":\"#ffffff\",\"rowAlternateBackgroundColor\":\"#f3f4f6\",\"borderColor\":\"#e8e9ec\",\"width\":\"100%\"}",
+      "listenTo": "capiscoSelectedRow", "styleProfile": "theme", "refreshable": true, "exportable": true, "exportSeparator": ";",
+      "exportCharset": "UTF-8-BOM"
+    }
+  },
+  "pitfalls": [
+    "rows and style are JSON STRINGS; every row needs id, label, variables (array) and formatting (object, may be {}) - a missing formatting is fine for rendering but variables must be an array or the row crashes.",
+    "A row with 2+ variables or ANY concatenation object is rendered as joined text: valueType renderers (badge, flag, link, progress, image, email) and mapping-list icons/colours are skipped there.",
+    "External link urlTemplate and link-type values use $var.<field> placeholders; the panel hint '{field}' is wrong - {field} stays literal.",
+    "With queryName set, the refresh button does nothing (it only re-runs detailQuery); the page query refreshes centrally.",
+    "dataset for detailQuery is properties.dataset, not the top-level component.dataset used by other widgets.",
+    "Labels resolve t: keys but not ${field}; tableTitle and tooltip resolve both.",
+    "Header row shows literal English 'Field'/'Value' unless headerFormatMode is 'hide' or showHeader is false; with 'custom' the titles are shown verbatim (no t: resolution on screen).",
+    "refreshable/exportable are tested for truthiness: the string 'false' enables them - use real booleans or omit.",
+    "Without queryName/detailQuery, any 'row-selected' event on the page (from any grid) replaces the record.",
+    "Currency formatting needs an alphabetic ISO code (EUR) in currencyField/currencyCode; numeric codes (978) leave the amount unformatted.",
+    "style.maxHeight is not applied."
+  ]
+}

@@ -1,0 +1,18 @@
+{
+  "connectorAdmin.authModeUnsupported": "This connector type does not support the service connection’s login.",
+  "connectorAdmin.denied": "Not allowed.",
+  "connectorAdmin.invalidOperations": "An operation is invalid:",
+  "connectorAdmin.invalidPath": "The path must start with / and stay below the service address.",
+  "connectorAdmin.invalidRef": "Name: lowercase letters, digits and dashes, starting with a letter (not \"rest\").",
+  "connectorAdmin.invalidResponseChecks": "Response checks: enter a JSON object with JSON pointers (empty or starting with /) and text, numbers, true/false or null as expected values.",
+  "connectorAdmin.invalidRoles": "Roles: capitals, digits and _ (e.g. USER, ADMIN).",
+  "connectorAdmin.openapiEmpty": "No OpenAPI document given.",
+  "connectorAdmin.openapiInvalid": "The document is neither valid JSON nor YAML.",
+  "connectorAdmin.openapiTooLarge": "The document is larger than 1 MiB.",
+  "connectorAdmin.openapiUnsupported": "Only OpenAPI 3 is supported (not Swagger 2).",
+  "connectorAdmin.policyDenied": "The service connection's address is not allowed by this installation's policy.",
+  "connectorAdmin.refTaken": "This name is already used.",
+  "connectorAdmin.revisionConflict": "Someone else changed this connector meanwhile. Please reload.",
+  "connectorAdmin.serviceConnectionMissing": "The selected service connection does not exist.",
+  "connectorAdmin.upstreamStatus": "The service did not deliver the document."
+}

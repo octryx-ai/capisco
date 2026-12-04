@@ -1,0 +1,29 @@
+/* Outline look of the record milestones (timelineStyle = outline): the shared timeline language -
+   house typeface, neutral line, recorded = accent disc with a tick, planned = dashed ring, values in ink tokens. */
+.apb-milestones.apb-milestones--outline { --tl-neutral: #b4b9c3; --tl-accent: var(--apb-primary,#2f5ba8);
+  font-family: "IBM Plex Sans",system-ui,-apple-system,"Segoe UI",sans-serif; }
+.dark .apb-milestones.apb-milestones--outline { --tl-neutral: #6b6e75; --tl-accent: #a9c2e6; }
+.apb-milestones.apb-milestones--outline li { padding-top: 26px; }
+.apb-milestones.apb-milestones--outline .apb-milestone-marker { border: 0; width: 18px; height: 18px; background: none; display: flex; top: 0;
+  left: 0; }
+.apb-milestones.apb-milestones--outline .apb-milestone-marker svg { display: block; }
+.apb-milestones.apb-milestones--outline .apb-milestone-line { top: 9px; left: 24px; right: -6px; height: 1px; background: var(--tl-neutral);
+  border: 0; }
+.apb-milestones.apb-milestones--outline li:has(+.is-planned) .apb-milestone-line,
+.apb-milestones.apb-milestones--outline .is-planned .apb-milestone-line { background: none; border-top: 1px dashed var(--tl-neutral); }
+.apb-milestones.apb-milestones--outline time { font-size: 12.5px; font-weight: 600; color: var(--apb-heading,#16181d);
+  font-variant-numeric: tabular-nums; padding-top: 4px; }
+.apb-milestones.apb-milestones--outline li>span:not(.apb-milestone-marker):not(.apb-milestone-line) { font-size: 11.5px;
+  color: var(--apb-muted,#656c7a); padding-top: 1px; }
+.apb-milestones.apb-milestones--outline .is-planned time { color: var(--apb-muted,#656c7a); font-weight: 500; }
+.apb-milestone-legend.apb-milestone-legend--outline { font-family: "IBM Plex Sans",system-ui,-apple-system,"Segoe UI",sans-serif; gap: 14px; }
+.apb-milestone-legend.apb-milestone-legend--outline>span { display: inline-flex; align-items: center; gap: 6px; font-style: normal; }
+@media(max-width:640px) {
+  .apb-milestones.apb-milestones--outline li { padding: 0 0 0 28px; }
+  .apb-milestones.apb-milestones--outline .apb-milestone-marker { top: 4px; }
+  .apb-milestones.apb-milestones--outline .apb-milestone-line { left: 9px; top: 26px; bottom: -14px; width: 1px; height: auto; right: auto;
+    background: var(--tl-neutral); }
+  .apb-milestones.apb-milestones--outline li:has(+.is-planned) .apb-milestone-line,
+  .apb-milestones.apb-milestones--outline .is-planned .apb-milestone-line { background: none; border-top: 0;
+    border-left: 1px dashed var(--tl-neutral); }
+}

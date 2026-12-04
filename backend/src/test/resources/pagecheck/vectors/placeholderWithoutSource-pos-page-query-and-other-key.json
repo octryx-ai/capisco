@@ -1,0 +1,54 @@
+{
+  "name": "placeholderWithoutSource-pos-page-query-and-other-key",
+  "layout": {
+    "version": "1.0",
+    "queries": [
+      {
+        "name": "orders",
+        "datasetId": "7",
+        "sql": "SELECT a FROM t WHERE x = ${filter.gone} AND y = ${FILTER.Gone} AND z = $dollar"
+      }
+    ],
+    "containers": [
+      {
+        "id": "c1",
+        "type": "container",
+        "components": [
+          {
+            "id": "k",
+            "type": "kpi",
+            "dataset": "7",
+            "properties": {
+              "countQuery": "  select 1 from t where v = ${input.nix}"
+            }
+          }
+        ]
+      }
+    ]
+  },
+  "context": {},
+  "expected": [
+    {
+      "rule": "placeholderWithoutSource",
+      "severity": "error",
+      "key": "placeholder:queries[0].sql",
+      "textKey": "pageCheck.static.placeholderWithoutSource",
+      "values": {
+        "tile": "orders (SQL)",
+        "placeholder": "filter.gone, FILTER.Gone, $dollar"
+      }
+    },
+    {
+      "rule": "placeholderWithoutSource",
+      "severity": "error",
+      "key": "placeholder:containers[0].components[0].properties.countQuery",
+      "textKey": "pageCheck.static.placeholderWithoutSource",
+      "tileId": "k",
+      "tileType": "kpi",
+      "values": {
+        "tile": "k (kpi) · countQuery",
+        "placeholder": "input.nix"
+      }
+    }
+  ]
+}

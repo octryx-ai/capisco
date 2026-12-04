@@ -1,0 +1,451 @@
+{
+  "type": "graph", "label": "Graph", "category": "Data",
+  "purpose": "Interactive network (cytoscape) of relations between entities, e.g. suppliers-products-warehouses around an order; nodes coloured by type, edge width by weight; clicking a node/edge publishes a selection; optional dashed/dotted edges per row (edgeStyleField, e.g. planned vs existing route); viewers can hide node types via the legend and single nodes via a 'hide on click' toolbar toggle without the layout moving. Graph v2 (all optional, off by default): icons from the installation's icon library per value/type (e.g. product group), corner badges (country flags), status highlight per value (ring in the status colour; the old glow only on request) plus a focus ring for the page's own entity, edge colour by a value (delivered/delayed/cancelled) with formatted amount captions, node/edge tooltips, a viewer control panel (layout, straight/curved, max edges, sliders), an own date range written to page parameters, fullscreen and double-click expansion of a node's neighbourhood. Graph styles (graphStyle): classic (default, the original drawing), outline, solid and card - a style changes only the drawing, every property works the same in each. Use graph for link analysis; sankey for directed flow volumes between stages, chord for flow volumes between peers.",
+  "data": {
+    "needsQuery": true, "queryProperty": "queryName", "expects": "many rows",
+    "fields": [
+      {"property":"sourceField","meaning":"edge-list: source node id column; empty -> 'source'","required":true},
+      {"property":"targetField","meaning":"edge-list: target node id column; empty -> 'target'","required":true},
+      {"property":"sourceLabelField","meaning":"caption of the source node","required":false},
+      {"property":"targetLabelField","meaning":"caption of the target node","required":false},
+      {"property":"sourceGroupField","meaning":"type of the source node (colour/legend)","required":false},
+      {"property":"targetGroupField","meaning":"type of the target node","required":false},
+      {"property":"edgeLabelField","meaning":"edge caption","required":false},
+      {
+        "property": "edgeStyleField", "meaning": "edge line style per row: 'solid' | 'dashed' | 'dotted' (anything else = solid)",
+        "required": false
+      },
+      {"property":"weightField","meaning":"numeric edge weight (width/colour)","required":false},
+      {
+        "property": "sourceIconField / targetIconField",
+        "meaning": "value that picks the node icon (e.g. category, entity kind); per side of the edge list", "required": false
+      },
+      {
+        "property": "sourceBadgeField / targetBadgeField",
+        "meaning": "corner badge value per side (country ISO code for flags, short text or icon key)", "required": false
+      },
+      {
+        "property": "sourceHighlightField / targetHighlightField",
+        "meaning": "value that highlights the node (status, health, availability ...): status ring + shaped status mark", "required": false
+      },
+      {
+        "property": "edgeColorField",
+        "meaning": "value that colours the edge through edgeColors / edgeColorListId (delivered/delayed/cancelled)", "required": false
+      },
+      {"property":"edgeCurrencyField","meaning":"currency code of the caption amount (edgeLabelFormat 'currency')","required":false}
+    ],
+    "notes": "format 'edges': one row per edge. format 'agtype': Apache AGE results (columns holding vertex/edge objects with id, label, properties, start_id/end_id); node caption = properties.name/title/label, node type = AGE label. Paths: queryName (named page query; if missing the widget shows a 'binding missing' error, no fallback) else dataset+query (resolveAllSql with window.capiscoSelectedRow - listenTo is NOT supported; no row limit is sent). Own query reloads (forced) on row-selected, appbuilder-filters-changed, appbuilder-data-changed; the reload button re-runs either path. In the builder the own query is never executed (sample graph). Rendered inside the shared ChartFrame: title from content (t:key allowed), an automatic subtitle, a legend only from 2 series on, a Table/Chart toggle button (table twin with the drawn values), a truncation note below the chart, and while reloading the previous drawing stays dimmed. Node labels sit below the node on a surface plate; edge labels run along the edge (autorotate) on a plate and disappear when zoomed out too far to read. Viewer-side hiding (legend type toggle, 'hide on click' toolbar mode with a 'Hidden: <label> x' chip strip and 'Show all') only toggles display: positions stay, the layout is not re-run, and the table twin still lists every edge. Node values (icon/badge/highlight) are collected per node from the column of the side the node stands on: the first non-empty value over all rows wins. In AGE mode the source*Field name is read from the node properties. Looks (icons arriving, colours, captions, straight/curved, node size) are applied to the live drawing without a new layout run; only new data rebuilds and re-lays out the graph. Expansions (double-click) add nodes around the clicked node without a layout run and are dropped when the data reloads."
+  },
+  "properties": [
+    {
+      "name": "content", "in": "component", "type": "string", "default": "Graph", "setByCreateNew": true, "required": false,
+      "description": "Title shown in the chart frame. Accepts a t:key (resolveI18n). Empty -> 'Graph'. createNew sets 'Graph'."
+    },
+    {
+      "name": "format", "in": "properties", "type": "enum", "default": "edges", "setByCreateNew": true, "required": false,
+      "description": "Data shape (createNew 'edges'). Anything but 'agtype' is treated as edge list.", "values": ["edges","agtype"]
+    },
+    {
+      "name": "sourceField", "in": "properties", "type": "string", "default": "", "setByCreateNew": true, "required": true,
+      "description": "Edge-list source id column (createNew ''; empty -> 'source')."
+    },
+    {
+      "name": "targetField", "in": "properties", "type": "string", "default": "", "setByCreateNew": true, "required": true,
+      "description": "Edge-list target id column (createNew ''; empty -> 'target')."
+    },
+    {
+      "name": "layout", "in": "properties", "type": "enum", "default": "cose", "setByCreateNew": true, "required": false,
+      "description": "cytoscape layout (createNew 'cose'); 'radial' = rings around the focus node(s) (else the best connected node) on ellipses shaped like the nodes, no overlap; empty = 'radial' for graphStyle 'card', else 'cose'; unknown -> cose.",
+      "values": ["cose","radial","concentric","breadthfirst","circle","grid"]
+    },
+    {
+      "name": "maxNodes", "in": "properties", "type": "number", "default": "300", "setByCreateNew": true, "required": false,
+      "description": "Node cap (string, createNew '300'), clamped 2..5000; keeps the highest-degree nodes and edges between them, with a notice."
+    },
+    {
+      "name": "graphStyle", "in": "properties", "type": "enum", "default": "outline", "setByCreateNew": true, "required": false,
+      "description": "How the graph is DRAWN; data, mapping, badges, highlight, edges, tooltips, panel, range, fullscreen, selection and expand work the same in each. 'classic' (also absent/unknown): the original coloured circles. 'outline': discs in the surface colour with a 1.5px ring in the toned type colour and a line glyph; status = thin outer ring + status mark (upper right); round flag chip lower right. 'solid': filled discs in a muted type colour with a white glyph, status mark in the corner, gentle arcs. 'card': rounded cards (icon tile, name, muted second line: flag + code + category), width of edges by amount, radial layout around the focus node by default. In outline/solid/card: neutral grey edges with the outcome (edgeColors) in the arrow head and in a caption pill (approved-like outcomes only colour the arrow), the application accent for the focus node and the selection, focus mode (selecting a node dims everything outside its neighbourhood), no glow. createNew writes 'outline'.",
+      "values": ["classic","outline","solid","card"]
+    },
+    {
+      "name": "toolbar", "in": "properties", "type": "enum", "default": "on", "setByCreateNew": true, "required": false,
+      "description": "The graph's own slim toolbar inside the canvas (line icons, pills). 'on' (full): arrangement as a 3-way icon segment (radial / in levels / free = drag nodes, positions stay), density segment (compact / standard / wide - spacing and node size computed per style), a View popover (switches: amounts on edges, node captions, curved edges, plus controlSwitches), a Filter & find popover (strongest connections Top 10 / Top 25 / all, node type-ahead search that selects and centres a node, also inside bundles) and the overview-map toggle; then zoom out/in, fit, hide-on-click, reload, full screen. 'basic': only the last group. 'off': no toolbar (wheel/pinch zoom still works). Absent: 'on' if the legacy controlPanel was on, else 'basic' - so existing pages keep their buttons. createNew writes 'on'. Viewer state only, never saved.",
+      "values": ["on","basic","off"]
+    },
+    {
+      "name": "queryName", "in": "properties", "type": "string", "default": null, "setByCreateNew": false, "required": false,
+      "description": "Named page query (for AGE use a page query of type cypher). If set but undefined on the page -> error, no fallback."
+    },
+    {
+      "name": "dataset", "in": "component", "type": "string", "default": null, "setByCreateNew": false, "required": false,
+      "description": "Dataset id (as string, e.g. '5') for the widget's own query. Only used when queryName is empty or unknown. Not set by createNew."
+    },
+    {
+      "name": "query", "in": "properties", "type": "string", "default": null, "setByCreateNew": false, "required": false,
+      "description": "Own SQL/edge list (only without queryName). {{...}} and ${field} of window.capiscoSelectedRow, ${param.x}, ${filter.x}, ${input.x}."
+    },
+    {
+      "name": "sourceLabelField", "in": "properties", "type": "string", "default": "", "setByCreateNew": false, "required": false,
+      "description": "Source node caption column (default: the id)."
+    },
+    {
+      "name": "targetLabelField", "in": "properties", "type": "string", "default": "", "setByCreateNew": false, "required": false,
+      "description": "Target node caption column."
+    },
+    {
+      "name": "sourceGroupField", "in": "properties", "type": "string", "default": "", "setByCreateNew": false, "required": false,
+      "description": "Source node type column -> colour slot + legend."
+    },
+    {
+      "name": "targetGroupField", "in": "properties", "type": "string", "default": "", "setByCreateNew": false, "required": false,
+      "description": "Target node type column."
+    },
+    {
+      "name": "edgeLabelField", "in": "properties", "type": "string", "default": "", "setByCreateNew": false, "required": false,
+      "description": "Edge caption column. Drawn small along the edge (autorotate) on a surface-coloured plate, slightly off the line."
+    },
+    {
+      "name": "edgeStyleField", "in": "properties", "type": "string", "default": "", "setByCreateNew": false, "required": false,
+      "description": "Edge-list only: column with the line style per row - 'solid', 'dashed' or 'dotted' (case-insensitive; anything else or empty = solid). E.g. dashed = planned route, solid = existing route. In aggregate mode the first row of a (source, target) pair decides; use edgeMode 'evidence' to draw each row with its own style."
+    },
+    {
+      "name": "weightField", "in": "properties", "type": "string", "default": "", "setByCreateNew": false, "required": false,
+      "description": "Edge weight column; in aggregate mode weights of identical pairs are summed (without weightField the duplicate count increases the weight)."
+    },
+    {
+      "name": "edgeMode", "in": "properties", "type": "enum", "default": "aggregate", "setByCreateNew": false, "required": false,
+      "description": "'aggregate' merges rows with the same (source, target); 'evidence' keeps every row as its own edge and uses stable hash colours per type.",
+      "values": ["aggregate","evidence"]
+    },
+    {
+      "name": "groupReferenceListId", "in": "properties", "type": "string", "default": "", "setByCreateNew": false, "required": false,
+      "description": "Mapping list id (number as string) for type labels (textValue/displayValue, t: allowed) and colours (iconColor/backgroundColor, #rrggbb) of node types."
+    },
+    {
+      "name": "selectionName", "in": "properties", "type": "string", "default": "", "setByCreateNew": false, "required": false,
+      "description": "Optional separate selection context (^[A-Za-z][A-Za-z0-9_]{0,79}$). When set, clicks do NOT touch capiscoSelectedRow but write window.appBuilderRecordSelections[name] and emit appbuilder-record-selected; also adds an 'inspect' dropdown of nodes/edges."
+    },
+    {
+      "name": "legendToggle", "in": "properties", "type": "enum", "default": "true", "setByCreateNew": false, "required": false,
+      "description": "Legacy default of legendFilter: 'false' turns the filtering legend off when legendFilter is absent.",
+      "values": ["true","false"]
+    },
+    {
+      "name": "iconSet", "in": "properties", "type": "enum", "default": "line", "setByCreateNew": false, "required": false,
+      "description": "Built-in icon family: 'line' (default; one consistent line icon set, stroked in the node's colour) or 'illustrated' (the earlier full-colour pictures; keys only the line set has stay line icons). Uploaded icons replace a key in either set.",
+      "values": ["line","illustrated"]
+    },
+    {
+      "name": "highlightEffect", "in": "properties", "type": "enum", "default": "ring", "setByCreateNew": false, "required": false,
+      "description": "classic style only: 'ring' (default) = border ring in the status colour; 'glow' = the earlier soft halo. Other styles never glow.",
+      "values": ["ring","glow"]
+    },
+    {
+      "name": "nodeIcons", "in": "properties", "type": "enum", "default": "false", "setByCreateNew": false, "required": false,
+      "description": "'true'/'on': nodes are drawn as icons from the icon library (Reference lists -> Icon library: built-in icons (line set by default, see iconSet; e.g. keys device, computer, phone, email, ip, person, account, wallet, location, address, alert, unknown; plus admin uploads, which may replace a built-in key). Resolution per node: icon value via iconMapping -> iconListId entry iconName -> the value itself as key -> node type via typeIcons -> group reference list entry iconName -> the type itself as key (aliases like mobile work) -> defaultIcon -> plain coloured circle. Any icon picker name (Lucide 'User', 'fa-user', 'FaUser') is drawn white on a disc in the type colour. Absent: off in graphStyle classic (old circles), ON in outline/solid/card (a line glyph per node); 'false' switches it off in every style.",
+      "values": ["true","false","on"]
+    },
+    {
+      "name": "sourceIconField", "in": "properties", "type": "string", "default": "", "setByCreateNew": false, "required": false,
+      "description": "Edge-list column whose value picks the SOURCE node's icon (e.g. source_category). Empty = use the node type."
+    },
+    {
+      "name": "targetIconField", "in": "properties", "type": "string", "default": "", "setByCreateNew": false, "required": false,
+      "description": "Column whose value picks the TARGET node's icon."
+    },
+    {
+      "name": "iconMapping", "in": "properties", "type": "json-object", "default": "", "setByCreateNew": false, "required": false,
+      "description": "Inline map icon value -> icon key, JSON text, keys case-insensitive. Example {\"web\":\"computer\",\"app\":\"phone\"}.",
+      "structure": {"<value>":"<icon key>"}
+    },
+    {
+      "name": "iconListId", "in": "properties", "type": "string", "default": "", "setByCreateNew": false, "required": false,
+      "description": "Mapping (reference) list id: entry sourceValue = icon value, iconName = icon key or icon picker name, iconColor = disc colour for picker names."
+    },
+    {
+      "name": "typeIcons", "in": "properties", "type": "json-object", "default": "", "setByCreateNew": false, "required": false,
+      "description": "Fallback icon per node type (group), JSON text, e.g. {\"Supplier\":\"account\",\"Warehouse\":\"location\"}. Not needed when the type already names a library key.",
+      "structure": {"<node type>":"<icon key>"}
+    },
+    {
+      "name": "defaultIcon", "in": "properties", "type": "string", "default": "", "setByCreateNew": false, "required": false,
+      "description": "Icon key for nodes nothing else matched (e.g. 'unknown'); empty = plain circle."
+    },
+    {
+      "name": "badgeKind", "in": "properties", "type": "enum", "default": "flag", "setByCreateNew": false, "required": false,
+      "description": "How the badge value is drawn: 'flag' = country flag of an ISO alpha-2/alpha-3/numeric code as a small ROUND chip (no flag for other values; in outline/solid/card also a pill 'round flag + country name' under the hovered/selected node, code as its tooltip; card style shows flag + code on the card's second line), 'text' = short label (max 4 chars), 'icon' = icon library key.",
+      "values": ["flag","text","icon"]
+    },
+    {
+      "name": "sourceBadgeField", "in": "properties", "type": "string", "default": "", "setByCreateNew": false, "required": false,
+      "description": "Badge value column for source nodes (e.g. customer_country)."
+    },
+    {
+      "name": "targetBadgeField", "in": "properties", "type": "string", "default": "", "setByCreateNew": false, "required": false,
+      "description": "Badge value column for target nodes (e.g. warehouse_country)."
+    },
+    {
+      "name": "sourceHighlightField", "in": "properties", "type": "string", "default": "", "setByCreateNew": false, "required": false,
+      "description": "Column whose value highlights a source node. Drawn as a ring in the status colour (classic: border ring, other styles: thin outer ring plus a status mark with a shape per level); highlightEffect 'glow' restores the halo in classic."
+    },
+    {
+      "name": "targetHighlightField", "in": "properties", "type": "string", "default": "", "setByCreateNew": false, "required": false,
+      "description": "Same for target nodes. Drawn as a ring in the status colour (classic: border ring, other styles: thin outer ring plus a status mark with a shape per level); highlightEffect 'glow' restores the halo in classic."
+    },
+    {
+      "name": "highlightColors", "in": "properties", "type": "json-object", "default": "", "setByCreateNew": false, "required": false,
+      "description": "Status colour per highlight value (#rgb/#rrggbb), JSON text, case-insensitive, e.g. {\"failed\":\"#c02f2f\",\"delayed\":\"#a2670f\"}. Unmapped values are not highlighted. Without entries every true-ish value (anything but '', 0, false, no, n, none, null, off, -) is highlighted: classic in highlightColor, the other styles in the house status colour of its level. The value's words (else the colour's hue: red, amber, green) choose the shape of the status mark: fail/reject/error/critical/block/denied/outage/unavailable/severe/down/stopped = disc with '!', warn/delay/degrad/pending/paused/open = triangle with '!', valid/healthy/approv/success/complet/available/ok/okay/good/up/done/passed/running/active = disc with a tick, anything else = plain dot.",
+      "structure": {"<value>":"#rrggbb"}
+    },
+    {
+      "name": "highlightColor", "in": "properties", "type": "string", "default": "", "setByCreateNew": false, "required": false,
+      "description": "Default status colour (#rrggbb) for true-ish values when highlightColors is empty; empty = theme critical red."
+    },
+    {
+      "name": "focusNode", "in": "properties", "type": "string", "default": "", "setByCreateNew": false, "required": false,
+      "description": "Node id(s) of the page's own entity (e.g. the order's customer), drawn with a ring. Placeholders ${param.x}, ${field} (of window.capiscoSelectedRow) and {{...}} are filled; several ids comma separated; re-read on page-param-changed / row-selected."
+    },
+    {
+      "name": "focusColor", "in": "properties", "type": "string", "default": "", "setByCreateNew": false, "required": false,
+      "description": "Ring colour of the focus node (#rrggbb); empty = first categorical colour (classic) or the application accent (other styles)."
+    },
+    {
+      "name": "edgeColorField", "in": "properties", "type": "string", "default": "", "setByCreateNew": false, "required": false,
+      "description": "Edge-list column whose value colours the edge (e.g. delivery_status delivered/delayed/cancelled). In aggregate mode a merged edge takes the value that comes LAST in edgeColors' written order (or the list's order), so write them in rising importance. Mapped values are added to the legend. Without a mapping hit the edge keeps the sequential weight colour."
+    },
+    {
+      "name": "edgeColors", "in": "properties", "type": "json-object", "default": "", "setByCreateNew": false, "required": false,
+      "description": "Edge colour per value, JSON text, e.g. {\"delivered\":\"#2e7d32\",\"delayed\":\"#e67e22\",\"cancelled\":\"#c62828\"}.",
+      "structure": {"<value>":"#rrggbb"}
+    },
+    {
+      "name": "edgeColorListId", "in": "properties", "type": "string", "default": "", "setByCreateNew": false, "required": false,
+      "description": "Mapping list id for edge colours (backgroundColor, else iconColor/textColor; label textValue/displayValue in the legend). edgeColors wins over it."
+    },
+    {
+      "name": "edgeLabelFormat", "in": "properties", "type": "enum", "default": "text", "setByCreateNew": false, "required": false,
+      "description": "Format of the edge caption (edgeLabelField). Numeric formats show the SUM of merged rows in aggregate mode; digits in the UI language's format; dates in the browser's time zone.",
+      "values": ["text","number","integer","currency","compact","percent","date","datetime"]
+    },
+    {
+      "name": "edgeCurrency", "in": "properties", "type": "string", "default": "", "setByCreateNew": false, "required": false,
+      "description": "ISO currency for edgeLabelFormat 'currency' (e.g. 'USD' -> '$ 166'); empty and no edgeCurrencyField = 2 decimals without symbol."
+    },
+    {
+      "name": "edgeCurrencyField", "in": "properties", "type": "string", "default": "", "setByCreateNew": false, "required": false,
+      "description": "Column with the currency code per row (first row of a merged edge); edgeCurrency wins when both are set."
+    },
+    {
+      "name": "edgeCurve", "in": "properties", "type": "enum", "default": "", "setByCreateNew": false, "required": false,
+      "description": "Edge geometry; viewers can switch it in the control panel. Empty = the style's default: curved for classic and solid, straight for outline and card. In outline/solid/card 'curved' draws gentle arcs, parallel edges fan out.",
+      "values": ["curved","straight"]
+    },
+    {
+      "name": "showNodeLabels", "in": "properties", "type": "enum", "default": "true", "setByCreateNew": false, "required": false,
+      "description": "Node captions on/off (viewer 'Values' switch starts here).", "values": ["true","false"]
+    },
+    {
+      "name": "showEdgeLabels", "in": "properties", "type": "enum", "default": "true", "setByCreateNew": false, "required": false,
+      "description": "Edge captions on/off (viewer 'Amounts' switch starts here).", "values": ["true","false"]
+    },
+    {
+      "name": "maxEdges", "in": "properties", "type": "number", "default": "", "setByCreateNew": false, "required": false,
+      "description": "Show at most N edges, heaviest first (nodes that only hung on dropped edges disappear); empty/0 = all. Viewer can change it."
+    },
+    {
+      "name": "nodeScale", "in": "properties", "type": "number", "default": "1", "setByCreateNew": false, "required": false,
+      "description": "Node size factor 0.5..2.5 (viewer slider starts here). Icon nodes are at least 34 px before scaling."
+    },
+    {
+      "name": "nodeTooltipFields", "in": "properties", "type": "json-array", "default": "", "setByCreateNew": false, "required": false,
+      "description": "Tooltip lines for nodes (hover). Each {field, targetField?, label?, format?, currency?}: target nodes read targetField when given; label may be a t:key; format as edgeLabelFormat; currency = ISO code or a column name. No list = no tooltip.",
+      "structure": [{"field":"source_country","targetField":"target_country","label":"t:graph.country","format":"text"}]
+    },
+    {
+      "name": "edgeTooltipFields", "in": "properties", "type": "json-array", "default": "", "setByCreateNew": false, "required": false,
+      "description": "Tooltip lines for edges, same structure without targetField; values from the edge's (first) row.",
+      "structure": [{"field":"amount","label":"Amount","format":"currency","currency":"currency"}]
+    },
+    {
+      "name": "sourceTitleField", "in": "properties", "type": "string", "default": "", "setByCreateNew": false, "required": false,
+      "description": "Column(s) whose value names a SOURCE node in its tooltip and node card instead of its caption (e.g. a full product name); a comma list takes the first non-empty column of the node's row. The drawn caption stays sourceLabelField."
+    },
+    {
+      "name": "targetTitleField", "in": "properties", "type": "string", "default": "", "setByCreateNew": false, "required": false,
+      "description": "Same for TARGET nodes, e.g. 'supplier_name, warehouse_name, carrier_name' - one column per kind of node, each empty for the other kinds."
+    },
+    {
+      "name": "nodeDetailFields", "in": "properties", "type": "json-array", "default": "", "setByCreateNew": false, "required": false,
+      "description": "Lines of the node card (a click on a node): same structure as nodeTooltipFields plus copy (true = a copy button next to the value). Empty = the tooltip lines. The card opens when nodeDetailFields or nodeActions is set (or nodeCard 'true'); a click on the canvas or its X closes it.",
+      "structure": [
+        {"field":"created_at","targetField":"created_at","label":"t:graph.createdAt"},
+        {"field":"supplier_name","targetField":"supplier_name","label":"t:graph.value","copy":true}
+      ]
+    },
+    {
+      "name": "nodeActions", "in": "properties", "type": "json-array", "default": "", "setByCreateNew": false, "required": false,
+      "description": "Buttons of the node card (max 12). A page link {label, icon?, link: {pageId, params: {urlParam: column of the node's row}, constParams?, requiredParams?, openIn?: 'window'}} - left out when a required parameter is empty for the node; or a built-in {action: 'isolate'} (only the node and its neighbours stay, a chip shows everything again), {action: 'hide'}, {action: 'copy', field}. groups (node types, case-insensitive) and side ('source' | 'target') limit a button. icon: user | search | document | folder (else an arrow). label 't:' allowed.",
+      "structure": [
+        {
+          "label": "t:graph.openPerson", "icon": "user", "groups": ["customer"],
+          "link": {"pageId":12,"params":{"customer":"customer_key"},"requiredParams":["customer"]}
+        },
+        {
+          "label": "t:graph.allOrders", "icon": "search", "side": "target",
+          "link": {"pageId":13,"params":{"node_type":"kind","node_key":"key"},"requiredParams":["node_key"]}
+        },
+        {"action":"isolate"}, {"action":"hide"}
+      ]
+    },
+    {
+      "name": "nodeCard", "in": "properties", "type": "enum", "default": "false", "setByCreateNew": false, "required": false,
+      "description": "'true' opens the node card on click also without nodeActions / nodeDetailFields (then with the tooltip lines).",
+      "values": ["true","false"]
+    },
+    {
+      "name": "controlPanel", "in": "properties", "type": "enum", "default": "false", "setByCreateNew": false, "required": false,
+      "description": "LEGACY switch of the former settings column (there is no left panel any more). Read only when 'toolbar' is absent: 'true'/'on' = toolbar 'on' (full), otherwise toolbar 'basic'.",
+      "values": ["true","false","on"]
+    },
+    {
+      "name": "controlSwitches", "in": "properties", "type": "json-array", "default": "", "setByCreateNew": false, "required": false,
+      "description": "Data switches shown in the toolbar's View popover (toolbar full) as segmented pills; each writes a page parameter (setPageParam; queries re-run and read ${param.<param>}). Each {param, label (t: allowed), options}: options as 'value=Label, value2=Label2' text or [{value,label}].",
+      "structure": [
+        {"param":"orders","label":"Orders","options":"current=current, all=all"},
+        {"param":"show","label":"Show","options":"all=all, intercepted=intercepted"}
+      ]
+    },
+    {
+      "name": "dateFromParam", "in": "properties", "type": "string", "default": "", "setByCreateNew": false, "required": false,
+      "description": "Page parameter for the start date (YYYY-MM-DD). With dateToParam the toolbar shows from / to / days inputs that write both parameters; the own query or page query reads ${param.<name>}."
+    },
+    {
+      "name": "dateToParam", "in": "properties", "type": "string", "default": "", "setByCreateNew": false, "required": false,
+      "description": "Page parameter for the end date (YYYY-MM-DD, included)."
+    },
+    {
+      "name": "dateDefaultDays", "in": "properties", "type": "number", "default": "", "setByCreateNew": false, "required": false,
+      "description": "In view mode, when both date parameters are empty, sets to = today and from = today - (days-1). The range itself is ONE range-picker button above the graph (presets 24 h, 7, 30, 90 days counted back from today, or a custom from/until pair)."
+    },
+    {
+      "name": "toolbarPosition", "in": "properties", "type": "enum", "default": "top-right", "setByCreateNew": false, "required": false,
+      "description": "Corner of the canvas the toolbar floats in; popovers open away from the edge. The overview map takes the bottom-right corner (bottom-left when the toolbar is there).",
+      "values": ["top-right","top-left","bottom-left","bottom-right"]
+    },
+    {
+      "name": "layoutDefault", "in": "properties", "type": "enum", "default": "", "setByCreateNew": false, "required": false,
+      "description": "Arrangement the viewer starts with (toolbar). Empty = the 'layout' property. 'free' starts with the configured layout and then keeps positions.",
+      "values": ["","radial","hierarchical","free"]
+    },
+    {
+      "name": "densityDefault", "in": "properties", "type": "enum", "default": "standard", "setByCreateNew": false, "required": false,
+      "description": "Density the viewer starts with (toolbar). Multiplies layout spacing and node size; nodeScale stays the base factor.",
+      "values": ["compact","standard","wide"]
+    },
+    {
+      "name": "minimap", "in": "properties", "type": "enum", "default": "false", "setByCreateNew": false, "required": false,
+      "description": "Overview map (bottom corner, dots in the node colours, the visible part framed; click or drag moves the view) open at start. Toolbar 'on' only; viewers toggle it there.",
+      "values": ["true","false"]
+    },
+    {
+      "name": "legendFilter", "in": "properties", "type": "enum", "default": "", "setByCreateNew": false, "required": false,
+      "description": "Legend as filter chips above the canvas: one pill per node type (dot in the drawn colour, count of entities - a bundle counts its members) and, with edgeColorField, one per outcome (line mark, count of rows); a click hides/shows those nodes or just those edges (pill dashed and struck through while off). Absent = legendToggle (default on). 'false': a plain legend.",
+      "values": ["true","false"]
+    },
+    {
+      "name": "styleByNodeCount", "in": "properties", "type": "json-object", "default": "", "setByCreateNew": false, "required": false,
+      "description": "Style limits, e.g. {\"card\": 25}: above that many DRAWN nodes (after bundling, before opening bundles or expanding) the graph uses styleFallback instead. One step only. Decided per data load, so opening a bundle never switches the style.",
+      "structure": {"card":25}
+    },
+    {
+      "name": "styleFallback", "in": "properties", "type": "enum", "default": "outline", "setByCreateNew": false, "required": false,
+      "description": "Style used above a styleByNodeCount limit (default outline; for outline itself classic).",
+      "values": ["outline","solid","classic","card"]
+    },
+    {
+      "name": "bundleTypes", "in": "properties", "type": "string", "default": "", "setByCreateNew": false, "required": false,
+      "description": "Node types (group values, comma list or JSON array, case-insensitive), e.g. 'other_product': nodes of such a type that hang on EXACTLY the same neighbours collapse into one node '+N <type label>' (dashed ring, count chip, the members' line icon, highlight if any member has one) with merged edges (weights and caption sums added, outcomes combined). Click or double-click opens the bundle in place (members on a ring where it was, no new layout); the tooltip lists the first 8 members; the toolbar search finds members and opens their bundle. Never bundled: the focusNode, nodes linked to another candidate, groups smaller than bundleMin."
+    },
+    {
+      "name": "bundleLabel", "in": "properties", "type": "string", "default": "", "setByCreateNew": false, "required": false,
+      "description": "Caption of a bundle in the page's own words with {{count}} (and {{type}}), e.g. '+{{count}} other products' - for a real plural; a t:key (its text holds {{count}}) or a JSON object per type ({\"other_product\": \"t:page.otherProducts\"}, keys case-insensitive). Empty: the default '+N <type label>'."
+    },
+    {
+      "name": "bundleMin", "in": "properties", "type": "number", "default": "3", "setByCreateNew": false, "required": false,
+      "description": "Smallest group of alike nodes that becomes a bundle (>= 2)."
+    },
+    {
+      "name": "selectionParam", "in": "properties", "type": "string", "default": "", "setByCreateNew": false, "required": false,
+      "description": "Page parameter written on node/edge click (in addition to the selection), e.g. 'nodeKey'; other widgets and queries react via ${param.nodeKey}."
+    },
+    {
+      "name": "selectionParamField", "in": "properties", "type": "string", "default": "nodeId", "setByCreateNew": false, "required": false,
+      "description": "Field of the click selection written to selectionParam (nodeId, nodeLabel, nodeGroup, or a row column in aggregate mode)."
+    },
+    {
+      "name": "expandQuery", "in": "properties", "type": "string", "default": "", "setByCreateNew": false, "required": false,
+      "description": "SQL run on double-click of a node, on the tile's dataset (component.dataset - also required when the graph reads a page query; registered statement in view mode). Placeholders ${nodeId}, ${nodeLabel}, ${nodeGroup} and the node's row fields (aggregate mode). Must return rows in the graph's own shape (same source/target/... columns). New nodes/edges are merged (known ones kept) and placed around the clicked node without a new layout run; a status line reports what was added."
+    },
+    {
+      "name": "expandMaxNodes", "in": "properties", "type": "number", "default": "max(maxNodes, 500)", "setByCreateNew": false,
+      "required": false,
+      "description": "Total node limit while expanding (2..5000); nodes beyond it are counted in the status line, not drawn."
+    }
+  ],
+  "events": {
+    "emits": [
+      "row-selected (without selectionName; detail = {data, componentId}; also sets window.capiscoSelectedRow). Node click data = first source row of the node (aggregate mode only) + nodeId, nodeLabel, nodeGroup, degree, selectionKind:'node'; edge click data = edge row + edgeId, source, target, selectionKind:'edge'",
+      "appbuilder-record-selected (with selectionName; detail = {source: selectionName, data, componentId}; data null when cleared)",
+      "page parameter <selectionParam> via setPageParam on click (page-param-changed)",
+      "page parameters <dateFromParam>/<dateToParam> and controlSwitches params via setPageParam"
+    ],
+    "listensTo": [
+      "row-selected (own-query path: reload if resolved SQL changed)", "appbuilder-filters-changed (own-query path: forced reload)",
+      "appbuilder-data-changed (own-query path: forced reload)",
+      "page-param-changed (own-query path: reload only if the filled statement changed; focusNode and the date inputs re-read)"
+    ],
+    "eventHandlers": []
+  },
+  "minimalExample": {
+    "id": "graph-1", "type": "graph", "content": "Supplier network",
+    "properties": {"queryName":"supplierLinks","format":"edges","sourceField":"supplier_id","targetField":"product_id","layout":"cose","maxNodes":"300"}
+  },
+  "fullExample": {
+    "id": "graph-2", "type": "graph", "content": "t:page.order.relations",
+    "properties": {
+      "queryName": "orderRelations", "format": "edges", "sourceField": "source_id", "targetField": "target_id",
+      "sourceLabelField": "source_name", "targetLabelField": "target_name", "sourceGroupField": "source_type",
+      "targetGroupField": "target_type", "edgeLabelField": "relation", "edgeStyleField": "line_style", "weightField": "amount",
+      "edgeMode": "aggregate", "groupReferenceListId": "12", "selectionName": "relationshipSelection", "layout": "concentric",
+      "maxNodes": "200", "nodeIcons": "true", "sourceIconField": "source_icon", "targetIconField": "target_category",
+      "iconMapping": "{\"web\":\"computer\"}", "typeIcons": "{\"Supplier\":\"account\",\"Warehouse\":\"location\"}",
+      "defaultIcon": "unknown", "badgeKind": "flag", "targetBadgeField": "warehouse_country", "targetHighlightField": "product_status",
+      "highlightColors": "{\"discontinued\":\"#e53935\",\"delayed\":\"#fb8c00\"}", "focusNode": "${param.supplierId}",
+      "edgeColorField": "delivery_status", "edgeColors": "{\"delivered\":\"#2e7d32\",\"delayed\":\"#e67e22\",\"cancelled\":\"#c62828\"}",
+      "edgeLabelFormat": "currency", "edgeCurrencyField": "currency", "edgeCurve": "straight",
+      "nodeTooltipFields": "[{\"field\":\"source_country\",\"targetField\":\"warehouse_country\",\"label\":\"t:graph.country\"}]",
+      "edgeTooltipFields": "[{\"field\":\"amount\",\"label\":\"t:graph.amount\",\"format\":\"currency\",\"currency\":\"currency\"},{\"field\":\"event_time\",\"label\":\"t:graph.time\",\"format\":\"datetime\"}]",
+      "controlPanel": "true",
+      "controlSwitches": "[{\"param\":\"orders\",\"label\":\"t:graph.orders\",\"options\":\"current=t:graph.current, all=t:graph.all\"}]",
+      "dateFromParam": "from", "dateToParam": "to", "dateDefaultDays": "30",
+      "expandQuery": "SELECT supplier_id AS source_id, product_id AS target_id FROM deliveries WHERE supplier_id = ${nodeId} OR product_id = ${nodeId} LIMIT 200",
+      "expandMaxNodes": "400"
+    }
+  },
+  "pitfalls": [
+    "Without selectionName, a node click overwrites window.capiscoSelectedRow (the page's main selection) and emits row-selected, which reloads every widget listening to it - including this graph's own query. Use selectionName on detail pages to keep the order selection intact.",
+    "Own query ignores listenTo (always capiscoSelectedRow) and sends no row limit; bound the SQL yourself.",
+    "In the builder the own query is not executed; only named page queries show real data there.",
+    "Evidence mode node clicks do not carry the source row columns (only nodeId/label/group/degree).",
+    "Empty field properties do NOT mean 'off': the code falls back to the column names of its built-in sample data (e.g. sourceField -> 'source', targetField -> 'target'). In view mode those columns usually do not exist, so the widget renders 'No data'/'No usable values'. Always set the fields.",
+    "Hidden nodes / types are viewer state only (not saved, reset on page reload); they stay in the table twin and the inspect dropdown. The reload button or a filter change keeps hidden ids that still exist in the new data.",
+    "In 'hide on click' mode a node tap hides the node and does NOT publish a selection; switch the toolbar toggle off to select again. Edge taps still select.",
+    "Old pages keep their look: icons, badges, glow, edge colours, tooltips, date range and expand are all off until their properties are set. The basic toolbar (zoom, fit, hide, reload, full screen) sits inside the canvas; the former settings column is gone (controlPanel maps onto toolbar 'on').",
+    "Icon keys are lowercase ([a-z0-9._-]); uploads are installation-wide and are NOT carried by staging/releases - upload the same key on each environment (built-in keys always exist).",
+    "badgeKind 'flag' draws nothing for values that are no country code; use 'text' for other short values.",
+    "expandQuery needs component.dataset even when queryName drives the graph; without it double-click does nothing. In evidence mode the node's row fields are not offered as placeholders (only nodeId/nodeLabel/nodeGroup).",
+    "dateFromParam/dateToParam only show the range picker when both are set; the query must actually use ${param.<from>}/${param.<to>} to change.",
+    "Edge colours of merged edges follow the mapping ORDER (later wins), not the row order.",
+    "Bundles and outcome filters are viewer state: a data reload closes opened bundles only when the data changed; the bundle id depends on type + neighbour set."
+  ]
+}

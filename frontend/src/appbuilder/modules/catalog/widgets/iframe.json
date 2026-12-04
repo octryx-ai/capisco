@@ -1,0 +1,82 @@
+{
+  "type": "iframe", "label": "External page", "category": "Data",
+  "purpose": "Embeds or opens an external application page whose URL is built from the selected record (e.g. the record in an external system, a map, a supplier site). Modes: inline iframe, button only (new tab/window) or both. Use image for a single picture, html for own markup.",
+  "data": {
+    "needsQuery": false, "queryProperty": null, "expects": "one row", "fields": [],
+    "notes": "URL placeholders: ${column} of the selected row (listenTo, re-read on row-selected and every 1 s), ${param.x}, ${filter.x}, ${input.x}, {{...}}. The frame/button stays inactive ('Waiting for values for: ...') until every ${} placeholder has a non-empty value."
+  },
+  "properties": [
+    {
+      "name": "content", "in": "component", "type": "string", "default": "", "setByCreateNew": true, "required": false,
+      "description": "Title in the header row; 't:key' allowed. Also the iframe title."
+    },
+    {
+      "name": "url", "in": "properties", "type": "string", "default": "", "setByCreateNew": true, "required": false,
+      "description": "URL template, e.g. 'https://erp.example/shipments?id=${shipment_id}&tenant=${param.tenant_id}'. Empty = editor hint only."
+    },
+    {
+      "name": "mode", "in": "properties", "type": "enum", "default": "inline", "setByCreateNew": true, "required": false,
+      "description": "inline = iframe (plus small 'open in a new tab' link and reload button), button = only a button that opens the URL, both = iframe plus button.",
+      "values": ["inline","button","both"]
+    },
+    {
+      "name": "openTarget", "in": "properties", "type": "enum", "default": "tab", "setByCreateNew": true, "required": false,
+      "description": "How the button/link opens: tab = new tab (noopener), window = popup sized windowWidth x windowHeight, reused by windowName.",
+      "values": ["tab","window"]
+    },
+    {
+      "name": "height", "in": "properties", "type": "string", "default": "100%", "setByCreateNew": true, "required": false,
+      "description": "CSS height of the iframe ('100%' default, or '600px'). The iframe also flexes to fill the cell."
+    },
+    {
+      "name": "sandbox", "in": "properties", "type": "boolean", "default": "true", "setByCreateNew": true, "required": false,
+      "description": "String; anything but 'false' sandboxes the iframe with sandboxFlags."
+    },
+    {
+      "name": "requireSelection", "in": "properties", "type": "boolean", "default": "false", "setByCreateNew": true, "required": false,
+      "description": "String 'true': do not load until the listenTo variable holds a row (even if the URL has no ${column})."
+    },
+    {
+      "name": "sandboxFlags", "in": "properties", "type": "string", "default": "allow-scripts allow-forms allow-popups allow-same-origin",
+      "setByCreateNew": false, "required": false,
+      "description": "Space-separated sandbox rights when sandbox is on. Without allow-same-origin the target cannot use its cookies/session (login breaks)."
+    },
+    {
+      "name": "buttonLabel", "in": "properties", "type": "string", "default": "", "setByCreateNew": false, "required": false,
+      "description": "Button caption (modes button/both); 't:key' allowed. Default 'Open the external application'."
+    },
+    {
+      "name": "windowWidth", "in": "properties", "type": "number", "default": "1200", "setByCreateNew": false, "required": false,
+      "description": "String: popup width px (openTarget window)."
+    },
+    {
+      "name": "windowHeight", "in": "properties", "type": "number", "default": "800", "setByCreateNew": false, "required": false,
+      "description": "String: popup height px (openTarget window)."
+    },
+    {
+      "name": "windowName", "in": "properties", "type": "string", "default": "", "setByCreateNew": false, "required": false,
+      "description": "Popup window name (openTarget window); the same name reuses the same window. Empty = '_blank'."
+    },
+    {
+      "name": "listenTo", "in": "properties", "type": "string", "default": "capiscoSelectedRow", "setByCreateNew": false, "required": false,
+      "description": "Window variable holding the selected row (source of ${column} in the URL). Empty = 'capiscoSelectedRow' (row last selected in any aggrid/table/list)."
+    }
+  ],
+  "events": {"emits":[],"listensTo":["row-selected (also polls listenTo every 1 s)"],"eventHandlers":[]},
+  "minimalExample": {"id":"iframe-erp","type":"iframe","properties":{"url":"https://erp.example.internal/shipments?id=${shipment_id}","mode":"button"}},
+  "fullExample": {
+    "id": "iframe-erp", "type": "iframe", "content": "Shipment in ERP",
+    "properties": {
+      "url": "https://erp.example.internal/shipments?id=${shipment_id}&tenant=${param.tenant_id}", "mode": "both", "openTarget": "window",
+      "windowWidth": "1400", "windowHeight": "900", "windowName": "erp", "buttonLabel": "t:order.openInErp", "height": "600px",
+      "sandbox": "true", "sandboxFlags": "allow-scripts allow-forms allow-popups allow-same-origin", "requireSelection": "true",
+      "listenTo": "capiscoSelectedRow"
+    }
+  },
+  "pitfalls": [
+    "Most applications forbid embedding (X-Frame-Options / CSP frame-ancestors): the frame stays blank - use mode 'button'.",
+    "${filter.x}/${input.x} that are empty count as missing and block loading.",
+    "Only the selected row (listenTo) feeds ${column}; there is no queryName - on detail pages use ${param.x} or a selection.",
+    "The URL is not URL-encoded; values with spaces/& break the query string."
+  ]
+}

@@ -1,0 +1,160 @@
+/* ── Starter Blueprints Empty State & Insert Section Popover ─────────── */
+.ab-empty-workshop {
+  max-width: 760px;
+  margin: 28px auto;
+  padding: 24px;
+  border: 1px solid var(--apb-border);
+  border-radius: var(--apb-radius);
+  background: var(--apb-surface);
+  transition: border-color 0.14s ease, background 0.14s ease, box-shadow 0.14s ease;
+}
+.ab-empty-workshop[data-drop-active='true'] {
+  border: 2px dashed var(--cs-accent);
+  background: var(--cs-accent-soft);
+  box-shadow: 0 0 0 4px rgba(45, 114, 210, 0.12);
+}
+.ab-empty-eyebrow {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  font: 600 11px/1 ui-monospace, SFMono-Regular, Menlo, monospace;
+  text-transform: uppercase;
+  letter-spacing: 0.08em;
+  color: var(--cs-accent);
+  margin-bottom: 8px;
+}
+.ab-empty-title {
+  margin: 0 0 6px;
+  font-size: 17px;
+  font-weight: 600;
+  color: var(--apb-heading);
+  letter-spacing: -0.015em;
+}
+.ab-empty-sub {
+  margin: 0 0 18px;
+  font-size: 12.5px;
+  color: var(--apb-muted);
+}
+.ab-bp-grid {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 10px;
+}
+.ab-bp-card {
+  display: flex;
+  flex-direction: column;
+  align-items: flex-start;
+  gap: 6px;
+  padding: 12px 14px;
+  border: 1px solid var(--apb-border);
+  border-radius: var(--apb-radius-sm);
+  background: var(--cs-surface-raised);
+  color: var(--apb-text);
+  text-align: left;
+  cursor: pointer;
+  transition: border-color 0.12s ease, background 0.12s ease;
+}
+.ab-bp-card:hover {
+  border-color: var(--cs-accent);
+  background: var(--cs-accent-soft);
+}
+.ab-bp-card-top {
+  width: 100%;
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+}
+.ab-bp-icon {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  width: 26px;
+  height: 26px;
+  border-radius: var(--apb-radius-sm);
+  background: var(--apb-surface);
+  border: 1px solid var(--apb-border);
+  color: var(--cs-accent);
+}
+.ab-bp-name { font-size: 13px; font-weight: 600; color: var(--apb-heading); }
+.ab-bp-desc { font-size: 11.5px; line-height: 1.4; color: var(--apb-muted); }
+
+.ab-insert-slot {
+  position: relative;
+  width: 100%;
+  margin: 8px 0;
+}
+.ab-insert-btn {
+  width: 100%;
+  padding: 7px 10px;
+  border: 1px dashed var(--apb-border);
+  border-radius: var(--apb-radius-sm);
+  background: transparent;
+  cursor: pointer;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  gap: 6px;
+  color: var(--apb-muted);
+  font-size: 12px;
+  font-weight: 500;
+  transition: border-color 0.12s ease, color 0.12s ease, background 0.12s ease;
+}
+.ab-insert-btn:hover,
+.ab-insert-btn[data-open='true'] {
+  border-color: var(--cs-accent);
+  color: var(--cs-accent);
+  background: var(--cs-accent-soft);
+}
+.ab-insert-popover {
+  margin-top: 6px;
+  padding: 10px;
+  border: 1px solid var(--cs-border-strong);
+  border-radius: var(--apb-radius);
+  background: var(--apb-surface);
+  box-shadow: var(--apb-shadow-float);
+}
+.ab-insert-pop-head {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  margin-bottom: 8px;
+  font: 600 11px/1 ui-monospace, SFMono-Regular, Menlo, monospace;
+  text-transform: uppercase;
+  letter-spacing: 0.06em;
+  color: var(--apb-muted);
+}
+.ab-insert-grid {
+  display: grid;
+  grid-template-columns: repeat(auto-fill, minmax(210px, 1fr));
+  gap: 6px;
+}
+.ab-insert-card {
+  display: flex;
+  align-items: flex-start;
+  gap: 8px;
+  padding: 8px 9px;
+  border: 1px solid var(--apb-border);
+  border-radius: var(--apb-radius-sm);
+  background: var(--cs-surface-raised);
+  text-align: left;
+  cursor: pointer;
+}
+.ab-insert-card:hover {
+  border-color: var(--cs-accent);
+  background: var(--cs-accent-soft);
+}
+.ab-insert-card-icon {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  width: 24px;
+  height: 24px;
+  flex: none;
+  border-radius: 3px;
+  background: var(--apb-surface);
+  border: 1px solid var(--apb-border);
+  color: var(--cs-accent);
+}
+.ab-insert-card-copy { display: flex; flex-direction: column; gap: 2px; min-width: 0; }
+.ab-insert-card-title { font-size: 12px; font-weight: 600; color: var(--apb-heading); }
+.ab-insert-card-desc { font-size: 11px; line-height: 1.35; color: var(--apb-muted); }

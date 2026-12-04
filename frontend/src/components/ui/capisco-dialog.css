@@ -1,0 +1,13 @@
+/*
+ * Capisco dialog frame (CxDialog.jsx), the one modal look of the admin: a title bar, a body that
+ * scrolls on its own and a sticky footer with right-aligned cx-btn actions. Light and dark come from
+ * the --apb-* / --cs-* tokens.
+ */
+
+@import './dialog/dialogFrame.css';
+@import './dialog/dialogSections.css';
+@import './dialog/dialogFields.css';
+@import './dialog/dialogSearchPopover.css';
+@import './dialog/dialogContentBlocks.css';
+@import './dialog/dialogLegacyButtons.css';
+@import './dialog/queryMonitorAdvice.css';

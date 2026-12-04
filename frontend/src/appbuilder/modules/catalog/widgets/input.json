@@ -1,0 +1,101 @@
+{
+  "type": "input", "label": "Text field", "category": "Input",
+  "purpose": "Single-line text/number/email/password field that publishes its value as ${input.<stateName>} for queries, button serverActionParams and bindings. It does not save anything itself: pair it with a button (serverAction or workflow) or use form/formbuilder when you need a complete submit form.",
+  "data": {
+    "needsQuery": false, "queryProperty": null, "expects": "none", "fields": [],
+    "notes": "No data source. Output: ${input.<stateName>} / {{inputs.<stateName>}} (window.appBuilderActionInputs)."
+  },
+  "properties": [
+    {
+      "name": "content", "in": "component", "type": "string", "default": "", "setByCreateNew": true, "required": false,
+      "description": "Not rendered by this widget (the visible caption is properties.label). Keep empty. Only used as disclosure title fallback when the generic collapsible option is on."
+    },
+    {
+      "name": "label", "in": "properties", "type": "string", "default": "Text field", "setByCreateNew": true, "required": false,
+      "description": "Caption above the control. 't:key' translation keys allowed; {{...}} bindings resolved in the viewer."
+    },
+    {
+      "name": "inputType", "in": "properties", "type": "enum", "default": "text", "setByCreateNew": true, "required": false,
+      "description": "HTML input type. 'number' publishes a JS number (empty stays ''), the others a string.",
+      "values": ["text","email","number","password"]
+    },
+    {
+      "name": "stateName", "in": "properties", "type": "string", "default": "", "setByCreateNew": true, "required": false,
+      "description": "Publish name. The value is written to window.appBuilderActionInputs[stateName] (and window.appBuilderInputs) and is then usable as ${input.<stateName>} (queries, button serverActionParams/setParams, titles) and as the binding {{inputs.<stateName>}}. The value is ALWAYS also published under the component id; empty = only under the component id. Use a simple identifier (letters, digits, _)."
+    },
+    {
+      "name": "defaultValue", "in": "properties", "type": "string", "default": "", "setByCreateNew": true, "required": false,
+      "description": "Initial value. ${param.x}, ${input.x}, ${filter.x}, ${user.x} and {{...}} bindings are resolved. Re-applied (and re-published) whenever it or resetKey changes."
+    },
+    {
+      "name": "placeholder", "in": "properties", "type": "string", "default": "", "setByCreateNew": true, "required": false,
+      "description": "Placeholder text. 't:key' allowed."
+    },
+    {
+      "name": "required", "in": "properties", "type": "boolean", "default": false, "setByCreateNew": true, "required": false,
+      "description": "Shows a red * and an inline error after the user touched the control and left it empty. Boolean; the string 'true' is also accepted. It does NOT block anything else on the page (no form submit exists) - a button reading ${input.x} still runs with an empty value."
+    },
+    {
+      "name": "helpText", "in": "properties", "type": "string", "default": "", "setByCreateNew": false, "required": false,
+      "description": "Hint text under the control (replaced by the 'Required field' error while invalid). 't:key' allowed."
+    },
+    {
+      "name": "disabled", "in": "properties", "type": "boolean", "default": false, "setByCreateNew": false, "required": false,
+      "description": "Disables the control. Boolean true or string 'true'."
+    },
+    {
+      "name": "resetKey", "in": "properties", "type": "binding", "default": "", "setByCreateNew": false, "required": false,
+      "description": "Optional binding, e.g. '{{params.orderId}}'. When its resolved value changes, the field is reset to the current defaultValue and the 'touched' state clears. Empty = no reset behaviour."
+    },
+    {
+      "name": "min", "in": "properties", "type": "string", "default": "", "setByCreateNew": false, "required": false,
+      "description": "number: minimum value (HTML min); other types: minLength. Stored as string; empty = none."
+    },
+    {
+      "name": "max", "in": "properties", "type": "string", "default": "", "setByCreateNew": false, "required": false,
+      "description": "number: maximum value (HTML max); other types: maxLength. Stored as string; empty = none."
+    },
+    {
+      "name": "step", "in": "properties", "type": "string", "default": "", "setByCreateNew": false, "required": false,
+      "description": "Step for inputType 'number' only (HTML step)."
+    },
+    {
+      "name": "pattern", "in": "properties", "type": "string", "default": "", "setByCreateNew": false, "required": false,
+      "description": "HTML pattern regex, e.g. '[A-Z]{2}[0-9]+'. Only browser-native validation styling; nothing blocks on it."
+    },
+    {
+      "name": "prefix", "in": "properties", "type": "string", "default": "", "setByCreateNew": false, "required": false,
+      "description": "Text addon left of the field, e.g. 'EUR'. 't:key' allowed."
+    },
+    {
+      "name": "suffix", "in": "properties", "type": "string", "default": "", "setByCreateNew": false, "required": false,
+      "description": "Text addon right of the field, e.g. '%'. 't:key' allowed."
+    },
+    {
+      "name": "readOnly", "in": "properties", "type": "boolean", "default": false, "setByCreateNew": false, "required": false,
+      "description": "Read-only control. Boolean true or string 'true'."
+    }
+  ],
+  "events": {
+    "emits": [
+      "appbuilder-input-changed (document; detail {componentId, name: stateName || componentId, value}) - on mount, whenever defaultValue changes and on every user change"
+    ],
+    "listensTo": [], "eventHandlers": []
+  },
+  "minimalExample": {"id":"input-1","type":"input","content":"","properties":{"label":"Customer name","stateName":"customerSearch"}},
+  "fullExample": {
+    "id": "input-2", "type": "input", "content": "",
+    "properties": {
+      "label": "t:page.orders.minAmount", "inputType": "number", "stateName": "minAmount", "defaultValue": "${param.minAmount}",
+      "placeholder": "0", "required": false, "min": "0", "step": "0.01", "prefix": "EUR", "helpText": "Only orders above this amount",
+      "resetKey": "{{params.orderId}}"
+    }
+  },
+  "pitfalls": [
+    "Changing the value does NOT re-run page queries that use ${input.x} unless that named query sets autoRunOnInput: true (optional inputDebounceMs, inputMinChars) in layout.queries; otherwise re-run them with a button (refreshQueries) or another trigger.",
+    "defaultValue is resolved when it changes: {{...}} bindings are resolved by the viewer and re-applied (overwriting what the user typed) whenever the bound value changes; ${param.x}/${input.x} inside the text are resolved only once (the string itself does not change).",
+    "min/max mean value bounds only for inputType 'number'; for text they become minLength/maxLength.",
+    "In SQL, ${input.x} is substituted as a literal: numbers bare, other text quoted; an empty input yields an empty substitution, so write NULLIF('${input.x}','') patterns for optional inputs.",
+    "required/pattern only show feedback; nothing prevents a button from running with an empty or invalid value - gate it with the button's enabledWhen if needed."
+  ]
+}

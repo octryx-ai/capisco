@@ -1,0 +1,18 @@
+/*
+ * App Builder Studio — visual editor chrome.
+ *
+ * Uses the unified --cs-* and --apb-* tokens from src/index.css so the Studio
+ * toolbar, component palette, canvas dot-grid, inspector dock, bottom console,
+ * and modals render seamlessly in both light and dark modes.
+ */
+
+.ab-studio {
+  display: flex;
+  flex-direction: column;
+  height: 100%;
+  min-height: 0;
+  overflow: hidden;
+  background: var(--cs-page);
+  color: var(--apb-text);
+  font-feature-settings: 'tnum' 1, 'cv11' 1;
+}

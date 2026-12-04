@@ -1,0 +1,20 @@
+/*
+ * One card frame for data widgets in the viewer that draw no card of their own, so they match their framed neighbours.
+ * The editor already frames every slot, hence preview mode only; !important beats the slot's inline border reset.
+ */
+.preview-mode [data-component-type="graph"],
+.preview-mode [data-component-type="pivot"],
+.preview-mode [data-component-type="delimitedtable"],
+.preview-mode [data-component-type="comment"],
+.preview-mode [data-component-type="document"],
+.preview-mode [data-component-type="iframe"] {
+  background-color: var(--apb-surface) !important;
+  border: 1px solid var(--apb-border) !important;
+  border-radius: var(--apb-radius) !important;
+  box-sizing: border-box;
+}
+.preview-mode [data-component-type="graph"],
+.preview-mode [data-component-type="pivot"],
+.preview-mode [data-component-type="iframe"] {
+  padding: 12px;
+}

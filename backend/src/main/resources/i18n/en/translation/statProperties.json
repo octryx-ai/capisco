@@ -1,0 +1,18 @@
+{
+  "props.stat.clickAction": "Action in the event detail",
+  "props.stat.clickEvent": "Click event (empty = not clickable)",
+  "props.stat.decimals": "Decimals",
+  "props.stat.emptyPlaceholder": "empty",
+  "props.stat.trend": "Trend (number, +/-)",
+  "props.stat.trendField": "Trend field of the query",
+  "props.stat.unitPlaceholder": "EUR, %, ms",
+  "props.stat.valueColor": "Value colour",
+  "props.stat.invertTrendColor": "Invert trend colour (rising = red)",
+  "props.stat.sectionClick": "Click",
+  "props.stat.sectionTrend": "Trend",
+  "props.stat.summaryNotClickable": "Not clickable",
+  "props.stat.summaryStatic": "Fixed value",
+  "props.stat.summaryTrendField": "From field {{field}}",
+  "props.stat.valueHint": "Placeholders allowed: {{field}}, {{param}}, {{binding}}",
+  "props.stat.valueLabel": "Value"
+}

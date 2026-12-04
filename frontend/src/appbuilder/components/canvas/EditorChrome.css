@@ -1,0 +1,98 @@
+/*
+ * Quiet canvas edit chrome:
+ * - Widget toolbars recede to a subtle whisper until hovered or selected
+ * - Active selection gets a crisp 1.5px cobalt outline
+ * - Container badges use obsidian-graphite / cobalt instead of dated purple
+ */
+
+.apb-editor-component-header {
+  border: 1px solid var(--apb-border);
+  background: var(--cs-surface-raised, var(--apb-surface-sunken));
+  color: var(--apb-text);
+  line-height: 1.4;
+  flex-shrink: 0;
+  opacity: 0.45;
+  transition: opacity .12s ease, border-color .12s ease, background .12s ease;
+}
+[data-component-id]:hover > .apb-editor-component-header,
+[data-component-id]:focus-within > .apb-editor-component-header,
+[data-component-id][data-selected='true'] > .apb-editor-component-header {
+  opacity: 1;
+}
+[data-component-id][data-selected='true'] > .apb-editor-component-header {
+  border-color: var(--cs-accent);
+  background: var(--cs-accent);
+  color: #ffffff;
+}
+.apb-editor-component-header button {
+  min-width: 22px;
+  min-height: 22px;
+  justify-content: center;
+  align-items: center;
+  border-radius: var(--apb-radius-sm);
+  color: inherit;
+  opacity: 0.85;
+}
+.apb-editor-component-header button:hover {
+  background: rgba(139, 148, 158, 0.20);
+  opacity: 1;
+}
+.apb-editor-component-header button > svg { width: 12px; height: 12px; }
+.apb-editor-component-header button:focus-visible { outline: 2px solid var(--cs-accent); outline-offset: 1px; }
+
+.apb-container-badge {
+  position: absolute;
+  top: -10px;
+  left: 10px;
+  display: inline-flex;
+  align-items: center;
+  gap: 5px;
+  height: 20px;
+  padding: 0 7px;
+  border-radius: var(--apb-radius-sm);
+  background: var(--cs-surface-raised, #1c2128);
+  color: var(--apb-muted);
+  border: 1px solid var(--cs-border-strong, var(--apb-border));
+  font: 500 10.5px/1 ui-monospace, SFMono-Regular, Menlo, monospace;
+  z-index: 20;
+  transition: background .12s ease, color .12s ease, border-color .12s ease;
+}
+.selected > .apb-container-badge,
+.apb-container-badge:hover {
+  background: var(--cs-accent);
+  color: #ffffff;
+  border-color: var(--cs-accent);
+}
+.apb-container-badge button {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  background: transparent;
+  border: 0;
+  color: inherit;
+  cursor: pointer;
+  padding: 2px;
+  border-radius: 2px;
+  opacity: 0.85;
+}
+.apb-container-badge button:hover {
+  opacity: 1;
+  background: rgba(255, 255, 255, 0.14);
+}
+
+/* Tablet/phone preview in the editor: absolute grids stack like the viewer does. */
+.absolute-grid-container.is-simulated-stack { padding-top: 4px; }
+.ab-stack-note {
+  margin: 0 0 8px;
+  padding: 6px 10px;
+  font-size: 11px;
+  line-height: 1.4;
+  color: var(--apb-muted);
+  background: var(--apb-surface-sunken);
+  border: 1px dashed var(--apb-border-field);
+  border-radius: var(--apb-radius-sm);
+}
+.ab-stack-item { cursor: pointer; outline: 1px solid transparent; outline-offset: 2px; border-radius: var(--apb-radius-sm); }
+.ab-stack-item:hover { outline-color: var(--apb-border-field); }
+.ab-stack-item.is-selected { outline: 2px solid var(--cs-accent); }
+.ab-stack-item:focus-visible { outline: 2px solid var(--cs-accent); }

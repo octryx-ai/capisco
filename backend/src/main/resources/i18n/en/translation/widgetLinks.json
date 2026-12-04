@@ -1,0 +1,19 @@
+{
+  "link": "Link",
+  "linkParamField": "Row field",
+  "linkParamName": "URL parameter",
+  "linkParams": "Parameters",
+  "linkParamsHelp": "Each parameter is appended to the target page URL. The value is taken from the given field of the selected data row.",
+  "linkSettings": "Link settings",
+  "linkTargetPage": "Target page",
+  "linkType": "Link type",
+  "linkTypeExternal": "External URL",
+  "linkTypePage": "App Builder page",
+  "newWindow": "New window",
+  "sameWindow": "Same window",
+  "selectPage": "Select page...",
+  "target": "Open in",
+  "urlTemplate": "URL template",
+  "urlTemplateHelp": "Use {fieldName} placeholders to insert values from the selected data row.",
+  "urlTemplatePlaceholder": "https://example.com/details?id={field}"
+}

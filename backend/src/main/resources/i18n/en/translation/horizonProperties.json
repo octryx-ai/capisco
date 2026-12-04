@@ -1,0 +1,18 @@
+{
+  "props.horizon.bands": "Layers",
+  "props.horizon.baseline": "Baseline",
+  "props.horizon.baselineMean": "Mean of the series (deviation)",
+  "props.horizon.baselineZero": "Zero",
+  "props.horizon.clickHint": "A click sends the time under the pointer as x and the row's series as group.",
+  "props.horizon.maxSeries": "Series shown",
+  "props.horizon.rowHeight": "Row height (px)",
+  "props.horizon.rowLimitHint": "Series × points; 30 tenants over 96 hours are 2880 rows.",
+  "props.horizon.scale": "Scale",
+  "props.horizon.scaleRow": "Per row (shape only)",
+  "props.horizon.scaleShared": "Same for all rows (comparable)",
+  "props.horizon.seriesField": "Series column",
+  "props.horizon.seriesFieldHint": "One band per value. Empty: every value column is one band.",
+  "props.horizon.sortLast": "Last value",
+  "props.horizon.sortMax": "Largest deviation",
+  "props.horizon.sortQuery": "Query order"
+}

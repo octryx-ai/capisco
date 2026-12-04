@@ -1,0 +1,43 @@
+/* ── Underline tabs (compact, like the Case page) ──────────────────────── */
+.cx-tabs {
+  display: flex;
+  align-items: flex-end;
+  gap: 18px;
+  overflow-x: auto;
+  border-bottom: 1px solid var(--apb-border);
+  padding: 0 2px;
+}
+.cx-tabs__tab {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  padding: 8px 1px 7px;
+  margin-bottom: -1px;
+  border: 0;
+  border-bottom: 2px solid transparent;
+  border-radius: 0;
+  background: transparent;
+  font-size: 13px;
+  font-weight: 500;
+  color: var(--apb-muted);
+  white-space: nowrap;
+  cursor: pointer;
+}
+.cx-tabs__tab:hover {
+  color: var(--apb-heading);
+}
+.cx-tabs__tab[aria-selected="true"] {
+  font-weight: 600;
+  color: var(--apb-heading);
+  border-bottom-color: var(--cs-accent, #2d72d2);
+}
+.cx-tabs__tab:focus-visible {
+  outline: 2px solid var(--cs-accent, #2d72d2);
+  outline-offset: 2px;
+}
+.cx-tabs__count {
+  font-size: 11px;
+  font-weight: 500;
+  color: var(--apb-muted);
+  font-variant-numeric: tabular-nums;
+}

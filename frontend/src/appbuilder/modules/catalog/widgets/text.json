@@ -1,0 +1,54 @@
+{
+  "type": "text", "label": "Text", "category": "Basic",
+  "purpose": "A line or paragraph of plain text with a typographic variant (title, body, muted, caption, metric...). Values can be bound with {{...}} (e.g. {{queries.orderDetail.data[0].status}}). Use heading for section titles, html for formatted markup, recordsummary for labelled values.",
+  "data": {
+    "needsQuery": false, "queryProperty": null, "expects": "none", "fields": [],
+    "notes": "No own data path; content is resolved through {{...}} bindings (selection, queries, params, user, vars, row) and 't:' keys."
+  },
+  "properties": [
+    {
+      "name": "content", "in": "component", "type": "binding", "default": "New text", "setByCreateNew": true, "required": false,
+      "description": "The text. 't:key' is translated; {{...}} bindings are resolved in the viewer. ${...} placeholders are NOT resolved here."
+    },
+    {
+      "name": "variant", "in": "properties", "type": "enum", "default": "default", "setByCreateNew": false, "required": false,
+      "description": "Typographic style (metric = large tabular number).",
+      "values": ["default","title","body","strong","small","label","label-sm","muted","note","caption","eyebrow","metric","metric-sm"]
+    },
+    {
+      "name": "align", "in": "properties", "type": "enum", "default": "", "setByCreateNew": false, "required": false,
+      "description": "Text alignment.", "values": ["","left","center","right"]
+    },
+    {
+      "name": "color", "in": "properties", "type": "string", "default": "", "setByCreateNew": false, "required": false,
+      "description": "CSS colour override."
+    },
+    {
+      "name": "icon", "in": "properties", "type": "string", "default": "", "setByCreateNew": false, "required": false,
+      "description": "Optional leading icon: Lucide name ('Info'), react-icons name ('FaUser') or FontAwesome class ('far fa-clock')."
+    },
+    {
+      "name": "minHeight", "in": "properties", "type": "number", "default": "", "setByCreateNew": false, "required": false,
+      "description": "Minimum height in px (max 400) to align tiles in a row."
+    },
+    {
+      "name": "multiline", "in": "properties", "type": "boolean", "default": false, "setByCreateNew": false, "required": false,
+      "description": "true/'true': keep line breaks."
+    },
+    {
+      "name": "nowrap", "in": "properties", "type": "boolean", "default": false, "setByCreateNew": false, "required": false,
+      "description": "true/'true': no wrapping."
+    },
+    {
+      "name": "hideWhenEmpty", "in": "properties", "type": "boolean", "default": false, "setByCreateNew": false, "required": false,
+      "description": "true/'true': render nothing in the viewer when the resolved text is empty."
+    }
+  ],
+  "events": {"emits":[],"listensTo":[],"eventHandlers":[]},
+  "minimalExample": {"id":"intro","type":"text","content":"Open orders of the last 30 days.","properties":{}},
+  "fullExample": {
+    "id": "order-status-line", "type": "text", "content": "Status: {{queries.orderDetail.data[0].status}}",
+    "properties": {"variant":"muted","icon":"Info","hideWhenEmpty":true}
+  },
+  "pitfalls": ["Bindings are shown literally in the editor and resolved only in preview/viewer.","HTML is not rendered - use html."]
+}

@@ -1,0 +1,84 @@
+/* ── Command Palette (⌘K) ────────────────────────────────────────────── */
+.cs-palette-backdrop {
+  position: fixed;
+  inset: 0;
+  z-index: 1500;
+  background: rgba(10, 13, 17, .52);
+  backdrop-filter: blur(2px);
+  display: flex;
+  justify-content: center;
+  align-items: flex-start;
+  padding-top: 11vh;
+}
+.cs-palette {
+  width: min(640px, calc(100vw - 32px));
+  max-height: 66vh;
+  display: flex;
+  flex-direction: column;
+  background: var(--cs-surface);
+  color: var(--cs-ink);
+  border: 1px solid var(--cs-border-strong);
+  border-radius: 6px;
+  box-shadow: var(--apb-shadow-float);
+  overflow: hidden;
+}
+.cs-palette-input {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  padding: 0 14px;
+  height: 46px;
+  border-bottom: 1px solid var(--cs-border);
+  color: var(--cs-ink-muted);
+}
+.cs-palette-input input {
+  flex: 1;
+  border: 0 !important;
+  outline: none;
+  box-shadow: none !important;
+  background: transparent !important;
+  font-size: 14px;
+  padding: 0;
+  color: var(--cs-ink);
+}
+.cs-palette-list { overflow-y: auto; padding: 6px; margin: 0; list-style: none; }
+.cs-palette-group {
+  padding: 10px 10px 4px;
+  font-size: 10.5px;
+  font-weight: 600;
+  color: var(--cs-ink-muted);
+  text-transform: uppercase;
+  letter-spacing: .07em;
+}
+.cs-palette-item {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  height: 34px;
+  padding: 0 10px;
+  border-radius: 4px;
+  cursor: pointer;
+  font-size: 13px;
+}
+.cs-palette-item[aria-selected='true'] { background: var(--cs-accent-soft); color: var(--cs-accent); font-weight: 500; }
+.cs-palette-item small {
+  margin-left: auto;
+  font-size: 11.5px;
+  color: var(--cs-ink-muted);
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  max-width: 45%;
+}
+.cs-palette-item > span { white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+.cs-palette-empty { padding: 24px; text-align: center; font-size: 13px; color: var(--cs-ink-muted); }
+.cs-palette-foot {
+  display: flex;
+  gap: 16px;
+  padding: 8px 14px;
+  border-top: 1px solid var(--cs-border);
+  background: var(--cs-surface-raised);
+  font-size: 11px;
+  color: var(--cs-ink-muted);
+}
+.cs-palette-foot .cs-kbd { color: inherit; border-color: var(--cs-border-strong); }

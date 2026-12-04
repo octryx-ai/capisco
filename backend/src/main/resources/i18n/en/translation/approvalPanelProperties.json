@@ -1,0 +1,10 @@
+{
+  "props.approvalpanel.maxItems": "Max. entries",
+  "props.approvalpanel.title": "Title",
+  "props.approvalpanel.titlePlaceholder": "Open approvals",
+  "props.approvalpanel.sectionList": "List",
+  "props.approvalpanel.summaryNoRefresh": "no auto refresh",
+  "props.approvalpanel.summaryMax": "max. {{count}}",
+  "props.approvalpanel.refreshEvery": "Auto refresh",
+  "props.approvalpanel.refreshOffHint": "0 = off"
+}

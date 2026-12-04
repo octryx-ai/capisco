@@ -1,0 +1,111 @@
+/* ── Label / field rows ────────────────────────────────────────────────── */
+.cx-form-row {
+  display: grid;
+  grid-template-columns: minmax(180px, 280px) minmax(0, 1fr);
+  gap: 6px 24px;
+  align-items: center;
+  padding: 10px 0;
+  border-bottom: 1px solid var(--apb-border-row, var(--apb-border));
+}
+.cx-form-row:last-child {
+  border-bottom: 0;
+}
+.cx-form-row--top {
+  align-items: start;
+}
+.cx-form-row__label {
+  display: block;
+  font-size: 12.5px;
+  font-weight: 500;
+  color: var(--apb-heading);
+  line-height: 1.4;
+}
+.cx-form-row__help {
+  display: block;
+  margin-top: 1px;
+  font-size: 11.5px;
+  line-height: 1.4;
+  color: var(--apb-muted);
+}
+.cx-form-row__control {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  min-width: 0;
+  flex-wrap: wrap;
+}
+@media (max-width: 760px) {
+  .cx-form-row {
+    grid-template-columns: minmax(0, 1fr);
+  }
+}
+
+/* A stacked field (label above input) for dialogs and inline editors. */
+.cx-field {
+  display: flex;
+  flex-direction: column;
+  gap: 4px;
+  min-width: 0;
+}
+.cx-field__label {
+  font-size: 11.5px;
+  font-weight: 500;
+  color: var(--apb-text);
+}
+.cx-field__help {
+  font-size: 11px;
+  color: var(--apb-muted);
+}
+.cx-field-grid {
+  display: grid;
+  grid-template-columns: repeat(auto-fill, minmax(220px, 1fr));
+  gap: 10px 12px;
+  align-items: end;
+}
+
+/* ── Inputs in the 28px rhythm ─────────────────────────────────────────── */
+.cx-input,
+.cx-select {
+  height: 28px;
+  padding: 0 8px;
+  font-size: 12.5px;
+  color: var(--apb-heading);
+  background: var(--apb-surface);
+  border: 1px solid var(--apb-border-field, var(--apb-border));
+  border-radius: var(--apb-radius-sm, 3px);
+  outline: none;
+  min-width: 0;
+  box-sizing: border-box;
+}
+.cx-input--num {
+  width: 96px;
+  text-align: right;
+  font-variant-numeric: tabular-nums;
+}
+.cx-input--wide {
+  width: 100%;
+  max-width: 460px;
+}
+.cx-input--mono {
+  font-family: ui-monospace, SFMono-Regular, Menlo, monospace;
+  font-size: 12px;
+}
+.cx-input:focus,
+.cx-select:focus {
+  border-color: var(--cs-accent, #2d72d2);
+  box-shadow: 0 0 0 1px var(--cs-accent, #2d72d2);
+}
+.cx-input:disabled,
+.cx-select:disabled {
+  opacity: 0.6;
+  cursor: not-allowed;
+}
+textarea.cx-input {
+  height: auto;
+  padding: 6px 8px;
+  line-height: 1.45;
+}
+.cx-unit {
+  font-size: 12px;
+  color: var(--apb-muted);
+}

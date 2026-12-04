@@ -1,0 +1,218 @@
+{
+  "document": {
+    "description": "A page layout is one JSON document: {\"containers\": [Container...], \"queries\": [PageQuery...], \"settings\": {...}}. Containers render top to bottom in array order; widgets live only inside containers.",
+    "settings": {
+      "title": "page title",
+      "requiredPageParameters": "comma list of URL parameters the page needs (e.g. 'tenant_id,order_id'); without them the page shows missingContextMessage instead of running queries",
+      "missingContextMessage": "text for that case ('t:' allowed)",
+      "canvasMaxWidth / canvasMaxWidthType": "e.g. '1900' / 'px'",
+      "presentationPreset / themeId / themeTokens": "visual theme; themeTokens.formatProfiles defines reusable value formats referenced by fields[].formatProfileId",
+      "primaryNavigation": "JSON string of [{path, label, icon}] links in the page header",
+      "sidebarTabTitleTemplate / sidebarTabIcon": "title (with ${param.x}) and icon of the page's entry in the sidebar's open-pages list",
+      "crossFilter": "'on' = page cross-filtering: a click on a value (chart family: bar, slice, point, cell; any widget with crossFilterEmit 'fields': a selected row) sets page filter values cf.<field> (a time bucket as 'between <from> and <to>' plus cf.<field>.from / .to). A strip under the block holding the filter bar (else at the top) shows source, field and value with remove / remove all; tiles that are narrowed show 'filtered', the source tile 'choice' and dims the other values (chart, calendar heatmap, sunburst, partition, choropleth incl. regions, time-series table, bullet, gantt, horizon and every geomap layer: chosen marks full, the rest muted; horizon also marks the chosen time). Kept in the URL (?cf.customer=shop-alpha) for sharing and reload. Receiving: chart queries whose description has crossFilter: true get the values and the server filters fields of the same name its dataset has (others ignored, personal fields refused); SQL reads ${filter.cf.<field>}. Empty/absent = off.",
+      "pageFilters": "object - the page's own 'time range & filters', shown as a fixed strip at the top of the page (filters left; time range, auto refresh and 'refresh now' right). {time: {name ('range'), defaultValue (token), ranges: [tokens], custom (false = no from-to), format ('spec' default | 'short'), timeZone (IANA zone; default: the browser's zone), label}, live: {name ('live'), defaultValue ('off'), options (['off','15s','30s','1m','5m'])}, filters: [entries exactly like a filter bar's filters: name, label, type select|text|number|date, options, optionsSource 'tenants', optionsQuery '<page query>' + valueField/labelField, defaultValue (also '${tenant.own}'), urlParam, required/allowAll], applyButton (true = changes wait for Apply; default: a select applies at once, a text on Enter)}. Range tokens: '<n>m' / '<n>h' / '<n>d', today, yesterday, thisWeek, thisMonth, prevMonth, custom '<from>..<to>' (wall time in timeZone, e.g. 2026-10-01T00:00..2026-11-01T00:00). Published page filter values (same channel as a filter bar - every ${filter.x}, chart params and refreshFrom read them): <time.name> = the range as chart grammar ('last 24 hours', 'this month', 'between A and B'; format 'short': the token '24h'), <time.name>.spec = always the grammar (bind chart time.param to it), <time.name>.from / .to = UTC instants for SQL; <live.name> = the interval (queries follow it with refreshFrom: '<live.name>'); each filter under its name. Kept in the URL as ?f.<name>=<value> (a link reproduces the view). New tiles built in the tile editor follow it (time range on the dataset's time field, filters on fields of the same name or <name>_id, live via refreshFrom). Readers use it, never edit it. Absent = no strip (pages with a filterbar widget work as before; the editor offers to move the filterbar into the header, keeping every name)."
+    }
+  },
+  "container": {
+    "keys": {
+      "id": "unique id",
+      "type": "always 'container'",
+      "layout": "legacy label, use e.g. '1'",
+      "layoutType": "'columns' (recommended) | 'full-width' | 'absolute-grid' (default when absent)",
+      "components": "array of widgets",
+      "columnCount": "columns: number of columns, default 3, max 12",
+      "columnGap": "columns: horizontal gap px (default 12)",
+      "stackGap": "columns: vertical gap between tiles px (default = columnGap, max 48)",
+      "columnWidths": "columns: relative widths, e.g. '2,1' (one number per column)",
+      "minColumnWidth": "columns: below columnCount*minColumnWidth px (default 320) everything stacks into ONE column",
+      "columnFlow": "'stacks' (default) | 'rows' | 'regions'",
+      "contextColumn": "regions: first column of the right-hand context region (default round(2/3*columnCount))",
+      "sectionTabs": "JSON string [{\"id\":\"overview\",\"label\":\"Overview\"}] (max 12, id /^[a-zA-Z0-9_-]{1,64}$/) - renders a tab strip; widgets with properties.sectionTab=<id> show only on that tab, widgets without sectionTab always. An entry may name stages (server drops the tab and its widgets elsewhere) and visibleRoles (comma list: for other users the viewer shows neither the tab nor its widgets - display only, the data must be protected by its own query, e.g. a ${user.roles} condition)",
+      "defaultSectionTab": "id of the initially active section tab",
+      "appearance": "'plain' (default) | 'card' | 'panel' | 'row' | 'list-head' | 'list-top' | 'list-row' | 'empty' - viewer frame of the container",
+      "visibleWhen": "binding; falsy hides the whole container in the viewer (e.g. '{{params.order_id}}')",
+      "visibleRoles / visibleGroups": "comma lists; container shown to users with one of them (ADMIN sees all)",
+      "collapsible / disclosureTitle": "render the container as an expandable block in the viewer",
+      "presentation": "'normal' (default when absent) | 'drawer' - a drawer is not in the page flow in the viewer but a side panel, see drawer",
+      "drawerTitle / drawerWidth / drawerSide": "drawer header ('t:' key, {{...}} bindings incl. {{drawer.<field>}}), width in px as string (default '520', 280..1600, never wider than 92vw), 'right' (default) | 'left'",
+      "repeatQuery": "name of a page query: the container is rendered once per row; widgets inside read {{row.<column>}}",
+      "repeatKeyField / repeatLimit / repeatPageSize / repeatEmptyText / repeatLayout": "identity column, max instances (default 50, max 500), paging, empty text, 'stacked' | 'inline'",
+      "mobileBehavior": "absolute-grid: 'stack' (default) or 'keep' on narrow screens",
+      "gridColumns / snapSize": "absolute-grid editor grid",
+      "sectionMode": "with sectionTabs: 'tabs' (default when absent) shows one tab at a time; 'sections' renders every tab's widgets one below the other on ONE scrolling page: the tab bar (links, aria-current) follows the scroll position (scroll-spy), a click scrolls smoothly to the section below the sticky regions and writes '#<tab id>' (deep link, also read on arrival). Widgets without sectionTab come first, above the sections; each section is its own grid (rows/regions per section).",
+      "sectionTabsSticky": "boolean; the tab bar stays at the top while scrolling. Default true in sectionMode 'sections', false in 'tabs'. Stacks below sticky containers above it.",
+      "sectionScroll": "'page' (default when absent) | 'area'. 'area' (viewer and preview only, needs sectionTabs): the container fills the rest of the window below its top edge (measured, follows window/drawer/page-window size and content above it changing height) and only the part BELOW its tab bar scrolls - its own scroll container; what is above (a record header) and the tab bar never move. Scroll-spy, tab click, '#<tab id>' deep links (also on arrival, followed until the content settles) and lazy sections all work inside the area. The tab bar is then not registered as sticky; sectionTabsSticky is ignored. In the editor the page scrolls as before.",
+      "areaMinHeight": "sectionScroll 'area': the scrolling part is never lower than this many px (default 320, 120..2000); on a short window the page scrolls a little instead",
+      "sectionHeadings": "sections mode: false hides the tab label heading above each section (default shown)",
+      "sectionLazy": "sections mode: false mounts every section at once. Default: a section mounts its widgets only when it comes within ~600px of the viewport, so page queries with loadOnFirstUse=true (and widgets with their own SQL) start only then; other page queries still run on page load",
+      "stickyContext": "columnFlow 'regions': true keeps the context region (columns >= contextColumn) in view while the content beside it scrolls (sticky below the tab bar, own scroll if taller than the screen)",
+      "sticky": "'top' | 'bottom' (absent = scrolls with the page): the whole container stays at that edge while the page scrolls, e.g. a record header or an action bar. Several sticky containers and sticky tab bars stack (each starts where the previous one ends). Not applied while editing in the builder (preview/viewer only); ignored for drawers",
+      "stickyOffset / stickyZ": "sticky container: extra gap in px before it (0..400, default 0) and stacking order (1..1000, default 30)",
+      "collapseOnScroll": "real boolean, sticky 'top' containers only: once the page - or a sectionScroll 'area' on the same page - has scrolled past collapseThreshold px the container turns compact: tighter padding, widgets with properties.hideWhenCompact=true collapse, widgets with properties.showWhenCompact=true (a one-line summary) appear, with a smooth transition and a small round toggle at its lower right to open it again (it stays open until the page is back near the top). Hysteresis: opens again only within a quarter of the threshold from the top; it does not collapse when the page would have nothing left to scroll. Widget flags work in 'columns' and 'full-width' containers. Viewer/preview only.",
+      "collapseThreshold": "collapseOnScroll: scroll distance in px before compact (default 120, 8..2000)",
+      "freeGrid": "absolute-grid: object {columns (default 24), rowHeight in px (default 10), gap in px (default 12)} - the free grid (dashboard style): tiles on equal columns and rows; the editor drags them, resizes them at the lower right corner and moves them with the arrow keys (Shift = resize), neighbours make room, nothing overlaps; narrow screens stack the tiles in reading order. Place tiles with gridX/gridY/gridWidth/gridHeight in px on the 1200 px reference: gridX = start column * 1200/columns, gridWidth = span * 1200/columns, gridY/gridHeight multiples of rowHeight (a cell includes the gap). Tiles with exactly the same cell are alternatives (visibleWhen picks one). New sections in the builder use it ({} = defaults).",
+      "autoCompact": "freeGrid: 'vertical' = tiles rise into free space (no gaps; new sections), absent = tiles stay where they are put",
+      "sectionTitle / sectionCollapsed": "freeGrid: title of the section ('t:' allowed) shown as a title bar that folds the section in view and edit mode (each viewer's choice is kept in their browser); sectionCollapsed true = starts folded until the viewer opens it"
+    },
+    "layoutTypes": {
+      "columns": "N equal (or columnWidths) columns. A widget's column (0-based start) and columnSpan decide where it sits; widgets with the same column+span stack top to bottom in array order. No pixel positions. Use this for detail pages.",
+      "full-width": "every widget across the full width, one below the other.",
+      "absolute-grid": "free pixel placement (gridX/gridY/gridWidth/gridHeight on a 1200px reference width, scaled). Only when exact positions matter. With freeGrid set: the free grid on 24 columns (see keys.freeGrid) - the builder's default for new sections."
+    },
+    "columnFlow": {
+      "stacks": "default: tiles grouped by (column, columnSpan) into independent vertical stacks - heights do not affect neighbours.",
+      "rows": "CSS-grid rows: each widget also has columnRow (0-based) and columnRowSpan, so a side tile can span several rows next to a main column.",
+      "regions": "two independent regions: main (columns < contextColumn) and context (columns >= contextColumn). Widgets choose a region via column; each region stacks its own tiles. Typical detail page: main 8 of 12, context 4 of 12."
+    },
+    "drawer": {
+      "description": "presentation 'drawer': in the VIEWER the container is taken out of the page flow and shown as a side panel over a dimmed page (role=dialog, aria-modal, focus moves into it) only while it is open; its widgets mount on open and unmount on close. In the EDITOR it stays inline in the canvas with a 'Drawer' badge so it can be edited. Any layoutType works inside; 'full-width' or 'columns' with columnCount 1 fits the narrow panel best.",
+      "opening": "DOM event 'appbuilder-open-drawer' {target: <container id>, data?} - fired by an aggrid rowActions button with drawerId (data = the clicked row, which is also made the page selection first), by an event handler {actionType: 'showDrawer', config: {drawerId, data?}}, or by any script. A target is required (an empty one opens nothing). Opening an open drawer again replaces its data.",
+      "closing": "'appbuilder-close-drawer' {target} (no target = all drawers), event handler actionType 'closeDrawer', Escape, the close (x) button in the header, a click on the backdrop, or a formbuilder with schema.closeDrawerOnSuccess after a successful submit (cancelLabel adds a button that closes without submitting).",
+      "bindings": "{{drawer.<field>}} in any widget property inside the drawer (and in drawerTitle) reads detail.data of the opening event. Event handler configs are resolved outside React and do NOT see {{drawer.x}} - use {{selection.x}} there (a row action makes the row the selection).",
+      "example": {
+        "id": "link-drawer",
+        "type": "container",
+        "layout": "1",
+        "layoutType": "full-width",
+        "presentation": "drawer",
+        "drawerTitle": "t:page.records.mergeTitle",
+        "drawerWidth": "560",
+        "components": [
+          {
+            "id": "link-compare",
+            "type": "recordsummary",
+            "content": "Compare",
+            "properties": {
+              "queryName": "candidatePair"
+            }
+          },
+          {
+            "id": "link-form",
+            "type": "formbuilder",
+            "content": "Merge records",
+            "properties": {
+              "schema": "{\"workflowName\":\"record_merge\",\"submitLabel\":\"Merge\",\"cancelLabel\":\"Cancel\",\"closeDrawerOnSuccess\":true,\"context\":{\"queryName\":\"candidatePair\",\"keyFields\":[\"pair_id\"],\"revisionField\":\"revision\",\"matchParams\":{},\"selection\":{\"owner\":\"candidates-grid\",\"matchFields\":{\"pair_id\":\"pair_id\"}}},\"refreshQueries\":[\"candidates\"],\"fields\":[{\"id\":\"pair_id\",\"label\":\"Pair\",\"type\":\"hidden\",\"contextField\":\"pair_id\",\"required\":true},{\"id\":\"expected_revision\",\"label\":\"Revision\",\"type\":\"hidden\",\"contextField\":\"revision\",\"required\":true},{\"id\":\"note\",\"label\":\"Note\",\"type\":\"textarea\"}]}"
+            }
+          }
+        ]
+      }
+    }
+  },
+  "patterns": {
+    "masterDetail": "Page query 'orders' (list) -> aggrid with selectionParam 'order_id' -> page query 'orderDetail' with WHERE order_id = ${param.order_id} -> recordsummary/signallist/... with queryName 'orderDetail'. Detail widgets update on row click without their own SQL.",
+    "detailPage": "Separate page with settings.requiredPageParameters 'order_id'; list pages link to it via aggrid linkColumns or recordsummary field.link ({pageId, params}).",
+    "tabbedDetail": "One columns container with sectionTabs; every widget gets properties.sectionTab.",
+    "selectionGate": "properties.visibleWhen '{{selection && Object.keys(selection).length > 0}}' on detail widgets so they appear only after a row is selected.",
+    "rowActionDrawer": "Grid of candidates (aggrid id 'candidates-grid') with rowActions [{id:'link', label, drawerId:'link-drawer'}] -> a click selects the row and opens container 'link-drawer' (presentation 'drawer') -> inside a recordsummary on a selection-driven query and a formbuilder with context.selection {owner:'candidates-grid', ...} and closeDrawerOnSuccess true -> Confirm runs the workflow, reloads context + refreshQueries, closes the drawer; Cancel/Escape/backdrop close it without submitting."
+  },
+  "example": {
+    "settings": {
+      "title": "Order management",
+      "canvasMaxWidth": "1600",
+      "canvasMaxWidthType": "px"
+    },
+    "queries": [
+      {
+        "name": "orders",
+        "datasetId": 5,
+        "sql": "SELECT order_id, order_ref, status, amount, currency, item_count, created_at FROM orders WHERE ('${filter.status}' = '' OR status = '${filter.status}') ORDER BY created_at DESC",
+        "runOnLoad": true,
+        "limit": 500
+      },
+      {
+        "name": "orderDetail",
+        "datasetId": 5,
+        "sql": "SELECT * FROM orders WHERE order_id = ${param.order_id}",
+        "runOnLoad": true
+      },
+      {
+        "name": "orderHistory",
+        "datasetId": 5,
+        "sql": "SELECT changed_at, status, comment FROM order_status_history WHERE order_id = ${param.order_id} ORDER BY changed_at DESC"
+      }
+    ],
+    "containers": [
+      {
+        "id": "top",
+        "type": "container",
+        "layout": "1",
+        "layoutType": "columns",
+        "columnCount": 12,
+        "components": [
+          {
+            "id": "title",
+            "type": "heading",
+            "content": "Orders",
+            "properties": {
+              "level": "h2"
+            },
+            "column": 0,
+            "columnSpan": 8
+          },
+          {
+            "id": "filters",
+            "type": "filterbar",
+            "content": "",
+            "properties": {
+              "filters": "[{\"name\":\"status\",\"label\":\"Status\",\"type\":\"select\",\"options\":[{\"value\":\"OPEN\",\"label\":\"Open\"},{\"value\":\"CLOSED\",\"label\":\"Closed\"}]}]"
+            },
+            "column": 0,
+            "columnSpan": 12
+          }
+        ]
+      },
+      {
+        "id": "work",
+        "type": "container",
+        "layout": "1",
+        "layoutType": "columns",
+        "columnCount": 12,
+        "columnFlow": "regions",
+        "contextColumn": 8,
+        "sectionTabs": "[{\"id\":\"overview\",\"label\":\"Overview\"},{\"id\":\"history\",\"label\":\"History\"}]",
+        "defaultSectionTab": "overview",
+        "components": [
+          {
+            "id": "order-grid",
+            "type": "aggrid",
+            "content": "Orders",
+            "properties": {
+              "queryName": "orders",
+              "selectionParam": "order_id"
+            },
+            "column": 0,
+            "columnSpan": 8
+          },
+          {
+            "id": "order-facts",
+            "type": "recordsummary",
+            "content": "Order",
+            "properties": {
+              "queryName": "orderDetail",
+              "variant": "rows",
+              "fields": "[{\"field\":\"order_ref\",\"label\":\"Order\"},{\"field\":\"status\",\"label\":\"Status\",\"display\":\"badge\"},{\"field\":\"amount\",\"label\":\"Amount\",\"type\":\"number\",\"decimals\":2,\"suffixField\":\"currency\"}]",
+              "visibleWhen": "{{params.order_id}}",
+              "sectionTab": "overview"
+            },
+            "column": 8,
+            "columnSpan": 4
+          },
+          {
+            "id": "order-history",
+            "type": "timeline",
+            "content": "Status history",
+            "properties": {
+              "queryName": "orderHistory",
+              "timeField": "changed_at",
+              "titleField": "status",
+              "textField": "comment",
+              "sectionTab": "history"
+            },
+            "column": 8,
+            "columnSpan": 4
+          }
+        ]
+      }
+    ]
+  }
+}

@@ -1,0 +1,9 @@
+{
+  "props.waterfall.labelPlaceholder": "e.g. step",
+  "props.waterfall.queryHint": "One row per step in the wanted order (do not forget ORDER BY).",
+  "props.waterfall.rowLimitHint": "Above the limit only the first rows are drawn and this is pointed out.",
+  "props.waterfall.totalField": "Total field (optional)",
+  "props.waterfall.totalFieldHint": "A truthy value means a total bar from zero (coloured neutrally); without a row value the running total applies.",
+  "props.waterfall.totalFieldPlaceholder": "e.g. isTotal",
+  "props.waterfall.valueField": "Value field (+/-)"
+}

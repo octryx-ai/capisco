@@ -1,0 +1,17 @@
+{
+  "profile.access.all": "You are an administrator. Your view is not restricted to a tenant - you see the data of all of them.",
+  "profile.access.subtree": "You see the data of your own tenant and of every tenant below it.",
+  "profile.access.unknown": "Your data access could not be determined. Please ask your administration.",
+  "profile.accessTitle": "What you can see",
+  "profile.language": "Language",
+  "profile.name": "Name",
+  "profile.noRoles": "No role is assigned to your account.",
+  "profile.noTenant": "No tenant is assigned to your account.",
+  "profile.roles": "Roles",
+  "profile.stale": "The server could not be reached, so this shows the state of your last sign-in.",
+  "profile.subtitle": "Your account as the system sees it. To have anything here changed, please ask your administration.",
+  "profile.tenant": "Assigned tenant",
+  "profile.title": "Profile",
+  "profile.unknownLanguage": "Not set",
+  "profile.unknownName": "Unknown"
+}

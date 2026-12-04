@@ -1,0 +1,94 @@
+{
+  "type": "keyvalue", "label": "Field/value table", "category": "Data",
+  "purpose": "Two-column label/value table for ONE record (order header, shipment details). Use it for a quick, unformatted field list; use contentviewtable when you need per-value formatting (badges, links, dates, mapping lists, copy), aggrid/table for many rows, list for a clickable list of records.",
+  "data": {
+    "needsQuery": true, "queryProperty": "queryName", "expects": "one row",
+    "fields": [{"property":"fields[].field","meaning":"column of the record shown in one table row","required":false}],
+    "notes": "1) properties.queryName -> first row of the named page query (if the page defines it); 2) component.dataset + properties.query -> own call POST /api/datasets/{id}/query with limit 1, ${...}/{{...}} resolved SQL-safe against window[listenTo]; reloads on row-selected (only if the resolved SQL changed), appbuilder-filters-changed, appbuilder-data-changed; 3) otherwise the selected row (row-selected detail.data or window[listenTo], default 'capiscoSelectedRow'). In edit mode without data a sample record is shown."
+  },
+  "properties": [
+    {
+      "name": "content", "in": "component", "type": "string", "default": "", "setByCreateNew": true, "required": false,
+      "description": "Widget header text; 't:key' translated. Empty = no header. ${...} is NOT resolved here."
+    },
+    {
+      "name": "fields", "in": "properties", "type": "json-array", "default": "", "setByCreateNew": true, "required": false,
+      "description": "JSON string (an array is accepted) listing the rows to show, in order. Empty or invalid JSON = every column of the record (up to dataLimit) with the column name as label.",
+      "structure": {
+        "itemShape": "either a plain string (column name) or an object",
+        "objectShape": {
+          "field": "string, column name (required; entries without field are dropped)",
+          "label": "string, row label; 't:key' allowed. Fallback: field",
+          "template": "string, optional value template resolved against the record: ${column}, ${param.x}, ${filter.x}, ${input.x}, ${user.*} and {{...}} bindings. Replaces the raw value."
+        },
+        "example": [
+          "order_id", {"field":"status","label":"t:order.status"}, {"field":"amount","label":"Amount","template":"${amount} ${currency}"},
+          {"field":"customer_country","label":"Customer country"}, {"field":"created_at","label":"Created"}
+        ]
+      }
+    },
+    {
+      "name": "labelWidth", "in": "properties", "type": "string", "default": "40%", "setByCreateNew": true, "required": false,
+      "description": "CSS width of the label column, e.g. '40%' or '180px'. Empty -> '40%'."
+    },
+    {
+      "name": "dataLimit", "in": "properties", "type": "number", "default": "100", "setByCreateNew": true, "required": false,
+      "description": "Max number of rows (fields) shown, stored as string. Invalid or <=0 -> 100. Applies to both configured and automatic field lists."
+    },
+    {
+      "name": "showEmpty", "in": "properties", "type": "boolean", "default": "true", "setByCreateNew": true, "required": false,
+      "description": "String flag; anything but 'false' is on. On: empty values are listed as '-'. 'false': rows whose value is empty/null are hidden."
+    },
+    {
+      "name": "striped", "in": "properties", "type": "boolean", "default": "true", "setByCreateNew": true, "required": false,
+      "description": "String flag; anything but 'false' is on: alternate row shading."
+    },
+    {
+      "name": "emptyText", "in": "properties", "type": "string", "default": "", "setByCreateNew": false, "required": false,
+      "description": "Text when there is no record; 't:key' allowed. Fallback 'No record selected'."
+    },
+    {
+      "name": "queryName", "in": "properties", "type": "string", "default": "", "setByCreateNew": false, "required": false,
+      "description": "Named page query; first row is the record. Preferred source."
+    },
+    {
+      "name": "dataset", "in": "component", "type": "string", "default": "", "setByCreateNew": false, "required": false,
+      "description": "Dataset id (as string) for the own SQL query fallback; only used together with properties.query and when queryName is not an existing page query."
+    },
+    {
+      "name": "query", "in": "properties", "type": "string", "default": "", "setByCreateNew": false, "required": false,
+      "description": "Own SQL (fallback). Only the first row is used (request limit 1). ${field} of the selected row, ${param.x}, ${filter.x}, ${input.x} and {{...}} are substituted with quotes doubled."
+    },
+    {
+      "name": "listenTo", "in": "properties", "type": "string", "default": "capiscoSelectedRow", "setByCreateNew": false, "required": false,
+      "description": "Window variable holding the selected row (used as record in path 3 and for placeholders in path 2)."
+    }
+  ],
+  "events": {
+    "emits": [],
+    "listensTo": [
+      "row-selected (detail.data becomes the record in selection mode; own query reloads if its resolved SQL changed)",
+      "appbuilder-filters-changed", "appbuilder-data-changed"
+    ],
+    "eventHandlers": []
+  },
+  "minimalExample": {
+    "id": "keyvalue-1", "type": "keyvalue", "content": "Order",
+    "properties": {"queryName":"orderDetail","fields":"","labelWidth":"40%","dataLimit":"100","showEmpty":"true","striped":"true"}
+  },
+  "fullExample": {
+    "id": "keyvalue-2", "type": "keyvalue", "content": "t:order.header",
+    "properties": {
+      "queryName": "orderDetail",
+      "fields": "[\"order_id\", {\"field\": \"status\", \"label\": \"t:order.status\"}, {\"field\": \"amount\", \"label\": \"Amount\", \"template\": \"${amount} ${currency}\"}, {\"field\": \"customer_country\", \"label\": \"Customer country\"}, {\"field\": \"created_at\", \"label\": \"Created\"}]",
+      "labelWidth": "35%", "dataLimit": "50", "showEmpty": "false", "striped": "true", "emptyText": "t:order.noOrder",
+      "listenTo": "capiscoSelectedRow"
+    }
+  },
+  "pitfalls": [
+    "Values are shown raw: objects become JSON, booleans 'true'/'false', no number/date/currency formatting and no mapping lists - use contentviewtable for that, or a template.",
+    "Without queryName and without dataset+query it shows the SELECTED row of another widget; nothing appears until a row is selected.",
+    "Code smell: KeyValueComponent's parseFields helper calls useTranslation() inside the per-entry map callback (a hook inside useMemo). With a non-empty object/string fields list this can break React's hook order on re-render; not verified at runtime - test a page with configured fields in the viewer.",
+    "dataset+query is ignored whenever queryName names an existing page query."
+  ]
+}

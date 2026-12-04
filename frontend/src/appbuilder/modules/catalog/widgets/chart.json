@@ -1,0 +1,385 @@
+{
+  "type": "chart", "label": "Chart", "category": "Data",
+  "purpose": "General x/y chart (bar, line, area, pie) for one or more numeric series over a category or time axis, with an optional second y axis (y2Fields) e.g. volume bars + rate line. Rendering options for analysis: lying bars, step lines, 100 %/stream stacks, donut, log axis and bounds, x sort and label rotation, value labels, zoom (drag/brush), rich tooltip with total, format per series, stable colours per value across the page, band (usual range), thresholds, reference areas, event markers, export (PNG/CSV/Excel) and a click event for drill to detail. Use chart for comparisons/trends with axes; use sparkline for a word-sized trend next to a figure, bignumber/stat for one headline value, histogram for the distribution of raw values, heatmap/pivot for two category dimensions.",
+  "data": {
+    "needsQuery": true, "queryProperty": "queryName", "expects": "many rows",
+    "fields": [
+      {
+        "property": "xField",
+        "meaning": "column for the x axis (category/time) or the pie slice name; empty -> first column of the first row", "required": false
+      },
+      {
+        "property": "yFields",
+        "meaning": "comma list of numeric columns, one series each (wide format); empty -> every column whose first-row value is a JS number, except x",
+        "required": false
+      },
+      {
+        "property": "y2Fields",
+        "meaning": "comma list of series keys drawn on a right-hand axis (column names in wide format, series VALUES in long format)",
+        "required": false
+      },
+      {"property":"seriesField","meaning":"long format: column whose values become the series names (needs valueField)","required":false},
+      {
+        "property": "valueField", "meaning": "long format: numeric column with the value of each (x, series) row (needs seriesField)",
+        "required": false
+      }
+    ],
+    "notes": "Paths: 1) queryName (named page query; unknown name -> falls back to 2). 2) component.dataset + properties.query. The chart's own SQL differs from the other chart widgets: it is resolved with substituteVarsSql only, so {{...}} bindings are NOT resolved; ${field} (listenTo row), ${param.x}, ${filter.x}, ${input.x}, ${user.language}, ${user.username}, ${t:key} are. While a required placeholder has no value (a ${field} the selected row does not carry, an unquoted ${param.x} that is missing) the chart does not query and shows 'Please select a row'; ${filter.x}/${input.x} never block (quote them: ('${filter.x}' = '' OR col = '${filter.x}')). WIDE format (default): one row per x value, one column per series -> xField + yFields. LONG format: one row per (x, series) as GROUP BY returns it -> xField + seriesField + valueField; the widget pivots it, yFields is then ignored, series names come from the data (order of first appearance). Example long rows: {day:'2026-10-01', decision:'REJECTED', cnt:12}, {day:'2026-10-01', decision:'APPROVED', cnt:80} with xField='day', seriesField='decision', valueField='cnt'. Values arriving as strings (Postgres NUMERIC) are converted for listed yFields/y2Fields and for valueField. Reloads on row-selected (if resolved SQL changed), appbuilder-filters-changed and appbuilder-data-changed (forced). Rendered inside the shared ChartFrame: title from content (t:key allowed), an automatic subtitle, a legend only from 2 series on, a Table/Chart toggle button (table twin with the drawn values), a truncation note below the chart, and while reloading the previous drawing stays dimmed."
+  },
+  "properties": [
+    {
+      "name": "content", "in": "component", "type": "string", "default": "New chart", "setByCreateNew": true, "required": false,
+      "description": "Title shown in the chart frame. Accepts a t:key (resolveI18n). Empty -> ''. The title also resolves ${field} placeholders from the listenTo row (an addition like ' - Country: ${customer_country}' disappears with its label while no row is selected), ${param.x}, ${filter.x}, ${input.x}, ${user.x}, ${tenant.field} (tenant name). No {{...}}. createNew sets 'New chart'."
+    },
+    {
+      "name": "chartType", "in": "properties", "type": "enum", "default": "bar", "setByCreateNew": true, "required": false,
+      "description": "Mark type for the left-axis series. Any other value renders as bar. 'pie' uses only the FIRST y series and xField as slice names (max 6 slices, rest bundled into 'Other'); pie ignores y2Fields, stacked, axis titles and margins-by-title.",
+      "values": ["bar","line","area","pie"]
+    },
+    {
+      "name": "query", "in": "properties", "type": "string", "default": "", "setByCreateNew": true, "required": false,
+      "description": "Own SQL (needs component.dataset; ignored when queryName names an existing page query). Resolves ${...} placeholders but NOT {{...}}; waits for required placeholders (see data.notes)."
+    },
+    {
+      "name": "xField", "in": "properties", "type": "string", "default": "", "setByCreateNew": true, "required": false,
+      "description": "Column for the x axis / pie slice name. Empty -> first column of the first row. Category order = row order of the result (no sorting) -> use ORDER BY."
+    },
+    {
+      "name": "yFields", "in": "properties", "type": "string", "default": "", "setByCreateNew": true, "required": false,
+      "description": "Comma list of numeric columns (wide format), one series each, e.g. 'order_count,closed_count'. Empty -> auto-detect columns whose first-row value is a JS number (numeric strings are NOT detected). Ignored when seriesField+valueField are set."
+    },
+    {
+      "name": "queryName", "in": "properties", "type": "string", "default": null, "setByCreateNew": false, "required": false,
+      "description": "Name of a named page query (layout.queries[].name). Takes precedence over dataset+query. Not set by createNew; empty = use own query."
+    },
+    {
+      "name": "dataset", "in": "component", "type": "string", "default": null, "setByCreateNew": false, "required": false,
+      "description": "Dataset id (as string, e.g. '5') for the widget's own query. Only used when queryName is empty or unknown. Not set by createNew."
+    },
+    {
+      "name": "seriesField", "in": "properties", "type": "string", "default": "", "setByCreateNew": false, "required": false,
+      "description": "Long format: column whose distinct values become series. Only active together with valueField. Not in the properties panel (set in JSON). Rows with empty series value are not drawn."
+    },
+    {
+      "name": "valueField", "in": "properties", "type": "string", "default": "", "setByCreateNew": false, "required": false,
+      "description": "Long format: numeric value column. Only active together with seriesField. Not in the properties panel."
+    },
+    {
+      "name": "y2Fields", "in": "properties", "type": "string", "default": "", "setByCreateNew": false, "required": false,
+      "description": "Comma list of series keys drawn on a second, right-hand y axis (typical: a rate next to a volume). Keys are column names (wide) or series values (long). These series are removed from the left axis; their colours continue after the left series; legend/tooltip append '(right)'."
+    },
+    {
+      "name": "y2ChartType", "in": "properties", "type": "enum", "default": "line", "setByCreateNew": false, "required": false,
+      "description": "Mark type for y2 series. Anything other than 'bar' draws a line.", "values": ["line","bar"]
+    },
+    {
+      "name": "stacked", "in": "properties", "type": "boolean", "default": "false", "setByCreateNew": false, "required": false,
+      "description": "Stored as string; exactly 'true' switches stacking on, 'false' always off (whatever stackMode says). Applies to bar and area left-axis series only (lines and y2 series are never stacked). The form of the stack: stackMode."
+    },
+    {
+      "name": "colors", "in": "properties", "type": "string", "default": "", "setByCreateNew": false, "required": false,
+      "description": "Comma list of CSS colours used by series index (cycled), e.g. '#2f5ba8,#1c7a52'. Empty -> theme palette. A mappingListId colour wins over this."
+    },
+    {
+      "name": "showLegend", "in": "properties", "type": "boolean", "default": "true", "setByCreateNew": false, "required": false,
+      "description": "Stored as string; anything but 'false' is on. The legend appears only with 2+ series (or pie slices)."
+    },
+    {
+      "name": "showGrid", "in": "properties", "type": "boolean", "default": "true", "setByCreateNew": false, "required": false,
+      "description": "Stored as string; anything but 'false' draws horizontal grid lines."
+    },
+    {
+      "name": "dataLimit", "in": "properties", "type": "number", "default": "1000", "setByCreateNew": false, "required": false,
+      "description": "Row limit sent with the OWN query (string, parseInt, invalid -> 1000). Not applied to named page queries; a truncated named query shows a notice."
+    },
+    {
+      "name": "listenTo", "in": "properties", "type": "string", "default": "capiscoSelectedRow", "setByCreateNew": false, "required": false,
+      "description": "Window variable holding the selected row used for ${field} placeholders in the own query. Also the row used for ${field} in the title (content)."
+    },
+    {
+      "name": "lineInterpolation", "in": "properties", "type": "enum", "default": "monotone", "setByCreateNew": false, "required": false,
+      "description": "Curve of line/area/y2-line series. 'linear' = straight segments, 'step' = step line (value holds until the next point, stepAfter; for states and limits); anything else is smoothed (monotone).",
+      "values": ["monotone","linear","step"]
+    },
+    {
+      "name": "xAxisLabel", "in": "properties", "type": "string", "default": "", "setByCreateNew": false, "required": false,
+      "description": "Title under the x axis; t:key allowed. Empty = no title."
+    },
+    {
+      "name": "yAxisLabel", "in": "properties", "type": "string", "default": "", "setByCreateNew": false, "required": false,
+      "description": "Title of the left y axis; t:key allowed. Also used as value label in singlePointMode summary when a series has no own label."
+    },
+    {
+      "name": "y2AxisLabel", "in": "properties", "type": "string", "default": "", "setByCreateNew": false, "required": false,
+      "description": "Title of the right y axis. Plain text only (t: keys are NOT resolved here)."
+    },
+    {
+      "name": "seriesLabels", "in": "properties", "type": "json-object", "default": "{}", "setByCreateNew": false, "required": false,
+      "description": "JSON object as STRING mapping a series key (column name or long-format series value) to its display name; values may be t:keys. Invalid JSON is ignored silently. Not in the properties panel. Ignored for series covered by mappingListId.",
+      "structure": {"shape":{"<series key>":"string label or t:key"},"example":"{\"order_count\":\"t:series.orders\",\"return_rate\":\"Return rate\"}"}
+    },
+    {
+      "name": "mappingListId", "in": "properties", "type": "string", "default": "", "setByCreateNew": false, "required": false,
+      "description": "Id of a mapping (reference) list. When set, series keys and pie slice values are treated as codes: label = item displayValue (unknown code keeps its raw value), colour = item backgroundColor, else iconColor, else textColor, else palette slot. Does NOT relabel x-axis ticks of bar/line/area."
+    },
+    {
+      "name": "xValueType", "in": "properties", "type": "enum", "default": "", "setByCreateNew": false, "required": false,
+      "description": "'timestamp' formats x ticks and the tooltip header as a localized date-time (day, short month, year, HH:mm) in the viewer language. '' = raw value.",
+      "values": ["","timestamp"]
+    },
+    {
+      "name": "xTimeZone", "in": "properties", "type": "string", "default": "", "setByCreateNew": false, "required": false,
+      "description": "IANA zone (e.g. 'Europe/Paris') for xValueType=timestamp. Applies to zoned ISO strings and epoch numbers (<1e10 = seconds, else ms); naive 'YYYY-MM-DD HH:mm[:ss]' values are shown unchanged (treated as UTC)."
+    },
+    {
+      "name": "singlePointMode", "in": "properties", "type": "enum", "default": "", "setByCreateNew": false, "required": false,
+      "description": "'summary': when the data has exactly ONE row (not pie), render a compact text block (title, x value, each series 'label: value') instead of a chart.",
+      "values": ["","summary"]
+    },
+    {
+      "name": "singlePointMappingListId", "in": "properties", "type": "string", "default": "", "setByCreateNew": false, "required": false,
+      "description": "Mapping list used to render the values in singlePointMode summary (ReferenceValue, compact)."
+    },
+    {
+      "name": "singlePointNotice", "in": "properties", "type": "string", "default": "", "setByCreateNew": false, "required": false,
+      "description": "Note shown under the summary block, and appended to the subtitle when the data has exactly one row; t:key allowed."
+    },
+    {
+      "name": "sourceNotice", "in": "properties", "type": "string", "default": "", "setByCreateNew": false, "required": false,
+      "description": "Subtitle text (e.g. data source); t:key allowed."
+    },
+    {
+      "name": "chartHeight", "in": "properties", "type": "number", "default": "", "setByCreateNew": false, "required": false,
+      "description": "Fixed height in px (string). Empty -> fills the container. Clamped to 100..600; non-numeric -> 190."
+    },
+    {
+      "name": "marginTop", "in": "properties", "type": "number", "default": "", "setByCreateNew": false, "required": false,
+      "description": "Plot margin override in px (string). Empty, negative or unreadable = automatic."
+    },
+    {
+      "name": "marginRight", "in": "properties", "type": "number", "default": "", "setByCreateNew": false, "required": false,
+      "description": "Plot margin override in px. Empty = automatic (follows the widest direct series label and the y2 axis)."
+    },
+    {
+      "name": "marginBottom", "in": "properties", "type": "number", "default": "", "setByCreateNew": false, "required": false,
+      "description": "Plot margin override in px. Empty = automatic (follows xAxisLabel)."
+    },
+    {
+      "name": "marginLeft", "in": "properties", "type": "number", "default": "", "setByCreateNew": false, "required": false,
+      "description": "Plot margin override in px. Empty = automatic (follows yAxisLabel)."
+    },
+    {
+      "name": "titleIcon", "in": "properties", "type": "string", "default": "", "setByCreateNew": false, "required": false,
+      "description": "Icon name shown before the title (same icon set as the icon selector of tiles/tables)."
+    },
+    {
+      "name": "titleIconColor", "in": "properties", "type": "string", "default": "", "setByCreateNew": false, "required": false,
+      "description": "CSS colour of the title icon; empty -> primary ink colour."
+    },
+    {
+      "name": "mergeSameX", "in": "properties", "type": "boolean", "default": "false", "setByCreateNew": false, "required": false,
+      "description": "String flag: 'true' sums yFields/y2Fields of rows with the same xField value into one point - for queries that keep one row per tenant (tenant scope) but should draw one bar per day."
+    },
+    {
+      "name": "stackMode", "in": "properties", "type": "enum", "default": "", "setByCreateNew": false, "required": false,
+      "description": "Form of the stack while stacking is on: 'normal' (values on top of each other, = stacked 'true'), 'expand' (100 % stack: every x sums to 1, y ticks 0-100 %, tooltip keeps the raw values), 'stream' (area: centred stream graph 'wiggle', bar: 'silhouette'; y ticks hidden because the baseline wanders). Set alone (stacked unset) it also switches stacking on; stacked='false' wins. Bar/area only.",
+      "values": ["","none","normal","expand","stream"]
+    },
+    {
+      "name": "orientation", "in": "properties", "type": "enum", "default": "vertical", "setByCreateNew": false, "required": false,
+      "description": "'horizontal' lays bars down (categories on the left axis, values on the bottom axis, radius at the right end, grid vertical). Bar charts with ONE axis only - ignored for line/area/pie and when y2Fields is set.",
+      "values": ["vertical","horizontal"]
+    },
+    {
+      "name": "pieVariant", "in": "properties", "type": "enum", "default": "pie", "setByCreateNew": false, "required": false,
+      "description": "Pie only: 'donut' draws a ring with the total (format of the value series) and the word Total in the hole.",
+      "values": ["pie","donut"]
+    },
+    {
+      "name": "yScale", "in": "properties", "type": "enum", "default": "linear", "setByCreateNew": false, "required": false,
+      "description": "Left value axis: 'log' = logarithmic, ticks on powers of ten. Values <= 0 are not drawn (gaps) and counted in a note under the chart.",
+      "values": ["linear","log"]
+    },
+    {
+      "name": "yMin", "in": "properties", "type": "number", "default": "", "setByCreateNew": false, "required": false,
+      "description": "Lower bound of the left value axis (string number). Empty = automatic (0 included, round steps - the old axis). With a bound the data may overflow the plot (clipped)."
+    },
+    {
+      "name": "yMax", "in": "properties", "type": "number", "default": "", "setByCreateNew": false, "required": false,
+      "description": "Upper bound of the left value axis. Empty = automatic."
+    },
+    {
+      "name": "y2Min", "in": "properties", "type": "number", "default": "", "setByCreateNew": false, "required": false,
+      "description": "Lower bound of the right axis (y2Fields). Empty = automatic."
+    },
+    {
+      "name": "y2Max", "in": "properties", "type": "number", "default": "", "setByCreateNew": false, "required": false,
+      "description": "Upper bound of the right axis. Empty = automatic."
+    },
+    {
+      "name": "xSort", "in": "properties", "type": "enum", "default": "", "setByCreateNew": false, "required": false,
+      "description": "Order of the x categories in the chart: '' = as the query delivers (ORDER BY; default), 'asc'/'desc' by x (numbers numerically, ISO times chronologically, text naturally), 'valueDesc'/'valueAsc' by the sum of the drawn series. Pie: sorts the slices.",
+      "values": ["","asc","desc","valueDesc","valueAsc"]
+    },
+    {
+      "name": "xLabelAngle", "in": "properties", "type": "number", "default": "", "setByCreateNew": false, "required": false,
+      "description": "Rotation of the x tick labels in degrees (-90..90, e.g. '-45'); the axis band grows by what the rotated labels need. Empty/0 = horizontal (old)."
+    },
+    {
+      "name": "valueLabels", "in": "properties", "type": "enum", "default": "none", "setByCreateNew": false, "required": false,
+      "description": "Values at the marks: 'all' = above every bar / point (lying bars: at the end; stacked bars: inside the segment, left out when it does not fit), 'last' = only the last value of each series. Text in ink, in the series format (seriesFormats/yFormat), else compact like the axis. Pie has its own % labels.",
+      "values": ["none","all","last"]
+    },
+    {
+      "name": "zoom", "in": "properties", "type": "enum", "default": "none", "setByCreateNew": false, "required": false,
+      "description": "Zoom on the x axis: 'drag' = drag across the plot to zoom into that x range, a 'Reset zoom' button appears in the frame header (a hint under the chart says so); 'brush' = a range slider below the plot. Not for pie or lying bars. Zoom only changes the drawing; export and table twin keep all rows.",
+      "values": ["none","drag","brush"]
+    },
+    {
+      "name": "tooltipSort", "in": "properties", "type": "enum", "default": "none", "setByCreateNew": false, "required": false,
+      "description": "Rich tooltip: series sorted by value ('desc' largest first, 'asc'). Setting this or tooltipTotal replaces the default tooltip with the rich one (colour mark, name, formatted value; bands as 'low – high'; dashed marks for comparison series and thresholds).",
+      "values": ["none","desc","asc"]
+    },
+    {
+      "name": "tooltipTotal", "in": "properties", "type": "boolean", "default": "false", "setByCreateNew": false, "required": false,
+      "description": "String 'true': the rich tooltip shows the total of the left-axis series at that x (bands, thresholds and right-axis series are not counted)."
+    },
+    {
+      "name": "yFormat", "in": "properties", "type": "string", "default": "", "setByCreateNew": false, "required": false,
+      "description": "Format of the left axis ticks AND default format of its series (tooltip, value labels, table twin where the table knows the format). Vocabulary (= the chart metric format hints plus widget formats): integer | decimal[:N] | percent[:N] (share 0..1) | percent_raw[:N] | compact[:N] | delta[:N] | currency:CCC[:N] | duration:ms | duration:s | date | datetime | time | month | profile:<formatProfileId> (shared format profile of the page theme: currency rules, decimals, locale). Unknown text = ignored (old rendering). Axis ticks stay short: currency/decimal ticks compact, unit belongs in the axis title. Empty = old rendering (tooltip 'decimal' 2, axis compact)."
+    },
+    {
+      "name": "y2Format", "in": "properties", "type": "string", "default": "", "setByCreateNew": false, "required": false,
+      "description": "Format of the right axis and its series (same vocabulary as yFormat)."
+    },
+    {
+      "name": "xFormat", "in": "properties", "type": "string", "default": "", "setByCreateNew": false, "required": false,
+      "description": "Format of the x tick labels and the tooltip header (same vocabulary, typically date | datetime | month | time). Wins over xValueType=timestamp."
+    },
+    {
+      "name": "seriesFormats", "in": "properties", "type": "json-object", "default": "{}", "setByCreateNew": false, "required": false,
+      "description": "JSON object as STRING: series key -> format (vocabulary of yFormat). Wins over yFormat/y2Format for that series. Keys are column names (wide format); in long format the series keys are group values - use yFormat there. With a chart page query the answer column format (columns[].format) is used when nothing is set, as soon as the data layer passes it on the query handle.",
+      "structure": {"shape":{"<series key>":"format text"},"example":"{\"returns\":\"integer\",\"amount\":\"currency:EUR:0\",\"rate\":\"percent:1\"}"}
+    },
+    {
+      "name": "seriesStyles", "in": "properties", "type": "json-object", "default": "{}", "setByCreateNew": false, "required": false,
+      "description": "JSON object as STRING: series key -> { mark?: 'bar'|'line'|'area'|'step', dash?: true }. mark mixes mark types in one chart (bars + line; needs nothing else, the chart switches to a composed chart), 'step' = step line; dash draws the series dashed (lines/areas) or as an outlined light bar - typical for a comparison series <id>__prev_1w. Also valid for y2 series.",
+      "structure": {
+        "shape": {"<series key>":{"mark":"bar|line|area|step","dash":"boolean"}},
+        "example": "{\"returns__prev_1w\":{\"dash\":true},\"limit\":{\"mark\":\"step\"}}"
+      }
+    },
+    {
+      "name": "colorScheme", "in": "properties", "type": "enum", "default": "", "setByCreateNew": false, "required": false,
+      "description": "Colour model of the series without a mapping list: '' = by position (series 1 = palette slot 1, old), 'stable' = by VALUE: the same series value (e.g. a tenant) gets the same palette slot in every chart of the page with colorScheme 'stable' (hash slot, collisions on the page move to the next free slot). Uses the custom colors list as palette when set. mappingListId still wins.",
+      "values": ["","stable"]
+    },
+    {
+      "name": "bands", "in": "properties", "type": "string", "default": "", "setByCreateNew": false, "required": false,
+      "description": "Band (wash between a low and a high edge, e.g. the usual range of a daily metric). 'auto' = for every drawn series <s> with columns <s>__band_lo and <s>__band_hi (chart page query analysis.band; long format: the band columns of valueField per group). Or a JSON array as STRING: [{ low: column, high: column, series?: series key (colour + axis), label?: text or t:key, color?: css colour }]. Drawn under the series, named in the legend ('<series>: usual range'), both edges as table twin columns; band columns are never auto-detected as series. Empty = no band.",
+      "structure": {
+        "shape": ["auto",[{"low":"column","high":"column","series":"series key (optional)","label":"text (optional)","color":"css (optional)"}]],
+        "example": "auto"
+      }
+    },
+    {
+      "name": "referenceLines", "in": "properties", "type": "json-array", "default": "", "setByCreateNew": false, "required": false,
+      "description": "Thresholds / reference lines, JSON array as STRING: [{ axis?: 'y'|'y2'|'x' (default y), value?: number (x: an x value), field?: column (y/y2 only: the threshold follows that column per x, drawn as dashed step line with a legend entry), label?: text or t:key, tone?: 'critical'|'warning'|'good'|'neutral' }]. Static lines carry their label at the line; every tone has its own dash pattern (critical 6-3, warning 3-3, good 8-3-2-3, neutral 4-4), so status is not shown by colour alone. Values are included in the axis range. Lying bars: y lines become vertical.",
+      "structure": {
+        "shape": [{"axis":"y|y2|x","value":"number or x value","field":"column (optional)","label":"text","tone":"critical|warning|good|neutral"}],
+        "example": "[{\"value\":320,\"label\":\"Alert limit\",\"tone\":\"critical\"},{\"field\":\"slo_ms\",\"label\":\"SLO\",\"tone\":\"warning\"}]"
+      }
+    },
+    {
+      "name": "referenceAreas", "in": "properties", "type": "json-array", "default": "", "setByCreateNew": false, "required": false,
+      "description": "Reference areas, JSON array as STRING: [{ axis?: 'x'|'y'|'y2' (default y), from?, to? (numbers on y; x values on x, e.g. a time window), label?, tone? }]. A light wash with a dashed outline in the tone colour, drawn behind the series; the label is drawn above the series.",
+      "structure": {
+        "shape": [{"axis":"x|y|y2","from":"value","to":"value","label":"text","tone":"critical|warning|good|neutral"}],
+        "example": "[{\"axis\":\"x\",\"from\":\"2026-10-25T00:00:00\",\"to\":\"2026-10-27T00:00:00\",\"label\":\"Lake delay\"}]"
+      }
+    },
+    {
+      "name": "eventsQuery", "in": "properties", "type": "string", "default": "", "setByCreateNew": false, "required": false,
+      "description": "Name of a second page query with event markers for the x axis (one row per event). Each event snaps to its bucket of the time axis (last x <= event time; exact match for text categories); several events in one bucket = one marker with all labels (most severe tone). A row with an end becomes a time window (area). Events outside the drawn range are counted in a note. Marker = thin dashed line + diamond + first label (+n) at the top, full text as SVG title and in the table twin column 'Event'. Not for lying bars / pie."
+    },
+    {
+      "name": "eventsTimeField", "in": "properties", "type": "string", "default": "time", "setByCreateNew": false, "required": false,
+      "description": "Column of eventsQuery with the event time (or x value)."
+    },
+    {
+      "name": "eventsLabelField", "in": "properties", "type": "string", "default": "label", "setByCreateNew": false, "required": false,
+      "description": "Column of eventsQuery with the label."
+    },
+    {
+      "name": "eventsEndField", "in": "properties", "type": "string", "default": "", "setByCreateNew": false, "required": false,
+      "description": "Optional column of eventsQuery with an end time: the event becomes a window."
+    },
+    {
+      "name": "eventsToneField", "in": "properties", "type": "string", "default": "", "setByCreateNew": false, "required": false,
+      "description": "Optional column of eventsQuery with the tone: critical|error|danger, warning|warn, good|ok|success, else neutral."
+    },
+    {
+      "name": "eventColumn", "in": "properties", "type": "string", "default": "", "setByCreateNew": false, "required": false,
+      "description": "Column of the chart's OWN rows: a non-empty value marks that x as an event (label = the value). Can be combined with eventsQuery."
+    },
+    {
+      "name": "exportMenu", "in": "properties", "type": "boolean", "default": "false", "setByCreateNew": false, "required": false,
+      "description": "String 'true': a download button in the frame header with Image (PNG: the chart SVG with title and legend, theme colours, 2x), Data (CSV: ';', BOM, the table twin columns, numbers raw, formula-like text defused) and Data (Excel: .xlsx, numbers as numbers, frozen header). The PNG needs the chart view (not the table twin)."
+    },
+    {
+      "name": "pointClick", "in": "properties", "type": "enum", "default": "", "setByCreateNew": false, "required": false,
+      "description": "Click on a bar / line point / pie slice: '' = nothing (default, no pointer, no event); 'drill' = emit the page event appbuilder-chart-point with intent 'drill' (the drill host shows the rows behind the point for a chart page query); 'select' = page selection (announceSelection of the row + groups) + event; 'param' = write the x value into page parameter pointParam + event. 'crossfilter' = the clicked value(s) become page cross-filters (cf.<field>; same value again removes them; Alt+click sends the same point as 'drill' instead). With the page setting crossFilter 'on', '' behaves as 'crossfilter' unless crossFilterEmit is 'off'; without it 'crossfilter' does nothing.",
+      "values": ["","drill","select","param","crossfilter"]
+    },
+    {
+      "name": "pointParam", "in": "properties", "type": "string", "default": "", "setByCreateNew": false, "required": false,
+      "description": "Page parameter written by pointClick='param' (name [A-Za-z][A-Za-z0-9_-]{0,39})."
+    }
+  ],
+  "events": {
+    "emits": [
+      "appbuilder-chart-point (only with pointClick set): detail { version: 1, componentId, pageId, queryName, intent: 'drill'|'select'|'param'|'crossfilter', point: { x, groups: { <seriesField>: <series value> } } (= body.point of POST /pages/{id}/chart/drill; wide format groups {}), series: { key, label, axis: 'left'|'right' } | null, value, row (plotted row), chartType, bundled? (keys summed in the client-side 'Other' series) }"
+    ],
+    "listensTo": [
+      "row-selected (own-query path: reload if resolved SQL changed)", "appbuilder-filters-changed (own-query path: forced reload)",
+      "appbuilder-data-changed (own-query path: forced reload)"
+    ],
+    "eventHandlers": []
+  },
+  "minimalExample": {
+    "id": "chart-1", "type": "chart", "content": "Orders per status",
+    "properties": {"chartType":"bar","queryName":"ordersByStatus","xField":"status","yFields":"order_count"}
+  },
+  "fullExample": {
+    "id": "chart-2", "type": "chart", "content": "t:page.orders.volumeAndRate", "dataset": "5",
+    "properties": {
+      "chartType": "bar",
+      "query": "SELECT to_char(created_at::date,'YYYY-MM-DD') AS day, count(*) AS order_count, count(*) FILTER (WHERE status = 'CLOSED') AS closed_count, avg(CASE WHEN status = 'RETURNED' THEN 1.0 ELSE 0 END) AS return_rate FROM orders WHERE ('${filter.customer_country}' = '' OR customer_country = '${filter.customer_country}') GROUP BY 1 ORDER BY 1",
+      "xField": "day", "yFields": "order_count,closed_count", "y2Fields": "return_rate", "y2ChartType": "line", "stacked": "false",
+      "dataLimit": "400", "lineInterpolation": "linear", "xAxisLabel": "t:axis.day", "yAxisLabel": "Orders", "y2AxisLabel": "Return rate",
+      "seriesLabels": "{\"order_count\":\"Orders\",\"closed_count\":\"Closed\",\"return_rate\":\"Return rate\"}",
+      "colors": "#2f5ba8,#1c7a52,#c0392b", "showLegend": "true", "showGrid": "true", "sourceNotice": "Source: order store, daily",
+      "chartHeight": "260"
+    }
+  },
+  "pitfalls": [
+    "Own query: {{...}} bindings are NOT resolved by chart (unlike radar/heatmap/etc.); use ${...} placeholders or a named page query.",
+    "queryName that is not defined on the page falls back silently to dataset+query; with neither set, view mode shows 'No data source configured'.",
+    "Auto-detected yFields only include columns whose first-row value is a JS number; numeric strings (Postgres NUMERIC) are not found -> list yFields explicitly.",
+    "Long format is only active when BOTH seriesField and valueField are set; then yFields is ignored. Duplicate (x, series) rows are not summed (last wins) -> aggregate in SQL. seriesField/valueField/seriesLabels are not in the properties panel.",
+    "Category/time order is the row order of the result (no sorting) -> ORDER BY in SQL; in long format x order = first appearance.",
+    "At most 8 series get colours; further series are summed into one grey 'Other' series. Pie: at most 6 slices, rest 'Other'.",
+    "y2Fields keys must equal series keys (column names in wide format, series values in long format). If every series is moved to y2 the chart is empty ('No data'): at least one left-axis series is required.",
+    "stacked must be the string 'true'; it has no effect on line charts or y2 series.",
+    "Pie ignores y2Fields and uses only the first y series.", "dataLimit limits only the own query, never a named page query.",
+    "y2AxisLabel is not translated (no t: support), unlike xAxisLabel/yAxisLabel.",
+    "mappingListId relabels series and pie slices, not the x-axis tick labels of bar/line/area charts.",
+    "Every rendering option defaults to the old picture: a page without the key renders exactly as before. Unknown values fall back to that default silently.",
+    "bands='auto' needs the columns <series>__band_lo/__band_hi (chart page query analysis.band). With yFields set only the listed series get a band; with auto-detected series the band columns are not taken as series.",
+    "Reference values and band edges are included in the y range; an explicit yMin/yMax clips them like data.",
+    "orientation='horizontal' is ignored with y2Fields or for line/area/pie; zoom and event markers are off for lying bars.",
+    "stacked='false' always wins over stackMode; stackMode alone (stacked unset) switches stacking on.",
+    "seriesFormats keys are series keys: in long format these are group VALUES - use yFormat there.",
+    "pointClick only announces the click; the rows behind a point come from the drill host and only for a page query of kind 'chart'."
+  ]
+}

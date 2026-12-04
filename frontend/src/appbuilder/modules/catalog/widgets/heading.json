@@ -1,0 +1,36 @@
+{
+  "type": "heading", "label": "Heading", "category": "Basic",
+  "purpose": "Section or page title (h1-h6) with optional icon. Use text for body copy, divider for a labelled separator.",
+  "data": {"needsQuery":false,"queryProperty":null,"expects":"none","fields":[]},
+  "properties": [
+    {
+      "name": "content", "in": "component", "type": "binding", "default": "New heading", "setByCreateNew": true, "required": false,
+      "description": "Heading text; 't:key' translated, {{...}} bindings resolved in the viewer. Empty renders 'Heading'."
+    },
+    {
+      "name": "level", "in": "properties", "type": "enum", "default": "h2", "setByCreateNew": true, "required": false,
+      "description": "Level/size (24/20/18/16/14/12 px).", "values": ["h1","h2","h3","h4","h5","h6"]
+    },
+    {
+      "name": "align", "in": "properties", "type": "enum", "default": "", "setByCreateNew": false, "required": false,
+      "description": "Alignment.", "values": ["","left","center","right"]
+    },
+    {
+      "name": "icon", "in": "properties", "type": "string", "default": "", "setByCreateNew": false, "required": false,
+      "description": "Optional icon name (Lucide, react-icons or FontAwesome class)."
+    },
+    {
+      "name": "iconPlacement", "in": "properties", "type": "enum", "default": "", "setByCreateNew": false, "required": false,
+      "description": "'' = icon inline before the text; 'tile' = icon in a soft square above the heading (empty states).",
+      "values": ["","tile"]
+    },
+    {
+      "name": "fontSize", "in": "properties", "type": "string", "default": "", "setByCreateNew": false, "required": false,
+      "description": "Override like '22px' (must match /^\\d{1,2}px$/); not in the panel."
+    }
+  ],
+  "events": {"emits":[],"listensTo":[],"eventHandlers":[]},
+  "minimalExample": {"id":"title","type":"heading","content":"Order management","properties":{"level":"h2"}},
+  "fullExample": {"id":"title","type":"heading","content":"Order {{params.order_id}}","properties":{"level":"h1","icon":"Briefcase"}},
+  "pitfalls": ["${param.x} is not resolved in headings; use {{params.x}}."]
+}

@@ -1,0 +1,76 @@
+{
+  "type": "parcoords", "label": "Parallel coordinates", "category": "Data",
+  "purpose": "Parallel coordinates: each row is a polyline across several numeric axes, each axis normalised to its own range (e.g. price, quantity, delivery days, order count per customer). Use it to spot multi-dimensional patterns/outliers; scatter for two dimensions, radar for a few series profiles.",
+  "data": {
+    "needsQuery": true, "queryProperty": "queryName", "expects": "many rows",
+    "fields": [
+      {
+        "property": "valueFields", "meaning": "comma list of numeric columns = axes in order; empty -> 'value,amount,age_days,count'",
+        "required": true
+      },
+      {
+        "property": "colorField",
+        "meaning": "optional category column for line colour (8 by first appearance, rest grey); not set -> 'group'", "required": false
+      }
+    ],
+    "notes": "Rows with a non-numeric value in ANY axis are skipped (counted). Data paths in priority order: 1) queryName = named page query (layout.queries[].name); if the name is set but not defined on the page the widget silently falls back to path 2. 2) component.dataset (dataset id, top level) + properties.query (own SQL, POST /api/datasets/{id}/query with limit=dataLimit). Own SQL resolves {{...}} bindings first, then ${field} from the row in window[listenTo || 'capiscoSelectedRow'], ${param.x}, ${filter.x}, ${input.x}, ${user.language}, ${user.username}, ${t:key}; substituted values are SQL-quoted automatically (numbers bare) unless the placeholder is already inside quotes. Unresolved placeholders become empty and the SQL is still sent (no waiting for a selection). The own query reloads on row-selected (only if the resolved SQL changed) and is forced on appbuilder-filters-changed / appbuilder-data-changed; it does NOT react to appbuilder-input-changed. In view mode with neither path configured the widget shows 'No data source configured'. In the builder (edit mode) with no rows it draws built-in sample data. With a named page query, dataLimit is NOT sent (the page query has its own limit). Rendered inside the shared ChartFrame: title from content (t:key allowed), an automatic subtitle, a legend only from 2 series on, a Table/Chart toggle button (table twin with the drawn values), a truncation note below the chart, and while reloading the previous drawing stays dimmed."
+  },
+  "properties": [
+    {
+      "name": "content", "in": "component", "type": "string", "default": "Parallel coordinates", "setByCreateNew": true, "required": false,
+      "description": "Title shown in the chart frame. Accepts a t:key (resolveI18n). Empty -> 'Parallel coordinates'. createNew sets 'Parallel coordinates'."
+    },
+    {
+      "name": "query", "in": "properties", "type": "string", "default": "", "setByCreateNew": true, "required": false,
+      "description": "Own SQL (used only without a valid queryName; needs component.dataset). Placeholders: {{...}} bindings, ${field} of the listenTo row, ${param.x}, ${filter.x}, ${input.x}, ${user.language}, ${user.username}, ${t:key}."
+    },
+    {
+      "name": "valueFields", "in": "properties", "type": "string", "default": "", "setByCreateNew": true, "required": true,
+      "description": "Comma list of numeric columns (axis order). Empty -> sample columns 'value,amount,age_days,count'."
+    },
+    {
+      "name": "dataLimit", "in": "properties", "type": "number", "default": "1000", "setByCreateNew": true, "required": false,
+      "description": "Stored as string (e.g. '1000'), parsed with parseInt; unparsable -> 1000. Also the line limit on named-query rows: first N valid rows in data order, with a notice."
+    },
+    {
+      "name": "queryName", "in": "properties", "type": "string", "default": null, "setByCreateNew": false, "required": false,
+      "description": "Name of a named page query (layout.queries[].name). Takes precedence over dataset+query. Not set by createNew; empty = use own query."
+    },
+    {
+      "name": "dataset", "in": "component", "type": "string", "default": null, "setByCreateNew": false, "required": false,
+      "description": "Dataset id (as string, e.g. '5') for the widget's own query. Only used when queryName is empty or unknown. Not set by createNew."
+    },
+    {
+      "name": "listenTo", "in": "properties", "type": "string", "default": "capiscoSelectedRow", "setByCreateNew": false, "required": false,
+      "description": "Window variable holding the selected row used for ${field} placeholders in the own query."
+    },
+    {
+      "name": "colorField", "in": "properties", "type": "string", "default": "group", "setByCreateNew": false, "required": false,
+      "description": "Category column for colours. NOT set by createNew: when the key is absent the code uses 'group'; set it to '' explicitly for single-hue lines."
+    }
+  ],
+  "events": {
+    "emits": [],
+    "listensTo": [
+      "row-selected (own-query path: reload if resolved SQL changed)", "appbuilder-filters-changed (own-query path: forced reload)",
+      "appbuilder-data-changed (own-query path: forced reload)"
+    ],
+    "eventHandlers": []
+  },
+  "minimalExample": {
+    "id": "parcoords-1", "type": "parcoords", "content": "Order profiles",
+    "properties": {"queryName":"orderList","valueFields":"price,quantity,delivery_days,orders_24h","colorField":""}
+  },
+  "fullExample": {
+    "id": "parcoords-2", "type": "parcoords", "content": "t:page.orders.profiles", "dataset": "5",
+    "properties": {
+      "query": "SELECT price, quantity, delivery_days, orders_24h, label FROM orders WHERE created_at >= now() - interval '7 days'",
+      "valueFields": "price,quantity,delivery_days,orders_24h", "colorField": "label", "dataLimit": "800"
+    }
+  },
+  "pitfalls": [
+    "colorField missing from the JSON defaults to column 'group'; if that column does not exist every line gets category '-' (one colour, legend '-'). Set colorField: '' for no grouping.",
+    "Empty field properties do NOT mean 'off': the code falls back to the column names of its built-in sample data (e.g. valueFields -> 'value,amount,age_days,count'). In view mode those columns usually do not exist, so the widget renders 'No data'/'No usable values'. Always set the fields.",
+    "Axes are independently normalised: heights are not comparable between axes, only line patterns are."
+  ]
+}

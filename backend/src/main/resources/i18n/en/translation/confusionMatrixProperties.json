@@ -1,0 +1,19 @@
+{
+  "props.confusion.adjustableThreshold": "Threshold adjustable in the widget (slider)",
+  "props.confusion.fnField": "FN field",
+  "props.confusion.fpField": "FP field",
+  "props.confusion.precomputedNotice": "Pre-computed cells are set - label, score and threshold are ignored (the first result row counts).",
+  "props.confusion.precomputedSection": "Pre-computed cells (take precedence)",
+  "props.confusion.publishHint": "Published as appbuilder-input-changed on every threshold change.",
+  "props.confusion.publishPlaceholder": "e.g. cutoff",
+  "props.confusion.rawSection": "Raw data at a threshold",
+  "props.confusion.sliderMax": "Slider maximum",
+  "props.confusion.sliderMin": "Slider minimum",
+  "props.confusion.stateName": "State name (for ${input.<name>})",
+  "props.confusion.threshold": "Threshold",
+  "props.confusion.thresholdHint": "Predicted positive when the score is at or above the threshold.",
+  "props.confusion.tnField": "TN field",
+  "props.confusion.tpField": "TP field",
+  "props.confusion.summarySlider": "Slider {{min}}–{{max}}",
+  "props.confusion.summaryFixed": "Fixed threshold"
+}

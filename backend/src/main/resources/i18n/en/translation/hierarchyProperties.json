@@ -1,0 +1,7 @@
+{
+  "props.hierarchy.clickHint": "A branch click opens the branch; a leaf click (or the button next to the path) sends the point: x = first level, groups = the deeper levels.",
+  "props.hierarchy.levelFields": "Level columns (comma list, 2–4)",
+  "props.hierarchy.levelFieldsHint": "From the top level down, e.g. country, region, category. Each value of a level becomes one segment; at most 24 per branch, the rest is \"Other\".",
+  "props.hierarchy.rowLimitHint": "One row per path is enough (GROUP BY the level columns).",
+  "props.hierarchy.valueFieldHint": "Summed per path; empty = count of rows."
+}

@@ -1,0 +1,9 @@
+{
+  "props.funnel.labelField": "Label field (row mode)",
+  "props.funnel.labelFieldPlaceholder": "e.g. stage",
+  "props.funnel.stagesHint": "Leave empty when the stages arrive as ROWS - then set the label and value field below.",
+  "props.funnel.subtitlePlaceholder": "e.g. May 2026",
+  "props.funnel.titlePlaceholder": "e.g. checkout path",
+  "props.funnel.valueField": "Value field (row mode)",
+  "props.funnel.summaryStages": "{{count}} stages (columns)"
+}

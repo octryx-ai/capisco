@@ -1,0 +1,17 @@
+{
+  "widget.confusion.accuracy": "Accuracy",
+  "widget.confusion.actualNegative": "Actual negative",
+  "widget.confusion.actualPositive": "Actual positive",
+  "widget.confusion.falseNegative": "False negative",
+  "widget.confusion.falsePositive": "False positive",
+  "widget.confusion.fieldsMissing": "Fields missing: labelField + scoreField (raw data) or tpField/fpField/fnField/tnField (precomputed).",
+  "widget.confusion.precision": "Precision",
+  "widget.confusion.predictedNegative": "Predicted negative",
+  "widget.confusion.predictedPositive": "Predicted positive",
+  "widget.confusion.recall": "Recall",
+  "widget.confusion.recallSensitivity": "Recall / sensitivity",
+  "widget.confusion.specificity": "Specificity",
+  "widget.confusion.title": "Confusion matrix",
+  "widget.confusion.trueNegative": "True negative",
+  "widget.confusion.truePositive": "True positive"
+}

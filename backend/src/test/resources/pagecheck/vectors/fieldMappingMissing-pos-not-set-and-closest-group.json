@@ -1,0 +1,88 @@
+{
+  "name": "fieldMappingMissing-pos-not-set-and-closest-group",
+  "layout": {
+    "version": "1.0",
+    "containers": [
+      {
+        "id": "c1",
+        "type": "container",
+        "components": [
+          {
+            "id": "demo-roc",
+            "type": "roc",
+            "content": "Tile roc",
+            "dataset": "7",
+            "properties": {
+              "query": "SELECT class_label, status, item_count FROM evaluation",
+              "labelField": "",
+              "scoreField": ""
+            }
+          },
+          {
+            "id": "roc2",
+            "type": "roc",
+            "content": "Tile roc",
+            "dataset": "7",
+            "properties": {
+              "query": "SELECT class_label, status, item_count FROM evaluation",
+              "labelField": "class_label",
+              "scoreField": "  "
+            }
+          },
+          {
+            "id": "demo-confusion",
+            "type": "confusion",
+            "content": "Tile confusion",
+            "dataset": "7",
+            "properties": {
+              "query": "SELECT class_label, status, item_count FROM evaluation",
+              "labelField": "class_label"
+            }
+          }
+        ]
+      }
+    ]
+  },
+  "context": {},
+  "expected": [
+    {
+      "rule": "fieldMappingMissing",
+      "severity": "error",
+      "key": "fieldMissing:containers[0].components[0]",
+      "textKey": "pageCheck.static.fieldNotSet",
+      "tileId": "demo-roc",
+      "tileType": "roc",
+      "values": {
+        "tile": "Tile roc",
+        "type": "roc",
+        "fields": "labelField, scoreField"
+      }
+    },
+    {
+      "rule": "fieldMappingMissing",
+      "severity": "error",
+      "key": "fieldMissing:containers[0].components[1]",
+      "textKey": "pageCheck.static.fieldNotSet",
+      "tileId": "roc2",
+      "tileType": "roc",
+      "values": {
+        "tile": "Tile roc",
+        "type": "roc",
+        "fields": "scoreField"
+      }
+    },
+    {
+      "rule": "fieldMappingMissing",
+      "severity": "error",
+      "key": "fieldMissing:containers[0].components[2]",
+      "textKey": "pageCheck.static.fieldNotSet",
+      "tileId": "demo-confusion",
+      "tileType": "confusion",
+      "values": {
+        "tile": "Tile confusion",
+        "type": "confusion",
+        "fields": "scoreField"
+      }
+    }
+  ]
+}

@@ -1,0 +1,19 @@
+{
+  "props.badge.defaultColor": "Default colour",
+  "props.badge.defaultIcon": "Default icon",
+  "props.badge.defaultIconPlaceholder": "e.g. Info",
+  "props.badge.defaultText": "Default text (when the value is empty)",
+  "props.badge.fieldPlaceholder": "e.g. status_type",
+  "props.badge.valueTemplate": "or value template (e.g. ${status})",
+  "props.badge.valueTemplateHint": "When a field is set it takes precedence over the template.",
+  "props.badge.variantOutline": "outline only",
+  "props.badge.variantSoft": "soft (tinted area)",
+  "props.badge.variantSolid": "solid",
+  "props.badge.sectionValue": "Value",
+  "props.badge.sectionMapping": "Mapping",
+  "props.badge.mappingList": "Value → text, colour, icon",
+  "props.badge.mappingKey": "Value (\"*\" = any other)",
+  "props.badge.mappingEntryHint": "The value \"*\" applies to every value without its own entry. Labels may be \"t:key\".",
+  "props.badge.colIcon": "Icon",
+  "props.badge.colBackground": "Background"
+}

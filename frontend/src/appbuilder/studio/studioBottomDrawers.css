@@ -1,0 +1,63 @@
+/* ── Studio Bottom Drawers (DebugConsole & QueryPanel) ───────────────── */
+.ab-console {
+  flex: none;
+  height: 232px;
+  border-top: 1px solid var(--apb-border);
+  background: var(--apb-surface);
+  color: var(--apb-text);
+  display: flex;
+  flex-direction: column;
+  font-size: 12px;
+}
+.ab-console-head {
+  flex: none;
+  display: flex;
+  align-items: center;
+  height: 34px;
+  padding: 0 8px;
+  border-bottom: 1px solid var(--apb-border);
+  background: var(--cs-surface-raised);
+  gap: 2px;
+}
+.ab-console-tab {
+  height: 34px;
+  padding: 0 10px;
+  border: 0;
+  border-bottom: 2px solid transparent;
+  background: transparent;
+  color: var(--apb-muted);
+  font-size: 12px;
+  font-weight: 500;
+  cursor: pointer;
+}
+.ab-console-tab:hover { color: var(--apb-heading); }
+.ab-console-tab[data-active='true'] {
+  color: var(--cs-accent);
+  border-bottom-color: var(--cs-accent);
+  font-weight: 600;
+}
+.ab-console-body { flex: 1; overflow-y: auto; }
+.ab-log-row {
+  display: flex;
+  gap: 8px;
+  align-items: baseline;
+  padding: 4px 10px;
+  border-bottom: 1px solid var(--apb-border-row);
+  background: var(--apb-surface);
+  color: var(--apb-text);
+  font-family: ui-monospace, SFMono-Regular, Menlo, monospace;
+  font-size: 11.5px;
+}
+.ab-log-row[data-error='true'] {
+  background: rgba(205, 66, 70, .10);
+  color: var(--apb-heading);
+}
+.ab-log-title { color: var(--apb-heading); white-space: nowrap; }
+.ab-log-row[data-error='true'] .ab-log-title { color: var(--cs-danger); font-weight: 600; }
+.ab-log-source {
+  color: #ffffff;
+  border-radius: 3px;
+  padding: 1px 5px;
+  font-size: 10.5px;
+  white-space: nowrap;
+}

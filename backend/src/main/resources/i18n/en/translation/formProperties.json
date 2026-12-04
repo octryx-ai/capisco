@@ -1,0 +1,14 @@
+{
+  "props.form.buttonText": "Button text (optional, \"t:key\" for i18n)",
+  "props.form.dataset": "Dataset (write target, only local-* allowed)",
+  "props.form.datasetNone": "-- Dataset --",
+  "props.form.fields": "Fields (JSON array: [{\"name\",\"label\",\"type\",\"required\",\"defaultValue\"}])",
+  "props.form.operation": "Operation",
+  "props.form.operationInsert": "INSERT (create new)",
+  "props.form.operationUpdate": "UPDATE (change)",
+  "props.form.table": "Table",
+  "props.form.tablePlaceholder": "e.g. mylist",
+  "props.form.whereField": "WHERE field (key column from the selection)",
+  "props.form.whereFieldPlaceholder": "e.g. listid",
+  "props.form.sectionTarget": "Write target"
+}

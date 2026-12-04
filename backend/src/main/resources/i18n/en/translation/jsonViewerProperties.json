@@ -1,0 +1,14 @@
+{
+  "props.jsonviewer.field": "Field holding the JSON content (optional)",
+  "props.jsonviewer.fieldHint": "Without one the whole record is shown as a tree.",
+  "props.jsonviewer.fieldPlaceholder": "e.g. payload_json",
+  "props.jsonviewer.maxChildren": "Max. children",
+  "props.jsonviewer.maxDepth": "Max. depth",
+  "props.jsonviewer.pageQueryOption": "Page query: {{name}}",
+  "props.jsonviewer.queryHint": "Only used when the data source is not the selection.",
+  "props.jsonviewer.queryNameHint": "Alternatively enter a query name directly:",
+  "props.jsonviewer.rootLabel": "Root label",
+  "props.jsonviewer.queryNameDirect": "Page query name (typed)",
+  "props.jsonviewer.summaryWholeRecord": "Whole record",
+  "props.jsonviewer.summaryDepth": "open to {{open}} · max. {{max}}"
+}

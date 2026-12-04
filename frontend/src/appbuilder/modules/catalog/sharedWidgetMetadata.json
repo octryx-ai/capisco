@@ -1,0 +1,150 @@
+{
+  "componentShape": {
+    "description": "Every entry of a container's components array. Only id and type are required; configuration lives in 'properties' except the few component-level keys a widget documents with in='component' (content, dataset, dataSource, variant).",
+    "keys": {
+      "id": "unique id on the page (string); referenced by selectionComponentId, {{components.<id>...}}, modal targets",
+      "type": "widget type from this catalog",
+      "content": "component-level text: title, body or label depending on the widget",
+      "dataset": "component-level dataset id (string) for widgets that run their own SQL in properties.query",
+      "properties": "object with the widget's configuration; JSON-valued options are usually JSON STRINGS",
+      "events": "optional event handlers {\"onClick\": [EventHandler, ...]} - see eventHandlers",
+      "column / columnSpan / columnRow / columnRowSpan": "placement in a 'columns' container (see layout)",
+      "gridX / gridY / gridWidth / gridHeight": "pixel placement in an 'absolute-grid' container",
+      "flowHeight": "fixed content height in px in flow layouts (columns/full-width); absent = natural height"
+    }
+  },
+  "valueEncoding": "Many options are stored as STRINGS even when they mean numbers or booleans (e.g. dataLimit: '100', showLegend: 'true'). Each property's description says how it is parsed; when it says 'real boolean' only true/false works. Arrays/objects for list-like options are normally JSON strings, e.g. \"fields\": \"[{\\\"field\\\":\\\"amount\\\"}]\".",
+  "genericProperties": {
+    "visibleRoles": "comma-separated roles; empty = everyone. Hides the widget in the viewer for users without one of the roles (display only - not a security boundary).",
+    "visibleGroups": "comma-separated groups, same semantics.",
+    "visibleWhen": "binding string, e.g. '{{selection && Object.keys(selection).length > 0}}' (= 'only when a record is selected') or '{{queries.orderDetail.data.length > 0}}'. Falsy ('', false, 0, null, 'false') hides the widget in the viewer; the editor always shows it.",
+    "sectionTab": "id of a section tab of the parent columns container (container.sectionTabs); the widget is shown only while that tab is active. Empty = always visible.",
+    "hideWhenCompact": "real boolean; in a container with collapseOnScroll the widget disappears while the header is compact (e.g. the action buttons, a long fact strip).",
+    "showWhenCompact": "real boolean; the widget is shown ONLY while its collapseOnScroll container is compact - the compact slot, e.g. a one-line record summary.",
+    "collapsible": "real boolean; true renders the widget inside an expandable <details> block in the viewer.",
+    "disclosureTitle": "title of that block ('t:' allowed; default = content).",
+    "disclosureIcon": "file | card | user | pin | store | shield | chart (icon of that block).",
+    "disclosureGroup": "name; collapsible widgets of a columns container with the same group are shown together in one detail panel.",
+    "autoWidth": "absolute-grid only; false keeps the fixed pixel width.",
+    "crossFilterEmit": "page cross-filter (settings.crossFilter 'on'): what a click sends - '' = automatic (chart family: x - a time x as its bucket - and the split of the clicked point; never the Top-N rest), 'fields' = the fields in crossFilterFields (taken from x, the groups or the clicked/selected row - also works for a table's row-selected), 'off' = nothing.",
+    "crossFilterFields": "comma list of field names for crossFilterEmit 'fields'.",
+    "crossFilterReceive": "'' = the widget's chart query is narrowed by the page cross-filters on fields of the same name (needs crossFilter: true in the chart description; the builder writes it), 'off' = not. A query shown by several widgets is off only when all say off. The tile that set a filter is never narrowed by it.",
+    "crossFilterIgnore": "comma list of cross-filter fields this widget's chart query ignores.",
+    "crossFilterMap": "'pageField=ownField, ...' (or JSON object): a cross-filter on pageField narrows this chart query on ownField (dataset with another field name)."
+  },
+  "texts": {
+    "translationKeys": "A text starting with 't:' (e.g. 't:order.status') is a translation key resolved in the viewer's language; most titles/labels accept it - each property says so.",
+    "bindings": "{{...}} in ANY string property or content is resolved in preview/viewer (never in the editor). Roots: selection (selected row), queries.<name>.data / .loading / .error, params (URL parameters), user (username, roles, groups), vars / variables (set by events/buttons), inputs, row (record of a repeated container), drawer (data of the open drawer container, see layout.container.drawer), components.<id>.<state>. A string that is ONLY one binding yields the raw value (array/object/number). JS expressions are allowed: {{queries.orders.data.length > 0 ? 'yes' : 'no'}}.",
+    "placeholders": "${...} is the older, widget-specific syntax for SQL and templates: ${column} = field of the selected row (or the widget's own row), ${param.x} = URL page parameter, ${filter.x} = filter bar value, ${input.x} = value of an input widget (its stateName), ${user.username}, ${user.language}, ${t:key}. Which properties resolve ${...} is stated per widget; queries always do."
+  },
+  "selection": {
+    "description": "The page-wide 'selected record'. A row click/selection in aggrid, table, list, graph etc. sets window.capiscoSelectedRow (leading row), window.capiscoSelectedRows (all selected), window.capiscoSelectedRowOwner (component id) and fires the DOM event 'row-selected' with detail {data: row, componentId}. Clearing fires 'row-selected' with data null. Detail widgets read it through listenTo (default 'capiscoSelectedRow'), queries through ${column} placeholders, bindings through {{selection.column}}.",
+    "asPageParameter": "aggrid selectionParam writes the selected value into the URL (?<name>=<value>), so queries using ${param.<name>} rerun and the selection survives reload/sharing - preferred for master/detail on one page."
+  },
+  "domEvents": {
+    "row-selected": "a row was selected/cleared (detail {data, componentId})",
+    "appbuilder-filters-changed": "filter bar values changed (queries with ${filter.x} rerun)",
+    "appbuilder-data-changed": "something was written (form, action, workflow) - grids and queries reload",
+    "appbuilder-input-changed": "an input widget changed its value",
+    "appbuilder-tab-changed": "tabs widget switched tab (default eventName)",
+    "appbuilder-open-drawer": "open a drawer container: detail {target: <container id> (required), data?: object readable inside as {{drawer.<field>}}}",
+    "appbuilder-close-drawer": "close a drawer container: detail {target: <container id>}; no target closes every open drawer"
+  },
+  "eventHandlers": {
+    "description": "component.events maps an event name to an ordered list of handlers executed by the event manager. Which event names a widget fires is listed under events.eventHandlers (button: onClick, onDoubleClick; table: onRowClick, onRowDoubleClick, onSelectionChange, onPageChange, onSortChange, onFilterChange).",
+    "handlerShape": {
+      "id": "unique string",
+      "eventName": "e.g. 'onClick'",
+      "actionType": "runWorkflow | runQuery | setVariable | setComponentProperty | showNotification | showModal | closeModal | showDrawer | closeDrawer | navigate | openUrl | copyToClipboard | downloadFile | runJavaScript | logout",
+      "config": "object, see actionConfigs",
+      "condition": "optional {{...}} expression; handler runs only when truthy",
+      "debounce": "ms",
+      "enabled": "default true",
+      "order": "execution order"
+    },
+    "actionConfigs": {
+      "runWorkflow": {
+        "workflowName": "name of a published workflow (preferred for anything that writes)",
+        "payload": "optional fixed object sent along with the event context"
+      },
+      "runQuery": {
+        "queryId": "named page query to rerun",
+        "parameters": "optional",
+        "onSuccessEvent": "",
+        "onErrorEvent": ""
+      },
+      "setVariable": {
+        "variableName": "",
+        "value": "may contain {{...}}"
+      },
+      "setComponentProperty": {
+        "componentId": "",
+        "propertyPath": "e.g. 'properties.disabled'",
+        "value": ""
+      },
+      "showNotification": {
+        "message": "",
+        "type": "success|error|warning|info",
+        "duration": "ms"
+      },
+      "showModal": {
+        "modalId": "id of a modal widget"
+      },
+      "closeModal": {
+        "modalId": ""
+      },
+      "showDrawer": {
+        "drawerId": "id of a container with presentation 'drawer' (required)",
+        "data": "optional object, e.g. {\"record_id\": \"{{selection.record_id}}\"}; readable inside the drawer as {{drawer.<field>}}"
+      },
+      "closeDrawer": {
+        "drawerId": "drawer container id; empty closes every open drawer"
+      },
+      "navigate": {
+        "url": "",
+        "target": "_self|_blank",
+        "queryParams": {}
+      },
+      "openUrl": {
+        "url": ""
+      },
+      "copyToClipboard": {
+        "text": "",
+        "showNotification": true
+      },
+      "downloadFile": {
+        "url": "",
+        "filename": ""
+      },
+      "runJavaScript": {
+        "code": "avoid - not reviewable"
+      }
+    },
+    "example": {
+      "onClick": [
+        {
+          "id": "h1",
+          "eventName": "onClick",
+          "actionType": "runWorkflow",
+          "config": {
+            "workflowName": "close-order",
+            "payload": {
+              "status": "CLOSED"
+            }
+          }
+        }
+      ]
+    }
+  },
+  "editorSampleData": "Most data widgets show built-in sample data in the editor when no data is bound; that is not an error and never appears in the viewer.",
+  "pageLinks": {
+    "description": "Every link to another page (recordsummary field link, aggrid linkColumns, list link, statetimeline link) is a JSON object {pageId, params:{paramName: column}, constParams?, requiredParams?, openIn?}.",
+    "keys": {
+      "pageId": "target page id",
+      "params": "page parameter -> column of the row",
+      "constParams": "page parameter -> fixed value",
+      "requiredParams": "parameters that must be filled; a row without them shows no link",
+      "openIn": "'window' opens the page in a window on the right over the current page (the page underneath stays, e.g. an order); back, 'Open as page' and close in the window bar; closing reloads the page underneath. Links inside a window stay in it. Default: navigate to the page."
+    }
+  }
+}

@@ -1,0 +1,99 @@
+{
+  "type": "pivot", "label": "Pivot table", "category": "Data",
+  "purpose": "Cross table aggregated in the database: wraps a source SQL as sub-query and runs GROUP BY over row and column dimensions with sum/avg/count/... measures, then shows subtotals, row/column totals, optional heat colouring, CSV download. Use it for counts/sums per category (orders per status and country); use aggrid/table to list raw rows.",
+  "data": {
+    "needsQuery": true, "queryProperty": "queryName", "expects": "many rows",
+    "fields": [
+      {"property":"rows","meaning":"row dimension columns (comma list)","required":false},
+      {"property":"cols","meaning":"column dimension columns (comma list)","required":false},
+      {"property":"measures[].field","meaning":"column aggregated per cell","required":true}
+    ],
+    "notes": "Source SQL: 1) properties.queryName -> the SQL and dataset of that named page query (provider-type queries are not supported); 2) component.dataset + properties.query. Placeholders in the source SQL are resolved SQL-safe against window.capiscoSelectedRow (listenTo is not read). The widget sends SELECT dims, AGG(...) FROM (source) GROUP BY dims ORDER BY dims LIMIT limit to POST /api/datasets/{id}/query. Reloads on row-selected, appbuilder-filters-changed, appbuilder-data-changed. Edit mode shows sample data and does not query."
+  },
+  "properties": [
+    {
+      "name": "content", "in": "component", "type": "string", "default": "Pivot", "setByCreateNew": true, "required": false,
+      "description": "Title; 't:key' translated; empty -> 'Pivot'. A subtitle with the dimensions and group count is added automatically."
+    },
+    {
+      "name": "rows", "in": "properties", "type": "string", "default": "", "setByCreateNew": true, "required": false,
+      "description": "Row dimensions: comma-separated column names, or a JSON array string. Each must match ^[A-Za-z_][A-Za-z0-9_]*$ (else error 'Invalid field name'). Two or more give grouped rows with subtotals. Empty = one total row."
+    },
+    {
+      "name": "cols", "in": "properties", "type": "string", "default": "", "setByCreateNew": true, "required": false,
+      "description": "Column dimensions, same format as rows. Each distinct value combination becomes a column group. Empty = one value column per measure."
+    },
+    {
+      "name": "measures", "in": "properties", "type": "json-array", "default": "[]", "setByCreateNew": true, "required": true,
+      "description": "JSON string array of measures. At least one valid measure is required, otherwise 'No measure configured'. Entries with missing field or unknown agg are dropped.",
+      "structure": {
+        "itemShape": {
+          "field": "string, column to aggregate (identifier rules as rows)",
+          "agg": "'sum' | 'avg' | 'count' | 'count_distinct' | 'min' | 'max' (case-insensitive, default 'sum')",
+          "label": "string, header label (plain text, not translated). Fallback '<Aggregate> <field>'",
+          "format": "'compact' | 'integer' | 'decimal' (default) | 'percent' | 'percent_raw' | 'delta' | 'date' | 'datetime' | 'time'"
+        },
+        "example": [
+          {"field":"amount","agg":"sum","label":"Amount","format":"compact"},
+          {"field":"order_id","agg":"count","label":"Orders","format":"integer"}
+        ]
+      }
+    },
+    {
+      "name": "limit", "in": "properties", "type": "number", "default": "5000", "setByCreateNew": true, "required": false,
+      "description": "LIMIT of the aggregation SQL (string, default '5000'). When the result reaches the limit a 'Display limited' note is shown."
+    },
+    {
+      "name": "showSubtotals", "in": "properties", "type": "boolean", "default": "true", "setByCreateNew": true, "required": false,
+      "description": "String flag; anything but 'false' is on. Subtotal rows per group of the first n-1 row dimensions (only with 2+ row dimensions)."
+    },
+    {
+      "name": "showRowTotals", "in": "properties", "type": "boolean", "default": "true", "setByCreateNew": true, "required": false,
+      "description": "String flag; anything but 'false' is on. Adds a 'Total' column group."
+    },
+    {
+      "name": "showColumnTotals", "in": "properties", "type": "boolean", "default": "true", "setByCreateNew": true, "required": false,
+      "description": "String flag; anything but 'false' is on. Adds a sticky 'Total' footer row."
+    },
+    {
+      "name": "heat", "in": "properties", "type": "boolean", "default": "false", "setByCreateNew": true, "required": false,
+      "description": "String flag; only 'true' is on. Colours data cells by |value| / max per measure (one hue)."
+    },
+    {
+      "name": "queryName", "in": "properties", "type": "string", "default": "", "setByCreateNew": false, "required": false,
+      "description": "Named page query whose SQL is used as the sub-query (preferred). When set, dataset/query are hidden in the panel."
+    },
+    {
+      "name": "dataset", "in": "component", "type": "string", "default": "", "setByCreateNew": false, "required": false,
+      "description": "Dataset id for the own source SQL."
+    },
+    {
+      "name": "query", "in": "properties", "type": "string", "default": "", "setByCreateNew": false, "required": false,
+      "description": "Own source SQL (fallback), e.g. 'SELECT status, customer_country, amount, order_id FROM orders'. A trailing ';' is stripped; trailing line comments are safe."
+    }
+  ],
+  "events": {"emits":[],"listensTo":["row-selected","appbuilder-filters-changed","appbuilder-data-changed"],"eventHandlers":[]},
+  "minimalExample": {
+    "id": "pivot-1", "type": "pivot", "content": "Orders per status",
+    "properties": {
+      "queryName": "orderList", "rows": "status", "cols": "",
+      "measures": "[{\"field\": \"order_id\", \"agg\": \"count\", \"label\": \"Orders\", \"format\": \"integer\"}]", "limit": "5000"
+    }
+  },
+  "fullExample": {
+    "id": "pivot-2", "type": "pivot", "content": "Orders by status and country", "dataset": "5",
+    "properties": {
+      "query": "SELECT status, customer_country, currency, amount, order_id FROM orders WHERE created_at >= '${filter.from}'",
+      "rows": "status, currency", "cols": "customer_country",
+      "measures": "[{\"field\": \"amount\", \"agg\": \"sum\", \"label\": \"Amount\", \"format\": \"compact\"}, {\"field\": \"order_id\", \"agg\": \"count\", \"label\": \"Orders\", \"format\": \"integer\"}]",
+      "limit": "5000", "showSubtotals": "true", "showRowTotals": "true", "showColumnTotals": "true", "heat": "true"
+    }
+  },
+  "pitfalls": [
+    "Dimension and measure names are double-quoted in the generated SQL, so they must match the source column names exactly (case-sensitive); expressions like 'lower(status)' are rejected - alias them in the source SQL.",
+    "avg subtotals/totals are the mean of the group values, not the weighted overall mean.",
+    "A named page query of kind 'provider' cannot be pivoted (shows 'No data source configured').",
+    "Placeholders always use window.capiscoSelectedRow; there is no listenTo.",
+    "Every row-selected/filter/data event triggers a full re-query (forced)."
+  ]
+}

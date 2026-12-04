@@ -1,0 +1,19 @@
+{
+  "props.receiverOperatingCurve.aucHint": "AUC is always computed at full resolution.",
+  "props.receiverOperatingCurve.compareName": "Comparison name",
+  "props.receiverOperatingCurve.compareNamePlaceholder": "e.g. baseline",
+  "props.receiverOperatingCurve.comparePlaceholder": "e.g. compare_score",
+  "props.receiverOperatingCurve.compareScore": "Comparison score (optional)",
+  "props.receiverOperatingCurve.fprField": "FPR field",
+  "props.receiverOperatingCurve.fprPlaceholder": "e.g. fpr",
+  "props.receiverOperatingCurve.maxPoints": "Max. curve points",
+  "props.receiverOperatingCurve.precomputedNotice": "Pre-computed points are set - the raw-data fields are ignored.",
+  "props.receiverOperatingCurve.precomputedSection": "Pre-computed curve (takes precedence)",
+  "props.receiverOperatingCurve.rawSection": "Raw data (TPR/FPR are computed)",
+  "props.receiverOperatingCurve.seriesName": "Series name",
+  "props.receiverOperatingCurve.seriesNamePlaceholder": "e.g. model score",
+  "props.receiverOperatingCurve.thresholdField": "Threshold field (optional)",
+  "props.receiverOperatingCurve.thresholdPlaceholder": "e.g. threshold",
+  "props.receiverOperatingCurve.tprField": "TPR field",
+  "props.receiverOperatingCurve.tprPlaceholder": "e.g. tpr"
+}

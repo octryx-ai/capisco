@@ -1,0 +1,142 @@
+/*
+ * Tile chrome of the App Builder: the page looks as it looks, the tools appear where the pointer
+ * or the keyboard is. Colours only from the --apb-* tokens, so light, dark and the workbench presentation follow.
+ */
+
+/* a tile in edit mode: focusable, a visible focus ring */
+.apb-tile[data-tile-edit='true'] { cursor: default; }
+.apb-tile[data-tile-edit='true']:focus { outline: none; }
+.apb-tile[data-tile-edit='true']:focus-visible { outline: 2px solid var(--apb-primary); outline-offset: 2px; }
+
+/* the tool strip (drag, type, settings, ⋯): only on hover, focus or selection of its own tile */
+.apb-tile-strip {
+  position: absolute; top: 4px; right: 4px; z-index: 15;
+  display: flex; align-items: center; gap: 2px; flex-wrap: nowrap;
+  max-width: calc(100% - 8px);
+  font-size: 11px; line-height: 1.4; padding: 2px 2px 2px 6px;
+  border: 1px solid var(--apb-border); border-radius: var(--apb-radius-sm, 4px);
+  background: var(--apb-surface); color: var(--apb-text);
+  box-shadow: 0 2px 8px rgba(15, 23, 42, 0.12);
+  cursor: grab;
+  opacity: 0; pointer-events: none; transition: opacity 0.12s ease;
+}
+.apb-tile-strip > span { white-space: nowrap; overflow: hidden; text-overflow: ellipsis; min-width: 0; }
+.apb-tile:hover > .apb-tile-strip,
+.apb-tile:focus-within > .apb-tile-strip,
+.apb-tile[data-selected='true'] > .apb-tile-strip { opacity: 1; pointer-events: auto; }
+.apb-tile[data-selected='true'] > .apb-tile-strip { background: var(--apb-primary); border-color: var(--apb-primary); color: var(--apb-surface); }
+.apb-tile-strip button { background: none; border: 0; color: inherit; cursor: pointer; padding: 0; min-width: 24px; min-height: 24px;
+  display: inline-flex; align-items: center; justify-content: center; border-radius: var(--apb-radius-sm, 6px); }
+.apb-tile-strip button:hover { background: var(--apb-hover); }
+.apb-tile[data-selected='true'] > .apb-tile-strip button:hover { background: rgba(255, 255, 255, 0.18); }
+.apb-tile-strip button:focus-visible { outline: 2px solid var(--apb-primary); outline-offset: 1px; }
+.apb-tile-strip button > svg { width: 14px; height: 14px; }
+.apb-tile-strip__drag { cursor: grab !important; }
+/* touch screens have no hover: the strip stays */
+@media (hover: none) { .apb-tile-strip { opacity: 1; pointer-events: auto; } }
+
+/* view mode: only the ⋯ of the reduced menu, on hover or focus - top centre, where a tile has neither its title
+   (left) nor its own buttons (right: table, export) */
+.apb-tile-viewmenu { position: absolute; top: 2px; left: 50%; transform: translateX(-50%); z-index: 6; opacity: 0; pointer-events: none;
+  transition: opacity 0.12s ease; }
+.apb-tile-viewmenu .apb-tile-menu-btn { width: 32px; height: 20px; border-radius: 999px; box-shadow: 0 1px 4px rgba(15, 23, 42, 0.12); }
+.apb-tile:hover > .apb-tile-viewmenu,
+.apb-tile:focus-within > .apb-tile-viewmenu { opacity: 1; pointer-events: auto; }
+@media (hover: none) { .apb-tile-viewmenu { opacity: 1; pointer-events: auto; } }
+
+.apb-tile-menu-btn { display: inline-flex; align-items: center; justify-content: center; width: 26px; height: 26px; padding: 0;
+  border: 1px solid var(--apb-border); border-radius: var(--apb-radius-sm, 6px); background: var(--apb-surface); color: var(--apb-text); cursor: pointer; }
+.apb-tile-menu-btn:hover { background: var(--apb-hover); }
+.apb-tile-menu-btn:focus-visible { outline: 2px solid var(--apb-primary); outline-offset: 1px; }
+.apb-tile-menu-btn--strip { border: 0; background: transparent; color: inherit; width: 24px; height: 24px; }
+
+.apb-tile-menu { display: flex; flex-direction: column; padding: 4px; overflow-y: auto; box-sizing: border-box;
+  background: var(--apb-surface, #ffffff); color: var(--apb-text, #4a5058);
+  border: 1px solid var(--apb-border, #e8e9ec); border-radius: var(--apb-radius, 8px); box-shadow: 0 8px 24px rgba(0, 0, 0, 0.12); }
+.apb-tile-menu__item { display: flex; align-items: center; gap: 8px; width: 100%; padding: 7px 10px; border: 0; background: transparent;
+  color: inherit; font: inherit; font-size: 13px; text-align: left; border-radius: var(--apb-radius-sm, 6px); cursor: pointer; }
+.apb-tile-menu__item:hover, .apb-tile-menu__item:focus-visible { background: var(--apb-hover); outline: none; }
+.apb-tile-menu__item:focus-visible { box-shadow: inset 0 0 0 2px var(--apb-primary); }
+.apb-tile-menu__item--danger { color: var(--apb-danger, #c02f2f); }
+.apb-tile-menu__key { margin-left: auto; font: inherit; font-size: 11px; color: var(--apb-muted); border: 1px solid var(--apb-border);
+  border-radius: 4px; padding: 0 5px; }
+
+/* a conditional tile in the editor: its condition in words as a small tab on the upper edge - it covers nothing and
+   moves nothing (the expression and "shown now" are in the tooltip) */
+.apb-tile-condition { position: absolute; top: -10px; left: 8px; z-index: 14; display: inline-flex; align-items: center; gap: 4px;
+  max-width: calc(100% - 16px); box-sizing: border-box; padding: 0 7px; font-size: 11px; line-height: 18px; white-space: nowrap;
+  color: color-mix(in srgb, var(--apb-text) 62%, transparent); background: var(--apb-surface); border: 1px solid var(--apb-border);
+  border-radius: 999px; cursor: help; }
+.apb-tile-condition[data-shown='false'] { border-style: dashed; }
+.apb-tile-condition__label { overflow: hidden; text-overflow: ellipsis; min-width: 0; }
+.apb-tile[data-condition-hidden='true'] > [data-flow-height] { opacity: 0.55; }
+
+/* alternatives on one place (by condition): one slot, one tile at a time, the switch "shows now: value ⇄ hint" */
+.apb-tile-siblings { display: flex; flex-direction: column; gap: 8px; min-width: 0; }
+.apb-cond-slot { position: relative; min-width: 0; }
+.apb-cond-switch { position: absolute; top: -11px; left: 6px; z-index: 14; display: inline-flex; align-items: center; gap: 1px;
+  max-width: calc(100% - 12px); box-sizing: border-box; padding: 0 6px; font-size: 11px; line-height: 18px; white-space: nowrap;
+  color: color-mix(in srgb, var(--apb-text) 62%, transparent); background: var(--apb-surface); border: 1px solid var(--apb-border); border-radius: 999px; }
+.apb-cond-switch__label { flex: none; margin-right: 2px; }
+.apb-cond-switch button { flex: none; border: 0; background: transparent; color: inherit; font: inherit; line-height: 16px; padding: 0 4px;
+  border-radius: 999px; cursor: pointer; }
+.apb-cond-switch button:hover { color: var(--apb-text); background: var(--apb-hover); }
+.apb-cond-switch button[aria-pressed='true'] { color: var(--apb-primary); font-weight: 600; background: var(--apb-hover); }
+.apb-cond-switch button:focus-visible, .apb-cond-switch select:focus-visible { outline: 2px solid var(--apb-primary); outline-offset: 0; }
+.apb-cond-switch select { flex: none; max-width: 110px; border: 0; padding: 0 2px; font: inherit; font-weight: 600; color: var(--apb-primary);
+  background: var(--apb-hover); border-radius: 999px; cursor: pointer; }
+.apb-cond-switch__sep { flex: none; opacity: 0.7; }
+.apb-cond-switch__when { min-width: 0; overflow: hidden; text-overflow: ellipsis; margin-left: 3px; padding-left: 5px;
+  border-left: 1px solid var(--apb-border); cursor: help; }
+
+/* "+" to add a tile: between tiles (on the tile's lower edge) and at the end of a section */
+.apb-tile-insert { position: absolute; left: 50%; bottom: -13px; transform: translateX(-50%); z-index: 16;
+  width: 24px; height: 24px; border-radius: 999px; border: 1px solid var(--apb-primary); background: var(--apb-surface); color: var(--apb-primary);
+  display: inline-flex; align-items: center; justify-content: center; padding: 0; cursor: pointer;
+  opacity: 0; pointer-events: none; transition: opacity 0.12s ease; }
+.apb-tile:hover > .apb-tile-insert, .apb-tile:focus-within > .apb-tile-insert { opacity: 1; pointer-events: auto; }
+.apb-tile-insert:focus-visible { opacity: 1; pointer-events: auto; outline: 2px solid var(--apb-primary); outline-offset: 2px; }
+@media (hover: none) { .apb-tile-insert { opacity: 1; pointer-events: auto; } }
+
+.apb-add-tile-slot { display: flex; align-items: center; justify-content: center; gap: 6px; width: 100%; min-height: 44px; margin-top: 12px;
+  padding: 8px; box-sizing: border-box; border: 1px dashed var(--apb-border); border-radius: var(--apb-radius, 8px);
+  background: transparent; color: color-mix(in srgb, var(--apb-text) 62%, transparent); font: inherit; font-size: 13px; cursor: pointer; }
+.apb-add-tile-slot:hover { color: var(--apb-primary); border-color: var(--apb-primary); background: var(--apb-hover); }
+.apb-add-tile-slot:focus-visible { outline: 2px solid var(--apb-primary); outline-offset: 2px; }
+
+/* the undo line after removing a tile */
+.apb-tile-toast { position: fixed; left: 24px; bottom: 56px; z-index: 2050;
+  display: flex; align-items: center; gap: 12px; padding: 10px 14px; font-size: 14px;
+  background: var(--apb-heading, #1f2937); color: var(--apb-surface, #ffffff); border-radius: var(--apb-radius, 8px);
+  box-shadow: 0 8px 24px rgba(0, 0, 0, 0.2); }
+.apb-tile-toast button { border: 1px solid currentColor; background: transparent; color: inherit; font: inherit; font-weight: 600;
+  padding: 3px 10px; border-radius: var(--apb-radius-sm, 6px); cursor: pointer; }
+.apb-tile-toast button:focus-visible { outline: 2px solid var(--apb-surface); outline-offset: 2px; }
+
+/* dialogs of the tile menu */
+.apb-tile-dialog { display: flex; flex-direction: column; gap: 12px; padding: 16px; color: var(--apb-text); min-height: 0; }
+.apb-tile-dialog__head { display: flex; align-items: center; gap: 12px; }
+.apb-tile-dialog__title { margin: 0; font-size: 16px; font-weight: 600; color: var(--apb-heading); flex: 1; min-width: 0;
+  white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+.apb-tile-dialog__actions { display: flex; gap: 8px; align-items: center; }
+.apb-tile-dialog__body { min-height: 0; overflow: auto; }
+.apb-tile-dialog__large { height: min(72vh, 900px); overflow: auto; }
+.apb-tile-dialog__muted { color: var(--apb-muted); font-size: 13px; margin: 0; }
+.apb-tile-pages { list-style: none; margin: 0; padding: 0; max-height: 50vh; overflow: auto; border: 1px solid var(--apb-border);
+  border-radius: var(--apb-radius-sm, 6px); }
+.apb-tile-pages li + li { border-top: 1px solid var(--apb-border); }
+.apb-tile-pages label { display: flex; align-items: center; gap: 10px; padding: 8px 10px; cursor: pointer; font-size: 14px; }
+.apb-tile-pages label:hover { background: var(--apb-hover); }
+.apb-tile-pages small { color: var(--apb-muted); margin-left: auto; }
+.apb-tile-search { width: 100%; box-sizing: border-box; padding: 7px 10px; border: 1px solid var(--apb-border-field, var(--apb-border));
+  border-radius: var(--apb-radius-sm, 6px); background: var(--apb-surface); color: var(--apb-text); font: inherit; font-size: 14px; }
+
+/* the free grid's tool strip (drag, size, settings, ⋯) follows the same rule: hover, focus or selection */
+.grid-item--edit > .grid-item__toolbar { opacity: 0; transition: opacity 0.12s ease; }
+.grid-item--edit:hover > .grid-item__toolbar,
+.grid-item--edit:focus-within > .grid-item__toolbar,
+.grid-item--edit.grid-item--selected > .grid-item__toolbar,
+.grid-item--edit.grid-item--dragging > .grid-item__toolbar { opacity: 1; }
+.grid-item--edit:focus-visible { outline: 2px solid var(--apb-primary); outline-offset: 2px; }
+@media (hover: none) { .grid-item--edit > .grid-item__toolbar { opacity: 1; } }
+.grid-item__toolbar .apb-tile-menu-btn--strip { width: 18px; height: 16px; color: inherit; }

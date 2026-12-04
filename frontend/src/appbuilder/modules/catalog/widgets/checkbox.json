@@ -1,0 +1,70 @@
+{
+  "type": "checkbox", "label": "Checkbox", "category": "Input",
+  "purpose": "Single yes/no checkbox (e.g. 'notify customer') publishing true/false, 1/0 or custom texts as ${input.<stateName>}. Use switch for an on/off toggle look.",
+  "data": {"needsQuery":false,"queryProperty":null,"expects":"none","fields":[],"notes":"Output: ${input.<stateName>}."},
+  "properties": [
+    {
+      "name": "content", "in": "component", "type": "string", "default": "", "setByCreateNew": true, "required": false,
+      "description": "Not rendered by this widget (the visible caption is properties.label). Keep empty. Only used as disclosure title fallback when the generic collapsible option is on."
+    },
+    {
+      "name": "label", "in": "properties", "type": "string", "default": "Checkbox", "setByCreateNew": true, "required": false,
+      "description": "Text next to the box. 't:key' allowed."
+    },
+    {
+      "name": "stateName", "in": "properties", "type": "string", "default": "", "setByCreateNew": true, "required": false,
+      "description": "Publish name. The value is written to window.appBuilderActionInputs[stateName] (and window.appBuilderInputs) and is then usable as ${input.<stateName>} (queries, button serverActionParams/setParams, titles) and as the binding {{inputs.<stateName>}}. The value is ALWAYS also published under the component id; empty = only under the component id. Use a simple identifier (letters, digits, _)."
+    },
+    {
+      "name": "valueFormat", "in": "properties", "type": "enum", "default": "boolean", "setByCreateNew": true, "required": false,
+      "description": "Published value: 'boolean' = true/false, 'number' = 1/0, 'text' = trueValue/falseValue.",
+      "values": ["boolean","number","text"]
+    },
+    {
+      "name": "defaultValue", "in": "properties", "type": "boolean", "default": false, "setByCreateNew": true, "required": false,
+      "description": "Initially checked when true or 'true'."
+    },
+    {
+      "name": "required", "in": "properties", "type": "boolean", "default": false, "setByCreateNew": true, "required": false,
+      "description": "Must be checked: shows * and an error once touched and unchecked. Boolean or 'true'. Blocks nothing."
+    },
+    {
+      "name": "helpText", "in": "properties", "type": "string", "default": "", "setByCreateNew": false, "required": false,
+      "description": "Hint text under the control (replaced by the 'Required field' error while invalid). 't:key' allowed."
+    },
+    {
+      "name": "disabled", "in": "properties", "type": "boolean", "default": false, "setByCreateNew": false, "required": false,
+      "description": "Disables the control. Boolean true or string 'true'."
+    },
+    {
+      "name": "trueValue", "in": "properties", "type": "string", "default": "true", "setByCreateNew": false, "required": false,
+      "description": "Published when checked and valueFormat='text' (fallback 'true')."
+    },
+    {
+      "name": "falseValue", "in": "properties", "type": "string", "default": "false", "setByCreateNew": false, "required": false,
+      "description": "Published when unchecked and valueFormat='text' (fallback 'false')."
+    },
+    {
+      "name": "resetKey", "in": "properties", "type": "binding", "default": "", "setByCreateNew": false, "required": false,
+      "description": "Binding; when its value changes the box resets to defaultValue."
+    }
+  ],
+  "events": {
+    "emits": [
+      "appbuilder-input-changed (document; detail {componentId, name: stateName || componentId, value}) - on mount, whenever defaultValue changes and on every user change"
+    ],
+    "listensTo": [], "eventHandlers": []
+  },
+  "minimalExample": {"id":"checkbox-1","type":"checkbox","content":"","properties":{"label":"Notify customer","stateName":"notifyCustomer"}},
+  "fullExample": {
+    "id": "checkbox-2", "type": "checkbox", "content": "",
+    "properties": {
+      "label": "Mark as urgent", "stateName": "urgentFlag", "valueFormat": "text", "trueValue": "Y", "falseValue": "N",
+      "defaultValue": false, "resetKey": "{{params.orderId}}", "helpText": "Sets the urgent flag on save"
+    }
+  },
+  "pitfalls": [
+    "With valueFormat 'boolean', ${input.x} becomes 'true'/'false' text in SQL (quoted).",
+    "An empty trueValue/falseValue string is published as '' (the fallback applies only when the key is absent)."
+  ]
+}

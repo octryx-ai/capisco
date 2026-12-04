@@ -1,0 +1,39 @@
+/* ── Code Panel ──────────────────────────────────────────────────────── */
+.ab-code-wrap {
+  height: 100%;
+  overflow: auto;
+  padding: 16px 20px;
+  background: var(--cs-page);
+  color: var(--apb-text);
+}
+.ab-code-card {
+  background: var(--apb-surface);
+  border: 1px solid var(--apb-border);
+  border-radius: var(--apb-radius);
+  overflow: hidden;
+  display: flex;
+  flex-direction: column;
+  max-height: 100%;
+}
+.ab-code-head {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  flex-wrap: wrap;
+  gap: 8px 12px;
+  padding: 10px 14px;
+  border-bottom: 1px solid var(--apb-border);
+  background: var(--cs-surface-raised);
+}
+.ab-code-head h2 { margin: 0; font-size: 13px; font-weight: 600; color: var(--apb-heading); }
+.ab-code-pre {
+  margin: 0;
+  padding: 14px 16px;
+  background: var(--cs-surface-sunken);
+  color: var(--apb-heading);
+  font: 12.5px/1.55 ui-monospace, SFMono-Regular, Menlo, monospace;
+  overflow: auto;
+  white-space: pre-wrap;
+  word-break: break-word;
+  max-height: calc(100vh - 200px);
+}

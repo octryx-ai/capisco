@@ -1,0 +1,67 @@
+{
+  "name": "fieldMappingMissing-neg-roc-either-construction",
+  "layout": {
+    "version": "1.0",
+    "containers": [
+      {
+        "id": "c1",
+        "type": "container",
+        "components": [
+          {
+            "id": "demo-roc",
+            "type": "roc",
+            "content": "Tile roc",
+            "dataset": "7",
+            "properties": {
+              "query": "SELECT class_label, status, item_count FROM evaluation",
+              "labelField": "class_label",
+              "scoreField": "item_count"
+            }
+          },
+          {
+            "id": "roc2",
+            "type": "roc",
+            "content": "Tile roc",
+            "dataset": "7",
+            "properties": {
+              "query": "SELECT class_label, status, item_count FROM evaluation",
+              "fprField": "class_label",
+              "tprField": "item_count"
+            }
+          },
+          {
+            "id": "k",
+            "type": "sankey",
+            "content": "Flow",
+            "dataset": "7",
+            "properties": {
+              "query": "SELECT * FROM edges"
+            }
+          },
+          {
+            "id": "demo-funnel",
+            "type": "funnel",
+            "content": "Tile funnel",
+            "dataset": "7",
+            "properties": {
+              "query": "SELECT class_label, status, item_count FROM evaluation",
+              "stages": "[{\"label\":\"Received\",\"value\":100}]"
+            }
+          },
+          {
+            "id": "demo-graph",
+            "type": "graph",
+            "content": "Tile graph",
+            "dataset": "7",
+            "properties": {
+              "query": "SELECT class_label, status, item_count FROM evaluation",
+              "format": "agtype"
+            }
+          }
+        ]
+      }
+    ]
+  },
+  "context": {},
+  "expected": []
+}

@@ -1,0 +1,94 @@
+{
+  "type": "radiogroup", "label": "Radio group", "category": "Input",
+  "purpose": "One choice from a few always-visible options (radio buttons), published as ${input.<stateName>}. Use select (dropdown/buttons) for longer lists or when a page parameter is needed.",
+  "data": {
+    "needsQuery": false, "queryProperty": "optionsQuery", "expects": "many rows",
+    "fields": [
+      {"property":"labelField","meaning":"column of the optionsQuery rows used as option text","required":false},
+      {"property":"valueField","meaning":"column of the optionsQuery rows used as option value","required":false}
+    ],
+    "notes": "1) optionsQuery (named page query, only if it exists on the page) 2) properties.options JSON. No query is required."
+  },
+  "properties": [
+    {
+      "name": "content", "in": "component", "type": "string", "default": "", "setByCreateNew": true, "required": false,
+      "description": "Not rendered by this widget (the visible caption is properties.label). Keep empty. Only used as disclosure title fallback when the generic collapsible option is on."
+    },
+    {
+      "name": "label", "in": "properties", "type": "string", "default": "Radio group", "setByCreateNew": true, "required": false,
+      "description": "Caption above the control. 't:key' translation keys allowed; {{...}} bindings resolved in the viewer."
+    },
+    {
+      "name": "stateName", "in": "properties", "type": "string", "default": "", "setByCreateNew": true, "required": false,
+      "description": "Publish name. The value is written to window.appBuilderActionInputs[stateName] (and window.appBuilderInputs) and is then usable as ${input.<stateName>} (queries, button serverActionParams/setParams, titles) and as the binding {{inputs.<stateName>}}. The value is ALWAYS also published under the component id; empty = only under the component id. Use a simple identifier (letters, digits, _)."
+    },
+    {
+      "name": "orientation", "in": "properties", "type": "enum", "default": "vertical", "setByCreateNew": true, "required": false,
+      "description": "Layout of the radio buttons.", "values": ["vertical","horizontal"]
+    },
+    {
+      "name": "options", "in": "properties", "type": "json-array",
+      "default": "[{\"label\":\"Option A\",\"value\":\"a\"},{\"label\":\"Option B\",\"value\":\"b\"}]", "setByCreateNew": true,
+      "required": false, "description": "Static options (JSON). Used when optionsQuery is empty or not present on the page.",
+      "structure": {
+        "itemShape": {"label":"string, display text, 't:key' allowed (falls back to value)","value":"string, the published value (falls back to label)"},
+        "notes": "A JSON array (stored as string). Plain strings are also accepted (\"a\" = {label:'a',value:'a'}). Values are always converted to strings.",
+        "example": [{"label":"Open","value":"OPEN"},{"label":"Closed","value":"CLOSED"}]
+      }
+    },
+    {
+      "name": "optionsQuery", "in": "properties", "type": "string", "default": "", "setByCreateNew": true, "required": false,
+      "description": "Name of a named page query (layout.queries[].name) whose rows become the options. Used only when that query exists on the page; otherwise properties.options is used."
+    },
+    {
+      "name": "labelField", "in": "properties", "type": "string", "default": "label", "setByCreateNew": true, "required": false,
+      "description": "Column used as text (default 'label')."
+    },
+    {
+      "name": "valueField", "in": "properties", "type": "string", "default": "value", "setByCreateNew": true, "required": false,
+      "description": "Column used as value (default 'value')."
+    },
+    {
+      "name": "defaultValue", "in": "properties", "type": "string", "default": "", "setByCreateNew": true, "required": false,
+      "description": "Initially selected value; ${...}/{{...}} resolved."
+    },
+    {
+      "name": "required", "in": "properties", "type": "boolean", "default": false, "setByCreateNew": true, "required": false,
+      "description": "Shows a red * and an inline error after the user touched the control and left it empty. Boolean; the string 'true' is also accepted. It does NOT block anything else on the page (no form submit exists) - a button reading ${input.x} still runs with an empty value."
+    },
+    {
+      "name": "helpText", "in": "properties", "type": "string", "default": "", "setByCreateNew": false, "required": false,
+      "description": "Hint text under the control (replaced by the 'Required field' error while invalid). 't:key' allowed."
+    },
+    {
+      "name": "disabled", "in": "properties", "type": "boolean", "default": false, "setByCreateNew": false, "required": false,
+      "description": "Disables the control. Boolean true or string 'true'."
+    }
+  ],
+  "events": {
+    "emits": [
+      "appbuilder-input-changed (document; detail {componentId, name: stateName || componentId, value}) - on mount, whenever defaultValue changes and on every user change"
+    ],
+    "listensTo": [], "eventHandlers": []
+  },
+  "minimalExample": {
+    "id": "radiogroup-1", "type": "radiogroup", "content": "",
+    "properties": {
+      "label": "Outcome", "stateName": "outcome",
+      "options": "[{\"label\": \"Rejected\", \"value\": \"REJECTED\"}, {\"label\": \"Approved\", \"value\": \"APPROVED\"}]"
+    }
+  },
+  "fullExample": {
+    "id": "radiogroup-2", "type": "radiogroup", "content": "",
+    "properties": {
+      "label": "t:page.order.outcome", "stateName": "outcome", "orientation": "horizontal",
+      "options": "[{\"label\": \"Rejected\", \"value\": \"REJECTED\"}, {\"label\": \"Approved\", \"value\": \"APPROVED\"}, {\"label\": \"Unclear\", \"value\": \"UNCLEAR\"}]",
+      "defaultValue": "UNCLEAR", "required": true
+    }
+  },
+  "pitfalls": [
+    "optionsQuery is ignored when that named query does not exist - the createNew sample options then show.",
+    "No resetKey: the choice survives a selection change.",
+    "Changing the value does NOT re-run page queries that use ${input.x} unless that named query sets autoRunOnInput: true (optional inputDebounceMs, inputMinChars) in layout.queries; otherwise re-run them with a button (refreshQueries) or another trigger."
+  ]
+}

@@ -1,0 +1,13 @@
+{
+  "dock.activeFilters": "Active Filters",
+  "dock.console": "Console",
+  "dock.filterState": "Filter live state keys or values…",
+  "dock.liveState": "Live State",
+  "dock.noDatasets": "No datasets loaded on this page. Use Data & Queries in the left rail to add named page queries.",
+  "dock.pageParams": "Page Parameters",
+  "dock.pageQueries": "Page Queries",
+  "dock.selection": "Selection Context",
+  "dock.title": "Studio bottom dock",
+  "dock.noProblems": "No static or lineage issues detected on this page.",
+  "dock.problems": "Problems"
+}

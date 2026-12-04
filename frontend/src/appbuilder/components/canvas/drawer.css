@@ -1,0 +1,30 @@
+/* Container.presentation "drawer": a side panel over the page (viewer), a marked block (editor). */
+.apb-drawer-root { position: fixed; inset: 0; z-index: 1200; }
+.apb-drawer-backdrop { position: absolute; inset: 0; background: rgba(15, 18, 24, 0.38); }
+.apb-drawer-panel {
+  position: absolute; top: 0; bottom: 0; display: flex; flex-direction: column; max-width: 92vw;
+  background: var(--apb-surface, #ffffff); color: var(--apb-text, #4a5058);
+  box-shadow: 0 0 32px rgba(0, 0, 0, 0.22); outline: none;
+}
+.apb-drawer-right { right: 0; border-left: 1px solid var(--apb-border, #e8e9ec); }
+.apb-drawer-left { left: 0; border-right: 1px solid var(--apb-border, #e8e9ec); }
+.apb-drawer-header {
+  display: flex; align-items: center; justify-content: space-between; gap: 12px;
+  padding: 14px 16px; border-bottom: 1px solid var(--apb-border, #e8e9ec);
+}
+.apb-drawer-title { margin: 0; font-size: 16px; font-weight: 600; color: var(--apb-heading, #16181d); overflow-wrap: anywhere; }
+.apb-drawer-close {
+  display: inline-flex; align-items: center; justify-content: center; width: 32px; height: 32px; flex: 0 0 auto;
+  border: 1px solid transparent; border-radius: var(--apb-radius-sm, 6px); background: transparent;
+  color: var(--apb-muted, #656c7a); cursor: pointer;
+}
+.apb-drawer-close:hover { background: var(--apb-surface-sunken, #f4f5f7); }
+.apb-drawer-close:focus-visible { outline: 2px solid var(--apb-primary, #2f5ba8); outline-offset: 1px; }
+.apb-drawer-body { flex: 1 1 auto; overflow: auto; padding: 16px; }
+.apb-drawer-edit { position: relative; margin: 8px 0; padding: 30px 6px 6px; border: 2px dashed var(--apb-primary, #2f5ba8);
+  border-radius: var(--apb-radius, 8px); }
+.apb-drawer-badge {
+  position: absolute; top: 6px; left: 8px; right: 8px; display: flex; align-items: center; gap: 6px;
+  font-size: 12px; color: var(--apb-primary, #2f5ba8); white-space: nowrap; overflow: hidden;
+}
+.apb-drawer-badge-hint { color: var(--apb-muted, #656c7a); overflow: hidden; text-overflow: ellipsis; }

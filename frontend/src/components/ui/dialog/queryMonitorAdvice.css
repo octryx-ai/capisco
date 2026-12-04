@@ -1,0 +1,39 @@
+/* ── Advice panel of the query monitor (inside the query detail dialog) ── */
+.cx-qm-advice {
+  font-size: 12.5px;
+  color: var(--apb-text);
+  margin-top: 16px;
+  padding-top: 14px;
+  border-top: 1px solid var(--apb-border);
+}
+.cx-qm-advice__item {
+  overflow: hidden;
+}
+.cx-qm-advice__head {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 8px;
+  padding: 7px 12px;
+  background: var(--apb-surface-sunken);
+  border-bottom: 1px solid var(--apb-border);
+}
+.cx-qm-advice__where {
+  margin-left: auto;
+  font-size: 11.5px;
+  color: var(--apb-muted);
+}
+.cx-qm-advice__body {
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+  padding: 10px 12px 12px;
+}
+.cx-qm-advice__evidence summary {
+  font-size: 11.5px;
+  color: var(--apb-muted);
+  cursor: pointer;
+}
+.cx-qm-advice__evidence summary:hover {
+  color: var(--apb-heading);
+}

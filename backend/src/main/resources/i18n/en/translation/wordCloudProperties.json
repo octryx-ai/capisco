@@ -1,0 +1,10 @@
+{
+  "props.wordcloud.maxWords": "Max. terms",
+  "props.wordcloud.rowLimitHint": "Above the limit the heaviest terms are kept; the notice names the capping, the table shows all of them.",
+  "props.wordcloud.textField": "Text field",
+  "props.wordcloud.textFieldHint": "Identical texts are folded together; empty texts are skipped.",
+  "props.wordcloud.textFieldPlaceholder": "e.g. term",
+  "props.wordcloud.weightField": "Weight field (optional)",
+  "props.wordcloud.weightFieldHint": "With a weight field the sum per term counts, without it the frequency. Font size follows the square root of the weight.",
+  "props.wordcloud.weightFieldPlaceholder": "e.g. weight"
+}

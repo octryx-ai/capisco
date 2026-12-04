@@ -1,0 +1,42 @@
+/*
+ * Notifications use the house surface and text, with the role colour only in the icon and the side
+ * hairline. react-toastify's own filled colours were the loudest thing on screen.
+ */
+/* :root twice - toastify's stylesheet is imported after this one, so its own
+   :root would otherwise win on source order at equal specificity. */
+:root:root {
+  --toastify-toast-width: 340px;
+  --toastify-toast-min-height: 0;
+  --toastify-toast-bd-radius: var(--apb-radius);
+  --toastify-toast-shadow: var(--apb-shadow-float);
+  --toastify-font-family: inherit;
+  --toastify-color-light: var(--apb-surface);
+  --toastify-text-color-light: var(--apb-text);
+  --toastify-color-success: #1c7a52;
+  --toastify-color-error:   #c02f2f;
+  --toastify-color-warning: #a2670f;
+  --toastify-color-info:    #2f5ba8;
+  --toastify-icon-color-success: #1c7a52;
+  --toastify-icon-color-error:   #c02f2f;
+  --toastify-icon-color-warning: #a2670f;
+  --toastify-icon-color-info:    #2f5ba8;
+  --toastify-color-progress-success: #1c7a52;
+  --toastify-color-progress-error:   #c02f2f;
+  --toastify-color-progress-warning: #a2670f;
+  --toastify-color-progress-info:    #2f5ba8;
+}
+
+.Toastify__toast {
+  border: 1px solid var(--apb-border);
+  border-left-width: 3px;
+  font-size: 13px;
+  min-height: 0;
+  padding: 10px 12px;
+}
+.Toastify__toast--success { border-left-color: #1c7a52; }
+.Toastify__toast--error   { border-left-color: #c02f2f; }
+.Toastify__toast--warning { border-left-color: #a2670f; }
+.Toastify__toast--info    { border-left-color: #2f5ba8; }
+.Toastify__toast-body { padding: 0; margin: 0; }
+.Toastify__close-button { color: var(--apb-muted); opacity: 1; align-self: center; }
+.Toastify__close-button:hover { color: var(--apb-heading); }

@@ -1,0 +1,8 @@
+{
+  "guarded.confirm": "Release it",
+  "guarded.general": "Other systems key by this value. What was filed under the old one stays there and is not found again under the new one - no error is reported when that happens.",
+  "guarded.locked": "Protected - release to edit",
+  "guarded.open": "Released - a change takes effect on save.",
+  "guarded.title": "Release {{field}} for editing?",
+  "guarded.titleUnnamed": "Release this field for editing?"
+}

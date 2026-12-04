@@ -1,0 +1,6 @@
+{
+  "detailRow.loadError": "Failed to load details: ",
+  "detailRow.loading": "Loading details...",
+  "detailRow.noKeyForSelection": "No data available for the selected row",
+  "detailRow.selectRow": "Please select a row"
+}

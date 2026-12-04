@@ -1,0 +1,62 @@
+{
+  "type": "modal", "label": "Modal", "category": "Layout",
+  "purpose": "Dialog overlay with title, HTML/text body and a close button, opened by an event (typically a button handler 'showModal'). Use it for confirmations/explanations with record values passed in; it shows HTML only, not other widgets - for detail panels use a container with visibleWhen or a separate page.",
+  "data": {
+    "needsQuery": false, "queryProperty": null, "expects": "none", "fields": [],
+    "notes": "Opening: a DOM CustomEvent named openOn (default 'appbuilder-open-modal') with detail {target: '<this modal id>', data: {...}}. Easiest: a button with events {\"onClick\":[{\"id\":\"h1\",\"eventName\":\"onClick\",\"actionType\":\"showModal\",\"config\":{\"modalId\":\"<modal id>\",\"data\":{\"order_id\":\"{{selection.order_id}}\"}}}]} - the event manager resolves {{...}} in config and dispatches appbuilder-open-modal {target: modalId, data}. detail.data fields fill ${field} in title and content. Closing: close button, overlay click (closeOnOverlay), Escape, or closeOn event / actionType 'closeModal' {modalId}. No target (empty/missing) = EVERY modal listening on that event opens/closes."
+  },
+  "properties": [
+    {
+      "name": "content", "in": "component", "type": "string", "default": "<p>Dialog content</p>", "setByCreateNew": true, "required": false,
+      "description": "Dialog body: HTML (sanitised) or text (contentIsHtml 'false'). 't:key' allowed; ${field} from detail.data of the open event, ${param.x}, ${filter.x}, ${input.x}, {{...}}."
+    },
+    {
+      "name": "title", "in": "properties", "type": "string", "default": "Dialog", "setByCreateNew": true, "required": false,
+      "description": "Dialog title; 't:key' and ${field} from detail.data allowed. Empty = 'Dialog'."
+    },
+    {
+      "name": "openOn", "in": "properties", "type": "string", "default": "appbuilder-open-modal", "setByCreateNew": true, "required": false,
+      "description": "DOM event name that opens the dialog (default 'appbuilder-open-modal'; the showModal action always dispatches this name)."
+    },
+    {
+      "name": "closeOn", "in": "properties", "type": "string", "default": "appbuilder-close-modal", "setByCreateNew": true,
+      "required": false, "description": "DOM event name that closes it (default 'appbuilder-close-modal'; used by the closeModal action)."
+    },
+    {
+      "name": "closeLabel", "in": "properties", "type": "string", "default": "Close", "setByCreateNew": true, "required": false,
+      "description": "Text of the close button ('t:key' allowed). Empty = 'Close'."
+    },
+    {
+      "name": "width", "in": "properties", "type": "number", "default": "480", "setByCreateNew": true, "required": false,
+      "description": "String: dialog width in px (default 480; max 92% of the viewport, height max 85vh with scrolling)."
+    },
+    {
+      "name": "closeOnOverlay", "in": "properties", "type": "boolean", "default": "true", "setByCreateNew": true, "required": false,
+      "description": "String; only 'false' keeps the dialog open on a click outside it."
+    },
+    {
+      "name": "contentIsHtml", "in": "properties", "type": "boolean", "default": "true", "setByCreateNew": true, "required": false,
+      "description": "String; only 'false' renders content as plain text (line breaks kept)."
+    }
+  ],
+  "events": {
+    "emits": ["appbuilder-modal-closed (detail {componentId}; on close button/overlay, NOT on Escape or closeOn)"],
+    "listensTo": ["<openOn> (detail.target = this id or empty, detail.data = values)","<closeOn>","keydown Escape"], "eventHandlers": []
+  },
+  "minimalExample": {"id":"modal-help","type":"modal","content":"<p>Orders are closed automatically after 30 days.</p>","properties":{"title":"Help"}},
+  "fullExample": {
+    "id": "modal-order-detail", "type": "modal",
+    "content": "<p>Order <b>${order_id}</b>: ${amount} ${currency}</p><p>Customer country: ${customer_country}</p>",
+    "properties": {
+      "title": "Order ${order_id}", "openOn": "appbuilder-open-modal", "closeOn": "appbuilder-close-modal", "closeLabel": "t:common.close",
+      "width": "640", "closeOnOverlay": "false", "contentIsHtml": "true"
+    }
+  },
+  "pitfalls": [
+    "The modal's id must equal the showModal config.modalId; a showModal without modalId opens ALL modals on the page.",
+    "Without detail.data the ${field} placeholders render empty - pass the values in config.data ({{selection.x}} works there).",
+    "In the viewer a closed modal renders nothing but its tile/cell may still take space in the layout; put it at the end of a container.",
+    "The body is HTML only; widgets cannot be nested in a modal.",
+    "Escape closes every open modal and does not fire appbuilder-modal-closed."
+  ]
+}

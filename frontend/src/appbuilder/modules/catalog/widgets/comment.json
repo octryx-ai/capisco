@@ -1,0 +1,55 @@
+{
+  "type": "comment", "label": "Comments", "category": "Data",
+  "purpose": "Note thread for one business object (order, event): lists notes saved in Capisco (/api/notes) plus an optional read-only external history from SQL, and lets the user add (and delete) notes. Use document for file attachments of the same object (same key pair), timeline for system-generated event history.",
+  "data": {
+    "needsQuery": false, "queryProperty": null, "expects": "many rows", "fields": [],
+    "notes": "Notes are keyed by the pair (entityKey, entityValue): GET /api/notes?key=&value=, POST /api/notes {key, value, text}, DELETE /api/notes/<id>. Optional external history: properties.dataset + properties.query (limit 200), columns read by fixed names: text|commenttext, autor|author|loginname, timestamp|createdon|created_at. Nothing loads in the editor."
+  },
+  "properties": [
+    {
+      "name": "content", "in": "component", "type": "string", "default": "Comments", "setByCreateNew": true, "required": false,
+      "description": "Title above the thread. 't:key' and ${column}/${param.x} (title rules: empty additions are dropped) allowed. Empty = no title."
+    },
+    {
+      "name": "entityKey", "in": "properties", "type": "string", "default": "record_id", "setByCreateNew": true, "required": false,
+      "description": "Name of the object type the notes belong to, e.g. 'order_id' or 'record_id' (must equal the external system's key if histories should match). Empty = nothing loads, no input."
+    },
+    {
+      "name": "entityValue", "in": "properties", "type": "string", "default": "${param.record_id}", "setByCreateNew": true,
+      "required": false,
+      "description": "Value identifying the object; template resolved with ${param.x} (URL), ${column} of the selected row (listenTo), ${filter.x}, ${input.x}. If any required placeholder is unresolved the widget shows 'Please select a row' and hides the input."
+    },
+    {
+      "name": "deletable", "in": "properties", "type": "boolean", "default": "true", "setByCreateNew": true, "required": false,
+      "description": "String; anything but 'false' shows a delete button on notes from /api/notes (legacy rows are never deletable)."
+    },
+    {
+      "name": "listenTo", "in": "properties", "type": "string", "default": "capiscoSelectedRow", "setByCreateNew": true, "required": false,
+      "description": "Window variable holding the selected row for ${column} in entityValue/query (re-read on row-selected and every 1 s). Empty = 'capiscoSelectedRow'."
+    },
+    {
+      "name": "dataset", "in": "properties", "type": "string", "default": "", "setByCreateNew": false, "required": false,
+      "description": "Dataset id for the external history query. NOTE: lives in properties.dataset (NOT component-level dataset)."
+    },
+    {
+      "name": "query", "in": "properties", "type": "string", "default": "", "setByCreateNew": false, "required": false,
+      "description": "Optional SQL for read-only legacy comments, with ${param.x}/${column} placeholders (SQL-escaped); not run while placeholders are unresolved. Alias columns to text, author, timestamp (or commenttext, loginname, createdon)."
+    }
+  ],
+  "events": {"emits":[],"listensTo":["row-selected (re-reads listenTo; also polls every 1 s)"],"eventHandlers":[]},
+  "minimalExample": {"id":"order-notes","type":"comment","content":"Notes","properties":{"entityKey":"order_id","entityValue":"${param.order_id}"}},
+  "fullExample": {
+    "id": "order-notes", "type": "comment", "content": "t:order.notes",
+    "properties": {
+      "entityKey": "order_id", "entityValue": "${param.order_id}", "deletable": "false", "listenTo": "capiscoSelectedRow", "dataset": "2",
+      "query": "SELECT commenttext AS text, loginname AS author, createdon AS timestamp FROM order_comment WHERE order_id = '${param.order_id}' ORDER BY createdon DESC"
+    }
+  },
+  "pitfalls": [
+    "createNew uses entityKey 'record_id' and entityValue '${param.record_id}' - change both for detail pages, otherwise notes attach to a non-existing record id and the widget waits for ?record_id=.",
+    "The legacy dataset is properties.dataset; a component-level 'dataset' is ignored by this widget.",
+    "Notes are plain text from a single-line input (Enter saves); no rich text, no editing of saved notes.",
+    "Entries are sorted by the LOCALE-FORMATTED timestamp string, so order across days/months can be wrong.",
+    "Any note from /api/notes gets a delete button when deletable is on - the client does not check authorship (the server may)."
+  ]
+}

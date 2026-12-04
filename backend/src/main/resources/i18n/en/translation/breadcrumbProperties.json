@@ -1,0 +1,6 @@
+{
+  "props.breadcrumb.lastColor": "Colour of the last entry",
+  "props.breadcrumb.linkColor": "Link colour",
+  "props.breadcrumb.pageQuery": "Page query for placeholders (optional)",
+  "props.breadcrumb.paramsHint": "Parameter values may contain placeholders, e.g. \"params\": {\"orderId\": \"${param.orderId}\"}"
+}

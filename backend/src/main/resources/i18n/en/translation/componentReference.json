@@ -1,0 +1,17 @@
+{
+  "componentReference.components": "components",
+  "componentReference.default": "Default",
+  "componentReference.events": "Events",
+  "componentReference.eventsHint": "can start a workflow",
+  "componentReference.generated": "Read straight from the component registry - it cannot go out of date.",
+  "componentReference.key": "Key",
+  "componentReference.noOptions": "No configurable options",
+  "componentReference.none": "No components registered",
+  "componentReference.of": "of",
+  "componentReference.options": "Options",
+  "componentReference.optionsHint": "key, type and default",
+  "componentReference.search": "Search components...",
+  "componentReference.subtitle": "Every component available on a page, with its options and defaults.",
+  "componentReference.title": "Component reference",
+  "componentReference.type": "Type"
+}

@@ -1,0 +1,21 @@
+{
+  "props.timeline.colorField": "Colour field (optional)",
+  "props.timeline.maxEvents": "Max. events",
+  "props.timeline.newestFirst": "Newest first",
+  "props.timeline.noEvents": "No events",
+  "props.timeline.oldestFirst": "Oldest first",
+  "props.timeline.textField": "Text field (or template)",
+  "props.timeline.textFieldPlaceholder": "e.g. description or ${amount} ${currency}",
+  "props.timeline.timeFieldPlaceholder": "e.g. ts",
+  "props.timeline.timeFormat": "Time format",
+  "props.timeline.timeFormatRaw": "Raw value",
+  "props.timeline.titleField": "Title field (or template)",
+  "props.timeline.titleFieldPlaceholder": "e.g. event_name",
+  "props.timeline.textFields": "Formatted description fields",
+  "props.timeline.statusField": "Status field (optional)",
+  "props.timeline.statusFieldHint": "Outline look: the status as shape and colour on the icon plus a pill (failed, rejected, approved ...).",
+  "props.timeline.look": "Look",
+  "props.timeline.lookOutline": "Outline",
+  "props.timeline.lookClassic": "Classic",
+  "props.timeline.lookHint": "Outline: day headers, line icons on light discs, status as shape and pill - the look of the event timeline and the graph."
+}

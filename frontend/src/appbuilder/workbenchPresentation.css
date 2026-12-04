@@ -1,0 +1,6 @@
+/* The workbench presentation preset, split by concern; the import order is the cascade order. */
+@import './workbenchShellTheme.css';
+@import './workbenchRecordRenderers.css';
+@import './workbenchDensity.css';
+@import './workbenchDarkMode.css';
+@import './workbenchSizing.css';

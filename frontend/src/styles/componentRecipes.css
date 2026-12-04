@@ -1,0 +1,99 @@
+/* Revision comparison styles via Tailwind utilities */
+@layer components {
+  .comparison-content { @apply text-[14px] leading-6; }
+  /*
+   * The revision comparison line kinds set their dark half here, because the central tone rule
+   * deliberately weighs less and does not reach them. Same steps as there: -100 becomes -900, -50
+   * becomes -950, text becomes -300.
+   */
+  .comparison-content .insert { @apply bg-green-100 dark:bg-green-900 text-green-800 dark:text-green-300 px-1 py-0.5 rounded border-l-4
+      border-green-500 my-0.5 block; }
+  .comparison-content .delete { @apply bg-red-100 dark:bg-red-900 text-red-800 dark:text-red-300 px-1 py-0.5 rounded border-l-4
+      border-red-500 my-0.5 block line-through; }
+  .comparison-content .change { @apply bg-amber-100 dark:bg-amber-900 text-amber-800 dark:text-amber-300 px-1 py-0.5 rounded border-l-4
+      border-amber-400 my-0.5 block; }
+  .comparison-content pre { @apply bg-gray-50 border border-gray-200 rounded-md p-4 overflow-x-auto text-[13px] leading-snug; }
+  .comparison-content table { @apply w-full my-4 border-collapse; }
+  .comparison-content table td, .comparison-content table th { @apply border border-gray-200 px-3 py-2 text-left; }
+  .comparison-content table th { @apply bg-gray-50 font-semibold; }
+  .comparison-content .diff-line-number { @apply text-gray-600 bg-gray-50 border-r border-gray-200 px-2 py-0.5 select-none font-mono; }
+  .comparison-content .diff-context { @apply bg-transparent; }
+  .comparison-content .diff-addition { @apply bg-green-50 dark:bg-green-950; }
+  .comparison-content .diff-deletion { @apply bg-red-50 dark:bg-red-950; }
+
+  /* Reusable component recipes */
+  /*
+   * A card lies on the page, it does not float above it - so it gets a
+   * hairline and the house radius, not a shadow. The shadow is reserved for
+   * the dialog and the dropdown, which really do sit over everything else.
+   */
+  .card { @apply bg-white dark:bg-gray-800 rounded-md border border-gray-200 dark:border-gray-700; }
+  .btn-primary { @apply inline-flex items-center px-4 py-2 rounded-md text-sm font-medium text-white bg-blue-600 hover:bg-blue-700
+      focus:outline-none focus:ring-2 focus:ring-offset-2 focus:ring-blue-500 disabled:opacity-50 disabled:cursor-not-allowed; }
+  /*
+   * Secondary and outline were the same button said two ways - a grey fill
+   * against a bordered surface. The bordered one wins: next to a filled
+   * primary a second filled button competes with it, and a toolbar of them
+   * reads as a row of equal choices when only one is the point.
+   */
+  .btn-secondary,
+  .btn-outline { @apply inline-flex items-center px-4 py-2 rounded-md text-sm font-medium text-gray-700 dark:text-gray-100 border
+      border-gray-300 dark:border-gray-600 bg-white dark:bg-transparent hover:bg-gray-50 dark:hover:bg-gray-700 focus:outline-none
+      focus:ring-2 focus:ring-offset-2 focus:ring-blue-500 disabled:opacity-50 disabled:cursor-not-allowed; }
+  /*
+   * There is no .btn-success or .btn-warning: green and amber describe states, and a button is not a
+   * state. Four roles suffice: primary, secondary, danger, ghost.
+   */
+  .btn-danger { @apply inline-flex items-center px-4 py-2 rounded-md text-sm font-medium text-white bg-red-600 hover:bg-red-700
+      focus:outline-none focus:ring-2 focus:ring-offset-2 focus:ring-red-500 disabled:opacity-50 disabled:cursor-not-allowed; }
+  .btn-link { @apply inline-flex items-center text-sm font-medium text-blue-600 hover:text-blue-700 dark:text-blue-300
+      dark:hover:text-blue-200 focus:outline-none focus:underline; }
+  /* The same link where the thing it does cannot be undone. */
+  .btn-link-danger { @apply inline-flex items-center text-sm font-medium text-red-700 hover:text-red-800 dark:text-red-300
+      dark:hover:text-red-200 focus:outline-none focus:underline; }
+  .btn-sm { @apply px-3 py-1.5 text-xs; }
+  .btn-lg { @apply px-5 py-2.5 text-base; }
+  .btn-ghost { @apply inline-flex items-center px-2.5 py-1.5 rounded-md text-sm font-medium text-gray-700 dark:text-gray-200
+      hover:bg-gray-100 dark:hover:bg-gray-700 focus:outline-none focus:ring-2 focus:ring-offset-2 focus:ring-blue-500; }
+/*
+ * Row actions are grey and take their colour only on hover, so thirty rows do not shout; only
+ * delete turns red. They carry padding so the hit area is more than the glyph.
+ */
+  .btn-icon { @apply inline-flex items-center justify-center p-1.5 rounded text-gray-500 hover:text-gray-900 hover:bg-gray-100
+      dark:text-gray-400 dark:hover:text-gray-100 dark:hover:bg-gray-700 focus:outline-none focus:ring-2 focus:ring-blue-500
+      disabled:opacity-40 disabled:cursor-not-allowed transition-colors; }
+  .btn-icon-danger { @apply btn-icon hover:text-red-700 hover:bg-red-50 dark:hover:text-red-200 dark:hover:bg-red-900/30; }
+  /* A row action is not a state: these three are the plain one. */
+  .btn-icon-primary,
+  .btn-icon-success,
+  .btn-icon-warning { @apply btn-icon; }
+
+  /*
+   * One field style for inputs, selects and textareas, with a visible focus ring. .input-sm is for
+   * fields inside table rows.
+   */
+  .input { @apply block px-3 py-2 text-sm rounded-md border border-gray-300 dark:border-gray-600 bg-white dark:bg-gray-800 text-gray-900
+      dark:text-gray-100 placeholder:text-gray-400 focus:outline-none focus:ring-2 focus:ring-blue-500 focus:border-blue-500
+      disabled:opacity-60 disabled:bg-gray-50 dark:disabled:bg-gray-900 transition-colors; }
+  .input-sm { @apply px-2 py-1 text-xs; }
+  /* A field that failed validation says so at its edge as well as in words. */
+  .input-invalid { @apply border-red-600 focus:ring-red-600 focus:border-red-600; }
+
+  /*
+   * Tabs: the accent underline marks the selection, the one place it marks a choice rather than an
+   * action.
+   */
+  .tab { @apply inline-flex items-center gap-2 whitespace-nowrap border-b-2 -mb-px px-3 py-2.5 text-sm font-medium border-transparent
+      text-gray-500 dark:text-gray-400 hover:text-gray-900 dark:hover:text-gray-100 hover:border-gray-300 focus:outline-none
+      focus-visible:ring-2 focus-visible:ring-blue-500 disabled:opacity-40 disabled:cursor-not-allowed disabled:hover:text-gray-500
+      disabled:hover:border-transparent transition-colors; }
+  .tab-active { @apply border-blue-600 text-blue-600 dark:text-blue-300 dark:border-blue-300 hover:text-blue-600 hover:border-blue-600; }
+
+  /* Badges */
+  .badge { @apply inline-flex items-center px-2.5 py-0.5 rounded-full text-xs font-medium; }
+  .badge-success { @apply bg-green-100 text-green-800 dark:bg-green-900/30 dark:text-green-300; }
+  .badge-danger { @apply bg-red-100 text-red-800 dark:bg-red-900/30 dark:text-red-300; }
+  .badge-warning { @apply bg-amber-100 text-amber-800 dark:bg-amber-900/30 dark:text-amber-300; }
+  .badge-info { @apply bg-blue-100 text-blue-800 dark:bg-blue-900/30 dark:text-blue-300; }
+  .badge-neutral { @apply bg-gray-100 text-gray-800 dark:bg-gray-800/60 dark:text-gray-300 border border-gray-200 dark:border-gray-700; }
+}

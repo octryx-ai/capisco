@@ -1,0 +1,62 @@
+/* ── Preview Role & Parameter Simulator Bar ──────────────────────────── */
+.ab-sim-bar {
+  flex: none;
+  min-height: 36px;
+  padding: 5px 12px;
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  flex-wrap: wrap;
+  background: var(--apb-surface);
+  border-bottom: 1px solid var(--apb-border);
+  font-size: 12px;
+}
+.ab-sim-bar[data-active='true'] {
+  background: var(--cs-accent-soft);
+  border-bottom-color: rgba(45, 114, 210, 0.4);
+}
+.ab-sim-group {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  flex-wrap: wrap;
+}
+.ab-sim-params { flex: 1; min-width: 0; }
+.ab-sim-label {
+  display: inline-flex;
+  align-items: center;
+  gap: 5px;
+  font-size: 11.5px;
+  font-weight: 600;
+  color: var(--apb-muted);
+}
+.ab-sim-select {
+  height: 24px;
+  padding: 0 8px;
+  border: 1px solid var(--apb-border);
+  border-radius: var(--apb-radius-sm);
+  background: var(--cs-surface-raised);
+  color: var(--apb-heading);
+  font-size: 12px;
+}
+.ab-sim-param-chip {
+  display: inline-flex;
+  align-items: center;
+  gap: 4px;
+  height: 24px;
+  padding: 0 6px;
+  border: 1px solid var(--apb-border);
+  border-radius: var(--apb-radius-sm);
+  background: var(--apb-surface);
+  font-family: ui-monospace, SFMono-Regular, Menlo, monospace;
+  font-size: 11px;
+}
+.ab-sim-param-key { color: var(--cs-accent); font-weight: 600; }
+.ab-sim-param-input {
+  width: 84px;
+  border: 0;
+  background: transparent;
+  color: var(--apb-heading);
+  font: inherit;
+  outline: none;
+}

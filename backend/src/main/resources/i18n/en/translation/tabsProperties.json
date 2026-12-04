@@ -1,0 +1,8 @@
+{
+  "props.tabs.changeEvent": "Event name on a tab change",
+  "props.tabs.defaultTab": "Default tab (id, empty = first tab)",
+  "props.tabs.maintainTabsHint": "Tabs widget: maintain the tab list in the properties",
+  "props.tabs.variantPills": "Pills",
+  "props.tabs.variantUnderline": "Underline",
+  "props.tabs.sectionTabs": "Tabs"
+}

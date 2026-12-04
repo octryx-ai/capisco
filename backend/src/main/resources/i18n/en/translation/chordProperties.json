@@ -1,0 +1,7 @@
+{
+  "props.chord.queryHint": "One edge per row: source, target and value. Edges between the same nodes are aggregated.",
+  "props.chord.rowLimitHint": "Above the limit only the first rows are evaluated; the notice names the capping.",
+  "props.chord.sourcePlaceholder": "e.g. from",
+  "props.chord.targetPlaceholder": "e.g. to",
+  "props.chord.valueFieldHint": "Numeric edge value; it carries the width of the ribbons and the arc length of the segments."
+}

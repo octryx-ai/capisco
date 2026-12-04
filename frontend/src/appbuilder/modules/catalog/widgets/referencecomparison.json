@@ -1,0 +1,102 @@
+{
+  "type": "referencecomparison", "label": "Reference comparison", "category": "Data",
+  "purpose": "Compares a value of ONE record with a reference (e.g. average, target or previous period) and hides the comparison when the reference rests on too few values. Use recordsummary when no minimum-basis rule is needed.",
+  "data": {
+    "needsQuery": true, "queryProperty": "queryName", "expects": "one row",
+    "fields": [
+      {"property":"countField","meaning":"reference group size","required":true},
+      {"property":"fields[].field","meaning":"values shown","required":true}
+    ],
+    "notes": "Row source as recordsummary."
+  },
+  "properties": [
+    {
+      "name": "content", "in": "component", "type": "string", "default": "t:referenceComparison.comparison", "setByCreateNew": true,
+      "required": false,
+      "description": "Panel title shown in the header (default 't:referenceComparison.comparison'). 't:<key>' is translated. Empty = no header."
+    },
+    {
+      "name": "queryName", "in": "properties", "type": "string", "default": "", "setByCreateNew": true, "required": false,
+      "description": "Name of a named page query (layout.queries[].name). When set, the widget shows that query's FIRST row and ignores the selection. Empty = show the page's selected row (see listenTo). Preferred for detail pages driven by ${param.x}."
+    },
+    {
+      "name": "countField", "in": "properties", "type": "string", "default": "reference_count", "setByCreateNew": true, "required": false,
+      "description": "Column with the size of the reference group (integer)."
+    },
+    {
+      "name": "minimumCount", "in": "properties", "type": "number", "default": "5", "setByCreateNew": true, "required": false,
+      "description": "Smallest reference group size that is shown (string or number; default 5). Below it the insufficientText is shown."
+    },
+    {
+      "name": "fields", "in": "properties", "type": "json-array", "default": "[]", "setByCreateNew": true, "required": false,
+      "description": "JSON string, same structure as recordsummary.fields - the compared values (rendered as a compact strip).",
+      "structure": "see recordsummary.fields"
+    },
+    {
+      "name": "listenTo", "in": "properties", "type": "string", "default": null, "setByCreateNew": false, "required": false,
+      "description": "Only used when queryName is empty: the window variable holding the selected row. 'capiscoSelectedRow' = the row last selected in any aggrid/table/list on the page. Another name is looked up in window.appBuilderRecordSelections first, then window[name]."
+    },
+    {
+      "name": "requiredQuery", "in": "properties", "type": "string", "default": "", "setByCreateNew": false, "required": false,
+      "description": "Optional named page query that must have returned a row before this widget shows anything (gate for dependent panels)."
+    },
+    {
+      "name": "requireUnique", "in": "properties", "type": "boolean", "default": false, "setByCreateNew": false, "required": false,
+      "description": "With queryName: show an 'ambiguous record' error when the query returns more than one row (or was truncated) instead of silently using the first. Real boolean (=== true)."
+    },
+    {
+      "name": "emptyText", "in": "properties", "type": "string", "default": "", "setByCreateNew": false, "required": false,
+      "description": "Text when there is no row. 't:' allowed. Default: 'Please select a row' (selection mode) or 'No data for the selected filters' (queryName mode)."
+    },
+    {
+      "name": "editorPreview", "in": "properties", "type": "enum", "default": "", "setByCreateNew": false, "required": false,
+      "description": "Editor only (never in the viewer): '' = bound record, 'sample' = synthetic values per configured field, 'long' = long texts, 'missing' = all null. For checking layout.",
+      "values": ["","sample","long","missing"]
+    },
+    {
+      "name": "maximumCount", "in": "properties", "type": "number", "default": 500, "setByCreateNew": false, "required": false,
+      "description": "Largest accepted reference count (default 500); larger counts count as invalid."
+    },
+    {
+      "name": "requiredValueFields", "in": "properties", "type": "json-array", "default": "", "setByCreateNew": false, "required": false,
+      "description": "JSON string array of column names that must all be numeric, e.g. '[\"current_value\",\"reference_value\"]'; otherwise insufficientText."
+    },
+    {
+      "name": "insufficientText", "in": "properties", "type": "string", "default": "", "setByCreateNew": false, "required": false,
+      "description": "Shown when the basis is too small/invalid ('t:' allowed); default 'no comparison' text."
+    },
+    {
+      "name": "sourceNotice", "in": "properties", "type": "string", "default": "", "setByCreateNew": false, "required": false,
+      "description": "Provenance line under the comparison ('t:' allowed)."
+    }
+  ],
+  "events": {
+    "emits": [],
+    "listensTo": [
+      "row-selected", "appbuilder-record-selected", "appbuilder-filters-changed",
+      "appbuilder-data-changed (selection mode; also polls the variable every 250 ms)", "named query updates (queryName mode)"
+    ],
+    "eventHandlers": []
+  },
+  "minimalExample": {
+    "id": "value-vs-ref", "type": "referencecomparison", "content": "Compared with the average",
+    "properties": {
+      "queryName": "orderDetail", "countField": "reference_count", "minimumCount": "5",
+      "fields": "[{\"field\":\"current_value\",\"label\":\"This order\",\"type\":\"number\",\"decimals\":2},{\"field\":\"reference_value\",\"label\":\"Average\",\"type\":\"number\",\"decimals\":2}]"
+    }
+  },
+  "fullExample": {
+    "id": "value-vs-ref", "type": "referencecomparison", "content": "Compared with the previous period",
+    "properties": {
+      "queryName": "orderDetail", "countField": "reference_count", "minimumCount": "5", "maximumCount": "500",
+      "requiredValueFields": "[\"current_value\",\"reference_value\"]",
+      "insufficientText": "Fewer than 5 values in the previous period - no comparison.",
+      "sourceNotice": "Previous period, same product group",
+      "fields": "[{\"field\":\"current_value\",\"label\":\"This order\",\"type\":\"number\",\"decimals\":2,\"suffixField\":\"unit\"},{\"field\":\"reference_value\",\"label\":\"Previous period\",\"type\":\"number\",\"decimals\":2,\"suffixField\":\"unit\"},{\"field\":\"reference_count\",\"label\":\"Values\",\"type\":\"number\"}]"
+    }
+  },
+  "pitfalls": [
+    "countField must be an integer between minimumCount and maximumCount, otherwise only insufficientText is shown.",
+    "variant/density are forced (strip, compact)."
+  ]
+}

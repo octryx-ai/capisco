@@ -1,0 +1,14 @@
+/* ==========================================================================
+   Workflow Studio & Workflow Management
+   Scoped under .wf-studio and .wf-list-page; 100% Light & Dark mode native.
+   ========================================================================== */
+
+/* The parts are inlined by Vite's built-in postcss-import in this order, so the cascade equals the former single file. */
+@import '../ui/capisco.css';
+@import './workflowStudio.shell.css';
+@import './workflowStudio.palette.css';
+@import './workflowStudio.canvas.css';
+@import './workflowStudio.inspector.css';
+
+/* The list page (.wf-list-*, .wf-table*), .wf-btn and .wf-badge live in
+   ../ui/capisco.css, shared with every administration screen. */

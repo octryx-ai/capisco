@@ -1,0 +1,56 @@
+name: Frontend CI
+
+# On EVERY push, on every branch - not only on the long-lived ones.
+on:
+  push:
+  pull_request:
+
+concurrency:
+  group: ${{ github.workflow }}-${{ github.ref }}
+  cancel-in-progress: true
+
+jobs:
+  checks:
+    name: Types, lint, tests, build
+    runs-on: ubuntu-latest
+    defaults:
+      run:
+        working-directory: frontend
+    steps:
+      # Actions are pinned to a commit; the comment names the release.
+      - uses: actions/checkout@11d5960a326750d5838078e36cf38b85af677262 # v4.4.0
+
+      # Node 22, as the README states: jsdom (the test environment of vitest)
+      # requires ^22.22.2 || ^24.15.0 || >=26 according to its engines field.
+      - uses: actions/setup-node@49933ea5288caeca8642d1e84afbd3f7d6820020 # v4.4.0
+        with:
+          node-version: '22'
+          cache: npm
+          cache-dependency-path: frontend/package-lock.json
+
+      - name: Dependencies
+        id: install
+        run: npm ci --legacy-peer-deps
+
+      # The checks run separately AND independently of each other: with
+      # the default rule a type error would stop the tests from starting, and
+      # one would see only the first of several errors. !cancelled()
+      # keeps the remaining steps going as soon as the install stood.
+      - name: Type check (tsc --noEmit)
+        if: ${{ !cancelled() && steps.install.outcome == 'success' }}
+        run: npx tsc --noEmit
+
+      - name: Lint (npm run lint)
+        if: ${{ !cancelled() && steps.install.outcome == 'success' }}
+        run: npm run lint
+
+      # The default vitest reporter names the file, the test and the failed
+      # assertion - exactly what a red run has to show.
+      - name: Tests (vitest run)
+        if: ${{ !cancelled() && steps.install.outcome == 'success' }}
+        run: npx vitest run
+
+      # The production build, as the README lists it.
+      - name: Build (npm run build)
+        if: ${{ !cancelled() && steps.install.outcome == 'success' }}
+        run: npm run build

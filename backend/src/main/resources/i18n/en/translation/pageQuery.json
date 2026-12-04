@@ -1,0 +1,14 @@
+{
+  "pageQuery.backendUnreachable": "Query \"{{name}}\": the backend is unreachable.",
+  "pageQuery.cypherDollarDollar": "A Cypher query must not contain the sequence $$",
+  "pageQuery.datasetMissing": "dataset not found.",
+  "pageQuery.failed": "Query \"{{name}}\" failed",
+  "pageQuery.forbidden": "no permission for this data source.",
+  "pageQuery.invalidColumnList": "Invalid column list for a Cypher query: \"{{columns}}\"",
+  "pageQuery.invalidGraphName": "Invalid graph name for a Cypher query: \"{{graph}}\"",
+  "pageQuery.queryFailed": "Query \"{{name}}\": {{reason}}",
+  "pageQuery.derivedCycle": "Cyclic query dependency: {{name}}",
+  "pageQuery.derivedMissing": "Source query missing: {{name}}",
+  "pageQuery.invalidProvider": "Invalid data provider: \"{{provider}}\"",
+  "pageQuery.providerMissing": "data provider not found."
+}

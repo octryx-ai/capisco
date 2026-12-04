@@ -1,0 +1,14 @@
+{
+  "widget.calendar.aria": "Calendar heatmap of {{label}}",
+  "widget.calendar.cut": "Only the most recent three years are drawn ({{n}} earlier days left out).",
+  "widget.calendar.day": "Day",
+  "widget.calendar.less": "Less",
+  "widget.calendar.more": "More",
+  "widget.calendar.noDateField": "No date column (dateField) configured",
+  "widget.calendar.noValue": "no value",
+  "widget.calendar.rows": "{{n}} rows",
+  "widget.calendar.skipped": "{{n}} rows without a readable date were skipped.",
+  "widget.calendar.title": "Calendar",
+  "widget.calendar.truncated": "The query was cut at its row limit - later days may be missing.",
+  "widget.calendar.value": "Value"
+}

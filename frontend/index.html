@@ -1,0 +1,83 @@
+<!DOCTYPE html>
+<html lang="en">
+  <head>
+    <meta charset="utf-8" />
+    <link rel="icon" type="image/png" href="./favicon.png" />
+    <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <meta name="theme-color" content="#000000" />
+    <meta name="description" content="Capisco - open-source platform for internal applications" />
+    <link rel="apple-touch-icon" href="./favicon.png" />
+    <link rel="manifest" href="./manifest.json" />
+    <title>Capisco</title>
+    <style>html.dark,html.dark body{background:#0e1116;color:#d0d7de;}</style>
+    <script>
+      (function () {
+        try {
+          var isDark = localStorage.getItem("theme") === "dark";
+          // Embedded in an iframe of a same-origin host page: follow the host's
+          // dark mode (a cross-origin host throws here and is ignored).
+          if (!isDark && window.parent && window.parent !== window) {
+            isDark = window.parent.document.documentElement.classList.contains("dark");
+          }
+          if (isDark) {
+            document.documentElement.classList.add("dark");
+            document.documentElement.style.colorScheme = "dark";
+          }
+        } catch (e) {}
+      })();
+    </script>
+    <script>
+      // Filled in by the container at start (APP_BASE_PATH); "" when served at "/".
+      // The check is split so the placeholder replacement cannot rewrite it.
+      (function () {
+        var b = "/__APP_BASE__/";
+        window.__APP_BASE_PATH__ = b.indexOf("__APP_" + "BASE__") >= 0 ? "" : b.replace(/\/+$/, "");
+        // The backend lives behind the same origin and path.
+        window.__APP_BACKEND_URL__ = window.location.origin + window.__APP_BASE_PATH__;
+        // Grid total count: budget and cap from the server's environment
+        // (APP_TABLE_COUNT_BUDGET_MS, APP_TABLE_COUNT_CAP). Only digits are
+        // ever filled in; anything else leaves the built-in defaults.
+        var cb = "__APP_COUNT_BUDGET_MS__", cc = "__APP_COUNT_CAP__";
+        if (/^[0-9]+$/.test(cb)) window.__APP_TABLE_COUNT_BUDGET_MS__ = Number(cb);
+        if (/^[0-9]+$/.test(cc)) window.__APP_TABLE_COUNT_CAP__ = Number(cc);
+        // How sign-in works here (trusted / trusted+local / local), so the app
+        // can ask for the proxy session at once instead of first asking
+        // whether the server is up and how one signs in - two round trips.
+        var am = "__APP_AUTH_MODE__";
+        if (/^(trusted|trusted\+local|local)$/.test(am)) window.__APP_AUTH_MODE__ = am;
+      })();
+      // Behind a trusted sign-in proxy every request carries its sign-in headers: ask for the session, the texts, the layout of the
+      // page being opened and the menu NOW, in parallel, while the bundle loads - not one after the other once the app
+      // runs (saves a sequential round trip before the first data request). The app takes them in src/services/earlyResponses.js.
+      (function () {
+        if (!/^trusted/.test(window.__APP_AUTH_MODE__ || "") || typeof fetch !== "function") return;
+        var base = window.__APP_BACKEND_URL__, early = (window.__capiscoEarly = {});
+        function ask(method, path) {
+          early[method + " " + path] = {
+            at: Date.now(),
+            promise: fetch(base + path, { method: method, credentials: "same-origin" }).then(function (r) {
+              return r.text().then(function (body) {
+                return { ok: r.ok, status: r.status, type: r.headers.get("Content-Type"), body: body };
+              });
+            })
+          };
+        }
+        ask("POST", "/api/auth/trusted-session");
+        var lng = "en";
+        try { lng = localStorage.getItem("i18nextLng") || navigator.language || "en"; } catch (e) {}
+        lng = String(lng).split("-")[0].toLowerCase() || "en";
+        ask("GET", "/api/translations/" + lng + "?authenticated=true");
+        if (lng !== "en") ask("GET", "/api/translations/en?authenticated=true");
+        var page = window.location.pathname.slice(window.__APP_BASE_PATH__.length).match(/^\/appbuilder\/(\d+)\/view/);
+        if (page) ask("GET", "/api/appbuilder/v2/pages/" + page[1] + "/layout?published=true");
+        ask("GET", "/api/menu");
+        ask("GET", "/api/applications/mine");
+      })();
+    </script>
+  </head>
+  <body>
+    <noscript>You need to enable JavaScript to run this app.</noscript>
+    <div id="root"></div>
+    <script type="module" src="/src/index.js"></script>
+  </body>
+</html>

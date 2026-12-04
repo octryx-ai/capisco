@@ -1,0 +1,26 @@
+/* ── Chip (monospace value) ────────────────────────────────────────────── */
+.cx-chip {
+  display: inline-flex;
+  align-items: center;
+  gap: 4px;
+  height: 20px;
+  padding: 0 6px;
+  border: 1px solid var(--apb-border);
+  border-radius: var(--apb-radius-sm, 3px);
+  background: var(--apb-surface-sunken);
+  font-family: ui-monospace, SFMono-Regular, Menlo, monospace;
+  font-size: 11px;
+  color: var(--apb-text);
+  white-space: nowrap;
+}
+.cx-chip__count {
+  font-family: inherit;
+  font-weight: 600;
+  color: var(--apb-heading);
+  font-variant-numeric: tabular-nums;
+}
+.cx-chips {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 4px;
+}

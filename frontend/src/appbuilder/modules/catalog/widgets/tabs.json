@@ -1,0 +1,60 @@
+{
+  "type": "tabs", "label": "Tabs", "category": "Navigation",
+  "purpose": "Static tab strip whose tab BODIES are HTML/text from the JSON (not other widgets). To switch between groups of widgets use container sectionTabs (see layout); dynamictabs opens tabs at runtime.",
+  "data": {"needsQuery":false,"queryProperty":null,"expects":"none","fields":[]},
+  "properties": [
+    {
+      "name": "content", "in": "component", "type": "string", "default": "", "setByCreateNew": true, "required": false,
+      "description": "Unused by the renderer (kept empty)."
+    },
+    {
+      "name": "tabs", "in": "properties", "type": "json-array",
+      "default": "[\n  {\n    \"id\": \"tab1\",\n    \"label\": \"Overview\",\n    \"content\": \"<p>Tab 1 content</p>\"\n  },\n  {\n    \"id\": \"tab2\",\n    \"label\": \"Details\",\n    \"content\": \"<p>Tab 2 content</p>\"\n  }\n]",
+      "setByCreateNew": true, "required": true, "description": "JSON string of tabs.",
+      "structure": {
+        "itemShape": {
+          "id": "string, unique", "label": "string, 't:' allowed",
+          "content": "HTML (or text if contentIsHtml false); 't:', ${param.x}/${filter.x}/${input.x} and {{...}} resolved"
+        },
+        "example": [{"id":"overview","label":"Overview","content":"<p>Summary</p>"},{"id":"rules","label":"Rules","content":"<p>Rule text</p>"}]
+      }
+    },
+    {
+      "name": "variant", "in": "properties", "type": "enum", "default": "line", "setByCreateNew": true, "required": false,
+      "description": "Underline tabs or pill buttons.", "values": ["line","pill"]
+    },
+    {
+      "name": "defaultTabId", "in": "properties", "type": "string", "default": "", "setByCreateNew": true, "required": false,
+      "description": "Id of the initially active tab ('' = first)."
+    },
+    {
+      "name": "eventName", "in": "properties", "type": "string", "default": "appbuilder-tab-changed", "setByCreateNew": true,
+      "required": false, "description": "DOM event fired on tab click with detail {componentId, tabId, label, index} (viewer only)."
+    },
+    {
+      "name": "contentIsHtml", "in": "properties", "type": "boolean", "default": "true", "setByCreateNew": true, "required": false,
+      "description": "'true' (default) = sanitised HTML; 'false' = plain text with line breaks."
+    }
+  ],
+  "events": {
+    "emits": ["<eventName> (default 'appbuilder-tab-changed') with detail {componentId, tabId, label, index}"], "listensTo": [],
+    "eventHandlers": []
+  },
+  "minimalExample": {
+    "id": "info-tabs", "type": "tabs", "content": "",
+    "properties": {
+      "tabs": "[{\"id\":\"a\",\"label\":\"Overview\",\"content\":\"<p>Text A</p>\"},{\"id\":\"b\",\"label\":\"Details\",\"content\":\"<p>Text B</p>\"}]"
+    }
+  },
+  "fullExample": {
+    "id": "help-tabs", "type": "tabs", "content": "",
+    "properties": {
+      "tabs": "[{\"id\":\"process\",\"label\":\"t:help.process\",\"content\":\"<ol><li>Review</li><li>Decide</li></ol>\"},{\"id\":\"contact\",\"label\":\"Contact\",\"content\":\"Service desk: 1234\"}]",
+      "variant": "pill", "defaultTabId": "process", "eventName": "appbuilder-tab-changed", "contentIsHtml": "true"
+    }
+  },
+  "pitfalls": [
+    "Cannot host widgets - widgets placed 'under' a tabs widget are always visible. Use container.sectionTabs + component properties.sectionTab instead.",
+    "Nothing listens to appbuilder-tab-changed by default."
+  ]
+}

@@ -1,0 +1,39 @@
+{
+  "name": "fieldMappingMissing-pos-sankey-defaults",
+  "layout": {
+    "version": "1.0",
+    "containers": [
+      {
+        "id": "c1",
+        "type": "container",
+        "components": [
+          {
+            "id": "demo-sankey",
+            "type": "sankey",
+            "content": "Tile sankey",
+            "dataset": "7",
+            "properties": {
+              "query": "SELECT class_label, status, item_count FROM evaluation"
+            }
+          }
+        ]
+      }
+    ]
+  },
+  "context": {},
+  "expected": [
+    {
+      "rule": "fieldMappingMissing",
+      "severity": "error",
+      "key": "fieldUnknown:containers[0].components[0]",
+      "textKey": "pageCheck.static.fieldNotInQuery",
+      "tileId": "demo-sankey",
+      "tileType": "sankey",
+      "values": {
+        "tile": "Tile sankey",
+        "type": "sankey",
+        "fields": "source, target, amount"
+      }
+    }
+  ]
+}

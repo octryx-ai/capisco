@@ -1,0 +1,93 @@
+{
+  "type": "recordtimeline", "label": "Record milestones", "category": "Data",
+  "purpose": "Shows the date milestones of ONE record (created, assigned, closed, follow-up) on a small horizontal line. Use timeline for MANY event rows (status history), statetimeline for state durations.",
+  "data": {
+    "needsQuery": true, "queryProperty": "queryName", "expects": "one row",
+    "fields": [{"property":"milestones[].field","meaning":"date column of the record","required":true}],
+    "notes": "Row source as recordsummary."
+  },
+  "properties": [
+    {
+      "name": "content", "in": "component", "type": "string", "default": "Milestones", "setByCreateNew": true, "required": false,
+      "description": "Panel title shown in the header (default 'Milestones'). 't:<key>' is translated. Empty = no header."
+    },
+    {
+      "name": "timelineStyle", "in": "properties", "type": "enum", "default": "outline", "setByCreateNew": true, "required": false,
+      "description": "Look: 'outline' (createNew default) = house typeface, neutral line, recorded = accent disc with a tick, planned = dashed ring; missing = the workbench presentation as before.",
+      "values": ["outline","classic"]
+    },
+    {
+      "name": "queryName", "in": "properties", "type": "string", "default": "", "setByCreateNew": true, "required": false,
+      "description": "Name of a named page query (layout.queries[].name). When set, the widget shows that query's FIRST row and ignores the selection. Empty = show the page's selected row (see listenTo). Preferred for detail pages driven by ${param.x}."
+    },
+    {
+      "name": "listenTo", "in": "properties", "type": "string", "default": "capiscoSelectedRow", "setByCreateNew": true, "required": false,
+      "description": "Only used when queryName is empty: the window variable holding the selected row. 'capiscoSelectedRow' = the row last selected in any aggrid/table/list on the page. Another name is looked up in window.appBuilderRecordSelections first, then window[name]."
+    },
+    {
+      "name": "milestones", "in": "properties", "type": "json-array",
+      "default": "[{\"field\":\"created\",\"label\":\"Created\"},{\"field\":\"updated\",\"label\":\"Last edited\"},{\"field\":\"due\",\"label\":\"Follow-up\",\"planned\":true}]",
+      "setByCreateNew": true, "required": true,
+      "description": "JSON string: date columns of the ONE record shown as an ordered milestone line (sorted by time; empty dates are skipped).",
+      "structure": {
+        "itemShape": {
+          "field": "string, REQUIRED - date/time column (ISO, 'YYYY-MM-DD HH:mm:ss', epoch s or ms)", "label": "string, 't:' allowed",
+          "planned": "boolean - drawn as planned (dashed) instead of recorded"
+        },
+        "limits": "max 12 entries",
+        "example": [
+          {"field":"created_at","label":"Created"}, {"field":"closed_at","label":"Closed"},
+          {"field":"due_at","label":"Follow-up","planned":true}
+        ]
+      }
+    },
+    {
+      "name": "requiredQuery", "in": "properties", "type": "string", "default": "", "setByCreateNew": false, "required": false,
+      "description": "Optional named page query that must have returned a row before this widget shows anything (gate for dependent panels)."
+    },
+    {
+      "name": "requireUnique", "in": "properties", "type": "boolean", "default": false, "setByCreateNew": false, "required": false,
+      "description": "With queryName: show an 'ambiguous record' error when the query returns more than one row (or was truncated) instead of silently using the first. Real boolean (=== true)."
+    },
+    {
+      "name": "emptyText", "in": "properties", "type": "string", "default": "", "setByCreateNew": false, "required": false,
+      "description": "Text when there is no row. 't:' allowed. Default: 'Please select a row' (selection mode) or 'No data for the selected filters' (queryName mode)."
+    },
+    {
+      "name": "editorPreview", "in": "properties", "type": "enum", "default": "", "setByCreateNew": false, "required": false,
+      "description": "Editor only (never in the viewer): '' = bound record, 'sample' = synthetic values per configured field, 'long' = long texts, 'missing' = all null. For checking layout.",
+      "values": ["","sample","long","missing"]
+    },
+    {
+      "name": "timeZone", "in": "properties", "type": "string", "default": "", "setByCreateNew": false, "required": false,
+      "description": "IANA display zone (e.g. 'Europe/Paris'); empty = browser. An invalid zone shows a configuration error. Local timestamps without offset are interpreted in this zone."
+    },
+    {
+      "name": "density", "in": "properties", "type": "enum", "default": "standard", "setByCreateNew": false, "required": false,
+      "description": "compact = tighter panel.", "values": ["standard","compact"]
+    }
+  ],
+  "events": {
+    "emits": [],
+    "listensTo": [
+      "row-selected", "appbuilder-record-selected", "appbuilder-filters-changed",
+      "appbuilder-data-changed (selection mode; also polls the variable every 250 ms)", "named query updates (queryName mode)"
+    ],
+    "eventHandlers": []
+  },
+  "minimalExample": {
+    "id": "order-milestones", "type": "recordtimeline", "content": "Milestones",
+    "properties": {
+      "queryName": "orderDetail",
+      "milestones": "[{\"field\":\"created_at\",\"label\":\"Created\"},{\"field\":\"updated_at\",\"label\":\"Last edited\"}]"
+    }
+  },
+  "fullExample": {
+    "id": "order-milestones", "type": "recordtimeline", "content": "t:order.milestones",
+    "properties": {
+      "queryName": "orderDetail", "timeZone": "Europe/Paris", "density": "compact",
+      "milestones": "[{\"field\":\"created_at\",\"label\":\"Created\"},{\"field\":\"assigned_at\",\"label\":\"Assigned\"},{\"field\":\"follow_up_at\",\"label\":\"Follow-up\",\"planned\":true}]"
+    }
+  },
+  "pitfalls": ["If none of the configured dates has a value the panel shows the empty text.","More than 12 milestones -> configuration error."]
+}

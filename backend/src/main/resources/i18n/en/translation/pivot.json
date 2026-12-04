@@ -1,0 +1,6 @@
+{
+  "pivot.invalidFieldName": "Invalid field name: {{name}}",
+  "pivot.metricRequired": "At least one metric is required",
+  "pivot.noDataSource": "No data source configured",
+  "pivot.unknownAggregate": "Unknown aggregate: {{agg}}"
+}

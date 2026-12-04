@@ -1,0 +1,109 @@
+{
+  "type": "list", "label": "List", "category": "Data",
+  "purpose": "Compact clickable list of records, one line per row built from title/subtitle/value templates, with an optional icon; clicking selects the row for other widgets. Can also show the entries of a mapping list without any query. Use it for side lists (related orders, alerts, mapping-list legends); use aggrid for sortable/filterable order lists with columns, keyvalue/contentviewtable for one record. With toneField + link it is an alert list: a severity stripe per row (critical/serious/warning/good) and a click that opens a page filtered by the row.",
+  "data": {
+    "needsQuery": true, "queryProperty": "queryName", "expects": "many rows",
+    "fields": [
+      {
+        "property": "titleTemplate", "meaning": "template with ${column} placeholders for the main line; empty = value of the first column",
+        "required": false
+      },
+      {"property":"subtitleTemplate","meaning":"template with ${column} placeholders for the second line","required":false},
+      {"property":"valueTemplate","meaning":"template with ${column} placeholders shown right-aligned","required":false}
+    ],
+    "notes": "1) properties.mappingListId -> active entries of that mapping list (wins over everything, no data source needed; row fields sourceValue, displayValue, textValue, iconName, iconColor); 2) properties.queryName -> named page query (reloading handled by the page data layer); 3) component.dataset + properties.query -> own POST /api/datasets/{id}/query with limit=dataLimit, placeholders resolved SQL-safe against window[listenTo]; reloads on row-selected from OTHER widgets (only if the resolved SQL changed), appbuilder-filters-changed, appbuilder-data-changed. Rows with columns 'iconName' (icon spec) and 'iconColor' show an icon."
+  },
+  "properties": [
+    {
+      "name": "content", "in": "component", "type": "string", "default": "", "setByCreateNew": true, "required": false,
+      "description": "Widget header; 't:key' translated. Empty = no header."
+    },
+    {
+      "name": "mappingListId", "in": "properties", "type": "string", "default": "", "setByCreateNew": true, "required": false,
+      "description": "Id of a mapping list. Set = the list shows that list's active entries in editor order; queryName/dataset/query are ignored. Templates then use ${sourceValue}, ${displayValue}, ${textValue}."
+    },
+    {
+      "name": "queryName", "in": "properties", "type": "string", "default": "", "setByCreateNew": true, "required": false,
+      "description": "Named page query (preferred data source). When it exists, dataset and query are ignored."
+    },
+    {
+      "name": "query", "in": "properties", "type": "string", "default": "", "setByCreateNew": true, "required": false,
+      "description": "Own SQL (fallback, requires component.dataset). Placeholders ${field} (selected row from window[listenTo]), ${param.x}, ${filter.x}, ${input.x} and {{...}} are substituted with quotes doubled."
+    },
+    {
+      "name": "titleTemplate", "in": "properties", "type": "string", "default": "", "setByCreateNew": true, "required": false,
+      "description": "Main line per row, resolved with resolveAll against the row: ${column}, ${param.x}, ${filter.x}, ${input.x}, ${user.*}, ${t:key}, {{...}}. Empty -> value of the row's first column."
+    },
+    {
+      "name": "subtitleTemplate", "in": "properties", "type": "string", "default": "", "setByCreateNew": true, "required": false,
+      "description": "Second, smaller line per row (same placeholders). Empty = no subtitle."
+    },
+    {
+      "name": "valueTemplate", "in": "properties", "type": "string", "default": "", "setByCreateNew": true, "required": false,
+      "description": "Right-aligned bold value per row (same placeholders), e.g. '${amount} ${currency}'. Empty = none."
+    },
+    {
+      "name": "dataLimit", "in": "properties", "type": "number", "default": "100", "setByCreateNew": true, "required": false,
+      "description": "Max rows shown, stored as string; invalid/<=0 -> 100. Also sent as the server limit for the own query. When more rows are delivered a 'Display limited' note appears."
+    },
+    {
+      "name": "showDividers", "in": "properties", "type": "boolean", "default": "true", "setByCreateNew": true, "required": false,
+      "description": "String flag; anything but 'false' draws divider lines between rows."
+    },
+    {
+      "name": "dataset", "in": "component", "type": "string", "default": "", "setByCreateNew": false, "required": false,
+      "description": "Dataset id (string) for the own query."
+    },
+    {
+      "name": "emptyText", "in": "properties", "type": "string", "default": "", "setByCreateNew": false, "required": false,
+      "description": "Shown when there are no rows; 't:key' allowed. Fallback 'No entries'."
+    },
+    {
+      "name": "listenTo", "in": "properties", "type": "string", "default": "capiscoSelectedRow", "setByCreateNew": false, "required": false,
+      "description": "Window variable whose row fills placeholders of the own SQL query. Does NOT change where the list writes its own selection (always window.capiscoSelectedRow)."
+    },
+    {
+      "name": "toneField", "in": "properties", "type": "string", "default": null, "setByCreateNew": false, "required": false,
+      "description": "Column with a status tone per row: critical, serious, warning, good (theme status colours, light and dark); anything else = neutral grey stripe. Empty = no stripe."
+    },
+    {
+      "name": "link", "in": "properties", "type": "json-object", "default": null, "setByCreateNew": false, "required": false,
+      "description": "JSON string {pageId, params:{paramName: column}}: clicking a row (after setting the selection) opens that page with values of the row; a → is shown per row. Same format as recordsummary field links."
+    },
+    {
+      "name": "wrap", "in": "properties", "type": "boolean", "default": null, "setByCreateNew": false, "required": false,
+      "description": "String flag: 'true' wraps title and subtitle (alert texts); default cuts them off with … in one line."
+    },
+    {
+      "name": "layout", "in": "properties", "type": "string", "default": "rows", "setByCreateNew": false, "required": false,
+      "description": "'rows' (default) or 'chips': each row as a small pill side by side (title, subtitle after a dot), tinted by toneField. With link + link.requiredParams only rows that fill them are clickable (→), the others stay plain chips. valueTemplate and icons are not shown as chips."
+    }
+  ],
+  "events": {
+    "emits": [
+      "row-selected (detail.data = clicked row, detail.componentId = this widget's id); also sets window.capiscoSelectedRow, window.capiscoSelectedRows = [row], window.capiscoSelectedRowOwner"
+    ],
+    "listensTo": ["row-selected (own query path, ignores its own events)","appbuilder-filters-changed","appbuilder-data-changed"],
+    "eventHandlers": []
+  },
+  "minimalExample": {
+    "id": "list-1", "type": "list", "content": "Related orders",
+    "properties": {"queryName":"relatedOrders","titleTemplate":"${order_id}","dataLimit":"100","showDividers":"true"}
+  },
+  "fullExample": {
+    "id": "list-2", "type": "list", "content": "t:order.relatedOrders",
+    "properties": {
+      "mappingListId": "", "queryName": "relatedOrders", "query": "", "titleTemplate": "Order ${order_id} - ${status}",
+      "subtitleTemplate": "${customer_country} - ${created_at}", "valueTemplate": "${amount} ${currency}", "dataLimit": "50",
+      "showDividers": "true", "emptyText": "t:order.noRelated", "listenTo": "capiscoSelectedRow"
+    }
+  },
+  "pitfalls": [
+    "A non-empty mappingListId silently overrides queryName and query.",
+    "Values are printed raw - no number/date formatting or mapping of codes; format in SQL if needed.",
+    "Clicking a row overwrites window.capiscoSelectedRow and fires row-selected, so detail widgets listening to the selection will switch to this row (in edit mode clicks only highlight).",
+    "In edit mode without data three sample rows are shown (not for a mapping list).",
+    "Title/subtitle are single-line and truncated with ellipsis.",
+    "toneField values are matched lower-case against critical / serious / warning / good - map your own severities in SQL (e.g. multiIf(severity >= 3, 'critical', 'warning'))."
+  ]
+}

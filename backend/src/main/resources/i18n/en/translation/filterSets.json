@@ -1,0 +1,17 @@
+{
+  "filterSets.currentFilters": "Current filters",
+  "filterSets.editTitle": "Edit filter set: {{name}}",
+  "filterSets.export": "Export",
+  "filterSets.filter": "Filter",
+  "filterSets.filterType": "Filter type",
+  "filterSets.firstCondition": "First condition",
+  "filterSets.import": "Import",
+  "filterSets.includedFilters": "Included filters ({{n}})",
+  "filterSets.manageTitle": "Manage saved filters",
+  "filterSets.namePlaceholder": "e.g. My most important filters",
+  "filterSets.nameRequired": "Name*",
+  "filterSets.operator": "Operator",
+  "filterSets.operatorColon": "Operator:",
+  "filters.importNoSets": "No valid filter sets found",
+  "filters.importNotArray": "The imported data is not an array"
+}

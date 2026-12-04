@@ -1,0 +1,11 @@
+{
+  "reportCheck.interactiveOnly": "Component {{component}} is interactive and is left out of the print.",
+  "reportCheck.notReport": "The page is not a report (settings.pageType is not \"report\").",
+  "reportCheck.parameter": "Parameter {{parameter}}: {{problem}}.",
+  "reportCheck.personalData": "The report shows personal data - it cannot be sent as a PDF attachment.",
+  "reportCheck.personalDataUnknown": "Personal data cannot be ruled out - decide the columns in the data management or declare them on the page.",
+  "reportCheck.settings": "Print settings: {{problem}}.",
+  "reportCheck.tenantParameter": "The report has no tenant parameter: it shows all tenants the reader can see.",
+  "reportCheck.tenantParameterUnused": "The tenant parameter {{parameter}} is used by no query.",
+  "reportCheck.unscopedSource": "Query {{statement}} reads a source without a tenant filter."
+}

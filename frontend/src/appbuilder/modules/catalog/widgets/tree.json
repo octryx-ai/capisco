@@ -1,0 +1,91 @@
+{
+  "type": "tree", "label": "Tree", "category": "Data",
+  "purpose": "Expandable hierarchy built from a flat result with id/parent columns (e.g. customer -> order -> item, category groups). Clicking a node selects that row. Use it only for parent/child data; for flat lists use list or aggrid.",
+  "data": {
+    "needsQuery": true, "queryProperty": "queryName", "expects": "many rows",
+    "fields": [
+      {"property":"idField","meaning":"column with the node id","required":true},
+      {"property":"parentField","meaning":"column with the parent node id","required":true},
+      {"property":"labelField","meaning":"column shown as node label, or a ${...} template","required":false},
+      {"property":"iconField","meaning":"column holding an icon spec per node","required":false}
+    ],
+    "notes": "1) properties.queryName -> named page query; 2) component.dataset + properties.query -> own POST /api/datasets/{id}/query (limit=dataLimit), placeholders resolved SQL-safe against window[listenTo]; reloads on row-selected from other widgets (if resolved SQL changed), appbuilder-filters-changed, appbuilder-data-changed. In edit mode without data a sample tree is shown."
+  },
+  "properties": [
+    {
+      "name": "content", "in": "component", "type": "string", "default": "", "setByCreateNew": true, "required": false,
+      "description": "Widget header; 't:key' translated."
+    },
+    {
+      "name": "queryName", "in": "properties", "type": "string", "default": "", "setByCreateNew": true, "required": false,
+      "description": "Named page query (preferred)."
+    },
+    {
+      "name": "query", "in": "properties", "type": "string", "default": "", "setByCreateNew": true, "required": false,
+      "description": "Own SQL fallback (needs component.dataset); ${field}/${param.x}/${filter.x}/${input.x}/{{...}} substituted SQL-safe."
+    },
+    {
+      "name": "idField", "in": "properties", "type": "string", "default": "id", "setByCreateNew": true, "required": false,
+      "description": "Node id column; empty -> 'id'. Rows with an empty id get a synthetic key; duplicate ids keep only the first row."
+    },
+    {
+      "name": "parentField", "in": "properties", "type": "string", "default": "parent_id", "setByCreateNew": true, "required": false,
+      "description": "Parent id column; empty -> 'parent_id'."
+    },
+    {
+      "name": "labelField", "in": "properties", "type": "string", "default": "", "setByCreateNew": true, "required": false,
+      "description": "Column name, or a template if it contains '${' (e.g. '${name} (${type})', resolved against the node row incl. {{...}}). Empty -> the node id is shown."
+    },
+    {
+      "name": "initialDepth", "in": "properties", "type": "number", "default": "1", "setByCreateNew": true, "required": false,
+      "description": "Levels expanded initially (string). Values below 1 behave like 1."
+    },
+    {
+      "name": "dataLimit", "in": "properties", "type": "number", "default": "100", "setByCreateNew": true, "required": false,
+      "description": "Max rows used to build the tree (string; invalid/<=0 -> 100); also the server limit of the own query. A note shows when more were delivered."
+    },
+    {
+      "name": "dataset", "in": "component", "type": "string", "default": "", "setByCreateNew": false, "required": false,
+      "description": "Dataset id for the own query."
+    },
+    {
+      "name": "iconField", "in": "properties", "type": "string", "default": "", "setByCreateNew": false, "required": false,
+      "description": "Column holding an icon spec (lucide name or icon class) per node."
+    },
+    {
+      "name": "rootValue", "in": "properties", "type": "string", "default": "", "setByCreateNew": false, "required": false,
+      "description": "Parent value that marks a root (e.g. '0'). Rows with empty parent, parent = own id, parent = rootValue, or an unknown parent are roots."
+    },
+    {
+      "name": "emptyText", "in": "properties", "type": "string", "default": "", "setByCreateNew": false, "required": false,
+      "description": "Text when there are no nodes; 't:key' allowed. Fallback 'No entries'."
+    },
+    {
+      "name": "listenTo", "in": "properties", "type": "string", "default": "capiscoSelectedRow", "setByCreateNew": false, "required": false,
+      "description": "Window variable used to fill placeholders of the own SQL query."
+    }
+  ],
+  "events": {
+    "emits": [
+      "row-selected (detail.data = node row, detail.componentId); sets window.capiscoSelectedRow, capiscoSelectedRows, capiscoSelectedRowOwner"
+    ],
+    "listensTo": ["row-selected (own query path)","appbuilder-filters-changed","appbuilder-data-changed"], "eventHandlers": []
+  },
+  "minimalExample": {
+    "id": "tree-1", "type": "tree", "content": "Order structure",
+    "properties": {"queryName":"orderTree","idField":"id","parentField":"parent_id","labelField":"label"}
+  },
+  "fullExample": {
+    "id": "tree-2", "type": "tree", "content": "t:order.linkedEntities", "dataset": "5",
+    "properties": {
+      "queryName": "", "query": "SELECT node_id, parent_node_id, node_type, label, icon FROM order_entities WHERE order_id = '${order_id}'",
+      "idField": "node_id", "parentField": "parent_node_id", "labelField": "${label} (${node_type})", "iconField": "icon", "rootValue": "0",
+      "initialDepth": "2", "dataLimit": "500", "emptyText": "t:order.noEntities", "listenTo": "capiscoSelectedRow"
+    }
+  },
+  "pitfalls": [
+    "dataLimit is applied BEFORE building the tree: cut-off parents make their children appear as roots.",
+    "Nodes in cycles are unreachable and silently not rendered; rendering stops at depth 50.",
+    "Clicking a node overwrites window.capiscoSelectedRow, which other selection-driven widgets then show."
+  ]
+}

@@ -1,0 +1,13 @@
+{
+  "name": "wholePage-neg-nonsense-layout",
+  "layout": "no layout",
+  "context": {
+    "thisPage": {
+      "id": 58,
+      "name": "Status History"
+    },
+    "menuPaths": [],
+    "linkedFrom": []
+  },
+  "expected": []
+}

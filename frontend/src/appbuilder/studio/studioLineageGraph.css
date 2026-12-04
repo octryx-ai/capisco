@@ -1,0 +1,172 @@
+/* ── Data & Event Lineage Graph ────────────── */
+.ab-lineage-wrap {
+  display: flex;
+  flex-direction: column;
+  height: 100%;
+  min-height: 0;
+  background: var(--cs-page);
+}
+.ab-lineage-bar {
+  flex: none;
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  flex-wrap: wrap;
+  gap: 8px 12px;
+  padding: 8px 14px;
+  background: var(--apb-surface);
+  border-bottom: 1px solid var(--apb-border);
+}
+.ab-lineage-bar-left,
+.ab-lineage-bar-right {
+  display: inline-flex;
+  align-items: center;
+  gap: 7px;
+  flex-wrap: wrap;
+}
+.ab-lineage-heading {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  font-size: 13px;
+  font-weight: 600;
+  color: var(--apb-heading);
+  margin-right: 4px;
+}
+.ab-lineage-pill {
+  display: inline-flex;
+  align-items: center;
+  gap: 4px;
+  padding: 2px 7px;
+  border-radius: var(--apb-radius-sm);
+  font: 600 11px/1.2 ui-monospace, SFMono-Regular, Menlo, monospace;
+}
+.ab-lineage-pill[data-tone='danger'] {
+  background: rgba(205, 66, 70, 0.14);
+  color: var(--cs-danger);
+  border: 1px solid rgba(205, 66, 70, 0.35);
+}
+.ab-lineage-pill[data-tone='warn'] {
+  background: rgba(200, 118, 25, 0.14);
+  color: var(--cs-warn);
+  border: 1px solid rgba(200, 118, 25, 0.35);
+}
+.ab-lineage-stage {
+  flex: 1;
+  min-height: 0;
+  overflow: auto;
+  padding: 16px;
+  background-image: radial-gradient(circle, var(--apb-border) 1px, transparent 1px);
+  background-size: 20px 20px;
+}
+.ab-lineage-canvas {
+  position: relative;
+  margin: 0 auto;
+}
+.ab-lineage-col-head {
+  position: absolute;
+  top: 8px;
+  font: 600 10.5px/1 ui-monospace, SFMono-Regular, Menlo, monospace;
+  text-transform: uppercase;
+  letter-spacing: 0.08em;
+  color: var(--apb-muted);
+  padding-bottom: 6px;
+  border-bottom: 1px solid var(--apb-border);
+}
+.ab-lineage-svg {
+  position: absolute;
+  inset: 0;
+  pointer-events: none;
+  overflow: visible;
+}
+.ab-lineage-edge {
+  fill: none;
+  stroke: var(--cs-border-strong, var(--apb-border));
+  stroke-width: 1.5;
+  transition: stroke 0.12s ease, opacity 0.12s ease, stroke-width 0.12s ease;
+}
+.ab-lineage-edge[data-active='true'] {
+  stroke: var(--cs-accent);
+  stroke-width: 2.25;
+}
+.ab-lineage-edge[data-broken='true'] {
+  stroke: var(--cs-danger);
+  stroke-dasharray: 5 4;
+  stroke-width: 2;
+}
+.ab-lineage-edge[data-dimmed='true'] {
+  opacity: 0.18;
+}
+.ab-lineage-node {
+  position: absolute;
+  display: flex;
+  align-items: center;
+  gap: 9px;
+  padding: 8px 10px;
+  border: 1px solid var(--apb-border);
+  border-left: 3px solid var(--cs-accent);
+  border-radius: var(--apb-radius-sm);
+  background: var(--apb-surface);
+  color: var(--apb-text);
+  text-align: left;
+  cursor: pointer;
+  transition: border-color 0.12s ease, background 0.12s ease, opacity 0.12s ease, transform 0.1s ease;
+}
+.ab-lineage-node[data-column='input'] { border-left-color: var(--apb-muted); }
+.ab-lineage-node[data-column='query'] { border-left-color: var(--cs-accent); }
+.ab-lineage-node[data-column='widget'] { border-left-color: var(--cs-ok); }
+.ab-lineage-node[data-column='action'] { border-left-color: var(--cs-warn); }
+.ab-lineage-node[data-health='broken'] {
+  border-color: rgba(205, 66, 70, 0.55);
+  border-left-color: var(--cs-danger);
+  background: rgba(205, 66, 70, 0.08);
+}
+.ab-lineage-node[data-health='unused'] {
+  border-style: dashed;
+  border-left-style: solid;
+  border-left-color: var(--cs-warn);
+}
+.ab-lineage-node:hover {
+  border-color: var(--cs-accent);
+  background: var(--cs-surface-raised);
+}
+.ab-lineage-node[data-selected='true'] {
+  border-color: var(--cs-accent);
+  box-shadow: 0 0 0 2px var(--cs-accent-soft);
+}
+.ab-lineage-node[data-dimmed='true'] { opacity: 0.28; }
+.ab-lineage-node-icon {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  width: 26px;
+  height: 26px;
+  flex: none;
+  border-radius: 3px;
+  background: var(--cs-surface-raised);
+  border: 1px solid var(--apb-border);
+  color: var(--cs-accent);
+}
+.ab-lineage-node[data-health='broken'] .ab-lineage-node-icon { color: var(--cs-danger); }
+.ab-lineage-node-copy {
+  display: flex;
+  flex-direction: column;
+  gap: 2px;
+  min-width: 0;
+  flex: 1;
+}
+.ab-lineage-node-label {
+  font-size: 12px;
+  font-weight: 600;
+  color: var(--apb-heading);
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
+}
+.ab-lineage-node-sub {
+  font-size: 10.5px;
+  color: var(--apb-muted);
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
+}

@@ -1,0 +1,4 @@
+.apb-context-links h3{font-weight:600;color:var(--apb-heading,var(--apb-text))}
+.apb-context-links .apb-summary-link:hover{background:var(--apb-notice-bg,var(--apb-surface-sunken))}
+.apb-context-links .apb-summary-link:focus-visible{outline:2px solid var(--apb-primary);outline-offset:3px}
+.apb-context-links .apb-summary-link{width:100%;line-height:1.45}

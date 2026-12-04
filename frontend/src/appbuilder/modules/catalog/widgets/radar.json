@@ -1,0 +1,89 @@
+{
+  "type": "radar", "label": "Radar", "category": "Analytics",
+  "purpose": "Radar (spider) chart comparing the profile of up to 8 series across up to 12 shared attributes on one radial scale (e.g. an order's quality dimensions vs. the peer average). Use chart for trends/comparisons on an x axis, parcoords for many rows across numeric dimensions, heatmap for category x category magnitudes.",
+  "data": {
+    "needsQuery": true, "queryProperty": "queryName", "expects": "many rows",
+    "fields": [
+      {
+        "property": "axisField",
+        "meaning": "column whose values are the radar axes (one row per attribute in wide format); empty -> 'feature'", "required": true
+      },
+      {
+        "property": "valueFields",
+        "meaning": "comma list of numeric columns; WIDE format: each column is one radar area; LONG format (seriesField set): only the FIRST column is the value",
+        "required": true
+      },
+      {"property":"seriesField","meaning":"optional LONG format: column whose values become the radar areas","required":false}
+    ],
+    "notes": "WIDE: rows {dimension:'Durability', this_product:0.8, category_avg:0.4} with axisField='dimension', valueFields='this_product,category_avg'. LONG: rows {dimension, series, value} with axisField='dimension', seriesField='series', valueFields='value'. Several rows per (axis, series) are averaged; a missing value counts as 0 (polygons stay closed). Axis order = first appearance in the data. Data paths in priority order: 1) queryName = named page query (layout.queries[].name); if the name is set but not defined on the page the widget silently falls back to path 2. 2) component.dataset (dataset id, top level) + properties.query (own SQL, POST /api/datasets/{id}/query with limit=dataLimit). Own SQL resolves {{...}} bindings first, then ${field} from the row in window[listenTo || 'capiscoSelectedRow'], ${param.x}, ${filter.x}, ${input.x}, ${user.language}, ${user.username}, ${t:key}; substituted values are SQL-quoted automatically (numbers bare) unless the placeholder is already inside quotes. Unresolved placeholders become empty and the SQL is still sent (no waiting for a selection). The own query reloads on row-selected (only if the resolved SQL changed) and is forced on appbuilder-filters-changed / appbuilder-data-changed; it does NOT react to appbuilder-input-changed. In view mode with neither path configured the widget shows 'No data source configured'. In the builder (edit mode) with no rows it draws built-in sample data. With a named page query, dataLimit is NOT sent (the page query has its own limit). Rendered inside the shared ChartFrame: title from content (t:key allowed), an automatic subtitle, a legend only from 2 series on, a Table/Chart toggle button (table twin with the drawn values), a truncation note below the chart, and while reloading the previous drawing stays dimmed."
+  },
+  "properties": [
+    {
+      "name": "content", "in": "component", "type": "string", "default": "Radar", "setByCreateNew": true, "required": false,
+      "description": "Title shown in the chart frame. Accepts a t:key (resolveI18n). Empty -> 'Radar'. createNew sets 'Radar'."
+    },
+    {
+      "name": "query", "in": "properties", "type": "string", "default": "", "setByCreateNew": true, "required": false,
+      "description": "Own SQL (used only without a valid queryName; needs component.dataset). Placeholders: {{...}} bindings, ${field} of the listenTo row, ${param.x}, ${filter.x}, ${input.x}, ${user.language}, ${user.username}, ${t:key}."
+    },
+    {
+      "name": "axisField", "in": "properties", "type": "string", "default": "", "setByCreateNew": true, "required": true,
+      "description": "Column providing the axis labels. Empty -> 'feature' (sample column). Max 12 axes (first appearance), more are dropped with a notice."
+    },
+    {
+      "name": "valueFields", "in": "properties", "type": "string", "default": "", "setByCreateNew": true, "required": true,
+      "description": "Comma list of numeric columns. Wide format: each is one area (max 8, by list order; colour = list position). Long format: only the first entry is used as value. Empty -> 'product_a,product_b' (sample columns)."
+    },
+    {
+      "name": "seriesField", "in": "properties", "type": "string", "default": "", "setByCreateNew": true, "required": false,
+      "description": "Optional. When set, switches to LONG format: rows are grouped by this column into areas; the 8 most frequent series are kept, colours by alphabetical order; the rest is dropped with a notice (no 'Other')."
+    },
+    {
+      "name": "dataLimit", "in": "properties", "type": "number", "default": "1000", "setByCreateNew": true, "required": false,
+      "description": "Stored as string (e.g. '1000'), parsed with parseInt; unparsable -> 1000. Row limit of the own query only."
+    },
+    {
+      "name": "queryName", "in": "properties", "type": "string", "default": null, "setByCreateNew": false, "required": false,
+      "description": "Name of a named page query (layout.queries[].name). Takes precedence over dataset+query. Not set by createNew; empty = use own query."
+    },
+    {
+      "name": "dataset", "in": "component", "type": "string", "default": null, "setByCreateNew": false, "required": false,
+      "description": "Dataset id (as string, e.g. '5') for the widget's own query. Only used when queryName is empty or unknown. Not set by createNew."
+    },
+    {
+      "name": "listenTo", "in": "properties", "type": "string", "default": "capiscoSelectedRow", "setByCreateNew": false, "required": false,
+      "description": "Window variable holding the selected row used for ${field} placeholders in the own query."
+    },
+    {
+      "name": "emptyText", "in": "properties", "type": "string", "default": "", "setByCreateNew": false, "required": false,
+      "description": "Text shown when the query returns no rows; t:key allowed. Empty -> 'No data'. Not in the properties panel."
+    }
+  ],
+  "events": {
+    "emits": [],
+    "listensTo": [
+      "row-selected (own-query path: reload if resolved SQL changed)", "appbuilder-filters-changed (own-query path: forced reload)",
+      "appbuilder-data-changed (own-query path: forced reload)"
+    ],
+    "eventHandlers": []
+  },
+  "minimalExample": {
+    "id": "radar-1", "type": "radar", "content": "Quality profile",
+    "properties": {"queryName":"productRatingProfile","axisField":"dimension","valueFields":"this_product,category_avg"}
+  },
+  "fullExample": {
+    "id": "radar-2", "type": "radar", "content": "t:page.product.ratingProfile", "dataset": "5",
+    "properties": {
+      "query": "SELECT dimension, series, avg(rating) AS rating FROM product_ratings WHERE product_id = ${product_id} OR series = 'Category average' GROUP BY dimension, series ORDER BY dimension",
+      "axisField": "dimension", "seriesField": "series", "valueFields": "rating", "dataLimit": "500", "listenTo": "capiscoSelectedRow",
+      "emptyText": "No ratings for this product"
+    }
+  },
+  "pitfalls": [
+    "Empty field properties do NOT mean 'off': the code falls back to the column names of its built-in sample data (e.g. axisField -> 'feature', valueFields -> 'product_a,product_b'). In view mode those columns usually do not exist, so the widget renders 'No data'/'No usable values'. Always set the fields.",
+    "All series share ONE radial scale starting at 0: put dimensions on a comparable scale (e.g. 0..1 or percentiles) in SQL, otherwise one large dimension flattens the rest.",
+    "With seriesField set, only the first column of valueFields is used; additional columns are silently ignored.",
+    "Long mode keeps the 8 MOST FREQUENT series (by row count), not the first 8.",
+    "Own query is sent even if ${order_id} has no value yet (empty substitution) - guard with a named page query or quoted placeholders."
+  ]
+}

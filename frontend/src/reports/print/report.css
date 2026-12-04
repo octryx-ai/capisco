@@ -1,0 +1,138 @@
+@import '../fonts/plex.css';
+
+/*
+ * The report paper. A sheet is always white with dark ink - also in a dark application: the App Builder tokens the
+ * widgets read are pinned to their light values here, and the design's colours come in as --report-* variables.
+ */
+.rp-pages {
+  display: flex;
+  flex-direction: column;
+  align-items: safe center;
+  min-width: 100%;
+  width: max-content;
+  gap: 20px;
+  padding: 20px 16px 48px;
+}
+
+.rp-page-frame { position: relative; flex: none; }
+.rp-page-frame__inner { transform-origin: top left; }
+
+.rp-paper {
+  --apb-surface: #ffffff;
+  --apb-surface-sunken: #f9fafb;
+  --apb-surface-alt: #f3f4f6;
+  --apb-border: var(--report-border, #e8e9ec);
+  --apb-border-field: #d1d5db;
+  --apb-border-row: #f0f0f2;
+  --apb-text: var(--report-text, #4a5058);
+  --apb-heading: var(--report-heading, #16181d);
+  --apb-muted: #5d6878;
+  --apb-primary: var(--report-primary, #2f5ba8);
+  --apb-hover: rgba(127, 127, 127, 0.12);
+  --apb-shadow: none;
+  color-scheme: light;
+  color: var(--report-text, #1b2430);
+  font-family: var(--report-font, "IBM Plex Sans", system-ui, sans-serif);
+  font-size: 10.5pt;
+  line-height: 1.45;
+  -webkit-print-color-adjust: exact;
+  print-color-adjust: exact;
+}
+
+.rp-page {
+  position: relative;
+  background: #ffffff;
+  box-shadow: 0 6px 18px rgba(16, 24, 40, 0.18);
+  overflow: hidden;
+  box-sizing: border-box;
+}
+
+.rp-page h1, .rp-page h2, .rp-page h3, .rp-page h4 {
+  font-family: var(--report-heading-font, "IBM Plex Serif", Georgia, serif);
+  color: var(--report-heading, #16181d);
+  font-weight: 600;
+  line-height: 1.25;
+}
+
+.rp-body { position: absolute; overflow: hidden; }
+.rp-cover { position: absolute; overflow: hidden; display: flex; flex-direction: column; gap: 4mm; }
+
+.rp-band {
+  position: absolute;
+  display: grid;
+  grid-template-columns: 1fr auto 1fr;
+  align-items: center;
+  gap: 4mm;
+  font-size: 8pt;
+  color: #5d6878;
+  box-sizing: border-box;
+}
+.rp-band--header { border-bottom: 0.4mm solid var(--report-primary, #2f5ba8); padding-bottom: 1mm; }
+.rp-band--footer { border-top: 0.25mm solid var(--report-border, #d9dee6); padding-top: 1mm; }
+.rp-band__slot { display: flex; align-items: center; gap: 3mm; min-width: 0; }
+.rp-band__slot--left { justify-content: flex-start; }
+.rp-band__slot--center { justify-content: center; text-align: center; }
+.rp-band__slot--right { justify-content: flex-end; text-align: right; }
+.rp-band__item { white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+.rp-band__item--title { color: var(--report-heading, #16181d); font-weight: 600; }
+.rp-band__logo { display: block; object-fit: contain; max-width: 60mm; }
+.rp-band__logo-empty { display: inline-flex; align-items: center; justify-content: center; min-width: 22mm; height: 100%;
+  border: 0.3mm dashed #c9d3e3; border-radius: 1mm; color: var(--report-primary, #2f5ba8); font-weight: 600; font-size: 7pt; }
+
+.rp-piece { position: relative; }
+.rp-piece--clip { overflow: hidden; }
+.rp-piece + .rp-piece { margin-top: var(--rp-gap, 4mm); }
+.rp-piece__inner { position: relative; }
+
+.rp-widget { position: relative; }
+/* Paper has no interaction: the widgets' own buttons, menus and pickers (table toggle, export, zoom reset,
+   range picker) never appear on a sheet. */
+.rp-widget button, .rp-widget select, .rp-widget input, .rp-widget [role="menu"] { display: none !important; }
+.rp-widget--fixed { display: flex; flex-direction: column; min-height: 0; }
+.rp-widget--fixed > * { flex: 1 1 auto; min-height: 0; }
+
+.rp-section { display: grid; gap: 4mm; align-items: start; }
+.rp-section__col { display: flex; flex-direction: column; gap: 3mm; min-width: 0; }
+
+.rp-table { width: 100%; border-collapse: collapse; font-size: 8.5pt; font-variant-numeric: tabular-nums; }
+.rp-table caption { caption-side: top; text-align: left; font-weight: 600; color: var(--report-heading, #16181d);
+  font-size: 10pt; padding-bottom: 2mm; }
+.rp-table thead { display: table-header-group; }
+.rp-table th { text-align: left; color: #5d6878; font-weight: 600; border-bottom: 0.35mm solid var(--report-border, #d9dee6);
+  padding: 1.2mm 1.5mm; background: var(--report-surface, #f4f6f8); }
+.rp-table td { padding: 1.1mm 1.5mm; border-bottom: 0.2mm solid #edf0f4; vertical-align: top; }
+.rp-table tr { break-inside: avoid; }
+.rp-table .rp-num { text-align: right; }
+.rp-table__more { color: #5d6878; font-size: 8pt; padding-top: 1.5mm; }
+.rp-table__empty { color: #5d6878; font-style: italic; padding: 2mm 0; }
+
+.rp-toc { display: flex; flex-direction: column; gap: 1.2mm; }
+.rp-toc__title { margin: 0 0 3mm; font-size: 16pt; }
+.rp-toc__entry { display: flex; align-items: baseline; gap: 2mm; color: inherit; text-decoration: none; }
+.rp-toc__entry--l1 { font-weight: 600; }
+.rp-toc__entry--l2 { padding-left: 5mm; }
+.rp-toc__entry--l3 { padding-left: 10mm; font-size: 9.5pt; }
+.rp-toc__leader { flex: 1 1 auto; border-bottom: 0.3mm dotted #9aa3b0; transform: translateY(-1mm); }
+.rp-toc__page { font-variant-numeric: tabular-nums; }
+
+.rp-unknown { border: 0.3mm dashed #c9d3e3; color: #5d6878; padding: 3mm; font-size: 8pt; }
+.rp-overflow-note { position: absolute; left: 0; right: 0; bottom: 0; background: rgba(180, 35, 24, 0.08); color: #9d2525;
+  font-size: 7.5pt; padding: 1mm 2mm; }
+
+/* ---- guides and selection (edit mode only, never printed) ---- */
+.rp-guide { position: absolute; pointer-events: none; border: 1px dashed #9db8e6; border-radius: 2px; }
+.rp-guide__label { position: absolute; top: -7px; left: 6px; background: #fff; color: #4b6aa3; font: 500 9px/1 "IBM Plex Mono", ui-monospace, monospace;
+  padding: 0 3px; letter-spacing: .03em; }
+.rp-break-guide { display: flex; align-items: center; gap: 6px; color: #4b6aa3; font: 500 9px/1 "IBM Plex Mono", ui-monospace, monospace;
+  margin-top: 3mm; cursor: pointer; }
+.rp-break-guide::before, .rp-break-guide::after { content: ""; flex: 1; border-top: 1px dashed #9db8e6; }
+.rp-edit .rp-piece { cursor: pointer; }
+.rp-edit .rp-piece::after { content: ""; position: absolute; inset: -1mm; border-radius: 2px; pointer-events: none; }
+.rp-edit .rp-piece:hover::after { outline: 1px dashed #9db8e6; }
+.rp-edit .rp-piece.is-selected::after { outline: 2px solid #2f5ba8; outline-offset: 0; }
+.rp-edit .rp-piece__shield { position: absolute; inset: 0; z-index: 2; }
+.rp-edit .rp-band { cursor: pointer; }
+.rp-edit .rp-band.is-selected { outline: 2px solid #2f5ba8; outline-offset: 1mm; }
+.rp-edit .rp-piece:focus-visible, .rp-edit .rp-band:focus-visible { outline: 2px solid #2f5ba8; outline-offset: 1mm; }
+.rp-print-only-mark { position: absolute; top: 0; right: 0; z-index: 3; font: 500 8px/1 "IBM Plex Mono", monospace; color: #4b6aa3;
+  background: #e8eef9; padding: 2px 4px; border-radius: 2px; }

@@ -1,0 +1,98 @@
+/*
+ * Content-view table properties: the row list in the panel, the row dialogs and the variable picker.
+ * Everything from the --apb tokens, so light and dark mode follow the theme.
+ */
+
+/* ---- Row list in the panel ------------------------------------------------ */
+.apb-cvt-rowlist { display: flex; flex-direction: column; min-width: 0; border: 1px solid var(--apb-border); border-radius: var(--apb-radius);
+  background: var(--apb-surface); }
+.apb-cvt-rowlist__empty { margin: 0; padding: var(--apb-space-group); font-size: var(--apb-text-label); color: var(--apb-muted); text-align: center; }
+.apb-cvt-rowitem { display: flex; align-items: center; gap: var(--apb-space-tight); min-width: 0; min-height: 36px;
+  padding: 2px var(--apb-space-tight) 2px var(--apb-space-related); }
+.apb-cvt-rowitem + .apb-cvt-rowitem { border-top: 1px solid var(--apb-border-row); }
+.apb-cvt-rowitem:hover { background: var(--apb-hover); }
+.apb-cvt-rowitem__icon { flex: none; width: 16px; display: inline-flex; color: var(--apb-muted); }
+.apb-cvt-rowitem__main {
+  flex: 1; min-width: 0; display: flex; flex-direction: column; gap: 1px; padding: 4px 0;
+  border: 0; background: none; text-align: left; cursor: pointer; font: inherit; color: inherit;
+}
+.apb-cvt-rowitem__main:focus-visible { outline: 2px solid var(--apb-primary); outline-offset: 1px; border-radius: var(--apb-radius-sm); }
+.apb-cvt-rowitem__label { font-size: var(--apb-text-body); font-weight: 500; color: var(--apb-heading); overflow: hidden; text-overflow: ellipsis;
+  white-space: nowrap; }
+.apb-cvt-rowitem__vars { font-family: ui-monospace, SFMono-Regular, Menlo, monospace; font-size: var(--apb-text-meta); color: var(--apb-muted);
+  overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+.apb-cvt-badge {
+  flex: none; padding: 1px 6px; border-radius: var(--apb-radius-sm);
+  font-size: var(--apb-text-meta); line-height: 1.5; white-space: nowrap;
+  background: var(--apb-surface-alt); color: var(--apb-muted); border: 1px solid var(--apb-border);
+}
+.apb-cvt-rowlist__actions { display: flex; align-items: center; justify-content: space-between; gap: var(--apb-space-related); flex-wrap: wrap; }
+.apb-cvt-rowlist__actions .apb-prop-button { display: inline-flex; align-items: center; gap: var(--apb-space-tight); }
+
+/* ---- Dialogs -------------------------------------------------------------- */
+.apb-cvt-overlay {
+  position: fixed; inset: 0; z-index: 1000; display: flex; align-items: center; justify-content: center;
+  padding: var(--apb-space-block); background: rgba(15, 23, 42, 0.45);
+}
+.apb-props.apb-cvt-dialog {
+  height: auto; width: 100%; max-width: 760px; max-height: 90vh; overflow: hidden;
+  display: flex; flex-direction: column;
+  background: var(--apb-surface); color: var(--apb-text);
+  border: 1px solid var(--apb-border); border-radius: var(--apb-radius); box-shadow: var(--apb-shadow-float);
+}
+.apb-cvt-dialog__header {
+  flex: none; display: flex; align-items: center; gap: var(--apb-space-related);
+  padding: var(--apb-space-group) var(--apb-space-block); border-bottom: 1px solid var(--apb-border);
+}
+.apb-cvt-dialog__title { flex: 1; min-width: 0; margin: 0; font-size: var(--apb-text-section, 16px); font-weight: 600; color: var(--apb-heading);
+  overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+.apb-cvt-dialog__body {
+  flex: 1; min-height: 0; overflow: auto; container-type: inline-size;
+  display: flex; flex-direction: column; gap: var(--apb-space-related);
+  padding: var(--apb-space-group) var(--apb-space-block); background: var(--apb-surface-sunken);
+}
+.apb-cvt-dialog__footer {
+  flex: none; display: flex; justify-content: flex-end; gap: var(--apb-space-related);
+  padding: var(--apb-space-group) var(--apb-space-block); border-top: 1px solid var(--apb-border);
+}
+.apb-cvt-dialog__footer .apb-prop-button--primary { width: auto; }
+
+/* Overview table of the rows dialog */
+.apb-cvt-table { width: 100%; border-collapse: collapse; font-size: var(--apb-text-body); background: var(--apb-surface);
+  border: 1px solid var(--apb-border); border-radius: var(--apb-radius); }
+.apb-cvt-table th { padding: var(--apb-space-related) var(--apb-space-group); text-align: left; font-size: var(--apb-text-label); font-weight: 500;
+  color: var(--apb-muted); border-bottom: 1px solid var(--apb-border); }
+.apb-cvt-table td { padding: var(--apb-space-related) var(--apb-space-group); border-bottom: 1px solid var(--apb-border-row); color: var(--apb-text);
+  vertical-align: middle; }
+.apb-cvt-table tr:last-child td { border-bottom: 0; }
+.apb-cvt-table__label { display: flex; align-items: center; gap: var(--apb-space-related); font-weight: 500; color: var(--apb-heading); }
+.apb-cvt-table__vars { font-family: ui-monospace, SFMono-Regular, Menlo, monospace; font-size: var(--apb-text-label); color: var(--apb-muted);
+  word-break: break-all; }
+.apb-cvt-table__actions { display: flex; justify-content: flex-end; gap: 2px; }
+
+/* ---- Variable rows inside the row dialog ---------------------------------- */
+.apb-cvt-varbadge { font-family: ui-monospace, SFMono-Regular, Menlo, monospace; }
+
+/* ---- Variable picker (combobox) ------------------------------------------- */
+.apb-cvt-combo { display: flex; flex-direction: column; gap: var(--apb-space-tight); min-width: 0; }
+.apb-cvt-combo__control { display: flex; align-items: center; gap: var(--apb-space-tight); min-width: 0; }
+.apb-cvt-combo__control > input { flex: 1 1 auto; min-width: 0; width: auto; font-family: ui-monospace, SFMono-Regular, Menlo, monospace;
+  font-size: var(--apb-text-label); }
+.apb-cvt-combo__list {
+  margin: 0; padding: 2px; list-style: none; max-height: 200px; overflow: auto;
+  border: 1px solid var(--apb-border-field); border-radius: var(--apb-radius); background: var(--apb-surface);
+}
+.apb-cvt-combo__option {
+  display: block; width: 100%; padding: 4px var(--apb-space-related); border: 0; border-radius: var(--apb-radius-sm);
+  background: none; text-align: left; cursor: pointer; color: var(--apb-text);
+  font-family: ui-monospace, SFMono-Regular, Menlo, monospace; font-size: var(--apb-text-label);
+}
+.apb-cvt-combo__option:hover, .apb-cvt-combo__option:focus-visible { background: var(--apb-hover); outline: none; }
+.apb-cvt-combo__option[aria-selected="true"] { color: var(--apb-primary); font-weight: 600; }
+.apb-cvt-combo__empty { padding: var(--apb-space-related); font-size: var(--apb-text-label); color: var(--apb-muted); }
+
+/* ---- Column groups: label | span | actions --------------------------------- */
+.apb-cvt-grouprow { display: grid; grid-template-columns: minmax(0, 1fr) 64px auto; gap: var(--apb-space-tight); align-items: center; }
+.apb-cvt-grouprow > input { width: 100%; min-width: 0; }
+.apb-cvt-grouprow__actions { display: inline-flex; }
+.apb-cvt-grouprow.apb-kv-table__head > span:last-child { width: 84px; }

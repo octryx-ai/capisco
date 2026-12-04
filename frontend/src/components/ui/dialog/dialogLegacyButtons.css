@@ -1,0 +1,39 @@
+/* ── Safety net for markup still written in the old vocabulary ─────────── */
+/* Legacy buttons in a dialog body take the cx-btn shape. */
+.cx-dlg :is(.btn-primary, .btn-secondary, .btn-outline, .btn-ghost, .btn-danger) {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: 5px;
+  height: 28px;
+  padding: 0 10px;
+  border-radius: var(--apb-radius-sm, 3px);
+  border: 1px solid var(--apb-border);
+  background: var(--apb-surface);
+  color: var(--apb-heading);
+  font-size: 12px;
+  font-weight: 500;
+  line-height: 1;
+  box-shadow: none;
+  white-space: nowrap;
+}
+.cx-dlg :is(.btn-secondary, .btn-outline, .btn-ghost):hover:not(:disabled) {
+  background: var(--apb-hover);
+}
+.cx-dlg .btn-primary {
+  background: var(--cs-accent, #2d72d2);
+  border-color: var(--cs-accent, #2d72d2);
+  color: var(--cs-on-accent, #ffffff);
+}
+.cx-dlg .btn-primary:hover:not(:disabled) {
+  background: var(--cs-accent-hover, #215db0);
+}
+.cx-dlg .btn-danger {
+  color: var(--cs-danger-ink, #9e2b2f);
+}
+.cx-dlg .btn-danger:hover:not(:disabled) {
+  background: color-mix(in srgb, var(--cs-danger, #c23030) 10%, transparent);
+}
+.cx-dlg :is(.btn-primary, .btn-secondary, .btn-outline, .btn-ghost, .btn-danger) > svg {
+  margin-right: 0;
+}

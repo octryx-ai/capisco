@@ -1,0 +1,85 @@
+{
+  "type": "scatter", "label": "Scatter plot", "category": "Data",
+  "purpose": "Scatter plot of two numeric columns (one point per row), optional colour groups, point size and linear trend line with R². Use scatter for relationships between two measures (e.g. price vs quantity); parcoords for more than two dimensions, histogram/boxplot for one measure's distribution.",
+  "data": {
+    "needsQuery": true, "queryProperty": "queryName", "expects": "many rows",
+    "fields": [
+      {"property":"xField","meaning":"numeric x column; empty -> 'amount'","required":true},
+      {"property":"yField","meaning":"numeric y column; empty -> 'value'","required":true},
+      {"property":"seriesField","meaning":"optional group column -> colour (max 8, rest 'Other')","required":false},
+      {"property":"sizeField","meaning":"optional numeric column -> point radius 4..12 px","required":false}
+    ],
+    "notes": "Rows without two numeric values are skipped. Nearest-point tooltip. Data paths in priority order: 1) queryName = named page query (layout.queries[].name); if the name is set but not defined on the page the widget silently falls back to path 2. 2) component.dataset (dataset id, top level) + properties.query (own SQL, POST /api/datasets/{id}/query with limit=dataLimit). Own SQL resolves {{...}} bindings first, then ${field} from the row in window[listenTo || 'capiscoSelectedRow'], ${param.x}, ${filter.x}, ${input.x}, ${user.language}, ${user.username}, ${t:key}; substituted values are SQL-quoted automatically (numbers bare) unless the placeholder is already inside quotes. Unresolved placeholders become empty and the SQL is still sent (no waiting for a selection). The own query reloads on row-selected (only if the resolved SQL changed) and is forced on appbuilder-filters-changed / appbuilder-data-changed; it does NOT react to appbuilder-input-changed. In view mode with neither path configured the widget shows 'No data source configured'. In the builder (edit mode) with no rows it draws built-in sample data. With a named page query, dataLimit is NOT sent (the page query has its own limit). Rendered inside the shared ChartFrame: title from content (t:key allowed), an automatic subtitle, a legend only from 2 series on, a Table/Chart toggle button (table twin with the drawn values), a truncation note below the chart, and while reloading the previous drawing stays dimmed."
+  },
+  "properties": [
+    {
+      "name": "content", "in": "component", "type": "string", "default": "Scatter plot", "setByCreateNew": true, "required": false,
+      "description": "Title shown in the chart frame. Accepts a t:key (resolveI18n). Empty -> 'Scatter plot'. createNew sets 'Scatter plot'."
+    },
+    {
+      "name": "query", "in": "properties", "type": "string", "default": "", "setByCreateNew": true, "required": false,
+      "description": "Own SQL (used only without a valid queryName; needs component.dataset). Placeholders: {{...}} bindings, ${field} of the listenTo row, ${param.x}, ${filter.x}, ${input.x}, ${user.language}, ${user.username}, ${t:key}."
+    },
+    {
+      "name": "xField", "in": "properties", "type": "string", "default": "", "setByCreateNew": true, "required": true,
+      "description": "Numeric x column. Empty -> 'amount' (sample column)."
+    },
+    {
+      "name": "yField", "in": "properties", "type": "string", "default": "", "setByCreateNew": true, "required": true,
+      "description": "Numeric y column. Empty -> 'value' (sample column)."
+    },
+    {
+      "name": "seriesField", "in": "properties", "type": "string", "default": "", "setByCreateNew": true, "required": false,
+      "description": "Group column; 8 most frequent groups coloured (alphabetical slots), rest grey 'Other'."
+    },
+    {
+      "name": "sizeField", "in": "properties", "type": "string", "default": "", "setByCreateNew": true, "required": false,
+      "description": "Numeric column for point size (4..12 px); the subtitle names the mapping."
+    },
+    {
+      "name": "dataLimit", "in": "properties", "type": "number", "default": "2000", "setByCreateNew": true, "required": false,
+      "description": "Stored as string (e.g. '2000'), parsed with parseInt; unparsable -> 2000. Also a drawing limit (named page queries too): above it points are thinned evenly with a notice."
+    },
+    {
+      "name": "showTrend", "in": "properties", "type": "boolean", "default": "false", "setByCreateNew": true, "required": false,
+      "description": "String 'true' draws a least-squares line (needs >= 3 points) and R² in the subtitle. createNew 'false'."
+    },
+    {
+      "name": "queryName", "in": "properties", "type": "string", "default": null, "setByCreateNew": false, "required": false,
+      "description": "Name of a named page query (layout.queries[].name). Takes precedence over dataset+query. Not set by createNew; empty = use own query."
+    },
+    {
+      "name": "dataset", "in": "component", "type": "string", "default": null, "setByCreateNew": false, "required": false,
+      "description": "Dataset id (as string, e.g. '5') for the widget's own query. Only used when queryName is empty or unknown. Not set by createNew."
+    },
+    {
+      "name": "listenTo", "in": "properties", "type": "string", "default": "capiscoSelectedRow", "setByCreateNew": false, "required": false,
+      "description": "Window variable holding the selected row used for ${field} placeholders in the own query."
+    }
+  ],
+  "events": {
+    "emits": [],
+    "listensTo": [
+      "row-selected (own-query path: reload if resolved SQL changed)", "appbuilder-filters-changed (own-query path: forced reload)",
+      "appbuilder-data-changed (own-query path: forced reload)"
+    ],
+    "eventHandlers": []
+  },
+  "minimalExample": {
+    "id": "scatter-1", "type": "scatter", "content": "Amount vs item count",
+    "properties": {"queryName":"orderList","xField":"amount","yField":"item_count"}
+  },
+  "fullExample": {
+    "id": "scatter-2", "type": "scatter", "content": "t:page.orders.amountVsDuration", "dataset": "5",
+    "properties": {
+      "query": "SELECT amount, delivery_days, channel, item_count FROM orders WHERE created_at >= now() - interval '7 days'",
+      "xField": "amount", "yField": "delivery_days", "seriesField": "channel", "sizeField": "item_count", "showTrend": "true",
+      "dataLimit": "3000"
+    }
+  },
+  "pitfalls": [
+    "Empty field properties do NOT mean 'off': the code falls back to the column names of its built-in sample data (e.g. xField -> 'amount', yField -> 'value'). In view mode those columns usually do not exist, so the widget renders 'No data'/'No usable values'. Always set the fields.",
+    "showTrend must be the string 'true'.",
+    "dataLimit also thins named-query data in the drawing (every n-th point), so dense clusters may look sparser than they are."
+  ]
+}

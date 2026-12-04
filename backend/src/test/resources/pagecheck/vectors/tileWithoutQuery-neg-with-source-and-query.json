@@ -1,0 +1,132 @@
+{
+  "name": "tileWithoutQuery-neg-with-source-and-query",
+  "layout": {
+    "version": "1.0",
+    "containers": [
+      {
+        "id": "c1",
+        "type": "container",
+        "components": [
+          {
+            "id": "k0",
+            "type": "graph",
+            "content": "graph",
+            "dataset": "7",
+            "properties": {
+              "query": "SELECT source, target, value FROM edges"
+            }
+          },
+          {
+            "id": "k1",
+            "type": "tree",
+            "content": "tree",
+            "dataset": "7",
+            "properties": {
+              "query": "SELECT origin, destination, value FROM edges"
+            }
+          },
+          {
+            "id": "k2",
+            "type": "roc",
+            "content": "roc",
+            "dataset": "7",
+            "properties": {
+              "query": "SELECT origin, destination, value FROM edges"
+            }
+          },
+          {
+            "id": "k3",
+            "type": "confusion",
+            "content": "confusion",
+            "dataset": "7",
+            "properties": {
+              "query": "SELECT origin, destination, value FROM edges"
+            }
+          },
+          {
+            "id": "k4",
+            "type": "pivot",
+            "content": "pivot",
+            "dataset": "7",
+            "properties": {
+              "query": "SELECT origin, destination, value FROM edges"
+            }
+          },
+          {
+            "id": "k5",
+            "type": "sankey",
+            "content": "sankey",
+            "dataset": "7",
+            "properties": {
+              "query": "SELECT origin, destination, value FROM edges"
+            }
+          },
+          {
+            "id": "k7",
+            "type": "timeline",
+            "content": "timeline",
+            "dataset": "7",
+            "properties": {
+              "query": "SELECT origin, destination, value FROM edges"
+            }
+          }
+        ]
+      }
+    ]
+  },
+  "context": {},
+  "expected": [
+    {
+      "rule": "fieldMappingMissing",
+      "severity": "error",
+      "key": "fieldUnknown:containers[0].components[1]",
+      "textKey": "pageCheck.static.fieldNotInQuery",
+      "tileId": "k1",
+      "tileType": "tree",
+      "values": {
+        "tile": "tree",
+        "type": "tree",
+        "fields": "id, parent_id"
+      }
+    },
+    {
+      "rule": "fieldMappingMissing",
+      "severity": "error",
+      "key": "fieldMissing:containers[0].components[2]",
+      "textKey": "pageCheck.static.fieldNotSet",
+      "tileId": "k2",
+      "tileType": "roc",
+      "values": {
+        "tile": "roc",
+        "type": "roc",
+        "fields": "labelField, scoreField"
+      }
+    },
+    {
+      "rule": "fieldMappingMissing",
+      "severity": "error",
+      "key": "fieldMissing:containers[0].components[3]",
+      "textKey": "pageCheck.static.fieldNotSet",
+      "tileId": "k3",
+      "tileType": "confusion",
+      "values": {
+        "tile": "confusion",
+        "type": "confusion",
+        "fields": "labelField, scoreField"
+      }
+    },
+    {
+      "rule": "fieldMappingMissing",
+      "severity": "error",
+      "key": "fieldUnknown:containers[0].components[5]",
+      "textKey": "pageCheck.static.fieldNotInQuery",
+      "tileId": "k5",
+      "tileType": "sankey",
+      "values": {
+        "tile": "sankey",
+        "type": "sankey",
+        "fields": "source, target, amount"
+      }
+    }
+  ]
+}

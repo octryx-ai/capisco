@@ -1,0 +1,66 @@
+{
+  "name": "wholePage-neg-clean-page",
+  "layout": {
+    "version": "1.0",
+    "queries": [
+      {
+        "name": "orders",
+        "datasetId": "7",
+        "sql": "SELECT eventid FROM orders"
+      }
+    ],
+    "containers": [
+      {
+        "id": "c1",
+        "type": "container",
+        "components": [
+          {
+            "id": "main_grid",
+            "type": "aggrid",
+            "content": "All Orders",
+            "dataset": "7",
+            "properties": {
+              "query": "SELECT eventid, status FROM orders",
+              "columnConfigs": "{\"eventid\":{\"field\":\"eventid\",\"title\":\"Event ID\"}}"
+            }
+          },
+          {
+            "id": "details",
+            "type": "contentviewtable",
+            "properties": {
+              "rows": "[]",
+              "listenTo": "capiscoSelectedRow"
+            }
+          }
+        ]
+      }
+    ]
+  },
+  "context": {
+    "pages": [
+      {
+        "id": 44,
+        "name": "Sales Analysis",
+        "published": true
+      }
+    ],
+    "thisPage": {
+      "id": 44,
+      "name": "Sales Analysis"
+    },
+    "menuPaths": [
+      "/order-management/sales-analysis"
+    ],
+    "linkedFrom": [],
+    "languages": [
+      {
+        "code": "en",
+        "isDefault": true
+      }
+    ],
+    "translations": {
+      "en": []
+    }
+  },
+  "expected": []
+}

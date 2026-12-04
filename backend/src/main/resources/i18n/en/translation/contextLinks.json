@@ -1,0 +1,21 @@
+{
+  "contextLinks.contextEmpty": "Select a record with complete context. Only permitted destinations are offered.",
+  "contextLinks.contextTitle": "Related pages",
+  "contextLinks.editor.addContextLink": "Add context link",
+  "contextLinks.editor.addParameter": "Add parameter",
+  "contextLinks.editor.date": "Calendar day",
+  "contextLinks.editor.identity": "Unchanged source value",
+  "contextLinks.editor.linkLabel": "Link label / translation key",
+  "contextLinks.editor.linksRequired": "All configured parameters are required for a link. The destination also needs VIEW permission.",
+  "contextLinks.editor.listenTo": "Selection source",
+  "contextLinks.editor.offsetDays": "Calendar-day offset",
+  "contextLinks.editor.parameter": "Target parameter",
+  "contextLinks.editor.remove": "Remove",
+  "contextLinks.editor.selection": "Selection binding",
+  "contextLinks.editor.selectionComponentId": "Selection widget ID",
+  "contextLinks.editor.sourceField": "Source field",
+  "contextLinks.editor.targetPage": "Target page ID",
+  "contextLinks.editor.title": "Widget title / translation key",
+  "contextLinks.editor.transform": "Parameter transformation",
+  "props.contextlinks.sectionLinks": "Links"
+}

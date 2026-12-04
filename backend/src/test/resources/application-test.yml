@@ -1,0 +1,17 @@
+# Profile "test" (@ActiveProfiles("test") in @SpringBootTest integration tests).
+#
+# Points at a dedicated test database capisco_test on the development
+# database from docker-compose.yml - NOT at the development database itself,
+# so that a test run cannot touch development data (the data and menu seeding
+# run on boot). Precondition: docker compose up -d db, then
+# CREATE DATABASE capisco_test.
+
+spring:
+  datasource:
+    url: jdbc:postgresql://localhost:${CAPISCO_DB_PORT:5432}/capisco_test
+    username: capisco
+    password: capisco
+    driver-class-name: org.postgresql.Driver
+  jpa:
+    hibernate:
+      ddl-auto: update

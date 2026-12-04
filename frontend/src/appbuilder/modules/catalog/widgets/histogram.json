@@ -1,0 +1,87 @@
+{
+  "type": "histogram", "label": "Distribution (histogram)", "category": "Data",
+  "purpose": "Distribution of ONE numeric column, binned in the browser from raw rows, with mean/median markers, optional groups (stacked or overlaid, max 4) and log count axis. Use histogram for the shape of a distribution; boxplot to compare spreads across many groups, chart for values that are already aggregated.",
+  "data": {
+    "needsQuery": true, "queryProperty": "queryName", "expects": "many rows",
+    "fields": [
+      {"property":"valueField","meaning":"numeric column to bin; empty -> 'amount'","required":true},
+      {"property":"groupField","meaning":"optional group column (4 most frequent kept, rest 'Other')","required":false}
+    ],
+    "notes": "Send raw rows (one value per row), not pre-aggregated counts. Data paths in priority order: 1) queryName = named page query (layout.queries[].name); if the name is set but not defined on the page the widget silently falls back to path 2. 2) component.dataset (dataset id, top level) + properties.query (own SQL, POST /api/datasets/{id}/query with limit=dataLimit). Own SQL resolves {{...}} bindings first, then ${field} from the row in window[listenTo || 'capiscoSelectedRow'], ${param.x}, ${filter.x}, ${input.x}, ${user.language}, ${user.username}, ${t:key}; substituted values are SQL-quoted automatically (numbers bare) unless the placeholder is already inside quotes. Unresolved placeholders become empty and the SQL is still sent (no waiting for a selection). The own query reloads on row-selected (only if the resolved SQL changed) and is forced on appbuilder-filters-changed / appbuilder-data-changed; it does NOT react to appbuilder-input-changed. In view mode with neither path configured the widget shows 'No data source configured'. In the builder (edit mode) with no rows it draws built-in sample data. With a named page query, dataLimit is NOT sent (the page query has its own limit). Rendered inside the shared ChartFrame: title from content (t:key allowed), an automatic subtitle, a legend only from 2 series on, a Table/Chart toggle button (table twin with the drawn values), a truncation note below the chart, and while reloading the previous drawing stays dimmed."
+  },
+  "properties": [
+    {
+      "name": "content", "in": "component", "type": "string", "default": "Distribution", "setByCreateNew": true, "required": false,
+      "description": "Title shown in the chart frame. Accepts a t:key (resolveI18n). Empty -> 'Distribution'. createNew sets 'Distribution'."
+    },
+    {
+      "name": "query", "in": "properties", "type": "string", "default": "", "setByCreateNew": true, "required": false,
+      "description": "Own SQL (used only without a valid queryName; needs component.dataset). Placeholders: {{...}} bindings, ${field} of the listenTo row, ${param.x}, ${filter.x}, ${input.x}, ${user.language}, ${user.username}, ${t:key}."
+    },
+    {
+      "name": "valueField", "in": "properties", "type": "string", "default": "", "setByCreateNew": true, "required": true,
+      "description": "Numeric column. Empty -> 'amount' (sample column)."
+    },
+    {
+      "name": "bins", "in": "properties", "type": "number", "default": "20", "setByCreateNew": true, "required": false,
+      "description": "Bin count (string, createNew '20'), clamped 1..200."
+    },
+    {
+      "name": "groupField", "in": "properties", "type": "string", "default": "", "setByCreateNew": true, "required": false,
+      "description": "Optional group column (max 4 groups by frequency, alphabetical colours, rest 'Other')."
+    },
+    {
+      "name": "groupMode", "in": "properties", "type": "enum", "default": "stacked", "setByCreateNew": true, "required": false,
+      "description": "How groups are drawn (createNew 'stacked').", "values": ["stacked","overlay"]
+    },
+    {
+      "name": "dataLimit", "in": "properties", "type": "number", "default": "20000", "setByCreateNew": true, "required": false,
+      "description": "Stored as string (e.g. '20000'), parsed with parseInt; unparsable -> 20000. A notice appears when the row count reaches it (also for named queries)."
+    },
+    {
+      "name": "logScale", "in": "properties", "type": "boolean", "default": "false", "setByCreateNew": true, "required": false,
+      "description": "String 'true' = logarithmic count axis (createNew 'false')."
+    },
+    {
+      "name": "showMarkers", "in": "properties", "type": "boolean", "default": "true", "setByCreateNew": true, "required": false,
+      "description": "Anything but 'false' draws mean and median lines (createNew 'true')."
+    },
+    {
+      "name": "queryName", "in": "properties", "type": "string", "default": null, "setByCreateNew": false, "required": false,
+      "description": "Name of a named page query (layout.queries[].name). Takes precedence over dataset+query. Not set by createNew; empty = use own query."
+    },
+    {
+      "name": "dataset", "in": "component", "type": "string", "default": null, "setByCreateNew": false, "required": false,
+      "description": "Dataset id (as string, e.g. '5') for the widget's own query. Only used when queryName is empty or unknown. Not set by createNew."
+    },
+    {
+      "name": "listenTo", "in": "properties", "type": "string", "default": "capiscoSelectedRow", "setByCreateNew": false, "required": false,
+      "description": "Window variable holding the selected row used for ${field} placeholders in the own query."
+    },
+    {
+      "name": "binWidth", "in": "properties", "type": "number", "default": "", "setByCreateNew": false, "required": false,
+      "description": "Fixed bin width (string, comma decimal allowed); takes precedence over bins; capped at 200 bins with a notice."
+    }
+  ],
+  "events": {
+    "emits": [],
+    "listensTo": [
+      "row-selected (own-query path: reload if resolved SQL changed)", "appbuilder-filters-changed (own-query path: forced reload)",
+      "appbuilder-data-changed (own-query path: forced reload)"
+    ],
+    "eventHandlers": []
+  },
+  "minimalExample": {"id":"histogram-1","type":"histogram","content":"Amount distribution","properties":{"queryName":"orderList","valueField":"amount"}},
+  "fullExample": {
+    "id": "histogram-2", "type": "histogram", "content": "t:page.orders.amountDistribution", "dataset": "5",
+    "properties": {
+      "query": "SELECT amount, channel FROM orders WHERE created_at >= now() - interval '30 days'", "valueField": "amount", "binWidth": "50",
+      "bins": "20", "groupField": "channel", "groupMode": "overlay", "logScale": "true", "showMarkers": "true", "dataLimit": "20000"
+    }
+  },
+  "pitfalls": [
+    "Empty field properties do NOT mean 'off': the code falls back to the column names of its built-in sample data (e.g. valueField -> 'amount'). In view mode those columns usually do not exist, so the widget renders 'No data'/'No usable values'. Always set the fields.",
+    "Pre-aggregated rows (bucket, count) are binned as values, not as counts - use chart for those.",
+    "Only 4 groups get colours; more are merged into 'Other'."
+  ]
+}

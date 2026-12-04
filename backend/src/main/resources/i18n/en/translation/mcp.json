@@ -1,0 +1,18 @@
+{
+  "mcp.consent.title": "Allow access to Capisco",
+  "mcp.consent.invalid": "This sign-in request is not valid.",
+  "mcp.consent.failed": "The decision could not be sent.",
+  "mcp.consent.checking": "Checking the request…",
+  "mcp.consent.intro": "{{client}} on {{host}} wants to work in Capisco as {{user}}.",
+  "mcp.consent.read": "Read pages, data sets, workflows, lists and translations",
+  "mcp.consent.test": "Run queries and page checks",
+  "mcp.consent.build": "Create and change drafts; publish and delete only after you confirm in the chat",
+  "mcp.consent.rights": "It acts with your rights. You can end the access at any time in your profile.",
+  "mcp.consent.deny": "Deny",
+  "mcp.consent.allow": "Allow",
+  "mcp.grants.title": "MCP access",
+  "mcp.grants.since": "since {{date}}",
+  "mcp.grants.lastUsed": "last used {{date}}",
+  "mcp.grants.end": "End access",
+  "mcp.consent.titleInstance": "Allow access to Capisco {{instance}}"
+}

@@ -1,0 +1,11 @@
+{
+  "props.icon.caption": "Caption next to the icon (optional, \"t:key\" possible)",
+  "props.icon.clickEventHint": "Fires a CustomEvent of that name with detail = &#123; componentId, data &#125;.",
+  "props.icon.clickEventPlaceholder": "e.g. open-detail",
+  "props.icon.fallback": "Fallback icon (when it cannot be found)",
+  "props.icon.nameHint": "Lucide, react-icons and FontAwesome names are supported. Placeholders like ${icon_name} are allowed.",
+  "props.icon.tooltip": "Tooltip (optional, \"t:key\" possible)",
+  "props.icon.size": "Size",
+  "props.iconPicker.noResults": "No icons found.",
+  "props.iconPicker.search": "Search icons…"
+}

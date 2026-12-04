@@ -1,0 +1,12 @@
+{
+  "queryPanel.collapse": "Collapse the panel",
+  "queryPanel.expand": "Expand the panel",
+  "queryPanel.lastRun": "Last run: {{when}}",
+  "queryPanel.noDataset": "No dataset chosen",
+  "queryPanel.noRows": "No data returned.",
+  "queryPanel.resetResult": "Reset the result",
+  "queryPanel.resize": "Adjust the panel height",
+  "queryPanel.resultRows": "Result ({{count}} rows)",
+  "queryPanel.run": "Run",
+  "queryPanel.title": "Queries"
+}

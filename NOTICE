@@ -1,0 +1,59 @@
+Capisco
+Copyright 2026 The Capisco Authors
+
+This product is licensed under the Apache License, Version 2.0 (see LICENSE).
+
+Disclaimer
+----------
+
+This software is provided "AS IS", without warranties or conditions of any kind, and is used at your own risk.
+To the extent permitted by applicable law, the authors and contributors are not liable for any damages arising
+from its use. See sections 7 and 8 of the Apache License, Version 2.0.
+
+Third-party code
+----------------
+
+Dependencies installed from Maven Central or npm keep their own licences, as declared in their package metadata;
+they are not part of this repository.
+
+frontend/src/appbuilder/icons/lineIcons.ts contains SVG glyph data copied from Lucide (https://lucide.dev),
+licensed under the ISC License:
+
+  ISC License
+
+  Copyright (c) for portions of Lucide are held by Cole Bemis 2013-2022 as part of Feather (MIT).
+  All other copyright (c) for Lucide are held by Lucide Contributors 2022.
+
+  Permission to use, copy, modify, and/or distribute this software for any purpose with or without fee is hereby
+  granted, provided that the above copyright notice and this permission notice appear in all copies.
+
+  THE SOFTWARE IS PROVIDED "AS IS" AND THE AUTHOR DISCLAIMS ALL WARRANTIES WITH REGARD TO THIS SOFTWARE INCLUDING
+  ALL IMPLIED WARRANTIES OF MERCHANTABILITY AND FITNESS. IN NO EVENT SHALL THE AUTHOR BE LIABLE FOR ANY SPECIAL,
+  DIRECT, INDIRECT, OR CONSEQUENTIAL DAMAGES OR ANY DAMAGES WHATSOEVER RESULTING FROM LOSS OF USE, DATA OR PROFITS,
+  WHETHER IN AN ACTION OF CONTRACT, NEGLIGENCE OR OTHER TORTIOUS ACTION, ARISING OUT OF OR IN CONNECTION WITH THE
+  USE OR PERFORMANCE OF THIS SOFTWARE.
+
+  The Feather portions are licensed under the MIT License, Copyright (c) 2013-2022 Cole Bemis.
+
+Fonts
+-----
+
+frontend/src/reports/fonts/ contains the IBM Plex typefaces (Sans, Serif, Mono), Copyright (c) 2017 IBM Corp. with
+Reserved Font Name "Plex", licensed under the SIL Open Font License, Version 1.1. The full licence text is in
+frontend/src/reports/fonts/LICENSE-IBM-Plex-OFL.txt.
+
+Geographic data
+---------------
+
+frontend/src/appbuilder/assets/countries.json and frontend/src/appbuilder/assets/admin1/ are derived from Natural
+Earth (https://www.naturalearthdata.com), admin-0 countries 1:50m and admin-1 states/provinces 1:10m, which is in the
+public domain (https://www.naturalearthdata.com/about/terms-of-use/). Provenance and processing are described in
+frontend/src/appbuilder/assets/COUNTRIES.md and frontend/src/appbuilder/assets/admin1/ADMIN1.md.
+
+Trademarks
+----------
+
+Third-party product names mentioned in the product or its documentation (for example databases and services it can
+connect to) are trademarks of their respective owners. They are used only to identify what they name and do not imply
+endorsement. The Apache License does not grant permission to use the Capisco or Octryx names or logos
+(section 6).

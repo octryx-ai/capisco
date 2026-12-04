@@ -1,0 +1,18 @@
+{
+  "type": "pagebreak", "label": "Page break", "category": "Layout",
+  "purpose": "Forces a page break in print and in reports: everything after it starts on a new page. On screen a thin dashed line. Use print.breakBefore/breakAfter on a component for the same without an extra block.",
+  "data": {"needsQuery":false,"queryProperty":null,"expects":"none","fields":[]},
+  "properties": [
+    {
+      "name": "content", "in": "component", "type": "string", "default": "", "setByCreateNew": true, "required": false,
+      "description": "Internal title only (never shown)."
+    }
+  ],
+  "events": {"emits":[],"listensTo":[],"eventHandlers":[]},
+  "minimalExample": {"id":"break1","type":"pagebreak","content":"","properties":{}},
+  "fullExample": {"id":"break-before-customers","type":"pagebreak","content":"Before the customer table","properties":{}},
+  "pitfalls": [
+    "A page break at the very start of a page does nothing (no empty pages).",
+    "Only reports and printing act on it; the screen viewer just draws a line."
+  ]
+}

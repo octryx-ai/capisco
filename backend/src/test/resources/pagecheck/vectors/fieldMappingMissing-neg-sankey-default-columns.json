@@ -1,0 +1,25 @@
+{
+  "name": "fieldMappingMissing-neg-sankey-default-columns",
+  "layout": {
+    "version": "1.0",
+    "containers": [
+      {
+        "id": "c1",
+        "type": "container",
+        "components": [
+          {
+            "id": "default-sankey",
+            "type": "sankey",
+            "content": "Flow",
+            "dataset": "7",
+            "properties": {
+              "query": "SELECT source, target, amount FROM edges"
+            }
+          }
+        ]
+      }
+    ]
+  },
+  "context": {},
+  "expected": []
+}

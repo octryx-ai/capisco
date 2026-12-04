@@ -1,0 +1,33 @@
+/**
+ * The options every chart of this family shares, read from the stored properties (strings, like the other
+ * panels write them). The family is new, so its defaults are the builder's defaults for a new chart: export
+ * menu on, colour by value.
+ */
+export type Intent = 'drill' | 'select' | 'param' | 'crossfilter';
+
+import { effectivePointClick } from '../../crossfilter/state';
+
+export interface VizOptions {
+  pointClick: '' | Intent;
+  pointParam: string;
+  exportMenu: boolean;
+  stableColors: boolean;
+}
+
+const str = (v: unknown): string => (v === undefined || v === null ? '' : String(v).trim());
+
+export const vizOptions = (props: Record<string, unknown> = {}): VizOptions => {
+  return {
+    // nothing set + cross-filtering on for the page = the click filters the page (crossfilter/model.ts pointIntent)
+    pointClick: effectivePointClick(props),
+    pointParam: str(props.pointParam),
+    exportMenu: str(props.exportMenu) !== 'false',
+    stableColors: str(props.colorScheme) !== 'position'
+  };
+};
+
+/** Integer property within bounds; anything unreadable gives the fallback. */
+export const intProp = (raw: unknown, fallback: number, min: number, max: number): number => {
+  const n = parseInt(str(raw), 10);
+  return Number.isFinite(n) ? Math.max(min, Math.min(max, n)) : fallback;
+};

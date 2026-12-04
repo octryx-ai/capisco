@@ -1,0 +1,126 @@
+{
+  "name": "drawerMissing-pos-row-action-handler-form",
+  "layout": {
+    "version": "1.0",
+    "queries": [
+      {
+        "name": "pairs",
+        "datasetId": 7,
+        "sql": "SELECT pair_id, status FROM pairs"
+      }
+    ],
+    "containers": [
+      {
+        "id": "main",
+        "type": "container",
+        "layoutType": "full-width",
+        "components": [
+          {
+            "id": "pairs-grid",
+            "type": "aggrid",
+            "content": "Pairs",
+            "properties": {
+              "queryName": "pairs",
+              "rowActions": "[{\"id\": \"link\", \"label\": \"Link\", \"drawerId\": \"link-drawer\"}, {\"id\": \"split\", \"label\": \"Not the same\", \"drawerId\": \"split-drawer\"}, {\"id\": \"again\", \"label\": \"Again\", \"drawerId\": \"split-drawer\"}, {\"id\": \"dyn\", \"label\": \"Dynamic\", \"drawerId\": \"{{row.drawer}}\"}]"
+            }
+          },
+          {
+            "id": "open-btn",
+            "type": "button",
+            "content": "Open",
+            "properties": {},
+            "events": {
+              "onClick": [
+                {
+                  "id": "h1",
+                  "eventName": "onClick",
+                  "actionType": "showDrawer",
+                  "config": {
+                    "drawerId": "detail-drawer"
+                  }
+                },
+                {
+                  "id": "h2",
+                  "eventName": "onClick",
+                  "actionType": "closeDrawer",
+                  "config": {
+                    "drawerId": "link-drawer"
+                  }
+                },
+                {
+                  "id": "h3",
+                  "eventName": "onClick",
+                  "actionType": "showModal",
+                  "config": {
+                    "modalId": "nowhere"
+                  }
+                }
+              ]
+            }
+          }
+        ]
+      },
+      {
+        "id": "link-drawer",
+        "type": "container",
+        "layoutType": "full-width",
+        "presentation": "drawer",
+        "components": [
+          {
+            "id": "link-form",
+            "type": "formbuilder",
+            "content": "Link",
+            "properties": {
+              "schema": "{\"workflowName\": \"record_merge\", \"closeDrawerOnSuccess\": \"old-drawer\", \"fields\": [{\"id\": \"note\", \"label\": \"Note\", \"type\": \"text\"}]}"
+            }
+          }
+        ]
+      },
+      {
+        "id": "split-drawer",
+        "type": "container",
+        "layoutType": "full-width",
+        "components": []
+      }
+    ]
+  },
+  "context": {},
+  "expected": [
+    {
+      "rule": "drawerMissing",
+      "severity": "error",
+      "key": "noDrawer:containers[0].components[0]:split-drawer",
+      "textKey": "pageCheck.static.drawerMissing",
+      "tileId": "pairs-grid",
+      "tileType": "aggrid",
+      "values": {
+        "tile": "Pairs",
+        "drawer": "split-drawer"
+      }
+    },
+    {
+      "rule": "drawerMissing",
+      "severity": "error",
+      "key": "noDrawer:containers[0].components[1]:detail-drawer",
+      "textKey": "pageCheck.static.drawerMissing",
+      "tileId": "open-btn",
+      "tileType": "button",
+      "values": {
+        "tile": "Open",
+        "drawer": "detail-drawer"
+      }
+    },
+    {
+      "rule": "drawerMissing",
+      "severity": "error",
+      "key": "noDrawer:containers[1].components[0]:old-drawer",
+      "textKey": "pageCheck.static.drawerMissing",
+      "tileId": "link-form",
+      "tileType": "formbuilder",
+      "values": {
+        "tile": "Link",
+        "drawer": "old-drawer"
+      }
+    }
+  ]
+}

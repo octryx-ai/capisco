@@ -1,0 +1,8 @@
+{
+  "preview.actualUser": "Actual signed-in user",
+  "preview.addParam": "Inject simulated {{params.*}} value",
+  "preview.addParamShort": "Param",
+  "preview.params": "Params",
+  "preview.resetSimulation": "Reset simulation",
+  "preview.simulateRole": "View as role"
+}

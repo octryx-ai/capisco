@@ -1,0 +1,8 @@
+{
+  "adminSettings.allSaved": "All changes saved",
+  "adminSettings.unsaved": "Unsaved changes",
+  "adminSettings.discard": "Discard",
+  "adminSettings.state.active": "Active",
+  "adminSettings.state.inactive": "Inactive",
+  "adminSettings.unit.minutes": "minutes"
+}

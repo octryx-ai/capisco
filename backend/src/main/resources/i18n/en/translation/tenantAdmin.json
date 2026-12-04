@@ -1,0 +1,14 @@
+{
+  "componentProps.tenant.addform.title": "Create New Tenant",
+  "componentProps.tenant.delete.title": "Delete Tenant",
+  "componentProps.tenant.editform.title": "Edit Tenant",
+  "componentProps.tenant.form.name": "Tenant Name",
+  "componentProps.tenant.list.title": "Tenants",
+  "componentProps.tenant.table.name": "Name",
+  "componentProps.tenant.title": "Tenant & Property Management",
+  "tenant.duplicateDataId": "Data ID {value} is already used by tenant \"{tenant}\". Two tenants with the same identifier would each see the other one's rows.",
+  "tenant.duplicatePropertyKey": "Value {value} of property \"{property}\" is already used by tenant \"{tenant}\". It is a tenant key and must be unique.",
+  "tenantAccess.noneAssigned": "No tenant is assigned to your account, so no data can be shown. Please ask your administration to assign one.",
+  "tenantAccess.title": "No data visible",
+  "tenantAccess.withoutDataId": "Your tenant has no data ID configured, so no data can be shown. Please ask your administration to complete the tenant setup."
+}

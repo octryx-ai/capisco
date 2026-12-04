@@ -1,0 +1,295 @@
+server:
+  port: 8081
+  # Behind a TLS proxy: Tomcat's RemoteIpValve takes X-Forwarded-For/-Proto only from trusted proxies
+  # (server.tomcat.remoteip.internal-proxies, default: private and loopback ranges; env
+  # SERVER_TOMCAT_REMOTEIP_INTERNAL_PROXIES). That makes client IPs and Secure cookies right and unspoofable.
+  forward-headers-strategy: native
+  # The UI is served here too (ui/UserInterfaceConfig), so responses are compressed here.
+  # Relative redirects: behind a proxy an absolute one would carry the internal host name.
+  tomcat:
+    use-relative-redirects: true
+  compression:
+    enabled: true
+    min-response-size: 1KB
+    mime-types: text/html,text/css,text/plain,text/javascript,application/javascript,application/json,image/svg+xml
+  ssl:
+    enabled: false
+
+  # Error responses never carry stack traces or exception details (devtools would
+  # otherwise switch them on). The full trace still goes to the log.
+  error:
+    include-stacktrace: never
+    include-message: never
+    include-exception: false
+    include-binding-errors: never
+
+# Actuator: only health over HTTP, for the Kubernetes probes, which call it
+# without a sign-in (security/PublicEndpoints) - so it answers the status and
+# nothing else. No endpoint index under /actuator.
+management:
+  endpoints:
+    web:
+      exposure:
+        include: health
+      discovery:
+        enabled: false
+  endpoint:
+    health:
+      show-details: never
+      show-components: never
+      probes:
+        enabled: true
+
+spring:
+  config:
+    # Optional local secrets as KEY=value lines in backend/.env (template: backend/.env.example).
+    # Real environment variables take precedence.
+    import: "optional:file:.env[.properties]"
+  # --- JPA / Database Configuration ---
+  datasource:
+    url: ${SPRING_DATASOURCE_URL:jdbc:postgresql://localhost:5432/capisco}
+    # JIT off for the application database: its queries are short OLTP queries
+    # on small tables, where JIT compilation only costs time.
+    username: ${SPRING_DATASOURCE_USERNAME:capisco}
+    password: ${SPRING_DATASOURCE_PASSWORD:}
+    driver-class-name: org.postgresql.Driver
+    hikari:
+      data-source-properties:
+        options: -c jit=off
+      # Set explicitly: with several instances the pools add up on the same database.
+      maximum-pool-size: ${DB_POOL_MAX:30}
+      minimum-idle: ${DB_POOL_MIN:5}
+      # Fail with a clear error rather than hang.
+      connection-timeout: 10000
+      leak-detection-threshold: 60000
+  jpa:
+    # Hold a connection only for the transaction, not for the whole request.
+    # Whatever the response needs must be fetched while reading (no lazy loading later).
+    open-in-view: false
+    hibernate:
+      # The schema is maintained by Hibernate (update); Flyway is not used.
+      ddl-auto: update
+    show-sql: false
+    properties:
+      hibernate:
+        format_sql: true
+        session_factory:
+          # Shows each statement on the application database in the query trace
+          # (free while tracing is off) - see InternalDatabaseTracing.
+          statement_inspector: ai.octryx.capisco.querymonitor.InternalDatabaseTracing$Inspector
+        dialect: org.hibernate.dialect.PostgreSQLDialect
+
+  # A second definition of a bean is an error, never a silent replacement
+  main:
+    allow-bean-definition-overriding: false
+
+  # Uploads: a staging ZIP is the largest thing anybody sends (typically a few MB).
+  # StagingZip enforces its own limits on the unpacked content.
+  servlet:
+    multipart:
+      max-file-size: 50MB
+      max-request-size: 51MB
+
+  # --- Security Configuration ---
+  security:
+    user:
+      # No generated default user: users come from the database.
+      name: # No default user
+      password: # No default password
+
+  # Disable H2 console since we're using PostgreSQL
+  h2:
+    console:
+      enabled: false
+
+  # --- Messaging (queue node: workflows publish to Kafka/ActiveMQ/SQS) ---
+  kafka:
+    bootstrap-servers: ${SPRING_KAFKA_BOOTSTRAP_SERVERS:localhost:9092}
+  # No default broker-url on purpose: the optional JMS broker's health check would report DOWN forever.
+  # A deployment with a broker sets SPRING_ACTIVEMQ_BROKER_URL, which also switches the check on (JmsHealthConfig).
+
+  # Mail for workflow notifications, via environment variables; no default host on purpose (an empty one is DOWN forever).
+  # SPRING_MAIL_HOST creates the sender and its health check.
+  mail:
+    port: ${SPRING_MAIL_PORT:587}
+    username: ${SPRING_MAIL_USERNAME:}
+    password: ${SPRING_MAIL_PASSWORD:}
+    properties:
+      mail:
+        smtp:
+          auth: ${SPRING_MAIL_SMTP_AUTH:true}
+          starttls:
+            enable: ${SPRING_MAIL_STARTTLS:true}
+
+  # Add explicit CORS configuration
+  mvc:
+    cors:
+      allowed-origins: ${CORS_ALLOWED_ORIGINS:http://localhost:3000,http://127.0.0.1:3000}
+      allowed-methods: GET,POST,PUT,DELETE,OPTIONS,PATCH
+      allowed-headers: Authorization,Content-Type,X-Requested-With,X-Tenant-Id
+      allow-credentials: true
+      max-age: 3600  # Cache preflight requests for 1 hour (in seconds)
+
+# --- Application-specific configuration ---
+app:
+  # Time zone of period presets ("today", "previous month") when the caller names none (an IANA id)
+  default-time-zone: ${APP_DEFAULT_TIME_ZONE:UTC}
+  # --- Queue triggers: incoming messages start workflows (default: off) ---
+  workflow:
+    queue-triggers:
+      kafka:
+        enabled: ${WORKFLOW_KAFKA_TRIGGERS_ENABLED:false}
+        group-id: ${WORKFLOW_KAFKA_TRIGGERS_GROUP:capisco-workflow-triggers}
+        # Mapping topic=workflow, comma separated: orders-in=order-process,alerts=alert-flow
+        mappings: ${WORKFLOW_KAFKA_TRIGGER_MAPPINGS:}
+      activemq:
+        enabled: ${WORKFLOW_ACTIVEMQ_TRIGGER_ENABLED:false}
+        queue: ${WORKFLOW_ACTIVEMQ_TRIGGER_QUEUE:workflow-in}
+        workflow: ${WORKFLOW_ACTIVEMQ_TRIGGER_WORKFLOW:}
+
+  # --- Workflow notification channels ---
+  notifications:
+    # Maximum delivery attempts per event before it is marked as failed
+    max-retries: ${NOTIFY_MAX_RETRIES:3}
+    email:
+      # Requires spring.mail.* to be configured (see below)
+      enabled: ${NOTIFY_EMAIL_ENABLED:false}
+      from: ${NOTIFY_EMAIL_FROM:noreply@capisco.local}
+      subject-prefix: "[Capisco] "
+    slack:
+      enabled: ${NOTIFY_SLACK_ENABLED:false}
+      # Default incoming-webhook URL; event nodes may override via slackWebhookUrl
+      webhook-url: ${NOTIFY_SLACK_WEBHOOK_URL:}
+    webhook:
+      enabled: ${NOTIFY_WEBHOOK_ENABLED:true}
+      # Optional default target URL; event nodes may override via webhookUrl
+      default-url: ${NOTIFY_WEBHOOK_DEFAULT_URL:}
+      timeout-seconds: 10
+    sms:
+      # Generic HTTP SMS gateway; body template placeholders: {phone}, {message}, {title}
+      enabled: ${NOTIFY_SMS_ENABLED:false}
+      url: ${NOTIFY_SMS_URL:}
+      method: POST
+      body-template: '{"to":"{phone}","text":"{message}"}'
+      # headers:
+      #   Authorization: "Bearer ${NOTIFY_SMS_API_KEY}"
+
+  # --- JWT Configuration ---
+  jwt:
+    # REQUIRED: the application does not start without JWT_SECRET (Base64, HS512).
+    # All instances must share the same key, otherwise tokens become invalid on restart.
+    # Generate one with: openssl rand -base64 64
+    secret: ${JWT_SECRET:}
+    # Token lifetime in milliseconds when the auth setting jwt_expiration is missing (default 8 hours).
+    # The administration setting jwt_expiration (minutes) takes precedence.
+    expirationMs: ${JWT_EXPIRATION_MS:28800000} # 8 * 60 * 60 * 1000
+
+  # --- Password login brute-force protection (per IP, in memory per instance) ---
+  auth:
+    login-rate-limit:
+      per-ip: ${LOGIN_RATE_LIMIT_PER_IP:30}
+      window-minutes: ${LOGIN_RATE_LIMIT_WINDOW_MINUTES:5}
+
+  # --- MCP dynamic client registration (unauthenticated, so throttled per IP and capped in total) ---
+  mcp:
+    registrations-per-ip-per-hour: ${MCP_REGISTRATIONS_PER_IP_PER_HOUR:10}
+    max-clients: ${MCP_MAX_CLIENTS:500}
+
+  # --- Single sign-on (OAuth/OIDC) ---
+  oauth:
+    # Identity-provider groups whose members become ADMIN (comma separated, exact names, case-insensitive).
+    # Empty (default): no group grants ADMIN.
+    admin-groups: ${OAUTH_ADMIN_GROUPS:}
+
+  # --- Technical access log (table audit_logs, AccessLogEntry): who called which endpoint.
+  # Not to be confused with the audit trail (audit_log, AuditTrailService), which has no switches here.
+  audit:
+    # Enable or disable audit logging
+    enabled: ${AUDIT_ENABLED:true}
+    # Path to the audit log file
+    log-file: ${AUDIT_LOG_FILE:./logs/audit.log}
+    # Log pattern for audit logs - Updated to match the desired format
+    pattern: "%d{yyyy-MM-dd HH:mm:ss.SSS} AUDIT - [%X{sessionId}] %X{username} %X{action} %X{method} %X{endpoint}%n"
+    # Maximum number of days to keep audit logs
+    max-history: 30
+    # Maximum size of each audit log file
+    max-file-size: 10MB
+    access-log:
+      # Retention of rows in audit_logs; 0 = keep forever. Never touches the audit trail.
+      retention-days: ${ACCESS_LOG_RETENTION_DAYS:90}
+      # When the cleanup runs (at night: the DELETE holds locks on a busy table).
+      retention-cron: ${ACCESS_LOG_RETENTION_CRON:0 17 3 * * *}
+
+  # --- Script languages (README, "Scripts") ---
+  script:
+    languages:
+      javascript:
+        enabled: true
+        # GraalVM context without host classes, IO, processes, threads or environment.
+        timeout-seconds: 30
+        # Statement budget per run; the timeout cancels the script in any case.
+        max-statements: 50000000
+      typescript:
+        enabled: true
+        inherit-from: javascript  # TypeScript uses JavaScript configuration
+      # Groovy and Python are not shipped: Groovy cannot be sandboxed (it would run with server
+      # privileges), so the script service refuses both whatever is configured here.
+
+  # --- Outbound HTTP (connectors and workflow HTTP nodes) ---
+  connectors:
+    # Egress policy as JSON (README, "Outbound HTTP"). Empty: public https targets only; private networks
+    # need {"allowPrivateNetworks":true} or the host in internalHosts/allowedHosts; metadata is never reachable.
+    policy-json: ${CONNECTOR_POLICY_JSON:}
+    timeout-ms: ${CONNECTOR_TIMEOUT_MS:10000}
+    max-response-bytes: ${CONNECTOR_MAX_RESPONSE_BYTES:2097152}
+
+  # --- Server directories an administrator may name (README, "Trust model"); empty = the feature is off ---
+  staging:
+    folder-base: ${APP_STAGING_FOLDER_BASE:}
+  datasources:
+    trino-token-directory: ${APP_TRINO_TOKEN_DIRECTORY:}
+
+# Jasypt encrypts stored credentials; the application does not start without JASYPT_ENCRYPTOR_PASSWORD.
+# Changing it makes values encrypted with the old password unreadable.
+jasypt:
+  encryptor:
+    password: ${JASYPT_ENCRYPTOR_PASSWORD:}
+    algorithm: PBEWITHHMACSHA512ANDAES_256
+    iv-generator-classname: org.jasypt.iv.RandomIvGenerator
+
+# --- Logging ---
+logging:
+  level:
+    root: INFO
+    org.springframework.web: INFO
+    org.springframework.security: INFO
+    org.hibernate.SQL: INFO
+    ai.octryx.capisco: INFO
+    AUDIT_LOGGER: INFO # Custom AUDIT logger level
+    
+  # Format log messages with date/time and include thread info
+  pattern:
+    console: "%d{yyyy-MM-dd HH:mm:ss.SSS} [%thread] %-5level %logger{36} - %msg%n"
+    file: "%d{yyyy-MM-dd HH:mm:ss.SSS} [%thread] %-5level %logger{36} - %msg%n"
+  
+  # Optionally write logs to a file for persistence
+  file:
+    name: ./logs/capisco.log
+    max-size: 10MB
+    max-history: 7
+
+# Reports: PDF through the renderer service (Gotenberg); both URLs empty = PDF off (503 report.renderer.unavailable).
+# app-url is where the renderer reaches Capisco, including the base path.
+capisco:
+  reports:
+    renderer:
+      url: ${CAPISCO_REPORTS_RENDERER_URL:}
+    render:
+      app-url: ${CAPISCO_REPORTS_RENDER_APP_URL:}
+      # The renderer's own port (0 = none; local development). In the cluster the renderer may reach this port only.
+      port: ${CAPISCO_REPORTS_RENDER_PORT:0}
+      timeout: ${CAPISCO_REPORTS_RENDER_TIMEOUT:90s}
+      max-bytes: ${CAPISCO_REPORTS_RENDER_MAX_BYTES:52428800}
+      max-concurrent: ${CAPISCO_REPORTS_RENDER_MAX_CONCURRENT:2}
+      ticket-ttl: 60s
+      session-ttl: 120s

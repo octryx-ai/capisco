@@ -1,0 +1,124 @@
+{
+  "type": "gauge", "label": "Gauge", "category": "Data",
+  "purpose": "Semicircular dial for ONE value against a bound (max), with optional target marker and status colour + status word from thresholds (e.g. queue utilisation, SLA attainment). Use gauge when the value is meaningful relative to a limit; bignumber/stat for a plain key figure, progress for a simple bar/ring percentage.",
+  "data": {
+    "needsQuery": false, "queryProperty": "queryName", "expects": "one row",
+    "fields": [
+      {"property":"valueField","meaning":"column of the FIRST row holding the value","required":false},
+      {"property":"maxField","meaning":"column of the first row holding the bound","required":false},
+      {"property":"targetField","meaning":"column of the first row holding the target","required":false}
+    ],
+    "notes": "Each of value/max/target: the *Field of the first row wins if present and not null; otherwise the literal property (which may contain ${field}/{{...}} resolved against the first row) is used. Works without a query using literals. Data paths: queryName, else dataset+query (substituteVarsSql, no {{...}}, listenTo row). Rendered inside the shared ChartFrame: title from content (t:key allowed), an automatic subtitle, a legend only from 2 series on, a Table/Chart toggle button (table twin with the drawn values), a truncation note below the chart, and while reloading the previous drawing stays dimmed."
+  },
+  "properties": [
+    {
+      "name": "content", "in": "component", "type": "string", "default": "", "setByCreateNew": true, "required": false,
+      "description": "Fallback title when label is empty (createNew '')."
+    },
+    {
+      "name": "label", "in": "properties", "type": "string", "default": "Gauge", "setByCreateNew": true, "required": false,
+      "description": "Title (createNew 'Gauge'); t:key; ${field}/{{...}} from the first row."
+    },
+    {
+      "name": "description", "in": "properties", "type": "string", "default": "", "setByCreateNew": true, "required": false,
+      "description": "Subtitle; t:key allowed."
+    },
+    {
+      "name": "queryName", "in": "properties", "type": "string", "default": "", "setByCreateNew": true, "required": false,
+      "description": "Named page query (createNew '')."
+    },
+    {
+      "name": "query", "in": "properties", "type": "string", "default": "", "setByCreateNew": true, "required": false,
+      "description": "Own SQL with component.dataset; ${...} placeholders, no {{...}}."
+    },
+    {
+      "name": "valueField", "in": "properties", "type": "string", "default": "", "setByCreateNew": true, "required": false,
+      "description": "Value column of the first row."
+    },
+    {
+      "name": "value", "in": "properties", "type": "string", "default": "", "setByCreateNew": true, "required": false,
+      "description": "Literal value or placeholder text (createNew '68'), used when valueField gives nothing."
+    },
+    {
+      "name": "max", "in": "properties", "type": "string", "default": "100", "setByCreateNew": true, "required": false,
+      "description": "Bound (createNew '100'); fallback 100. Literal or placeholder."
+    },
+    {
+      "name": "maxField", "in": "properties", "type": "string", "default": "", "setByCreateNew": true, "required": false,
+      "description": "Bound column of the first row."
+    },
+    {
+      "name": "target", "in": "properties", "type": "string", "default": "", "setByCreateNew": true, "required": false,
+      "description": "Target marker (createNew '80'); empty = no marker."
+    },
+    {
+      "name": "targetField", "in": "properties", "type": "string", "default": "", "setByCreateNew": true, "required": false,
+      "description": "Target column of the first row."
+    },
+    {
+      "name": "format", "in": "properties", "type": "enum", "default": "decimal", "setByCreateNew": true, "required": false,
+      "description": "Hero number format (createNew 'decimal'); panel offers decimal/integer/compact.",
+      "values": ["decimal","integer","compact","percent","percent_raw","delta"]
+    },
+    {
+      "name": "decimals", "in": "properties", "type": "number", "default": "0", "setByCreateNew": true, "required": false,
+      "description": "0..6 (string, createNew '0')."
+    },
+    {
+      "name": "unit", "in": "properties", "type": "string", "default": "", "setByCreateNew": true, "required": false,
+      "description": "Unit text after the value; t:key and first-row placeholders allowed."
+    },
+    {
+      "name": "thresholds", "in": "properties", "type": "json-array",
+      "default": "[\n  {\n    \"max\": 50,\n    \"status\": \"good\"\n  },\n  {\n    \"max\": 80,\n    \"status\": \"warning\"\n  },\n  {\n    \"max\": 100,\n    \"status\": \"critical\"\n  }\n]",
+      "setByCreateNew": true, "required": false,
+      "description": "JSON array as STRING (createNew good<=50, warning<=80, critical<=100). 'max' is in PERCENT of the bound; sorted ascending; first entry with utilisation% <= max wins, above all -> last entry. Invalid entries are dropped; invalid JSON shows an error.",
+      "structure": {
+        "itemShape": {
+          "max": "number, percent of the bound (required)", "status": "good|warning|serious|critical (required)",
+          "label": "optional status word replacing the default (not translated)"
+        },
+        "example": "[{\"max\":50,\"status\":\"good\"},{\"max\":80,\"status\":\"warning\"},{\"max\":100,\"status\":\"critical\"}]"
+      }
+    },
+    {
+      "name": "dataLimit", "in": "properties", "type": "number", "default": "1000", "setByCreateNew": true, "required": false,
+      "description": "Own query row limit (string, createNew '1000')."
+    },
+    {
+      "name": "listenTo", "in": "properties", "type": "string", "default": "", "setByCreateNew": true, "required": false,
+      "description": "Selection variable for own-query ${field} (createNew ''; empty -> 'capiscoSelectedRow')."
+    },
+    {
+      "name": "dataset", "in": "component", "type": "string", "default": null, "setByCreateNew": false, "required": false,
+      "description": "Dataset id (as string, e.g. '5') for the widget's own query. Only used when queryName is empty or unknown. Not set by createNew."
+    }
+  ],
+  "events": {
+    "emits": [],
+    "listensTo": [
+      "row-selected (own-query path: reload if resolved SQL changed)", "appbuilder-filters-changed (own-query path: forced reload)",
+      "appbuilder-data-changed (own-query path: forced reload)"
+    ],
+    "eventHandlers": []
+  },
+  "minimalExample": {
+    "id": "gauge-1", "type": "gauge",
+    "properties": {"label":"Queue utilisation","queryName":"queueStats","valueField":"open_cases","value":"","maxField":"capacity","target":""}
+  },
+  "fullExample": {
+    "id": "gauge-2", "type": "gauge", "content": "",
+    "properties": {
+      "label": "t:page.ops.slaAttainment", "description": "Orders closed within SLA, today", "queryName": "slaToday", "query": "",
+      "valueField": "sla_pct", "value": "", "max": "100", "maxField": "", "target": "95", "targetField": "", "format": "decimal",
+      "decimals": "1", "unit": "%",
+      "thresholds": "[{\"max\":80,\"status\":\"critical\",\"label\":\"Below SLA\"},{\"max\":95,\"status\":\"warning\"},{\"max\":100,\"status\":\"good\"}]",
+      "dataLimit": "1", "listenTo": ""
+    }
+  },
+  "pitfalls": [
+    "createNew sets value '68' and target '80': when valueField yields nothing (no row, NULL) the literal 68 is shown as if it were data. Clear 'value' and 'target' when using fields.",
+    "Threshold 'max' values are percent of the bound, not absolute values.", "Only the first result row is used.",
+    "Own query does not resolve {{...}} bindings."
+  ]
+}

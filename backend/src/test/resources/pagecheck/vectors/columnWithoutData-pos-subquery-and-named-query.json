@@ -1,0 +1,137 @@
+{
+  "name": "columnWithoutData-pos-subquery-and-named-query",
+  "layout": {
+    "version": "1.0",
+    "queries": [
+      {
+        "name": "orders",
+        "datasetId": "7",
+        "sql": "SELECT eventid FROM orders"
+      }
+    ],
+    "containers": [
+      {
+        "id": "c1",
+        "type": "container",
+        "components": [
+          {
+            "id": "main-grid",
+            "type": "aggrid",
+            "content": "Orders",
+            "properties": {
+              "queryName": "orders",
+              "columnConfigs": "{\"eventid\":{},\"tenant\":{}}"
+            }
+          },
+          {
+            "id": "g2",
+            "type": "aggrid",
+            "content": "All Orders",
+            "dataset": "7",
+            "properties": {
+              "query": "SELECT * FROM ( SELECT eventid, status FROM orders ) t",
+              "columnConfigs": "{\"tenant\":{\"field\":\"tenant\"}}"
+            }
+          },
+          {
+            "id": "g3",
+            "type": "aggrid",
+            "content": "All Orders",
+            "dataset": "7",
+            "properties": {
+              "query": "SELECT e.eventid AS EVENTID, e.tenantid AS TENANTID, s.x::int, CAST(y AS text) AS y, a.b c FROM orders e",
+              "columnConfigs": "{\"eventid\":{\"field\":\"eventid\"},\"tenantid\":{\"field\":\"tenantid\"},\"x\":{},\"y\":{},\"c\":{},\"d\":{}}"
+            }
+          }
+        ]
+      }
+    ]
+  },
+  "context": {},
+  "expected": [
+    {
+      "rule": "columnWithoutData",
+      "severity": "error",
+      "key": "columnWithoutData:containers[0].components[0]",
+      "textKey": "pageCheck.static.columnWithoutData",
+      "tileId": "main-grid",
+      "tileType": "aggrid",
+      "values": {
+        "tile": "Orders",
+        "count": 1,
+        "visible": 2,
+        "returned": 1,
+        "columns": "tenant"
+      }
+    },
+    {
+      "rule": "columnWithoutData",
+      "severity": "error",
+      "key": "columnWithoutData:containers[0].components[1]",
+      "textKey": "pageCheck.static.columnWithoutData",
+      "tileId": "g2",
+      "tileType": "aggrid",
+      "values": {
+        "tile": "All Orders",
+        "count": 1,
+        "visible": 1,
+        "returned": 2,
+        "columns": "tenant"
+      }
+    },
+    {
+      "rule": "columnWithoutData",
+      "severity": "error",
+      "key": "columnWithoutData:containers[0].components[2]",
+      "textKey": "pageCheck.static.columnWithoutData",
+      "tileId": "g3",
+      "tileType": "aggrid",
+      "values": {
+        "tile": "All Orders",
+        "count": 1,
+        "visible": 6,
+        "returned": 5,
+        "columns": "d"
+      }
+    },
+    {
+      "rule": "rawHeading",
+      "severity": "hint",
+      "key": "rawHeading:containers[0].components[0]",
+      "textKey": "pageCheck.static.rawHeader",
+      "tileId": "main-grid",
+      "tileType": "aggrid",
+      "values": {
+        "tile": "Orders",
+        "count": 2,
+        "columns": "eventid, tenant"
+      }
+    },
+    {
+      "rule": "rawHeading",
+      "severity": "hint",
+      "key": "rawHeading:containers[0].components[1]",
+      "textKey": "pageCheck.static.rawHeader",
+      "tileId": "g2",
+      "tileType": "aggrid",
+      "values": {
+        "tile": "All Orders",
+        "count": 1,
+        "columns": "tenant"
+      }
+    },
+    {
+      "rule": "rawHeading",
+      "severity": "hint",
+      "key": "rawHeading:containers[0].components[2]",
+      "textKey": "pageCheck.static.rawHeader",
+      "tileId": "g3",
+      "tileType": "aggrid",
+      "values": {
+        "tile": "All Orders",
+        "count": 2,
+        "columns": "eventid, tenantid"
+      }
+    }
+  ]
+}

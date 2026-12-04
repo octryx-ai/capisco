@@ -1,0 +1,20 @@
+{
+  "environmentValues.deleteConfirm": "Delete this variable? Settings that reference it will stop resolving.",
+  "environmentValues.description": "What it is for",
+  "environmentValues.name": "Name",
+  "environmentValues.needed": "needs a value",
+  "environmentValues.new": "New value",
+  "environmentValues.none": "No values yet. They appear here on their own as soon as a setting references one, or after a sync.",
+  "environmentValues.openCount": "{{count}} value(s) still missing - anything referencing them cannot connect.",
+  "environmentValues.saveFailed": "Could not save",
+  "environmentValues.saved": "Value saved",
+  "environmentValues.secret": "Secret - never shown again after saving",
+  "environmentValues.stored": "stored - type to replace",
+  "environmentValues.subtitle": "Values that differ per environment - addresses, users, keys. Settings reference them as ${NAME}; the value itself stays here and never travels with a sync.",
+  "environmentValues.title": "Environment values",
+  "environmentValues.value": "Value",
+  "environmentValueStatus.missing": "{{count}} missing",
+  "environmentValueStatus.secret": "Secret",
+  "environmentValueStatus.set": "Set",
+  "environmentValueStatus.emptyTitle": "No values yet"
+}

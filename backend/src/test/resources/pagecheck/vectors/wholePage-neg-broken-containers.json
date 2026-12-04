@@ -1,0 +1,8 @@
+{
+  "name": "wholePage-neg-broken-containers",
+  "layout": {
+    "containers": "kaputt"
+  },
+  "context": {},
+  "expected": []
+}

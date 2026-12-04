@@ -1,0 +1,5 @@
+{
+  "audit.entryCount": "{{count}} entries",
+  "audit.trailSubtitle": "Changes to workflows, pages, themes, templates and data sources, chained by hash so the record can be verified. This is not the technical access log of endpoint calls, which is kept separately.",
+  "audit.trailTitle": "Audit trail — who changed what"
+}

@@ -1,0 +1,63 @@
+{
+  "type": "breadcrumb", "label": "Breadcrumb", "category": "Navigation",
+  "purpose": "Path bar ('Orders / Order 1001 / Shipment') linking back to App Builder pages with parameters. The last entry is the current page and never linked. Use primaryNavigation (page settings) for top navigation, contextlinks for links to related records.",
+  "data": {
+    "needsQuery": false, "queryProperty": "queryName", "expects": "one row", "fields": [],
+    "notes": "Optional queryName: its first row fills ${column} in labels and params."
+  },
+  "properties": [
+    {
+      "name": "content", "in": "component", "type": "string", "default": "", "setByCreateNew": true, "required": false,
+      "description": "Not used by this widget."
+    },
+    {
+      "name": "items", "in": "properties", "type": "json-array",
+      "default": "[\n  {\n    \"label\": \"Start\"\n  },\n  {\n    \"label\": \"Detail\"\n  }\n]", "setByCreateNew": true, "required": false,
+      "description": "JSON string: path entries in order. Entries need label or pageId. Invalid JSON = nothing shown (editor shows samples).",
+      "structure": {
+        "itemShape": {
+          "label": "string; 't:key', ${column} (first row of queryName), ${param.x}, {{...}} allowed; if it resolves to empty the RAW label is shown",
+          "pageId": "number or string: App Builder page id -> link /appbuilder/<pageId>/view (not on the last entry)",
+          "params": "object {urlParam: 'value or ${...} template'}; empty resolved values are omitted"
+        },
+        "example": [
+          {"label":"Orders","pageId":12}, {"label":"Order ${order_ref}","pageId":14,"params":{"order_id":"${param.order_id}"}},
+          {"label":"Shipment"}
+        ]
+      }
+    },
+    {
+      "name": "separator", "in": "properties", "type": "string", "default": "/", "setByCreateNew": true, "required": false,
+      "description": "Separator text between entries (default '/')."
+    },
+    {
+      "name": "linkColor", "in": "properties", "type": "string", "default": "", "setByCreateNew": true, "required": false,
+      "description": "Link colour; empty = theme primary."
+    },
+    {
+      "name": "activeColor", "in": "properties", "type": "string", "default": "", "setByCreateNew": true, "required": false,
+      "description": "Colour of the last (current) entry; empty = theme heading colour."
+    },
+    {
+      "name": "fontSize", "in": "properties", "type": "number", "default": "14", "setByCreateNew": true, "required": false,
+      "description": "String: font size in px (createNew '14'; code fallback 13)."
+    },
+    {
+      "name": "queryName", "in": "properties", "type": "string", "default": "", "setByCreateNew": false, "required": false,
+      "description": "Named page query whose first row fills ${column} placeholders."
+    }
+  ],
+  "events": {"emits":[],"listensTo":["named query updates (queryName)"],"eventHandlers":[]},
+  "minimalExample": {"id":"breadcrumb-1","type":"breadcrumb","properties":{"items":"[{\"label\":\"Orders\",\"pageId\":12},{\"label\":\"Order detail\"}]"}},
+  "fullExample": {
+    "id": "breadcrumb-order", "type": "breadcrumb", "content": "",
+    "properties": {
+      "items": "[{\"label\":\"t:navigationLabels.orders\",\"pageId\":12},{\"label\":\"Order ${order_ref}\",\"pageId\":14,\"params\":{\"order_id\":\"${param.order_id}\"}},{\"label\":\"Shipment\"}]",
+      "separator": "/", "linkColor": "", "activeColor": "", "fontSize": "14", "queryName": "orderDetail"
+    }
+  },
+  "pitfalls": [
+    "A label whose placeholders are all empty shows the raw template text (e.g. 'Order ${order_ref}') until the query has data.",
+    "Links are plain hrefs (full page load), internal pages only."
+  ]
+}

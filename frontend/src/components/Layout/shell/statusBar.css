@@ -1,0 +1,46 @@
+/* ── Telemetry Status Bar (24px) ─────────────────────────────────────── */
+.cs-status {
+  flex: none;
+  height: 24px;
+  display: flex;
+  align-items: center;
+  gap: 14px;
+  padding: 0 12px;
+  background: var(--cs-chrome);
+  color: var(--cs-muted);
+  border-top: 1px solid var(--cs-line);
+  font: 11px/1 ui-monospace, SFMono-Regular, Menlo, monospace;
+  white-space: nowrap;
+  overflow: hidden;
+}
+.cs-status > span { display: inline-flex; align-items: center; gap: 6px; }
+.cs-status .cs-grow { flex: 1; }
+.cs-dot { width: 6px; height: 6px; border-radius: 50%; background: var(--cs-muted); flex: none; }
+.cs-dot[data-state='ok'] { background: var(--cs-ok); }
+.cs-dot[data-state='down'] { background: var(--cs-danger); }
+.cs-dot[data-state='checking'] { background: var(--cs-warn); }
+.cs-status b { font-weight: 500; color: var(--cs-chrome-text); }
+.cs-status-action {
+  display: inline-flex;
+  align-items: center;
+  gap: 5px;
+  height: 100%;
+  margin-right: -12px;
+  padding: 0 11px;
+  border: 0;
+  border-left: 1px solid var(--cs-line);
+  background: transparent;
+  color: var(--cs-accent);
+  font: 600 11px/1 Inter, -apple-system, BlinkMacSystemFont, 'Segoe UI', sans-serif;
+  cursor: pointer;
+  transition: background .12s ease, color .12s ease;
+}
+.cs-status-action:hover {
+  background: var(--cs-accent-soft);
+  color: var(--cs-accent);
+}
+.cs-status-action:focus-visible {
+  outline: 2px solid var(--cs-accent);
+  outline-offset: -2px;
+}
+@media (max-width: 640px) { .cs-status .cs-hide-sm { display: none; } }

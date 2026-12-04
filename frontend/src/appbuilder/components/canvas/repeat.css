@@ -1,0 +1,14 @@
+/* Repeated container (Container.repeatQuery): instances stack like list rows. */
+.apb-repeat { display: flex; flex-direction: column; }
+.apb-repeat-state { padding: 12px 16px; color: var(--apb-muted, #656c7a); font-size: 13px; }
+.apb-repeat-error { color: #c02f2f; }
+.apb-repeat > [data-appearance="list-row"]:last-child { border-radius: 0 0 var(--apb-radius) var(--apb-radius) !important; }
+.apb-repeat-pager { display: flex; align-items: center; justify-content: flex-end; gap: 10px; margin-top: 14px; font-size: 12px;
+  color: var(--apb-muted, #656c7a); }
+.apb-repeat-pager button { padding: 4px 10px; border: 1px solid var(--apb-border, #e8e9ec); border-radius: var(--apb-radius-sm);
+  background: var(--apb-surface, #fff); color: var(--apb-text, #4a5058); cursor: pointer; }
+.apb-repeat-pager button:disabled { opacity: .45; cursor: default; }
+.apb-repeat > [data-appearance="list-row"]:has(+ .apb-repeat-pager) { border-radius: 0 0 var(--apb-radius) var(--apb-radius) !important; }
+/* repeatLayout "inline": instances side by side and wrapping (a row of buttons per record). */
+.apb-repeat.apb-repeat-inline { flex-direction: row; flex-wrap: wrap; gap: 8px; align-items: flex-start; }
+.apb-repeat.apb-repeat-inline > * { flex: 0 0 auto; width: auto !important; min-width: 0; }

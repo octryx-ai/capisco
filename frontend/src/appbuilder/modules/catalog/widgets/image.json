@@ -1,0 +1,81 @@
+{
+  "type": "image", "label": "Image", "category": "Data",
+  "purpose": "Shows one image from a URL template (customer logo, screenshot, chart PNG from an artifact) with fallback URL/text. Use iframe for whole external pages, document for downloadable attachments.",
+  "data": {
+    "needsQuery": false, "queryProperty": "queryName", "expects": "one row", "fields": [],
+    "notes": "Context for ${column}: 1) queryName first row; 2) component.dataset + query first row; 3) selected row (listenTo)."
+  },
+  "properties": [
+    {
+      "name": "content", "in": "component", "type": "string", "default": "", "setByCreateNew": true, "required": false,
+      "description": "Fallback URL template when url is empty."
+    },
+    {
+      "name": "url", "in": "properties", "type": "string", "default": "", "setByCreateNew": true, "required": false,
+      "description": "Image URL template: ${column}, ${param.x}, ${filter.x}, ${input.x}, {{...}} (e.g. 'https://cdn/x/${customer_id}.png'; data: URLs work). Empty in the viewer = placeholder with fallbackText (or nothing with hideWhenEmpty)."
+    },
+    {
+      "name": "alt", "in": "properties", "type": "string", "default": "", "setByCreateNew": true, "required": false,
+      "description": "Alt text and hover title; 't:key' and placeholders allowed."
+    },
+    {
+      "name": "fit", "in": "properties", "type": "enum", "default": "contain", "setByCreateNew": true, "required": false,
+      "description": "CSS object-fit inside the cell (default contain).", "values": ["contain","cover","fill","none","scale-down"]
+    },
+    {
+      "name": "radius", "in": "properties", "type": "string", "default": "4px", "setByCreateNew": true, "required": false,
+      "description": "CSS border radius (default '4px')."
+    },
+    {
+      "name": "fallbackText", "in": "properties", "type": "string", "default": "Image not available", "setByCreateNew": true,
+      "required": false, "description": "Text in the placeholder when no image loads; 't:key' allowed."
+    },
+    {
+      "name": "dataset", "in": "component", "type": "string", "default": null, "setByCreateNew": false, "required": false,
+      "description": "Dataset id (as string) for the widget's own SQL in properties.query. Fallback path; prefer queryName."
+    },
+    {
+      "name": "fallbackUrl", "in": "properties", "type": "string", "default": "", "setByCreateNew": false, "required": false,
+      "description": "Second URL tried when url fails to load (placeholders allowed)."
+    },
+    {
+      "name": "backgroundColor", "in": "properties", "type": "string", "default": "", "setByCreateNew": false, "required": false,
+      "description": "Background of the image area (default transparent)."
+    },
+    {
+      "name": "hideWhenEmpty", "in": "properties", "type": "boolean", "default": false, "setByCreateNew": false, "required": false,
+      "description": "true or 'true' (panel writes a real boolean): render nothing in the viewer when the URL resolves to empty."
+    },
+    {
+      "name": "showOriginal", "in": "properties", "type": "boolean", "default": false, "setByCreateNew": false, "required": false,
+      "description": "true or 'true': adds a 'View original size' disclosure with the image at natural size (scrollable, max 440 px high)."
+    },
+    {
+      "name": "queryName", "in": "properties", "type": "string", "default": "", "setByCreateNew": false, "required": false,
+      "description": "Named page query whose first row fills the placeholders."
+    },
+    {
+      "name": "query", "in": "properties", "type": "string", "default": "", "setByCreateNew": false, "required": false,
+      "description": "SQL of the widget's own query, run against component.dataset via POST /api/datasets/<id>/query. Placeholders: ${column} of the selected row (listenTo), ${param.x}, ${filter.x}, ${input.x}, ${user.language}, ${t:key}, {{...}} (SQL-escaped). Only used when queryName is empty or names no existing page query. First row only."
+    },
+    {
+      "name": "listenTo", "in": "properties", "type": "string", "default": "capiscoSelectedRow", "setByCreateNew": false, "required": false,
+      "description": "Window variable holding the selected row (context when no query is set). Empty = 'capiscoSelectedRow' (row last selected in any aggrid/table/list)."
+    }
+  ],
+  "events": {"emits":[],"listensTo":["row-selected","appbuilder-filters-changed","appbuilder-data-changed"],"eventHandlers":[]},
+  "minimalExample": {"id":"image-1","type":"image","properties":{"url":"https://cdn.example.internal/logo.png","alt":"Logo"}},
+  "fullExample": {
+    "id": "customer-logo", "type": "image", "content": "",
+    "properties": {
+      "url": "https://cdn.example.internal/customer-logos/${customer_id}.png",
+      "fallbackUrl": "https://cdn.example.internal/customer-logos/default.png", "alt": "Customer ${customer_name}", "fit": "contain",
+      "radius": "4px", "fallbackText": "t:order.noLogo", "backgroundColor": "", "hideWhenEmpty": true, "showOriginal": false,
+      "queryName": "orderDetail"
+    }
+  },
+  "pitfalls": [
+    "Unresolved placeholders resolve to empty text, so the URL may still load something wrong (e.g. '.../.png') - use hideWhenEmpty or a complete template.",
+    "The image needs a cell height; it fills 100% of the cell."
+  ]
+}

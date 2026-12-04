@@ -1,0 +1,106 @@
+{
+  "type": "funnel", "label": "Funnel", "category": "Data",
+  "purpose": "Ordered stages (max 7) as horizontal bars with share of the first stage and drop from the previous stage (e.g. created -> reviewed -> approved). Use funnel for sequential conversion; chart for unordered categories, waterfall for signed contributions to a total.",
+  "data": {
+    "needsQuery": false, "queryProperty": "queryName", "expects": "one row",
+    "fields": [
+      {"property":"labelField","meaning":"row mode: stage name column (one row per stage)","required":false},
+      {"property":"valueField","meaning":"row mode: stage value column","required":false}
+    ],
+    "notes": "Two modes: 1) stages JSON (non-empty) -> each stage reads 'field' from the FIRST result row or uses a literal 'value' (works without any query); 2) stages empty + labelField + valueField -> one stage per result row in row order. Data paths: queryName, else dataset+query (substituteVarsSql: ${...} placeholders, no {{...}}, listenTo row; no 'no data source' error). Reloads on row-selected/filters/data-changed. Rendered inside the shared ChartFrame: title from content (t:key allowed), an automatic subtitle, a legend only from 2 series on, a Table/Chart toggle button (table twin with the drawn values), a truncation note below the chart, and while reloading the previous drawing stays dimmed."
+  },
+  "properties": [
+    {
+      "name": "content", "in": "component", "type": "string", "default": "", "setByCreateNew": true, "required": false,
+      "description": "Fallback title when label is empty (createNew ''). Same resolution as label."
+    },
+    {
+      "name": "label", "in": "properties", "type": "string", "default": "Funnel", "setByCreateNew": true, "required": false,
+      "description": "Title (createNew 'Funnel'); t:key allowed; ${field} and {{...}} are resolved against the FIRST result row."
+    },
+    {
+      "name": "description", "in": "properties", "type": "string", "default": "", "setByCreateNew": true, "required": false,
+      "description": "Subtitle; t:key allowed."
+    },
+    {
+      "name": "queryName", "in": "properties", "type": "string", "default": "", "setByCreateNew": true, "required": false,
+      "description": "Named page query (createNew '')."
+    },
+    {
+      "name": "query", "in": "properties", "type": "string", "default": "", "setByCreateNew": true, "required": false,
+      "description": "Own SQL with component.dataset; ${field} (listenTo row), ${param.x}, ${filter.x}, ${input.x}, ${user.language}, ${t:key}; {{...}} NOT resolved."
+    },
+    {
+      "name": "stages", "in": "properties", "type": "json-array",
+      "default": "[\n  {\n    \"label\": \"Visited\",\n    \"field\": \"visited\"\n  },\n  {\n    \"label\": \"Reviewed\",\n    \"field\": \"reviewed\"\n  },\n  {\n    \"label\": \"Paid\",\n    \"field\": \"paid\"\n  }\n]",
+      "setByCreateNew": true, "required": false,
+      "description": "JSON array as STRING. createNew sets a 3-stage sample ([{label:'Visited',field:'aufgerufen'},...]). Non-empty -> JSON mode (row mode is ignored). Invalid JSON shows an error. More than 7 stages are cut with a notice.",
+      "structure": {
+        "itemShape": {
+          "label": "string, stage name (no t: resolution; default = field or 'Stage n')",
+          "field": "string, column of the FIRST row holding the value", "value": "number, literal value used when field is missing/null"
+        },
+        "example": "[{\"label\":\"Created\",\"field\":\"created_count\"},{\"label\":\"Reviewed\",\"field\":\"reviewed_count\"},{\"label\":\"Approved\",\"field\":\"approved_count\"}]"
+      }
+    },
+    {
+      "name": "labelField", "in": "properties", "type": "string", "default": "", "setByCreateNew": true, "required": false,
+      "description": "Row mode label column (only when stages is empty)."
+    },
+    {
+      "name": "valueField", "in": "properties", "type": "string", "default": "", "setByCreateNew": true, "required": false,
+      "description": "Row mode value column (only when stages is empty)."
+    },
+    {
+      "name": "format", "in": "properties", "type": "enum", "default": "compact", "setByCreateNew": true, "required": false,
+      "description": "Value format (createNew 'compact'). Panel offers compact/integer/decimal; the formatter also accepts the others.",
+      "values": ["compact","integer","decimal","percent","percent_raw","delta","date","datetime","time"]
+    },
+    {
+      "name": "decimals", "in": "properties", "type": "number", "default": "1", "setByCreateNew": true, "required": false,
+      "description": "Decimals 0..6 (string, createNew '1')."
+    },
+    {
+      "name": "dataLimit", "in": "properties", "type": "number", "default": "1000", "setByCreateNew": true, "required": false,
+      "description": "Own query row limit (string, createNew '1000')."
+    },
+    {
+      "name": "listenTo", "in": "properties", "type": "string", "default": "", "setByCreateNew": true, "required": false,
+      "description": "Selection window variable for own-query ${field} (createNew ''; empty -> 'capiscoSelectedRow')."
+    },
+    {
+      "name": "dataset", "in": "component", "type": "string", "default": null, "setByCreateNew": false, "required": false,
+      "description": "Dataset id (as string, e.g. '5') for the widget's own query. Only used when queryName is empty or unknown. Not set by createNew."
+    }
+  ],
+  "events": {
+    "emits": [],
+    "listensTo": [
+      "row-selected (own-query path: reload if resolved SQL changed)", "appbuilder-filters-changed (own-query path: forced reload)",
+      "appbuilder-data-changed (own-query path: forced reload)"
+    ],
+    "eventHandlers": []
+  },
+  "minimalExample": {
+    "id": "funnel-1", "type": "funnel",
+    "properties": {
+      "label": "Review funnel", "queryName": "reviewFunnel",
+      "stages": "[{\"label\":\"Created\",\"field\":\"created_count\"},{\"label\":\"Reviewed\",\"field\":\"reviewed_count\"},{\"label\":\"Approved\",\"field\":\"approved_count\"}]"
+    }
+  },
+  "fullExample": {
+    "id": "funnel-2", "type": "funnel", "content": "", "dataset": "5",
+    "properties": {
+      "label": "t:page.orders.reviewFunnel", "description": "Last 30 days",
+      "query": "SELECT stage_name, order_count FROM order_stage_counts WHERE ('${filter.customer_country}' = '' OR customer_country = '${filter.customer_country}') ORDER BY stage_order",
+      "stages": "", "labelField": "stage_name", "valueField": "order_count", "format": "integer", "decimals": "0", "dataLimit": "20",
+      "listenTo": ""
+    }
+  },
+  "pitfalls": [
+    "createNew pre-fills 'stages' with sample JSON; for row mode you MUST set stages to '' or labelField/valueField are ignored.",
+    "Stage values come from the FIRST result row only in JSON mode.",
+    "Stage labels in the JSON are not translated (no t: support); the title (label) is.",
+    "Max 7 stages (size of the ordinal colour scale); more are dropped with a notice.", "Own query does not resolve {{...}} bindings."
+  ]
+}

@@ -1,0 +1,56 @@
+/* ── Studio Toolbar (44px) ───────────────────────────────────────────── */
+.ab-toolbar {
+  flex: none;
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  flex-wrap: wrap;
+  gap: 6px 12px;
+  min-height: 44px;
+  padding: 6px 12px;
+  background: var(--apb-surface);
+  border-bottom: 1px solid var(--apb-border);
+  container-type: inline-size;
+  container-name: apb-toolbar;
+}
+.ab-toolbar[data-preview='true'] {
+  background: var(--cs-surface-raised);
+}
+.ab-toolbar-left {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  min-width: 0;
+  flex: 1 1 0;
+}
+.ab-toolbar-right {
+  display: flex;
+  align-items: center;
+  justify-content: flex-end;
+  gap: 6px;
+  flex-shrink: 0;
+}
+.ab-toolbar-title {
+  font-size: 13.5px;
+  font-weight: 600;
+  letter-spacing: -.01em;
+  color: var(--apb-heading);
+  white-space: nowrap;
+  flex-shrink: 0;
+}
+.ab-toolbar-meta {
+  font-size: 11.5px;
+  color: var(--apb-muted);
+  min-width: 0;
+  flex-shrink: 100;
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
+}
+.ab-toolbar-sep {
+  width: 1px;
+  height: 18px;
+  background: var(--apb-border);
+  flex: none;
+  margin: 0 2px;
+}

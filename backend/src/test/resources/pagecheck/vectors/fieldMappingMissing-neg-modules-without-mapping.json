@@ -1,0 +1,67 @@
+{
+  "name": "fieldMappingMissing-neg-modules-without-mapping",
+  "layout": {
+    "version": "1.0",
+    "containers": [
+      {
+        "id": "c1",
+        "type": "container",
+        "components": [
+          {
+            "id": "demo-chart",
+            "type": "chart",
+            "content": "Tile chart",
+            "dataset": "7",
+            "properties": {
+              "query": "SELECT class_label, status, item_count FROM evaluation",
+              "xField": "doesNotExist",
+              "yFields": "alsoMissing"
+            }
+          },
+          {
+            "id": "demo-timeline",
+            "type": "timeline",
+            "content": "Tile timeline",
+            "dataset": "7",
+            "properties": {
+              "query": "SELECT class_label, status, item_count FROM evaluation",
+              "timeField": "doesNotExist"
+            }
+          },
+          {
+            "id": "demo-pivot",
+            "type": "pivot",
+            "content": "Tile pivot",
+            "dataset": "7",
+            "properties": {
+              "query": "SELECT class_label, status, item_count FROM evaluation",
+              "rows": "doesNotExist",
+              "measures": "[{\"field\":\"item_count\",\"agg\":\"sum\"}]"
+            }
+          },
+          {
+            "id": "k",
+            "type": "sankey",
+            "content": "Flow",
+            "properties": {}
+          }
+        ]
+      }
+    ]
+  },
+  "context": {},
+  "expected": [
+    {
+      "rule": "tileWithoutQuery",
+      "severity": "error",
+      "key": "noQuery:containers[0].components[3]",
+      "textKey": "pageCheck.static.tileWithoutQuery",
+      "tileId": "k",
+      "tileType": "sankey",
+      "values": {
+        "tile": "Flow",
+        "type": "sankey"
+      }
+    }
+  ]
+}

@@ -1,0 +1,76 @@
+{
+  "type": "jsonviewer", "label": "JSON viewer", "category": "Data",
+  "purpose": "Read-only, collapsible tree view of a JSON object - either a whole record or one column holding JSON text (request payload, model explanation). Use it for nested/unknown structures; for flat fields use keyvalue or contentviewtable, for long text/code use codeviewer.",
+  "data": {
+    "needsQuery": false, "queryProperty": "source", "expects": "one row",
+    "fields": [{"property":"field","meaning":"column whose value (JSON text or object) is shown; empty = whole row","required":false}],
+    "notes": "properties.source: 'selection' (default) = selected row from row-selected detail.data / window[listenTo]; any other value = name of a named page query -> its first row; if that name is NOT a page query, fallback to component.dataset + properties.query (first row, limit 1, reloading on row-selected/filters/data changes). In edit mode without data a sample object is shown."
+  },
+  "properties": [
+    {
+      "name": "content", "in": "component", "type": "string", "default": "", "setByCreateNew": true, "required": false,
+      "description": "Widget header; 't:key' translated."
+    },
+    {
+      "name": "source", "in": "properties", "type": "string", "default": "selection", "setByCreateNew": true, "required": false,
+      "description": "'selection' or the name of a page query (doubles as queryName). Empty -> 'selection'."
+    },
+    {
+      "name": "field", "in": "properties", "type": "string", "default": "", "setByCreateNew": true, "required": false,
+      "description": "Column to display. Object values are shown directly; strings are JSON.parse'd; non-JSON text is shown as {field: text}; null/missing -> empty text. Empty = whole record."
+    },
+    {
+      "name": "initialDepth", "in": "properties", "type": "number", "default": "1", "setByCreateNew": true, "required": false,
+      "description": "Levels expanded initially (string). For objects/arrays the root is always open (values below 1 act as 1)."
+    },
+    {
+      "name": "maxDepth", "in": "properties", "type": "number", "default": "6", "setByCreateNew": true, "required": false,
+      "description": "Deepest level that can be expanded (string, min 1, invalid -> 6). Deeper containers show only their size summary."
+    },
+    {
+      "name": "dataLimit", "in": "properties", "type": "number", "default": "100", "setByCreateNew": true, "required": false,
+      "description": "Max children shown per object/array (string; invalid/<=0 -> 100); '... n more entries hidden' note."
+    },
+    {
+      "name": "rootLabel", "in": "properties", "type": "string", "default": "root", "setByCreateNew": true, "required": false,
+      "description": "Label of the root node; empty -> 'root'."
+    },
+    {
+      "name": "dataset", "in": "component", "type": "string", "default": "", "setByCreateNew": false, "required": false,
+      "description": "Dataset id for the own query fallback (only when source is not 'selection' and not an existing page query)."
+    },
+    {
+      "name": "query", "in": "properties", "type": "string", "default": "", "setByCreateNew": false, "required": false,
+      "description": "Own SQL fallback (first row); placeholders resolved SQL-safe against window[listenTo]."
+    },
+    {
+      "name": "listenTo", "in": "properties", "type": "string", "default": "capiscoSelectedRow", "setByCreateNew": false, "required": false,
+      "description": "Window variable holding the selected row."
+    },
+    {
+      "name": "emptyText", "in": "properties", "type": "string", "default": "", "setByCreateNew": false, "required": false,
+      "description": "Text when nothing to show; 't:key' allowed. Fallback 'No data'."
+    }
+  ],
+  "events": {
+    "emits": [],
+    "listensTo": [
+      "row-selected (detail.data becomes the record in selection mode)", "appbuilder-data-changed",
+      "appbuilder-filters-changed (own query path only)"
+    ],
+    "eventHandlers": []
+  },
+  "minimalExample": {"id":"jsonviewer-1","type":"jsonviewer","content":"Request payload","properties":{"source":"selection","field":"payload_json"}},
+  "fullExample": {
+    "id": "jsonviewer-2", "type": "jsonviewer", "content": "t:order.shippingDetails",
+    "properties": {
+      "source": "orderDetail", "field": "shipping_details", "initialDepth": "2", "maxDepth": "6", "dataLimit": "100",
+      "rootLabel": "shipping", "emptyText": "t:order.noShippingDetails", "listenTo": "capiscoSelectedRow"
+    }
+  },
+  "pitfalls": [
+    "There is no queryName property: the page query is named in 'source'.",
+    "dataset+query is used only when source is neither 'selection' nor an existing page query name - with source 'selection' they are ignored. The panel cannot set source to an arbitrary non-query name via the select; type it in the text input.",
+    "Strings inside the JSON are shown quoted; no formatting of numbers/dates."
+  ]
+}

@@ -1,0 +1,89 @@
+{
+  "name": "eventWithoutSender-neg-sender-or-own-row",
+  "layout": {
+    "version": "1.0",
+    "containers": [
+      {
+        "id": "c1",
+        "type": "container",
+        "components": [
+          {
+            "id": "main_grid",
+            "type": "aggrid",
+            "content": "All Orders",
+            "dataset": "7",
+            "properties": {
+              "query": "SELECT eventid, status FROM orders"
+            }
+          },
+          {
+            "id": "hints",
+            "type": "html",
+            "properties": {
+              "html": "<p>${note}</p>"
+            }
+          },
+          {
+            "id": "detail",
+            "type": "html",
+            "properties": {
+              "html": "<p>${status_note}</p>",
+              "dataset": "7",
+              "detailQuery": "SELECT * FROM order_lines WHERE id = ${param.order_id}",
+              "listenTo": "zzz"
+            }
+          },
+          {
+            "id": "attachments",
+            "type": "document",
+            "properties": {
+              "entityKey": "Event Id",
+              "entityValue": "${param.customer_id}",
+              "listenTo": "capiscoSelectedRow"
+            }
+          },
+          {
+            "id": "orderform",
+            "type": "formbuilder",
+            "properties": {
+              "schema": "{\"exposeAsVariable\":\"request\"}"
+            }
+          },
+          {
+            "id": "display",
+            "type": "html",
+            "properties": {
+              "html": "<p>${amount}</p>",
+              "listenTo": "request"
+            }
+          },
+          {
+            "id": "button1",
+            "type": "button",
+            "properties": {},
+            "events": {
+              "onClick": [
+                {
+                  "actionType": "setVariable",
+                  "config": {
+                    "variableName": "picked"
+                  }
+                }
+              ]
+            }
+          },
+          {
+            "id": "display2",
+            "type": "html",
+            "properties": {
+              "html": "<p>${amount}</p>",
+              "listenTo": "picked"
+            }
+          }
+        ]
+      }
+    ]
+  },
+  "context": {},
+  "expected": []
+}

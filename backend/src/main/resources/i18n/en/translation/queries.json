@@ -1,0 +1,18 @@
+{
+  "queries.colDataset": "Dataset",
+  "queries.colDescription": "Description",
+  "queries.colName": "Name",
+  "queries.colUpdated": "Updated",
+  "queries.deleteFailed": "Deleting failed",
+  "queries.deleteText": "Delete \"{{name}}\"? Pages that already adopted it keep their copy.",
+  "queries.deleteTitle": "Delete query",
+  "queries.editTitle": "Edit query: {{name}}",
+  "queries.empty": "No queries yet. Create the first template.",
+  "queries.loadFailed": "Loading the query library failed",
+  "queries.loading": "Loading...",
+  "queries.newQuery": "New query",
+  "queries.saveFailed": "Saving failed",
+  "queries.sqlLabel": "SQL (placeholders: ${field} from the selected row, ${param.x} from the URL, ${filter.x} from filters)",
+  "queries.subtitle": "Reusable query templates. Pages adopt them in the editor: Page settings → Queries → \"Add from library\".",
+  "queries.title": "Query library"
+}

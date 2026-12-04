@@ -1,0 +1,10 @@
+{
+  "props.parcoords.colorField": "Colour field (optional)",
+  "props.parcoords.colorFieldHint": "Categorical colour slots (max. 8, the rest \"Other\"). Leave empty for a single hue at low opacity.",
+  "props.parcoords.lineLimit": "Line limit",
+  "props.parcoords.lineLimitHint": "Above the limit the first rows in data order are kept; the notice names the capping.",
+  "props.parcoords.queryHint": "One polyline per row across all axes.",
+  "props.parcoords.valueFields": "Value fields (comma list, order = axes)",
+  "props.parcoords.valueFieldsHint": "Numeric columns as vertical axes; every axis normalises on its own min/max bounds.",
+  "props.parcoords.valueFieldsPlaceholder": "e.g. value,amount,age_days,count"
+}

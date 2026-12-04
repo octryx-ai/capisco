@@ -1,0 +1,112 @@
+{
+  "type": "countrycontext", "label": "Country context", "category": "Data",
+  "purpose": "Highlights the countries related to ONE record (e.g. origin, delivery, billing, headquarters) on a small world map with a legend; clicking a role focuses its country. Use geomap for many points with coordinates, countryhistory for the countries of an entity over time.",
+  "data": {
+    "needsQuery": true, "queryProperty": "queryName", "expects": "one row",
+    "fields": [{"property":"roles[].field","meaning":"country code column","required":true}],
+    "notes": "Row source as recordsummary. Unknown/0/N/A codes are listed as 'Not provided or unrecognized'."
+  },
+  "properties": [
+    {
+      "name": "content", "in": "component", "type": "string", "default": "Country-level context", "setByCreateNew": true, "required": false,
+      "description": "Panel title shown in the header (default 'Country-level context'). 't:<key>' is translated. Empty = no header."
+    },
+    {
+      "name": "queryName", "in": "properties", "type": "string", "default": "", "setByCreateNew": true, "required": false,
+      "description": "Name of a named page query (layout.queries[].name). When set, the widget shows that query's FIRST row and ignores the selection. Empty = show the page's selected row (see listenTo). Preferred for detail pages driven by ${param.x}."
+    },
+    {
+      "name": "listenTo", "in": "properties", "type": "string", "default": "capiscoSelectedRow", "setByCreateNew": true, "required": false,
+      "description": "Only used when queryName is empty: the window variable holding the selected row. 'capiscoSelectedRow' = the row last selected in any aggrid/table/list on the page. Another name is looked up in window.appBuilderRecordSelections first, then window[name]."
+    },
+    {
+      "name": "referenceListId", "in": "properties", "type": "string", "default": "", "setByCreateNew": true, "required": false,
+      "description": "Optional mapping list id used to resolve country codes (source values -> country). Empty = built-in ISO aliases."
+    },
+    {
+      "name": "roles", "in": "properties", "type": "json-array",
+      "default": "[{\"label\":\"Origin country\",\"field\":\"country\"},{\"label\":\"Partner country\",\"field\":\"partner_country\"}]",
+      "setByCreateNew": true, "required": true,
+      "description": "JSON string: which columns hold a country and how each role is labelled/coloured on the world map.",
+      "structure": {
+        "itemShape": {
+          "field": "string, REQUIRED - column with the country (ISO alpha-2/alpha-3 or numeric ISO 3166, e.g. 756)",
+          "label": "string, 't:' allowed (default: field)", "color": "'#RRGGBB' (default palette per position)",
+          "source": "provenance in brackets after the label"
+        },
+        "limits": "max 8 roles",
+        "example": [{"label":"Origin country","field":"origin_country"},{"label":"Delivery country","field":"delivery_country","color":"#427cb1"}]
+      }
+    },
+    {
+      "name": "requiredQuery", "in": "properties", "type": "string", "default": "", "setByCreateNew": false, "required": false,
+      "description": "Optional named page query that must have returned a row before this widget shows anything (gate for dependent panels)."
+    },
+    {
+      "name": "requireUnique", "in": "properties", "type": "boolean", "default": false, "setByCreateNew": false, "required": false,
+      "description": "With queryName: show an 'ambiguous record' error when the query returns more than one row (or was truncated) instead of silently using the first. Real boolean (=== true)."
+    },
+    {
+      "name": "emptyText", "in": "properties", "type": "string", "default": "", "setByCreateNew": false, "required": false,
+      "description": "Text when there is no row. 't:' allowed. Default: 'Please select a row' (selection mode) or 'No data for the selected filters' (queryName mode)."
+    },
+    {
+      "name": "editorPreview", "in": "properties", "type": "enum", "default": "", "setByCreateNew": false, "required": false,
+      "description": "Editor only (never in the viewer): '' = bound record, 'sample' = synthetic values per configured field, 'long' = long texts, 'missing' = all null. For checking layout.",
+      "values": ["","sample","long","missing"]
+    },
+    {
+      "name": "displayMode", "in": "properties", "type": "enum", "default": "map", "setByCreateNew": false, "required": false,
+      "description": "map = world map plus role list; list = role list only.", "values": ["map","list"]
+    },
+    {
+      "name": "showLabels", "in": "properties", "type": "boolean", "default": false, "setByCreateNew": false, "required": false,
+      "description": "Real boolean: print ISO codes on the map and in the list."
+    },
+    {
+      "name": "mapHeight", "in": "properties", "type": "number", "default": 280, "setByCreateNew": false, "required": false,
+      "description": "Map height in px (160-800)."
+    },
+    {
+      "name": "density", "in": "properties", "type": "enum", "default": "standard", "setByCreateNew": false, "required": false,
+      "description": "compact panel.", "values": ["standard","compact"]
+    },
+    {
+      "name": "sourceNotice", "in": "properties", "type": "string", "default": "", "setByCreateNew": false, "required": false,
+      "description": "Provenance line ('t:' allowed)."
+    },
+    {
+      "name": "fields", "in": "properties", "type": "json-array", "default": "", "setByCreateNew": false, "required": false,
+      "description": "Optional JSON string (recordsummary.fields structure): extra facts shown as label/value rows under the map.",
+      "structure": "see recordsummary.fields"
+    },
+    {
+      "name": "summaryTitle", "in": "properties", "type": "string", "default": "", "setByCreateNew": false, "required": false,
+      "description": "Title of the optional fields block."
+    }
+  ],
+  "events": {
+    "emits": [],
+    "listensTo": [
+      "row-selected", "appbuilder-record-selected", "appbuilder-filters-changed",
+      "appbuilder-data-changed (selection mode; also polls the variable every 250 ms)", "named query updates (queryName mode)"
+    ],
+    "eventHandlers": []
+  },
+  "minimalExample": {
+    "id": "geo", "type": "countrycontext", "content": "Countries",
+    "properties": {
+      "queryName": "orderDetail",
+      "roles": "[{\"label\":\"Origin country\",\"field\":\"origin_country\"},{\"label\":\"Delivery country\",\"field\":\"delivery_country\"}]"
+    }
+  },
+  "fullExample": {
+    "id": "geo", "type": "countrycontext", "content": "t:order.countries",
+    "properties": {
+      "queryName": "orderDetail", "displayMode": "map", "showLabels": true, "mapHeight": "245", "density": "compact",
+      "roles": "[{\"label\":\"Origin country\",\"field\":\"origin_country\",\"color\":\"#167f92\"},{\"label\":\"Billing country\",\"field\":\"billing_country\",\"color\":\"#427cb1\"},{\"label\":\"Headquarters\",\"field\":\"hq_country\",\"color\":\"#819fd0\"}]",
+      "sourceNotice": "Countries as recorded on the order"
+    }
+  },
+  "pitfalls": ["Country values are matched as codes; free-text country names are not recognised.","roles is required; empty roles render an empty map."]
+}

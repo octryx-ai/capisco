@@ -1,0 +1,6 @@
+{
+  "html.noTemplate": "HTML tile: maintain the content in the properties",
+  "props.html.content": "HTML content (with {{field}} and {{param}} placeholders, \"t:key\" for i18n)",
+  "props.html.dataSource": "Data source (global variable, default: capiscoSelectedRow)",
+  "props.html.listSeparator": "List separator (optional, e.g. \" | \" for hint lists)"
+}

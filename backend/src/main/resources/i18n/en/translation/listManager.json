@@ -1,0 +1,6 @@
+{
+  "listManager.entryCount": "{{count}} entries",
+  "listManagement.title": "List Management",
+  "referenceLists.subtitle": "The shared vocabularies that table columns, list columns and rules draw their values from",
+  "referenceLists.title": "Reference lists"
+}

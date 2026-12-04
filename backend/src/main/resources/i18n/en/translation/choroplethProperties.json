@@ -1,0 +1,18 @@
+{
+  "props.choropleth.clickHint": "A click on a country with a value sends its code as x.",
+  "props.choropleth.countryField": "Country column",
+  "props.choropleth.countryFieldHint": "ISO 3166 code: two letters (DE), three letters (DEU) or the number (276).",
+  "props.choropleth.region": "Map section",
+  "props.choropleth.regionData": "Countries with values",
+  "props.choropleth.regionEurope": "Europe",
+  "props.choropleth.regionWorld": "World",
+  "props.choropleth.rowLimitHint": "One row per country is enough (GROUP BY the country).",
+  "props.choropleth.levelCountries": "Countries",
+  "props.choropleth.levelRegions": "Regions of a country",
+  "props.choropleth.mapLevel": "Areas",
+  "props.choropleth.regionCountry": "Country",
+  "props.choropleth.regionCountryAuto": "From the codes (US-CA -> United States)",
+  "props.choropleth.regionCountryHint": "Outlines: Natural Earth admin-1 (public domain), loaded only for this country.",
+  "props.choropleth.regionField": "Region column",
+  "props.choropleth.regionFieldHint": "ISO 3166-2 code (US-CA), its short form (CA) or the region name."
+}

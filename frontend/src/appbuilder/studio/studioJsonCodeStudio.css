@@ -1,0 +1,113 @@
+/* ── Interactive JSON / YAML Ace Code Studio ─────────────────────────── */
+.ab-json-studio {
+  height: 100%;
+  min-height: 420px;
+}
+.ab-code-head-left,
+.ab-code-head-right {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  flex-wrap: wrap;
+}
+.ab-ace-host {
+  flex: 1;
+  min-height: 0;
+  width: 100%;
+}
+.ab-ace-host .ace_gutter {
+  background: var(--cs-surface-raised) !important;
+  color: var(--apb-muted) !important;
+  border-right: 1px solid var(--apb-border);
+}
+.ab-ace-host .ace_scroller {
+  background: var(--cs-surface-sunken) !important;
+}
+.ab-code-foot {
+  flex: none;
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 10px;
+  padding: 6px 12px;
+  border-top: 1px solid var(--apb-border);
+  background: var(--cs-surface-raised);
+  font-size: 11px;
+  color: var(--apb-muted);
+}
+.ab-json-diff-view {
+  flex: 1;
+  min-height: 0;
+  overflow: auto;
+  background: var(--cs-surface-sunken);
+  padding: 6px 0;
+}
+.ab-diff-num {
+  width: 44px;
+  text-align: right;
+  padding-right: 8px;
+  color: var(--apb-muted);
+  flex: none;
+  user-select: none;
+}
+.ab-diff-sign {
+  width: 18px;
+  text-align: center;
+  font-weight: 700;
+  flex: none;
+  user-select: none;
+}
+.ab-diff-text {
+  flex: 1;
+  white-space: pre;
+  padding-right: 12px;
+}
+.ab-json-status {
+  display: inline-flex;
+  align-items: center;
+  gap: 5px;
+  font-size: 11.5px;
+  font-weight: 600;
+}
+.ab-json-status[data-ok='true'] { color: var(--cs-ok); }
+.ab-json-status[data-ok='false'] { color: var(--cs-danger); }
+.ab-json-error-banner {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  padding: 7px 14px;
+  background: rgba(205, 66, 70, 0.12);
+  border-bottom: 1px solid rgba(205, 66, 70, 0.35);
+  color: var(--cs-danger);
+  font: 500 12px/1.4 ui-monospace, SFMono-Regular, Menlo, monospace;
+}
+.ab-json-editor-wrap {
+  flex: 1;
+  min-height: 0;
+  display: flex;
+  overflow: auto;
+  background: var(--cs-surface-sunken);
+}
+.ab-json-gutter {
+  flex: none;
+  padding: 12px 10px 12px 12px;
+  text-align: right;
+  user-select: none;
+  border-right: 1px solid var(--apb-border);
+  background: var(--cs-surface-raised);
+  color: var(--apb-muted);
+  font: 12.5px/1.55 ui-monospace, SFMono-Regular, Menlo, monospace;
+}
+.ab-json-textarea {
+  flex: 1;
+  min-height: 100%;
+  padding: 12px 14px;
+  border: 0;
+  resize: none;
+  outline: none;
+  background: transparent;
+  color: var(--apb-heading);
+  font: 12.5px/1.55 ui-monospace, SFMono-Regular, Menlo, monospace;
+  white-space: pre;
+  tab-size: 2;
+}

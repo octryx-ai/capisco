@@ -1,0 +1,270 @@
+/* Admin table styles cover pagination, notices, badges, empty states and tree controls. */
+
+/* ── Compact underline tabs (the Case page tabs) ───────────────────────── */
+.admin-directory-tabs {
+  display: flex;
+  align-items: flex-end;
+  gap: 18px;
+  border-bottom: 1px solid var(--apb-border);
+  margin-bottom: 12px;
+  overflow-x: auto;
+}
+.admin-directory-tab {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  height: 32px;
+  padding: 0 2px;
+  margin-bottom: -1px;
+  border: 0;
+  border-bottom: 2px solid transparent;
+  background: transparent;
+  font-size: 12.5px;
+  font-weight: 500;
+  color: var(--apb-muted);
+  cursor: pointer;
+  white-space: nowrap;
+}
+.admin-directory-tab:hover {
+  color: var(--apb-heading);
+}
+.admin-directory-tab[aria-selected="true"] {
+  color: var(--apb-heading);
+  font-weight: 600;
+  border-bottom-color: var(--cs-accent, #2d72d2);
+}
+.admin-directory-tab:focus-visible {
+  outline: 2px solid var(--cs-accent, #2d72d2);
+  outline-offset: -2px;
+}
+.admin-directory-tab .cx-badge {
+  height: 17px;
+  padding: 0 5px;
+  font-size: 10px;
+}
+
+/* ── Inline notice (error / success / info above a table) ──────────────── */
+.admin-directory-notice {
+  display: flex;
+  align-items: flex-start;
+  gap: 8px;
+  padding: 8px 12px;
+  margin-bottom: 12px;
+  font-size: 12px;
+  line-height: 1.45;
+  border: 1px solid var(--apb-border);
+  border-left-width: 3px;
+  border-radius: var(--apb-radius-sm, 3px);
+  background: var(--apb-surface);
+  color: var(--apb-text);
+}
+.admin-directory-notice > svg {
+  flex-shrink: 0;
+  margin-top: 1px;
+}
+.admin-directory-notice__title {
+  font-weight: 600;
+  color: var(--apb-heading);
+}
+.admin-directory-notice--error {
+  border-left-color: var(--cs-danger, #c23030);
+  background: color-mix(in srgb, var(--cs-danger, #c23030) 6%, var(--apb-surface));
+}
+.admin-directory-notice--error > svg {
+  color: var(--cs-danger-ink, #c23030);
+}
+.admin-directory-notice--ok {
+  border-left-color: var(--cs-ok, #0f9960);
+  background: color-mix(in srgb, var(--cs-ok, #0f9960) 6%, var(--apb-surface));
+}
+.admin-directory-notice--ok > svg {
+  color: var(--cs-ok-ink, #165e38);
+}
+.admin-directory-notice--info {
+  border-left-color: var(--cs-accent, #2d72d2);
+  background: color-mix(in srgb, var(--cs-accent, #2d72d2) 6%, var(--apb-surface));
+}
+.admin-directory-notice--info > svg {
+  color: var(--cs-accent, #2d72d2);
+}
+.admin-directory-notice--warn {
+  border-left-color: var(--cs-warn, #d97706);
+  background: color-mix(in srgb, var(--cs-warn, #d97706) 6%, var(--apb-surface));
+}
+.admin-directory-notice--warn > svg {
+  color: var(--cs-warn-ink, #8a4f0c);
+}
+
+/* ── More badge tones (square, like cx-badge) ──────────────────────────── */
+.admin-directory-badge--info {
+  border-color: color-mix(in srgb, var(--cs-accent, #2d72d2) 35%, transparent);
+  background: color-mix(in srgb, var(--cs-accent, #2d72d2) 10%, transparent);
+  color: var(--cs-accent, #2d72d2);
+}
+.admin-directory-badge--danger {
+  border-color: color-mix(in srgb, var(--cs-danger, #c23030) 35%, transparent);
+  background: color-mix(in srgb, var(--cs-danger, #c23030) 10%, transparent);
+  color: var(--cs-danger-ink, #c23030);
+}
+.admin-directory-badge--mono {
+  font-family: ui-monospace, SFMono-Regular, Menlo, monospace;
+  font-weight: 500;
+}
+/* A row of badges in one cell: wraps quietly. */
+.admin-directory-badges {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 4px;
+  min-width: 0;
+}
+
+/* ── Cells ─────────────────────────────────────────────────────────────── */
+.admin-directory-muted {
+  color: var(--apb-muted);
+}
+.admin-directory-num {
+  font-variant-numeric: tabular-nums;
+  white-space: nowrap;
+}
+.admin-directory-mono {
+  font-family: ui-monospace, SFMono-Regular, Menlo, monospace;
+  font-size: 11.5px;
+  color: var(--apb-text);
+}
+.admin-directory-truncate {
+  display: block;
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
+}
+/* Name cell with a small square icon in front. */
+.admin-directory-namecell {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  min-width: 0;
+}
+.admin-directory-namecell > :last-child {
+  min-width: 0;
+}
+.admin-directory-icon-tile {
+  flex-shrink: 0;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  width: 24px;
+  height: 24px;
+  border-radius: var(--apb-radius-sm, 3px);
+  border: 1px solid var(--apb-border);
+  background: var(--apb-surface-sunken);
+  color: var(--apb-muted);
+}
+/* The cx-table row stays the same height whether it holds one line or two. */
+.admin-directory-table td {
+  height: 40px;
+}
+.admin-directory-table td.admin-directory-actions-cell {
+  text-align: right;
+  white-space: nowrap;
+}
+
+/* ── Empty / loading row inside a table card ───────────────────────────── */
+.admin-directory-empty {
+  padding: 32px 16px;
+  text-align: center;
+}
+.admin-directory-empty__title {
+  margin: 0;
+  font-size: 13px;
+  font-weight: 600;
+  color: var(--apb-heading);
+}
+.admin-directory-empty__text {
+  margin: 4px 0 0;
+  font-size: 12px;
+  color: var(--apb-muted);
+}
+.admin-directory-table tbody tr.admin-directory-empty-row:hover td {
+  background: transparent;
+}
+
+/* ── Tree table (tenants) ──────────────────────────────────────────────── */
+.admin-directory-tree-toggle {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  width: 20px;
+  height: 20px;
+  flex-shrink: 0;
+  padding: 0;
+  border: 0;
+  border-radius: var(--apb-radius-sm, 3px);
+  background: transparent;
+  color: var(--apb-muted);
+  cursor: pointer;
+}
+.admin-directory-tree-toggle:hover {
+  background: var(--apb-hover);
+  color: var(--apb-heading);
+}
+.admin-directory-tree-spacer {
+  display: inline-block;
+  width: 20px;
+  flex-shrink: 0;
+}
+.admin-directory-tree-count {
+  font-size: 11px;
+  color: var(--apb-muted);
+  white-space: nowrap;
+  font-variant-numeric: tabular-nums;
+}
+
+/* ── Section bar inside a tab (title left, controls right) ─────────────── */
+.admin-directory-sectionbar {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 8px;
+  flex-wrap: wrap;
+  margin-bottom: 12px;
+}
+.admin-directory-sectionbar__title {
+  margin: 0;
+  font-size: 13px;
+  font-weight: 600;
+  color: var(--apb-heading);
+}
+.admin-directory-sectionbar__controls {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  flex-wrap: wrap;
+}
+/* A plain select in a header or section bar, 28px like the buttons. */
+.admin-directory-select {
+  height: 28px;
+  padding: 0 24px 0 8px;
+  font-size: 12px;
+  color: var(--apb-heading);
+  background-color: var(--apb-surface-sunken);
+  border: 1px solid var(--apb-border);
+  border-radius: var(--apb-radius-sm, 3px);
+  outline: none;
+}
+.admin-directory-select:focus {
+  border-color: var(--cs-accent, #2d72d2);
+}
+
+/* ── Pagination footer of a table card ─────────────────────────────────── */
+.admin-directory-pager {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 8px;
+  padding: 6px 12px;
+  font-size: 12px;
+  color: var(--apb-muted);
+  background: var(--apb-surface-sunken);
+  border-top: 1px solid var(--apb-border);
+  font-variant-numeric: tabular-nums;
+}

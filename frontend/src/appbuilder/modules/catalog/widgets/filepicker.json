@@ -1,0 +1,70 @@
+{
+  "type": "filepicker", "label": "File picker", "category": "Input",
+  "purpose": "File chooser WITHOUT upload: publishes the chosen file NAMES as ${input.<stateName>} and keeps the File objects in window.appBuilderInputFiles[stateName]. Only useful together with custom code/actions that read those File objects; no built-in widget uploads them.",
+  "data": {
+    "needsQuery": false, "queryProperty": null, "expects": "none", "fields": [],
+    "notes": "Output: ${input.<stateName>} = string[] of file names; File objects in window.appBuilderInputFiles."
+  },
+  "properties": [
+    {
+      "name": "content", "in": "component", "type": "string", "default": "", "setByCreateNew": true, "required": false,
+      "description": "Not rendered by this widget (the visible caption is properties.label). Keep empty. Only used as disclosure title fallback when the generic collapsible option is on."
+    },
+    {
+      "name": "label", "in": "properties", "type": "string", "default": "File", "setByCreateNew": true, "required": false,
+      "description": "Caption above the control. 't:key' translation keys allowed; {{...}} bindings resolved in the viewer."
+    },
+    {
+      "name": "stateName", "in": "properties", "type": "string", "default": "", "setByCreateNew": true, "required": false,
+      "description": "Publish name. The value is written to window.appBuilderActionInputs[stateName] (and window.appBuilderInputs) and is then usable as ${input.<stateName>} (queries, button serverActionParams/setParams, titles) and as the binding {{inputs.<stateName>}}. The value is ALWAYS also published under the component id; empty = only under the component id. Use a simple identifier (letters, digits, _)."
+    },
+    {
+      "name": "buttonLabel", "in": "properties", "type": "string", "default": "", "setByCreateNew": true, "required": false,
+      "description": "Text of the choose button. 't:key' allowed. Empty = 'Choose file' / 'Choose files'."
+    },
+    {
+      "name": "accept", "in": "properties", "type": "string", "default": "", "setByCreateNew": true, "required": false,
+      "description": "HTML accept filter, e.g. '.pdf,.csv,image/*'. Empty = any."
+    },
+    {
+      "name": "multiple", "in": "properties", "type": "boolean", "default": false, "setByCreateNew": true, "required": false,
+      "description": "Allow several files. Boolean or 'true'."
+    },
+    {
+      "name": "maxFiles", "in": "properties", "type": "number", "default": "0", "setByCreateNew": true, "required": false,
+      "description": "Maximum number of files; '0' = unlimited. A larger pick is rejected with an error (previous selection kept)."
+    },
+    {
+      "name": "maxSizeMb", "in": "properties", "type": "number", "default": "0", "setByCreateNew": true, "required": false,
+      "description": "Maximum size per file in MB; '0' = unlimited. A too large file rejects the whole pick."
+    },
+    {
+      "name": "required", "in": "properties", "type": "boolean", "default": false, "setByCreateNew": true, "required": false,
+      "description": "Shows a red * and an inline error after the user touched the control and left it empty. Boolean; the string 'true' is also accepted. It does NOT block anything else on the page (no form submit exists) - a button reading ${input.x} still runs with an empty value."
+    },
+    {
+      "name": "helpText", "in": "properties", "type": "string", "default": "", "setByCreateNew": false, "required": false,
+      "description": "Hint text under the control (replaced by the 'Required field' error while invalid). 't:key' allowed."
+    },
+    {
+      "name": "disabled", "in": "properties", "type": "boolean", "default": false, "setByCreateNew": false, "required": false,
+      "description": "Disables the control. Boolean true or string 'true'."
+    }
+  ],
+  "events": {
+    "emits": ["appbuilder-input-changed (detail {componentId, name, value: fileNames[], files: File[]}) - on every pick or clear (NOT on mount)"],
+    "listensTo": [], "eventHandlers": []
+  },
+  "minimalExample": {"id":"filepicker-1","type":"filepicker","content":"","properties":{"label":"Evidence","stateName":"evidenceFiles"}},
+  "fullExample": {
+    "id": "filepicker-2", "type": "filepicker", "content": "",
+    "properties": {
+      "label": "Evidence documents", "stateName": "evidenceFiles", "buttonLabel": "Attach", "accept": ".pdf,image/*", "multiple": true,
+      "maxFiles": "5", "maxSizeMb": "10", "required": false
+    }
+  },
+  "pitfalls": [
+    "No upload happens - serverAction params and workflows only see the file names.",
+    "Nothing is published before the first pick, so ${input.x} is empty until then."
+  ]
+}

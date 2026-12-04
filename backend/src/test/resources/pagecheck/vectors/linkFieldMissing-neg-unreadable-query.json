@@ -1,0 +1,32 @@
+{
+  "name": "linkFieldMissing-neg-unreadable-query",
+  "layout": {
+    "version": "1.0",
+    "containers": [
+      {
+        "id": "c1",
+        "type": "container",
+        "components": [
+          {
+            "id": "main_grid",
+            "type": "aggrid",
+            "content": "All Orders",
+            "dataset": "7",
+            "properties": {
+              "query": "SELECT * FROM orders"
+            }
+          },
+          {
+            "id": "address",
+            "type": "contentviewtable",
+            "properties": {
+              "rows": "[{\"id\":\"r1\",\"label\":\"Delivery address\",\"variables\":[{\"name\":\"street\"}],\"concatenation\":{\"link\":{\"enabled\":true,\"linkType\":\"page\",\"pageId\":44,\"params\":{\"entity_id\":\"address_key\"}}}}]"
+            }
+          }
+        ]
+      }
+    ]
+  },
+  "context": {},
+  "expected": []
+}

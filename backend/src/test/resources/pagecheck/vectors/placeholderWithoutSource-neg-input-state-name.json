@@ -1,0 +1,32 @@
+{
+  "name": "placeholderWithoutSource-neg-input-state-name",
+  "layout": {
+    "version": "1.0",
+    "containers": [
+      {
+        "id": "c1",
+        "type": "container",
+        "components": [
+          {
+            "id": "input-1712",
+            "type": "input",
+            "properties": {
+              "stateName": "search_field"
+            }
+          },
+          {
+            "id": "main_grid",
+            "type": "aggrid",
+            "content": "All Orders",
+            "dataset": "7",
+            "properties": {
+              "query": "SELECT * FROM t WHERE n = ${input.search_field}"
+            }
+          }
+        ]
+      }
+    ]
+  },
+  "context": {},
+  "expected": []
+}

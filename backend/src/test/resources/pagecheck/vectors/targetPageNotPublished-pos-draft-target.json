@@ -1,0 +1,53 @@
+{
+  "name": "targetPageNotPublished-pos-draft-target",
+  "layout": {
+    "version": "1.0",
+    "containers": [
+      {
+        "id": "c1",
+        "type": "container",
+        "components": [
+          {
+            "id": "main_grid",
+            "type": "aggrid",
+            "content": "All Orders",
+            "dataset": "7",
+            "properties": {
+              "query": "SELECT eventid, status FROM orders",
+              "linkColumns": "{\"eventid\":{\"pageId\":55,\"params\":{\"event_id\":\"eventid\"}}}"
+            }
+          }
+        ]
+      }
+    ]
+  },
+  "context": {
+    "pages": [
+      {
+        "id": 44,
+        "name": "Order Analysis",
+        "published": true
+      },
+      {
+        "id": 55,
+        "name": "Order Overview",
+        "published": false
+      }
+    ]
+  },
+  "expected": [
+    {
+      "rule": "targetPageNotPublished",
+      "severity": "hint",
+      "key": "targetDraft:containers[0].components[0]:eventid:55",
+      "textKey": "pageCheck.static.targetPageNotPublished",
+      "tileId": "main_grid",
+      "tileType": "aggrid",
+      "values": {
+        "tile": "All Orders",
+        "where": "eventid",
+        "target": "Order Overview"
+      }
+    }
+  ]
+}

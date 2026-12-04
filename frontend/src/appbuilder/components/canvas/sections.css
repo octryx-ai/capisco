@@ -1,0 +1,63 @@
+/* Section tabs: unified compact tab bar across all tabbed pages and continuous section pages. */
+.apb-section-tabs { display: flex; flex-wrap: wrap; gap: 16px; border-bottom: 1px solid var(--apb-border); margin: 0 0 12px; }
+.apb-section-tabs button, .apb-section-tabs a {
+  border: 0; border-bottom: 2px solid transparent; background: transparent; color: var(--apb-muted); padding: 10px 2px;
+  font-family: inherit; font-size: 13.5px; font-weight: 500; line-height: 1.35; white-space: nowrap; cursor: pointer; text-decoration: none;
+}
+.apb-section-tabs button[aria-selected="true"], .apb-section-tabs a[aria-current="location"] {
+  border-bottom-color: var(--apb-accent, #2f5ba8); color: var(--apb-heading); font-weight: 600;
+}
+.apb-section-tabs button:focus-visible, .apb-section-tabs a:focus-visible { outline: 2px solid var(--apb-accent, #2f5ba8); outline-offset: 2px; }
+.apb-section-tabs button:hover, .apb-section-tabs a:hover { color: var(--apb-heading); }
+/* Stuck: a hairline shadow separates the bar from the content scrolling under it. */
+.apb-section-tabs--sticky { box-shadow: 0 1px 0 var(--apb-border, #e8e9ec); }
+.apb-section-tabs--sections { overflow-x: auto; flex-wrap: nowrap; scrollbar-width: thin; gap: 16px; }
+.apb-section-tabs--sections a { white-space: nowrap; flex: 0 0 auto; padding: 10px 2px; font-size: 13.5px; }
+
+.apb-sections { display: flex; flex-direction: column; gap: 20px; }
+.apb-section { min-width: 0; }
+.apb-section + .apb-section { border-top: 1px solid var(--apb-border, #e8e9ec); padding-top: 16px; }
+.apb-section-heading {
+  margin: 0 0 10px; font-size: 15px; font-weight: 600; line-height: 1.3; color: var(--apb-heading, #16181d);
+}
+.apb-section-placeholder { min-height: 280px; border-radius: var(--apb-radius); background: var(--apb-surface-sunken, #f6f7f9); opacity: 0.6; }
+.apb-section-drop {
+  display: flex; align-items: center; justify-content: center; min-height: 96px; padding: 12px; text-align: center;
+  border: 2px dashed var(--apb-border, #e8e9ec); border-radius: var(--apb-radius); color: var(--apb-muted, #656c7a); font-size: 13px;
+}
+.apb-section-drop[data-active="true"] { border-color: #8b5cf6; }
+.edit-mode .apb-section { outline: 1px dashed var(--apb-border, #e8e9ec); outline-offset: 4px; border-radius: var(--apb-radius); }
+.edit-mode .apb-section + .apb-section { border-top: 0; }
+
+/* sectionScroll 'area': the tab bar stays put, the sections scroll in their own box below it. */
+.apb-section-tabs--area { margin-bottom: 0; }
+.apb-section-area {
+  overflow-y: auto; overflow-x: hidden; overscroll-behavior: contain; position: relative;
+  padding: 16px 2px 24px; box-sizing: border-box; scrollbar-gutter: stable; outline: none;
+}
+
+/* collapseOnScroll: a sticky header that turns compact while the page (or an area below it) scrolls. */
+.apb-compactable { transition: box-shadow .2s ease; }
+.apb-compactable .columns-container, .apb-compactable .full-width-container { transition: padding .2s ease; }
+.apb-compactable [data-hide-compact="true"] { max-height: 900px; transition: max-height .24s ease, opacity .18s ease, margin .24s ease; }
+.apb-compactable[data-compact="true"] [data-hide-compact="true"] { max-height: 0 !important; opacity: 0; overflow: hidden; margin-top: 0 !important;
+  margin-bottom: 0 !important; pointer-events: none; }
+/* "Only when compact" widgets: hidden in the viewer unless their header is compact (the editor shows everything). */
+.preview-mode [data-show-compact="true"] { display: none; }
+.apb-compactable[data-compact="true"] .preview-mode [data-show-compact="true"] { display: block; animation: apb-compact-in .2s ease; }
+.apb-compactable[data-compact="true"] .columns-container, .apb-compactable[data-compact="true"] .full-width-container { padding-top: 2px !important;
+  padding-bottom: 2px !important; }
+.apb-compactable[data-compact="true"] { box-shadow: 0 1px 0 var(--apb-border, #e8e9ec), 0 4px 12px -8px rgba(16, 24, 40, .18); }
+.apb-compact-toggle {
+  position: absolute; right: 10px; bottom: -11px; z-index: 2; width: 26px; height: 22px; display: inline-flex; align-items: center; justify-content: center;
+  border: 1px solid var(--apb-border, #e8e9ec);
+  border-radius: 999px;
+  background: var(--apb-surface, #ffffff);
+  color: var(--apb-muted, #656c7a);
+  cursor: pointer;
+  box-shadow: 0 1px 3px rgba(16, 24, 40, .10);
+}
+.apb-compact-toggle:hover { color: var(--apb-heading, #16181d); }
+.apb-compact-toggle:focus-visible { outline: 2px solid var(--apb-accent, #2f5ba8); outline-offset: 2px; }
+@keyframes apb-compact-in { from { opacity: 0; transform: translateY(-3px); } to { opacity: 1; transform: none; } }
+@media (prefers-reduced-motion: reduce) { .apb-compactable, .apb-compactable * { transition: none !important; animation: none !important; } }

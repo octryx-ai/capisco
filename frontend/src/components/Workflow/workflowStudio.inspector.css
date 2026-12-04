@@ -1,0 +1,120 @@
+/* Workflow Studio right inspector and bottom execution drawer; imported by workflowStudio.css. */
+
+/* ── Right Node Properties Inspector (340px panel) ─────────────── */
+.wf-inspector {
+  width: 340px;
+  flex-shrink: 0;
+  display: flex;
+  flex-direction: column;
+  min-height: 0;
+  background: var(--apb-surface);
+  border-left: 1px solid var(--apb-border);
+}
+
+.wf-inspector__head {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 8px;
+  min-height: 40px;
+  padding: 6px 12px;
+  border-bottom: 1px solid var(--apb-border);
+  background: var(--apb-surface);
+  flex-shrink: 0;
+}
+.wf-inspector__head-title {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  min-width: 0;
+}
+.wf-inspector__head-title h3 {
+  margin: 0;
+  font-size: 12.5px;
+  font-weight: 600;
+  color: var(--apb-heading);
+  white-space: nowrap;
+}
+.wf-inspector__type-chip {
+  display: inline-flex;
+  align-items: center;
+  height: 18px;
+  padding: 0 6px;
+  border-radius: var(--apb-radius-sm, 3px);
+  background: var(--apb-surface-sunken);
+  border: 1px solid var(--apb-border);
+  font-family: ui-monospace, SFMono-Regular, Menlo, monospace;
+  font-size: 10.5px;
+  color: var(--apb-muted);
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  max-width: 130px;
+}
+
+.wf-inspector__body {
+  flex: 1;
+  min-height: 0;
+  overflow-y: auto;
+  padding: 12px 14px 20px;
+}
+
+.wf-inspector__body label {
+  font-size: 11px !important;
+  font-weight: 600 !important;
+  letter-spacing: 0.03em;
+  color: var(--apb-muted) !important;
+}
+
+.wf-inspector__body .input,
+.wf-inspector__body input[type="text"],
+.wf-inspector__body input[type="number"],
+.wf-inspector__body select,
+.wf-inspector__body textarea {
+  font-size: 12px;
+  border-radius: var(--apb-radius-sm, 3px);
+  border-color: var(--apb-border);
+  background: var(--apb-surface-sunken);
+  color: var(--apb-heading);
+}
+.wf-inspector__body .input:focus,
+.wf-inspector__body input:focus,
+.wf-inspector__body select:focus,
+.wf-inspector__body textarea:focus {
+  background: var(--apb-surface);
+  border-color: var(--cs-accent, #2d72d2);
+}
+
+.wf-inspector__status {
+  display: flex;
+  align-items: flex-start;
+  gap: 6px;
+  padding: 6px 9px;
+  border-radius: var(--apb-radius-sm, 3px);
+  font-size: 11.5px;
+  font-weight: 500;
+  border: 1px solid var(--apb-border);
+}
+.wf-inspector__status--ok {
+  border-color: color-mix(in srgb, var(--cs-ok, #0f9960) 32%, transparent);
+  background: color-mix(in srgb, var(--cs-ok, #0f9960) 9%, transparent);
+  color: var(--cs-ok-ink, #165e38);
+}
+.wf-inspector__status--error {
+  border-color: color-mix(in srgb, var(--cs-danger, #c23030) 35%, transparent);
+  background: color-mix(in srgb, var(--cs-danger, #c23030) 10%, transparent);
+  color: var(--cs-danger-ink, #c23030);
+}
+
+/* ── Bottom Execution Drawer (Test Panel) ──────────────────────────────── */
+.wf-exec-drawer {
+  position: absolute;
+  left: 0;
+  right: 0;
+  bottom: 0;
+  z-index: 15;
+  background: var(--apb-surface);
+  border-top: 1px solid var(--apb-border);
+  box-shadow: 0 -4px 16px rgba(16, 24, 40, 0.08);
+  padding: 10px 14px;
+}

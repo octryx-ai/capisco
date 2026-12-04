@@ -1,0 +1,14 @@
+{
+  "props.statetimeline.queryHint": "One state change per row: track, status and start time.",
+  "props.statetimeline.timeField": "Time field (start of the status)",
+  "props.statetimeline.timeFieldHint": "ISO date or a parsable time value. The segment ends at the next change of the same track; the last one runs to the maximum of all times.",
+  "props.statetimeline.trackField": "Track field (entity)",
+  "props.statetimeline.trackLimit": "Track limit",
+  "props.statetimeline.trackLimitHint": "Above the limit the first tracks in data order are kept; the notice names the capping.",
+  "props.statetimeline.trackPlaceholder": "e.g. machine",
+  "props.statetimeline.sectionColours": "Colours per state",
+  "props.statetimeline.summaryPalette": "Palette",
+  "props.statetimeline.stateColorsList": "State → colour",
+  "props.statetimeline.sectionLink": "Dot opens page",
+  "props.statetimeline.linkTarget": "Target page"
+}

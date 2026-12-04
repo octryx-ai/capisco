@@ -1,0 +1,10 @@
+{
+  "props.sparkline.labelHint": "Shown small above the current value to the right of the line.",
+  "props.sparkline.labelPlaceholder": "e.g. revenue 30 days",
+  "props.sparkline.pointLimit": "Point limit",
+  "props.sparkline.pointLimitHint": "Above the limit the points are thinned out evenly; the last point is always kept.",
+  "props.sparkline.showValue": "Show current value (last data point)",
+  "props.sparkline.trendColor": "Trend colour (rising green, falling red)",
+  "props.sparkline.xField": "X field (optional, sort order)",
+  "props.sparkline.xFieldHint": "Without an X field the row order of the query applies; otherwise sorting is numeric, by date or alphabetical."
+}

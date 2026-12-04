@@ -1,0 +1,14 @@
+{
+  "props.divider.lineColor": "Line colour",
+  "props.divider.lineDashed": "Dashed",
+  "props.divider.lineDotted": "Dotted",
+  "props.divider.lineSolid": "Solid",
+  "props.divider.lineStyle": "Line style",
+  "props.divider.text": "Text (optional, \"t:key\" for i18n)",
+  "props.divider.textAlign": "Alignment of the text",
+  "props.divider.sectionText": "Text",
+  "props.divider.sectionLine": "Line",
+  "props.divider.thicknessLabel": "Thickness",
+  "props.divider.spacingLabel": "Spacing above/below",
+  "props.divider.contentFallback": "Fallback text (when the text above is empty)"
+}

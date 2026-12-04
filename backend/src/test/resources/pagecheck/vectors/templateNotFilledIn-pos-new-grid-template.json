@@ -1,0 +1,49 @@
+{
+  "name": "templateNotFilledIn-pos-new-grid-template",
+  "layout": {
+    "version": "1.0",
+    "containers": [
+      {
+        "id": "c1",
+        "type": "container",
+        "components": [
+          {
+            "id": "main_grid",
+            "type": "aggrid",
+            "content": "All Orders",
+            "dataset": "7",
+            "properties": {
+              "query": "SELECT * FROM table WHERE id_field = $tabParam"
+            }
+          }
+        ]
+      }
+    ]
+  },
+  "context": {},
+  "expected": [
+    {
+      "rule": "placeholderWithoutSource",
+      "severity": "error",
+      "key": "placeholder:containers[0].components[0].properties.query",
+      "textKey": "pageCheck.static.placeholderWithoutSource",
+      "tileId": "main_grid",
+      "tileType": "aggrid",
+      "values": {
+        "tile": "main_grid (aggrid) · query",
+        "placeholder": "$tabParam"
+      }
+    },
+    {
+      "rule": "templateNotFilledIn",
+      "severity": "error",
+      "key": "template:containers[0].components[0].properties.query",
+      "textKey": "pageCheck.static.templateNotFilledIn",
+      "tileId": "main_grid",
+      "tileType": "aggrid",
+      "values": {
+        "tile": "main_grid (aggrid) · query"
+      }
+    }
+  ]
+}

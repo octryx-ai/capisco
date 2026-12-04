@@ -1,0 +1,66 @@
+{
+  "type": "boxplot", "label": "Boxplot", "category": "Data",
+  "purpose": "Tukey boxplots (Q1-Q3 box, median, whiskers to 1.5 IQR, outlier points) of one numeric column, optionally one box per group, computed from raw rows. Use boxplot to compare spreads across groups (e.g. handling time by team); histogram for the full shape of one distribution.",
+  "data": {
+    "needsQuery": true, "queryProperty": "queryName", "expects": "many rows",
+    "fields": [
+      {"property":"valueField","meaning":"numeric column; empty -> 'duration'","required":true},
+      {"property":"groupField","meaning":"optional group column (one box per group, order of first appearance)","required":false}
+    ],
+    "notes": "Send raw values, not pre-computed quartiles. Groups without valid values are dropped (counted). Data paths in priority order: 1) queryName = named page query (layout.queries[].name); if the name is set but not defined on the page the widget silently falls back to path 2. 2) component.dataset (dataset id, top level) + properties.query (own SQL, POST /api/datasets/{id}/query with limit=dataLimit). Own SQL resolves {{...}} bindings first, then ${field} from the row in window[listenTo || 'capiscoSelectedRow'], ${param.x}, ${filter.x}, ${input.x}, ${user.language}, ${user.username}, ${t:key}; substituted values are SQL-quoted automatically (numbers bare) unless the placeholder is already inside quotes. Unresolved placeholders become empty and the SQL is still sent (no waiting for a selection). The own query reloads on row-selected (only if the resolved SQL changed) and is forced on appbuilder-filters-changed / appbuilder-data-changed; it does NOT react to appbuilder-input-changed. In view mode with neither path configured the widget shows 'No data source configured'. In the builder (edit mode) with no rows it draws built-in sample data. With a named page query, dataLimit is NOT sent (the page query has its own limit). Rendered inside the shared ChartFrame: title from content (t:key allowed), an automatic subtitle, a legend only from 2 series on, a Table/Chart toggle button (table twin with the drawn values), a truncation note below the chart, and while reloading the previous drawing stays dimmed."
+  },
+  "properties": [
+    {
+      "name": "content", "in": "component", "type": "string", "default": "Boxplot", "setByCreateNew": true, "required": false,
+      "description": "Title shown in the chart frame. Accepts a t:key (resolveI18n). Empty -> 'Boxplot'. createNew sets 'Boxplot'."
+    },
+    {
+      "name": "query", "in": "properties", "type": "string", "default": "", "setByCreateNew": true, "required": false,
+      "description": "Own SQL (used only without a valid queryName; needs component.dataset). Placeholders: {{...}} bindings, ${field} of the listenTo row, ${param.x}, ${filter.x}, ${input.x}, ${user.language}, ${user.username}, ${t:key}."
+    },
+    {
+      "name": "groupField", "in": "properties", "type": "string", "default": "", "setByCreateNew": true, "required": false,
+      "description": "Optional group column. Empty -> one box (in the builder preview it falls back to the sample column 'kanal')."
+    },
+    {
+      "name": "valueField", "in": "properties", "type": "string", "default": "", "setByCreateNew": true, "required": true,
+      "description": "Numeric column. Empty -> 'duration' (sample column)."
+    },
+    {
+      "name": "dataLimit", "in": "properties", "type": "number", "default": "20000", "setByCreateNew": true, "required": false,
+      "description": "Stored as string (e.g. '20000'), parsed with parseInt; unparsable -> 20000. Own query row limit only."
+    },
+    {
+      "name": "queryName", "in": "properties", "type": "string", "default": null, "setByCreateNew": false, "required": false,
+      "description": "Name of a named page query (layout.queries[].name). Takes precedence over dataset+query. Not set by createNew; empty = use own query."
+    },
+    {
+      "name": "dataset", "in": "component", "type": "string", "default": null, "setByCreateNew": false, "required": false,
+      "description": "Dataset id (as string, e.g. '5') for the widget's own query. Only used when queryName is empty or unknown. Not set by createNew."
+    },
+    {
+      "name": "listenTo", "in": "properties", "type": "string", "default": "capiscoSelectedRow", "setByCreateNew": false, "required": false,
+      "description": "Window variable holding the selected row used for ${field} placeholders in the own query."
+    }
+  ],
+  "events": {
+    "emits": [],
+    "listensTo": [
+      "row-selected (own-query path: reload if resolved SQL changed)", "appbuilder-filters-changed (own-query path: forced reload)",
+      "appbuilder-data-changed (own-query path: forced reload)"
+    ],
+    "eventHandlers": []
+  },
+  "minimalExample": {"id":"boxplot-1","type":"boxplot","content":"Handling time","properties":{"queryName":"closedOrders","valueField":"handling_hours"}},
+  "fullExample": {
+    "id": "boxplot-2", "type": "boxplot", "content": "t:page.ops.handlingTimeByTeam", "dataset": "5",
+    "properties": {
+      "query": "SELECT team, extract(epoch FROM closed_at - created_at) / 3600 AS handling_hours FROM orders WHERE closed_at IS NOT NULL",
+      "valueField": "handling_hours", "groupField": "team", "dataLimit": "20000"
+    }
+  },
+  "pitfalls": [
+    "Empty field properties do NOT mean 'off': the code falls back to the column names of its built-in sample data (e.g. valueField -> 'duration'). In view mode those columns usually do not exist, so the widget renders 'No data'/'No usable values'. Always set the fields.",
+    "Group order is first appearance in the data - ORDER BY the group column for a stable order."
+  ]
+}

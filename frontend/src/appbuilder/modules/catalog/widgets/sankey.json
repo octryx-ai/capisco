@@ -1,0 +1,75 @@
+{
+  "type": "sankey", "label": "Flow diagram", "category": "Data",
+  "purpose": "Flow (Sankey) diagram of quantities moving from sources to targets through stages, e.g. source -> campaign -> outcome; nodes arise from the names, identical edges are summed. Use sankey for directed acyclic flows; chord for mutual flows between peers (cycles allowed), funnel for a single linear path, graph for relationship networks.",
+  "data": {
+    "needsQuery": true, "queryProperty": "queryName", "expects": "many rows",
+    "fields": [
+      {"property":"sourceField","meaning":"source node name; empty -> 'source'","required":true},
+      {"property":"targetField","meaning":"target node name; empty -> 'target'","required":true},
+      {"property":"valueField","meaning":"positive flow value; empty -> 'amount'","required":true}
+    ],
+    "notes": "One row per flow. Rows with empty source/target or value <= 0 are skipped (counted); self-loops are skipped. A cycle (A->B->A) is detected and shown as a message naming the cycle instead of a chart. Node colours by first appearance. Data paths in priority order: 1) queryName = named page query (layout.queries[].name); if the name is set but not defined on the page the widget silently falls back to path 2. 2) component.dataset (dataset id, top level) + properties.query (own SQL, POST /api/datasets/{id}/query with limit=dataLimit). Own SQL resolves {{...}} bindings first, then ${field} from the row in window[listenTo || 'capiscoSelectedRow'], ${param.x}, ${filter.x}, ${input.x}, ${user.language}, ${user.username}, ${t:key}; substituted values are SQL-quoted automatically (numbers bare) unless the placeholder is already inside quotes. Unresolved placeholders become empty and the SQL is still sent (no waiting for a selection). The own query reloads on row-selected (only if the resolved SQL changed) and is forced on appbuilder-filters-changed / appbuilder-data-changed; it does NOT react to appbuilder-input-changed. In view mode with neither path configured the widget shows 'No data source configured'. In the builder (edit mode) with no rows it draws built-in sample data. With a named page query, dataLimit is NOT sent (the page query has its own limit). Rendered inside the shared ChartFrame: title from content (t:key allowed), an automatic subtitle, a legend only from 2 series on, a Table/Chart toggle button (table twin with the drawn values), a truncation note below the chart, and while reloading the previous drawing stays dimmed."
+  },
+  "properties": [
+    {
+      "name": "content", "in": "component", "type": "string", "default": "Flow diagram", "setByCreateNew": true, "required": false,
+      "description": "Title shown in the chart frame. Accepts a t:key (resolveI18n). Empty -> 'Flow diagram'. createNew sets 'Flow diagram'."
+    },
+    {
+      "name": "query", "in": "properties", "type": "string", "default": "", "setByCreateNew": true, "required": false,
+      "description": "Own SQL (used only without a valid queryName; needs component.dataset). Placeholders: {{...}} bindings, ${field} of the listenTo row, ${param.x}, ${filter.x}, ${input.x}, ${user.language}, ${user.username}, ${t:key}."
+    },
+    {
+      "name": "sourceField", "in": "properties", "type": "string", "default": "", "setByCreateNew": true, "required": true,
+      "description": "Source column. Empty -> 'source'."
+    },
+    {
+      "name": "targetField", "in": "properties", "type": "string", "default": "", "setByCreateNew": true, "required": true,
+      "description": "Target column. Empty -> 'target'."
+    },
+    {
+      "name": "valueField", "in": "properties", "type": "string", "default": "", "setByCreateNew": true, "required": true,
+      "description": "Positive numeric value column. Empty -> 'amount'."
+    },
+    {
+      "name": "dataLimit", "in": "properties", "type": "number", "default": "1000", "setByCreateNew": true, "required": false,
+      "description": "Stored as string (e.g. '1000'), parsed with parseInt; unparsable -> 1000. Also applied to named-query rows: only the first N rows are evaluated, with a notice."
+    },
+    {
+      "name": "queryName", "in": "properties", "type": "string", "default": null, "setByCreateNew": false, "required": false,
+      "description": "Name of a named page query (layout.queries[].name). Takes precedence over dataset+query. Not set by createNew; empty = use own query."
+    },
+    {
+      "name": "dataset", "in": "component", "type": "string", "default": null, "setByCreateNew": false, "required": false,
+      "description": "Dataset id (as string, e.g. '5') for the widget's own query. Only used when queryName is empty or unknown. Not set by createNew."
+    },
+    {
+      "name": "listenTo", "in": "properties", "type": "string", "default": "capiscoSelectedRow", "setByCreateNew": false, "required": false,
+      "description": "Window variable holding the selected row used for ${field} placeholders in the own query."
+    }
+  ],
+  "events": {
+    "emits": [],
+    "listensTo": [
+      "row-selected (own-query path: reload if resolved SQL changed)", "appbuilder-filters-changed (own-query path: forced reload)",
+      "appbuilder-data-changed (own-query path: forced reload)"
+    ],
+    "eventHandlers": []
+  },
+  "minimalExample": {
+    "id": "sankey-1", "type": "sankey", "content": "Source to outcome",
+    "properties": {"queryName":"campaignFlows","sourceField":"from_node","targetField":"to_node","valueField":"order_count"}
+  },
+  "fullExample": {
+    "id": "sankey-2", "type": "sankey", "content": "t:page.orders.campaignFlow", "dataset": "5",
+    "properties": {
+      "query": "SELECT source AS from_node, campaign AS to_node, count(*) AS order_count FROM orders GROUP BY 1, 2 UNION ALL SELECT campaign, outcome, count(*) FROM orders GROUP BY 1, 2",
+      "sourceField": "from_node", "targetField": "to_node", "valueField": "order_count", "dataLimit": "1000"
+    }
+  },
+  "pitfalls": [
+    "Empty field properties do NOT mean 'off': the code falls back to the column names of its built-in sample data (e.g. sourceField -> 'source', targetField -> 'target', valueField -> 'amount'). In view mode those columns usually do not exist, so the widget renders 'No data'/'No usable values'. Always set the fields.",
+    "Node names are global: the same text in two stages (e.g. 'Newsletter' as source and as campaign) becomes one node and can create a cycle - prefix stage names in SQL.",
+    "Cycles render an error message instead of the chart."
+  ]
+}

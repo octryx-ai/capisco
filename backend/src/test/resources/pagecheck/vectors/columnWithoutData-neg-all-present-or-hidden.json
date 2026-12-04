@@ -1,0 +1,40 @@
+{
+  "name": "columnWithoutData-neg-all-present-or-hidden",
+  "layout": {
+    "version": "1.0",
+    "containers": [
+      {
+        "id": "c1",
+        "type": "container",
+        "components": [
+          {
+            "id": "main-grid",
+            "type": "aggrid",
+            "content": "All Orders",
+            "dataset": "7",
+            "properties": {
+              "query": "SELECT eventid, status FROM orders",
+              "columnConfigs": "{\"eventid\":{\"field\":\"eventid\"},\"status\":{\"field\":\"status\",\"title\":\"Status\"},\"tenant\":{\"field\":\"tenant\",\"hidden\":true},\"creator\":{\"field\":\"creator\",\"hidden\":\"true\"}}"
+            }
+          }
+        ]
+      }
+    ]
+  },
+  "context": {},
+  "expected": [
+    {
+      "rule": "rawHeading",
+      "severity": "hint",
+      "key": "rawHeading:containers[0].components[0]",
+      "textKey": "pageCheck.static.rawHeader",
+      "tileId": "main-grid",
+      "tileType": "aggrid",
+      "values": {
+        "tile": "All Orders",
+        "count": 1,
+        "columns": "eventid"
+      }
+    }
+  ]
+}

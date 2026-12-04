@@ -1,0 +1,75 @@
+{
+  "type": "waterfall", "label": "Waterfall", "category": "Data",
+  "purpose": "Waterfall decomposing a total into signed steps (positive/negative coloured), with optional total bars from zero (e.g. opening balance -> revenue -> costs -> closing). Use waterfall for additive contributions; funnel for shrinking stages, chart for independent values.",
+  "data": {
+    "needsQuery": true, "queryProperty": "queryName", "expects": "many rows",
+    "fields": [
+      {"property":"labelField","meaning":"step caption; empty -> 'step'","required":true},
+      {"property":"valueField","meaning":"signed step value (or running total on total rows); empty -> 'value'","required":true},
+      {"property":"isTotalField","meaning":"truthy -> total bar from zero; empty -> 'is_total'","required":false}
+    ],
+    "notes": "One row per step in display order (ORDER BY). A total row draws the running total from zero: its value if present, otherwise the current running total, and resets the running total to it. Non-total rows without a numeric value are skipped. Data paths in priority order: 1) queryName = named page query (layout.queries[].name); if the name is set but not defined on the page the widget silently falls back to path 2. 2) component.dataset (dataset id, top level) + properties.query (own SQL, POST /api/datasets/{id}/query with limit=dataLimit). Own SQL resolves {{...}} bindings first, then ${field} from the row in window[listenTo || 'capiscoSelectedRow'], ${param.x}, ${filter.x}, ${input.x}, ${user.language}, ${user.username}, ${t:key}; substituted values are SQL-quoted automatically (numbers bare) unless the placeholder is already inside quotes. Unresolved placeholders become empty and the SQL is still sent (no waiting for a selection). The own query reloads on row-selected (only if the resolved SQL changed) and is forced on appbuilder-filters-changed / appbuilder-data-changed; it does NOT react to appbuilder-input-changed. In view mode with neither path configured the widget shows 'No data source configured'. In the builder (edit mode) with no rows it draws built-in sample data. With a named page query, dataLimit is NOT sent (the page query has its own limit). Rendered inside the shared ChartFrame: title from content (t:key allowed), an automatic subtitle, a legend only from 2 series on, a Table/Chart toggle button (table twin with the drawn values), a truncation note below the chart, and while reloading the previous drawing stays dimmed."
+  },
+  "properties": [
+    {
+      "name": "content", "in": "component", "type": "string", "default": "Waterfall", "setByCreateNew": true, "required": false,
+      "description": "Title shown in the chart frame. Accepts a t:key (resolveI18n). Empty -> 'Waterfall'. createNew sets 'Waterfall'."
+    },
+    {
+      "name": "query", "in": "properties", "type": "string", "default": "", "setByCreateNew": true, "required": false,
+      "description": "Own SQL (used only without a valid queryName; needs component.dataset). Placeholders: {{...}} bindings, ${field} of the listenTo row, ${param.x}, ${filter.x}, ${input.x}, ${user.language}, ${user.username}, ${t:key}."
+    },
+    {
+      "name": "labelField", "in": "properties", "type": "string", "default": "", "setByCreateNew": true, "required": true,
+      "description": "Caption column. Empty -> 'step'."
+    },
+    {
+      "name": "valueField", "in": "properties", "type": "string", "default": "", "setByCreateNew": true, "required": true,
+      "description": "Signed numeric column. Empty -> 'value'."
+    },
+    {
+      "name": "isTotalField", "in": "properties", "type": "string", "default": "", "setByCreateNew": true, "required": false,
+      "description": "Column marking total rows. Truthy = anything except null/''/false/0/'false'/'0'/'no'/'n'. Empty -> 'is_total'."
+    },
+    {
+      "name": "dataLimit", "in": "properties", "type": "number", "default": "200", "setByCreateNew": true, "required": false,
+      "description": "Stored as string (e.g. '200'), parsed with parseInt; unparsable -> 200. Also applied to named-query rows: only the first N steps are drawn, with a notice."
+    },
+    {
+      "name": "queryName", "in": "properties", "type": "string", "default": null, "setByCreateNew": false, "required": false,
+      "description": "Name of a named page query (layout.queries[].name). Takes precedence over dataset+query. Not set by createNew; empty = use own query."
+    },
+    {
+      "name": "dataset", "in": "component", "type": "string", "default": null, "setByCreateNew": false, "required": false,
+      "description": "Dataset id (as string, e.g. '5') for the widget's own query. Only used when queryName is empty or unknown. Not set by createNew."
+    },
+    {
+      "name": "listenTo", "in": "properties", "type": "string", "default": "capiscoSelectedRow", "setByCreateNew": false, "required": false,
+      "description": "Window variable holding the selected row used for ${field} placeholders in the own query."
+    }
+  ],
+  "events": {
+    "emits": [],
+    "listensTo": [
+      "row-selected (own-query path: reload if resolved SQL changed)", "appbuilder-filters-changed (own-query path: forced reload)",
+      "appbuilder-data-changed (own-query path: forced reload)"
+    ],
+    "eventHandlers": []
+  },
+  "minimalExample": {
+    "id": "waterfall-1", "type": "waterfall", "content": "Profit bridge",
+    "properties": {"queryName":"profitBridge","labelField":"step","valueField":"amount","isTotalField":"is_total"}
+  },
+  "fullExample": {
+    "id": "waterfall-2", "type": "waterfall", "content": "t:page.finance.profitBridge", "dataset": "5",
+    "properties": {
+      "query": "SELECT step, amount, is_total FROM profit_bridge WHERE period = '${filter.period}' ORDER BY step_order",
+      "labelField": "step", "valueField": "amount", "isTotalField": "is_total", "dataLimit": "50"
+    }
+  },
+  "pitfalls": [
+    "Empty field properties do NOT mean 'off': the code falls back to the column names of its built-in sample data (e.g. labelField -> 'step', valueField -> 'value', isTotalField -> 'is_total'). In view mode those columns usually do not exist, so the widget renders 'No data'/'No usable values'. Always set the fields.",
+    "Steps are drawn in row order; without ORDER BY the bridge is meaningless.",
+    "A total row with a value RESETS the running total to that value (it is not checked against the sum)."
+  ]
+}

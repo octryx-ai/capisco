@@ -1,0 +1,8 @@
+{
+  "props.treemap.groupField": "Group field (optional, one hierarchy level)",
+  "props.treemap.groupFieldHint": "With a group: categorical colours per group (max. 8, the rest as \"Other\"). Without a group: one hue, sequential by value.",
+  "props.treemap.labelField": "Caption field",
+  "props.treemap.tileLimit": "Tile limit",
+  "props.treemap.tileLimitHint": "Above the limit the highest-value tiles are kept; this is pointed out in the widget.",
+  "props.treemap.valueField": "Value field (numeric, > 0)"
+}

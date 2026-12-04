@@ -1,0 +1,23 @@
+{
+  "widget.gauge.ariaLabel": "{{label}}: {{value}} of {{max}}",
+  "widget.gauge.endOfScale": "End of the scale",
+  "widget.gauge.limit": "Limit",
+  "widget.gauge.limitColon": "Limit: {{value}}",
+  "widget.gauge.limitOf": "Limit {{value}}",
+  "widget.gauge.notReached": "not reached",
+  "widget.gauge.quantity": "Quantity",
+  "widget.gauge.reached": "reached",
+  "widget.gauge.statusColon": "Status: {{value}}",
+  "widget.gauge.statusCritical": "Critical",
+  "widget.gauge.statusGood": "Good",
+  "widget.gauge.statusOf": "Status {{value}}",
+  "widget.gauge.statusSerious": "Serious",
+  "widget.gauge.statusWarning": "Warning",
+  "widget.gauge.target": "Target",
+  "widget.gauge.targetColon": "Target: {{value}}",
+  "widget.gauge.targetOf": "Target {{value}}",
+  "widget.gauge.thresholdJsonInvalid": "The threshold JSON is not valid: ",
+  "widget.gauge.title": "Dial",
+  "widget.gauge.utilisationColon": "Utilisation: {{value}}",
+  "widget.gauge.utilisationOf": "Utilisation {{value}}"
+}

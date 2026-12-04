@@ -1,0 +1,225 @@
+{
+  "type": "geomap", "label": "Map (geo)", "category": "Data",
+  "purpose": "Leaflet map with layers (mapLayer). 'points' (default): circle markers at latitude/longitude (size by value, colour by category, popup per point), optionally a route (points joined in order, with an optional highlight for segments above a speed limit) with a focus point and distance-ring buttons. 'flows': arcs between two places - country codes (ISO2/ISO3/numeric, e.g. origin country -> delivery country) or four coordinate columns - width linear in the value, arrow heads, strongest 400 drawn. 'density': many lat/lon points as hexagons, re-binned in screen pixels on every zoom (zoom-aware), colour = rows or folded value per cell. 'shapes': polygons/lines/points from a column holding GeoJSON, validated and size-capped before drawing, fill by value or category. Background (basemap): bundled Natural Earth country outlines (no request leaves the app) or map tiles (tileUrl). For countries filled by value use choropleth; for the countries of one record countrycontext.",
+  "data": {
+    "needsQuery": true, "queryProperty": "queryName", "expects": "many rows",
+    "fields": [
+      {"property":"latField","meaning":"latitude column (-90..90); empty -> 'lat'","required":true},
+      {"property":"lonField","meaning":"longitude column (-180..180); empty -> 'lon'","required":true},
+      {"property":"valueField","meaning":"numeric column -> circle radius 4..14 px (square-root scale)","required":false},
+      {"property":"labelField","meaning":"caption shown bold in the popup","required":false},
+      {"property":"colorField","meaning":"category column -> fill colour (max 8 categories, rest 'Other')","required":false},
+      {"property":"orderField","meaning":"route order (string sort); turns on lines/arrows between points","required":false},
+      {
+        "property": "focusField", "meaning": "truthy (true/1/'1'/'true') marks the focus point (large highlighted marker, centre of the distance rings)",
+        "required": false
+      },
+      {"property":"speedField","meaning":"speed of the segment ENDING at this point; above speedLimit (when set) -> highlighted dashed segment","required":false},
+      {
+        "property": "segmentLabelField",
+        "meaning": "text for the segment ending at this point (hover tooltip on the line, also in the popup)", "required": false
+      },
+      {"property":"detailField","meaning":"extra text line in the popup","required":false},
+      {"property":"accuracyField","meaning":"position uncertainty in km (e.g. GPS accuracy) -> faint dashed circle","required":false}
+    ],
+    "notes": "One row per point. Rows with unparsable or out-of-range coordinates are skipped and counted in a notice. Popup appears only when labelField, valueField, colorField or detailField is set. Map fits all points (max zoom 12; a single point zooms to 10). Table twin lists order/label/lat/lon/value/category. Data paths in priority order: 1) queryName = named page query (layout.queries[].name); if the name is set but not defined on the page the widget silently falls back to path 2. 2) component.dataset (dataset id, top level) + properties.query (own SQL, POST /api/datasets/{id}/query with limit=dataLimit). Own SQL resolves {{...}} bindings first, then ${field} from the row in window[listenTo || 'capiscoSelectedRow'], ${param.x}, ${filter.x}, ${input.x}, ${user.language}, ${user.username}, ${t:key}; substituted values are SQL-quoted automatically (numbers bare) unless the placeholder is already inside quotes. Unresolved placeholders become empty and the SQL is still sent (no waiting for a selection). The own query reloads on row-selected (only if the resolved SQL changed) and is forced on appbuilder-filters-changed / appbuilder-data-changed; it does NOT react to appbuilder-input-changed. In view mode with neither path configured the widget shows 'No data source configured'. In the builder (edit mode) with no rows it draws built-in sample data. With a named page query, dataLimit is NOT sent (the page query has its own limit). Rendered inside the shared ChartFrame: title from content (t:key allowed), an automatic subtitle, a legend only from 2 series on, a Table/Chart toggle button (table twin with the drawn values), a truncation note below the chart, and while reloading the previous drawing stays dimmed. Every layer renders in the shared VizCard (title, subtitle, legend, table twin, notes, export menu; the Leaflet attribution and zoom buttons follow the theme) and read chart query column roles where a field is empty (flows: x = from, group = to, metric = value; density: x = latitude, group = longitude, metric = weight). Notices name what is not drawn: flows beyond the 400 cap, domestic flows (same place; listed in the table), unknown country codes, rows without ends, refused GeoJSON values by reason, points beyond 20,000 (thinned evenly)."
+  },
+  "properties": [
+    {
+      "name": "content", "in": "component", "type": "string", "default": "Map", "setByCreateNew": true, "required": false,
+      "description": "Title shown in the chart frame. Accepts a t:key (resolveI18n). Empty -> 'Map'. createNew sets 'Map'."
+    },
+    {
+      "name": "query", "in": "properties", "type": "string", "default": "", "setByCreateNew": true, "required": false,
+      "description": "Own SQL (used only without a valid queryName; needs component.dataset). Placeholders: {{...}} bindings, ${field} of the listenTo row, ${param.x}, ${filter.x}, ${input.x}, ${user.language}, ${user.username}, ${t:key}."
+    },
+    {
+      "name": "mapLayer", "in": "properties", "type": "enum", "default": "points", "setByCreateNew": true, "required": false,
+      "description": "The layer. Empty/unknown -> 'points'. createNew sets 'points'. The builder writes 'flows' for its type flowmap, 'density' for densitymap, 'points' for geomap.",
+      "values": ["points","flows","density","shapes"]
+    },
+    {
+      "name": "basemap", "in": "properties", "type": "enum", "default": "", "setByCreateNew": true, "required": false,
+      "description": "Background. '' = automatic: points -> tiles, other layers -> outline. 'outline' = bundled Natural Earth 1:50m country outlines (public domain), drawn by the app, no tile request at all (use on networks without internet access). 'tiles' = Leaflet tiles from tileUrl (empty -> public OSM).",
+      "values": ["","outline","tiles"]
+    },
+    {
+      "name": "latField", "in": "properties", "type": "string", "default": "", "setByCreateNew": true, "required": true,
+      "description": "Latitude column (points, density). Empty -> 'lat' (density: the chart answer's x column first). Strings are parsed (comma decimal allowed)."
+    },
+    {
+      "name": "lonField", "in": "properties", "type": "string", "default": "", "setByCreateNew": true, "required": true,
+      "description": "Longitude column (points, density). Empty -> 'lon' (density: the chart answer's first group column first)."
+    },
+    {
+      "name": "valueField", "in": "properties", "type": "string", "default": "", "setByCreateNew": true, "required": false,
+      "description": "Optional numeric column. points: circle radius (4..14 px, sqrt scale); flows: arc width (linear from zero, empty -> rows); density: weight per point (empty -> rows); shapes: fill on the value scale. Chart query: empty -> first metric (flows/density)."
+    },
+    {
+      "name": "labelField", "in": "properties", "type": "string", "default": "", "setByCreateNew": true, "required": false,
+      "description": "Optional caption column: points popup; shapes tooltip, table and click x."
+    },
+    {
+      "name": "colorField", "in": "properties", "type": "string", "default": "", "setByCreateNew": true, "required": false,
+      "description": "Optional category column for the colour (points: 8 most frequent, rest grey 'Other'; flows: per category, also splits the pairs; shapes: when no valueField)."
+    },
+    {
+      "name": "tileUrl", "in": "properties", "type": "string", "default": "", "setByCreateNew": true, "required": false,
+      "description": "Leaflet tile URL template with {z}/{x}/{y}, used with basemap tiles (and by points with basemap ''). Empty -> public OpenStreetMap tiles (https://tile.openstreetmap.org/{z}/{x}/{y}.png). Attribution text is always the OSM one."
+    },
+    {
+      "name": "height", "in": "properties", "type": "number", "default": "", "setByCreateNew": true, "required": false,
+      "description": "Fixed height in px (string, parseInt). Empty/invalid -> fills the container."
+    },
+    {
+      "name": "dataLimit", "in": "properties", "type": "number", "default": "2000", "setByCreateNew": true, "required": false,
+      "description": "Stored as string (createNew '2000'), parseInt, min 1. Limit of the own query AND a drawing limit: above it points are thinned evenly (every n-th) with a notice; with orderField the OLDEST points are cut instead (a route is never thinned). Also applies to named page query rows."
+    },
+    {
+      "name": "pointClick", "in": "properties", "type": "enum", "default": "", "setByCreateNew": true, "required": false,
+      "description": "Click emits appbuilder-chart-point (detail v1, same contract as the chart widget): '' nothing; 'drill' rows behind the mark (chart page query); 'select' also announceSelection(row + groups); 'param' also writes point.x into pointParam. points: x = raw latitude, groups {lonField: lon, labelField: caption}. flows: x = raw from value, groups {toField: to} (coordinate flows: x = from latitude, groups {fromLonField, toLatField, toLonField}). density: a cell with one place sends x = latitude, groups {lonField}; a cell with several places zooms in instead. shapes: x = raw labelField value (row index without labelField), groups {}. Arcs, cells and shapes are keyboard-focusable (Enter/Space = click). 'crossfilter' = the clicked value(s) become page cross-filters (cf.<field>; same value again removes them; Alt+click sends the same point as 'drill' instead). With the page setting crossFilter 'on', '' behaves as 'crossfilter' unless crossFilterEmit is 'off'; without it 'crossfilter' does nothing.",
+      "values": ["","drill","select","param","crossfilter"]
+    },
+    {
+      "name": "queryName", "in": "properties", "type": "string", "default": null, "setByCreateNew": false, "required": false,
+      "description": "Name of a named page query (layout.queries[].name). Takes precedence over dataset+query. Not set by createNew; empty = use own query."
+    },
+    {
+      "name": "dataset", "in": "component", "type": "string", "default": null, "setByCreateNew": false, "required": false,
+      "description": "Dataset id (as string, e.g. '5') for the widget's own query. Only used when queryName is empty or unknown. Not set by createNew."
+    },
+    {
+      "name": "listenTo", "in": "properties", "type": "string", "default": "capiscoSelectedRow", "setByCreateNew": false, "required": false,
+      "description": "Window variable holding the selected row used for ${field} placeholders in the own query."
+    },
+    {
+      "name": "orderField", "in": "properties", "type": "string", "default": "", "setByCreateNew": false, "required": false,
+      "description": "Route mode: points are sorted by this column as TEXT (localeCompare) and joined by segments with direction arrows; sequence numbers are drawn on markers when <= 60 points."
+    },
+    {
+      "name": "focusField", "in": "properties", "type": "string", "default": "", "setByCreateNew": false, "required": false,
+      "description": "Column whose truthy value (true, 1, '1', 'true') marks the focus point (highlighted, largest). The distance rings are centred on the focus point, otherwise on the last route point."
+    },
+    {
+      "name": "speedField", "in": "properties", "type": "string", "default": "", "setByCreateNew": false, "required": false,
+      "description": "Speed per point (for the segment arriving at it), in any unit. Only used with orderField and speedLimit: segments above the limit are highlighted and dashed, and the subtitle counts them."
+    },
+    {
+      "name": "speedLimit", "in": "properties", "type": "number", "default": "", "setByCreateNew": false, "required": false,
+      "description": "Optional speed limit in the unit of speedField (string, parsed). Empty or invalid -> no segment is highlighted."
+    },
+    {
+      "name": "segmentLabelField", "in": "properties", "type": "string", "default": "", "setByCreateNew": false, "required": false,
+      "description": "Text of the segment ending at this point: sticky tooltip on the line, and a popup line."
+    },
+    {
+      "name": "detailField", "in": "properties", "type": "string", "default": "", "setByCreateNew": false, "required": false,
+      "description": "Extra text line in the popup."
+    },
+    {
+      "name": "accuracyField", "in": "properties", "type": "string", "default": "", "setByCreateNew": false, "required": false,
+      "description": "Position uncertainty in km per point (e.g. GPS accuracy); > 0 draws a faint dashed circle so coarse locations do not look precise."
+    },
+    {
+      "name": "radiusOptions", "in": "properties", "type": "string", "default": "", "setByCreateNew": false, "required": false,
+      "description": "Comma list of km steps, e.g. '5,20,50'. Shows distance-ring buttons + 'no radius' on the map (only when a centre exists: focus point or route). The subtitle counts the other points within the ring."
+    },
+    {
+      "name": "radiusDefault", "in": "properties", "type": "number", "default": "", "setByCreateNew": false, "required": false,
+      "description": "Initial radius in km. Empty -> first radiusOptions step. Set alone (without radiusOptions) it draws a fixed radius without buttons."
+    },
+    {
+      "name": "pointParam", "in": "properties", "type": "string", "default": "", "setByCreateNew": false, "required": false,
+      "description": "Page parameter written by pointClick 'param'."
+    },
+    {
+      "name": "exportMenu", "in": "properties", "type": "boolean", "default": "true", "setByCreateNew": false, "required": false,
+      "description": "Every layer, points included. String; ON unless 'false': PNG of the map (the app's own SVG layers + outline background; tiles and the HTML sequence numbers of a route are left out), CSV and Excel of the table twin."
+    },
+    {
+      "name": "colorScheme", "in": "properties", "type": "enum", "default": "stable", "setByCreateNew": false, "required": false,
+      "description": "flows/shapes with colorField: 'stable' = same colour per category value on every chart of the page; 'position' = by sorted position.",
+      "values": ["stable","position"]
+    },
+    {
+      "name": "fromField", "in": "properties", "type": "string", "default": null, "setByCreateNew": false, "required": false,
+      "description": "flows: origin country code column (ISO2, ISO3 or numeric). Empty -> the chart answer's x column."
+    },
+    {
+      "name": "toField", "in": "properties", "type": "string", "default": null, "setByCreateNew": false, "required": false,
+      "description": "flows: destination country code column. Empty -> the chart answer's first group column."
+    },
+    {
+      "name": "fromLatField", "in": "properties", "type": "string", "default": null, "setByCreateNew": false, "required": false,
+      "description": "flows: origin latitude column. When all four coordinate fields are set the ends come from coordinates instead of country codes."
+    },
+    {
+      "name": "fromLonField", "in": "properties", "type": "string", "default": null, "setByCreateNew": false, "required": false,
+      "description": "flows: origin longitude column. When all four coordinate fields are set the ends come from coordinates instead of country codes."
+    },
+    {
+      "name": "toLatField", "in": "properties", "type": "string", "default": null, "setByCreateNew": false, "required": false,
+      "description": "flows: destination latitude column. When all four coordinate fields are set the ends come from coordinates instead of country codes."
+    },
+    {
+      "name": "toLonField", "in": "properties", "type": "string", "default": null, "setByCreateNew": false, "required": false,
+      "description": "flows: destination longitude column. When all four coordinate fields are set the ends come from coordinates instead of country codes."
+    },
+    {
+      "name": "geoField", "in": "properties", "type": "string", "default": null, "setByCreateNew": false, "required": false,
+      "description": "shapes: column with GeoJSON (text or JSON object): Point, MultiPoint, LineString, MultiLineString, Polygon, MultiPolygon, GeometryCollection (flat), Feature or FeatureCollection. Refused and counted per reason in a notice: not JSON, other types, coordinates missing/out of range (lon -180..180, lat -90..90), unclosed polygon rings, more than 200,000 characters or 20,000 points per value, more than 1,000 shapes or 100,000 points in total. Only the geometry is used; GeoJSON properties are dropped."
+    },
+    {
+      "name": "agg", "in": "properties", "type": "enum", "default": "sum", "setByCreateNew": false, "required": false,
+      "description": "flows: how rows of the same pair fold; density: how valueField folds per cell (without valueField a cell counts rows).",
+      "values": ["sum","avg","count","min","max"]
+    },
+    {
+      "name": "valueFormat", "in": "properties", "type": "string", "default": "", "setByCreateNew": false, "required": false,
+      "description": "flows/density/shapes: number format of the values (integer, decimal:N, percent, compact, currency:CCC[:N] ...). Empty = chart query column format, else plain (density without valueField: integer)."
+    },
+    {
+      "name": "binSize", "in": "properties", "type": "number", "default": "22", "setByCreateNew": false, "required": false,
+      "description": "density: hexagon width on screen in px (8..80), stored as string. Cells are re-binned on every zoom."
+    },
+    {
+      "name": "colorSteps", "in": "properties", "type": "number", "default": "5", "setByCreateNew": false, "required": false,
+      "description": "density/shapes: 3..9 colour classes of the single-hue value scale (legend shows the class edges)."
+    }
+  ],
+  "events": {
+    "emits": [
+      "appbuilder-chart-point (only with pointClick set): detail { version: 1, componentId, pageId, queryName, intent, point: { x, groups } (= body.point of POST /pages/{id}/chart/drill), series, value, row, chartType 'geomap' | 'flowmap' | 'densitymap' | 'shapemap' }"
+    ],
+    "listensTo": [
+      "row-selected (own-query path: reload if resolved SQL changed)", "appbuilder-filters-changed (own-query path: forced reload)",
+      "appbuilder-data-changed (own-query path: forced reload)"
+    ],
+    "eventHandlers": []
+  },
+  "minimalExample": {
+    "id": "geomap-1", "type": "geomap", "content": "Delivery stops",
+    "properties": {"queryName":"deliveryStops","latField":"lat","lonField":"lon","labelField":"stop_name"}
+  },
+  "fullExample": {
+    "id": "geomap-2", "type": "geomap", "content": "t:page.delivery.route",
+    "properties": {
+      "queryName": "routeStops", "latField": "lat", "lonField": "lon", "valueField": "parcels", "labelField": "stop_name",
+      "colorField": "vehicle", "orderField": "stop_time", "focusField": "is_current_stop", "speedField": "speed_kmh", "speedLimit": "90",
+      "segmentLabelField": "leg_text", "detailField": "address", "accuracyField": "gps_accuracy_km", "radiusOptions": "5,20,50",
+      "radiusDefault": "20", "tileUrl": "", "height": "360", "dataLimit": "500"
+    }
+  },
+  "pitfalls": [
+    "Empty latField/lonField fall back to columns 'lat'/'lon' - fine if the SQL uses those aliases.",
+    "orderField is sorted as TEXT: use ISO timestamps or zero-padded numbers ('10' sorts before '9').",
+    "speedField/segmentLabelField belong to the point at the END of a segment; the first point's values are unused for lines.",
+    "dataLimit is also a drawing limit for named page queries (thinning or, with orderField, dropping the oldest points).",
+    "createNew sets tileUrl '' = public OSM tiles; on networks without internet access tiles stay blank unless an internal tileUrl is set.",
+    "The points layer has no country mode: rows need numeric lat/lon. Country codes belong to mapLayer 'flows' (two codes) or to choropleth (one code per country).",
+    "Leaflet popups (points) only appear when labelField, valueField, colorField or detailField is set; pointClick adds the point event on top of the popup.",
+    "basemap '' keeps public OSM tiles for the points layer; set basemap 'outline' (or an internal tileUrl) where the browser must not reach other hosts.",
+    "flows draw long arcs the direct way across the map (no antimeridian wrap): Japan -> USA crosses Europe.",
+    "density click with intent drill only sends a point for a single-place cell; a dense cell zooms in first."
+  ]
+}

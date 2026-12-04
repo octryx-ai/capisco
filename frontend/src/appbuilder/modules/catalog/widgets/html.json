@@ -1,0 +1,58 @@
+{
+  "type": "html", "label": "HTML", "category": "Basic",
+  "purpose": "Sanitised HTML template filled with ${field} values of one row (selected row or own detail query); can split a value into a bullet list. Use for formatted free text and legacy hint lists; use recordsummary for labelled values, text for plain text.",
+  "data": {
+    "needsQuery": false, "queryProperty": "queryName", "expects": "one row",
+    "fields": [{"property":"html","meaning":"${column} placeholders in the template","required":false}],
+    "notes": "Row source: 1) queryName -> first row; 2) properties.dataset + properties.detailQuery (SQL with ${field}/${param.x}) -> first row; 3) the selected row (listenTo). Fixed HTML without placeholders always renders."
+  },
+  "properties": [
+    {
+      "name": "content", "in": "component", "type": "string", "default": "", "setByCreateNew": true, "required": false,
+      "description": "Tile title (when properties.html exists). ${field} placeholders allowed; parts whose placeholders are empty disappear. Legacy: if properties.html is absent, content IS the HTML."
+    },
+    {
+      "name": "html", "in": "properties", "type": "string", "default": "<p>New HTML content</p>", "setByCreateNew": true, "required": false,
+      "description": "The HTML template. ${field}, ${param.x}, 't:' allowed. Sanitised: scripts/iframes/event handlers are removed."
+    },
+    {
+      "name": "listenTo", "in": "properties", "type": "string", "default": "capiscoSelectedRow", "setByCreateNew": false, "required": false,
+      "description": "Selection variable used when there is no query."
+    },
+    {
+      "name": "splitSeparator", "in": "properties", "type": "string", "default": "", "setByCreateNew": false, "required": false,
+      "description": "If set (e.g. ' | '), the resolved content is split and rendered as a <ul> list."
+    },
+    {
+      "name": "queryName", "in": "properties", "type": "string", "default": "", "setByCreateNew": false, "required": false,
+      "description": "Named page query; its first row fills the placeholders."
+    },
+    {
+      "name": "requiredQuery", "in": "properties", "type": "string", "default": "", "setByCreateNew": false, "required": false,
+      "description": "With queryName: a second named query that must have a row first."
+    },
+    {
+      "name": "dataset", "in": "properties", "type": "string", "default": "", "setByCreateNew": false, "required": false,
+      "description": "Dataset id for detailQuery (NOTE: inside properties, not the component-level dataset). Not editable in the panel."
+    },
+    {
+      "name": "detailQuery", "in": "properties", "type": "string", "default": "", "setByCreateNew": false, "required": false,
+      "description": "SQL run against properties.dataset, with ${field} of the selected row / ${param.x}; first row is used. Not sent while a required placeholder is empty."
+    },
+    {
+      "name": "tone", "in": "properties", "type": "enum", "default": "", "setByCreateNew": false, "required": false,
+      "description": "Optional evidence styling class (apb-evidence-<tone>).", "values": ["","concern","support"]
+    }
+  ],
+  "events": {"emits":[],"listensTo":["row-selected (selection mode)"],"eventHandlers":[]},
+  "minimalExample": {"id":"note","type":"html","content":"","properties":{"html":"<p><strong>Note:</strong> check the customer before closing.</p>"}},
+  "fullExample": {
+    "id": "hints", "type": "html", "content": "Check hints",
+    "properties": {"queryName":"orderDetail","html":"${check_hints}","splitSeparator":" | "}
+  },
+  "pitfalls": [
+    "<iframe>, <script> and inline handlers are stripped - use the iframe widget to embed pages.",
+    "A template that only contains placeholders renders the 'select a row' message until values exist.",
+    "{{...}} bindings are resolved too (generic), but ${...} is the native syntax here."
+  ]
+}

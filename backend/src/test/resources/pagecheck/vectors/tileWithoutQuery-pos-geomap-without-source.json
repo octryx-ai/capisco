@@ -1,0 +1,35 @@
+{
+  "name": "tileWithoutQuery-pos-geomap-without-source",
+  "layout": {
+    "version": "1.0",
+    "containers": [
+      {
+        "id": "c1",
+        "type": "container",
+        "components": [
+          {
+            "id": "map-tile",
+            "type": "geomap",
+            "content": "Map",
+            "properties": {}
+          }
+        ]
+      }
+    ]
+  },
+  "context": {},
+  "expected": [
+    {
+      "rule": "tileWithoutQuery",
+      "severity": "error",
+      "key": "noQuery:containers[0].components[0]",
+      "textKey": "pageCheck.static.tileWithoutQuery",
+      "tileId": "map-tile",
+      "tileType": "geomap",
+      "values": {
+        "tile": "Map",
+        "type": "geomap"
+      }
+    }
+  ]
+}

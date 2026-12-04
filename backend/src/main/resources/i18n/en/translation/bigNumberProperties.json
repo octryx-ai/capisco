@@ -1,0 +1,15 @@
+{
+  "props.bignumber.captionPlaceholder": "e.g. orders",
+  "props.bignumber.compareField": "Comparison field (optional)",
+  "props.bignumber.compareFieldPlaceholder": "e.g. total_prev",
+  "props.bignumber.deltaHint": "Without a comparison field the second-to-last history point serves as the previous period.",
+  "props.bignumber.deltaText": "Text beside the delta",
+  "props.bignumber.deltaTextPlaceholder": "vs. previous period",
+  "props.bignumber.fixedValue": "Fixed value (when no field is set)",
+  "props.bignumber.fixedValuePlaceholder": "e.g. 1284",
+  "props.bignumber.historyField": "History field (sparkline)",
+  "props.bignumber.riseIsBad": "A rise is bad",
+  "props.bignumber.showHistory": "Show history",
+  "props.bignumber.subtitlePlaceholder": "e.g. current month",
+  "props.bignumber.sectionTrend": "Comparison & history"
+}

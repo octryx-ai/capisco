@@ -1,0 +1,69 @@
+{
+  "type": "countryhistory", "label": "Country history", "category": "Data",
+  "purpose": "Shows the countries of one entity over time (e.g. the countries a product was shipped to this year) on a map plus a table with count and first/last seen. Use countrycontext for the countries of ONE record, geomap for coordinates.",
+  "data": {
+    "needsQuery": true, "queryProperty": "queryName", "expects": "many rows",
+    "fields": [
+      {"property":"countryField","meaning":"country code column","required":true},
+      {"property":"timeField","meaning":"observation time","required":true},
+      {"property":"observationIdField","meaning":"unique id per observation (deduplication)","required":true},
+      {"property":"roleField","meaning":"optional role/kind label per row (e.g. 'origin', 'delivery')","required":false}
+    ],
+    "notes": "Only a named page query is supported (no dataset/selection path)."
+  },
+  "properties": [
+    {
+      "name": "content", "in": "component", "type": "string", "default": "t:countryHistory.title", "setByCreateNew": true, "required": false,
+      "description": "Title; 't:' allowed."
+    },
+    {
+      "name": "queryName", "in": "properties", "type": "string", "default": "", "setByCreateNew": true, "required": true,
+      "description": "Named page query with one row per observation."
+    },
+    {
+      "name": "countryField", "in": "properties", "type": "string", "default": "country", "setByCreateNew": true, "required": true,
+      "description": "Column with the country code."
+    },
+    {
+      "name": "timeField", "in": "properties", "type": "string", "default": "observed_at", "setByCreateNew": true, "required": true,
+      "description": "Column with the observation time."
+    },
+    {
+      "name": "observationIdField", "in": "properties", "type": "string", "default": "observation_id", "setByCreateNew": true,
+      "required": true,
+      "description": "Column with a unique observation id; duplicates are counted once, conflicting duplicates raise an error."
+    },
+    {
+      "name": "roleField", "in": "properties", "type": "string", "default": "role", "setByCreateNew": true, "required": false,
+      "description": "Optional column listed as role(s) per country."
+    },
+    {
+      "name": "timeZone", "in": "properties", "type": "string", "default": "UTC", "setByCreateNew": true, "required": false,
+      "description": "IANA zone used to interpret local timestamps and to display dates."
+    },
+    {
+      "name": "mapHeight", "in": "properties", "type": "number", "default": "310", "setByCreateNew": true, "required": false,
+      "description": "Map height in px (200-800)."
+    },
+    {
+      "name": "referenceListId", "in": "properties", "type": "string", "default": "", "setByCreateNew": false, "required": false,
+      "description": "Optional mapping list for country codes."
+    }
+  ],
+  "events": {"emits":[],"listensTo":["named query updates"],"eventHandlers":[]},
+  "minimalExample": {
+    "id": "delivery-countries", "type": "countryhistory", "content": "Delivery countries",
+    "properties": {"queryName":"deliveryHistory","countryField":"country","timeField":"observed_at","observationIdField":"observation_id"}
+  },
+  "fullExample": {
+    "id": "delivery-countries", "type": "countryhistory", "content": "Delivery countries (this year)",
+    "properties": {
+      "queryName": "deliveryHistory", "countryField": "country", "timeField": "observed_at", "observationIdField": "observation_id",
+      "roleField": "role", "timeZone": "Europe/Paris", "mapHeight": "310"
+    }
+  },
+  "pitfalls": [
+    "Rows without id or valid time are counted as invalid and reported, not shown.",
+    "A truncated query (row limit) is announced; raise the query limit if counts matter."
+  ]
+}

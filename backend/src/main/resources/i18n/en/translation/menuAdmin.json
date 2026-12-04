@@ -1,0 +1,8 @@
+{
+  "componentProps.menu.apiNotAvailable.title": "API not available yet",
+  "componentProps.menu.component.description": "If only a path (e.g. \"/users\") without a component is specified, the router will search for the matching route and load the appropriate component. The component specification overrides this default behavior.",
+  "componentProps.menu.i18nKey.description": "The i18n key is used for translating the menu title. The title is shown only when no translation is found for this key.",
+  "componentProps.menu.icon": "Icon",
+  "componentProps.menu.roles.required": "Required roles",
+  "componentProps.menu.title": "Menu Management"
+}

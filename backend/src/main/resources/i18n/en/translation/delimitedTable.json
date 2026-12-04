@@ -1,0 +1,15 @@
+{
+  "delimitedtable.props.columns": "Columns (JSON)",
+  "delimitedtable.props.columnsHint": "Order = order of the fields per line",
+  "delimitedtable.props.fieldSeparator": "Field separator",
+  "delimitedtable.props.lineSeparator": "Line separator",
+  "delimitedtable.props.listenTo": "Listens to",
+  "delimitedtable.props.listenToHint": "Global variable holding the selected row",
+  "delimitedtable.props.value": "Value",
+  "delimitedtable.props.valueHint": "Field of the selected row that gets split",
+  "delimitedtable.props.format": "Format",
+  "delimitedtable.props.formatCsv": "CSV with header line",
+  "delimitedtable.props.formatSeparated": "Separators and column list",
+  "delimitedtable.props.queryName": "Page query as source (optional)",
+  "delimitedtable.props.columnPageSize": "Columns per page"
+}

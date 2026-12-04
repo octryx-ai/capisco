@@ -1,0 +1,98 @@
+/* ── Grafana-Style Widget Focus Editor Overlay ───────────────────────── */
+.ab-focus-overlay {
+  position: fixed;
+  inset: 0;
+  z-index: 2020;
+  background: var(--cs-page);
+  color: var(--apb-text);
+  display: flex;
+  flex-direction: column;
+  overflow: hidden;
+}
+.ab-focus-header {
+  flex: none;
+  height: 44px;
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 12px;
+  padding: 0 14px;
+  background: var(--apb-surface);
+  border-bottom: 1px solid var(--apb-border);
+}
+.ab-focus-title-group {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  min-width: 0;
+}
+.ab-focus-badge {
+  font: 600 10px/1 ui-monospace, SFMono-Regular, Menlo, monospace;
+  text-transform: uppercase;
+  letter-spacing: .06em;
+  padding: 3px 6px;
+  border-radius: 3px;
+  background: var(--cs-accent-soft);
+  color: var(--cs-accent);
+  border: 1px solid rgba(45, 114, 210, .30);
+}
+.ab-focus-id {
+  font: 500 11px/1 ui-monospace, SFMono-Regular, Menlo, monospace;
+  color: var(--apb-muted);
+}
+.ab-focus-body {
+  flex: 1;
+  min-height: 0;
+  display: grid;
+  grid-template-columns: minmax(0, 1.15fr) minmax(380px, 0.85fr);
+  overflow: hidden;
+}
+@media (max-width: 1024px) {
+  .ab-focus-body { grid-template-columns: 1fr; grid-template-rows: 42% 58%; }
+}
+.ab-focus-preview-pane {
+  display: flex;
+  flex-direction: column;
+  min-width: 0;
+  min-height: 0;
+  border-right: 1px solid var(--apb-border);
+  background-color: var(--cs-page);
+  background-image: radial-gradient(var(--cs-border-strong) 0.9px, transparent 0.9px);
+  background-size: 18px 18px;
+}
+.ab-focus-pane-bar {
+  flex: none;
+  height: 34px;
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  padding: 0 12px;
+  background: var(--cs-surface-raised);
+  border-bottom: 1px solid var(--apb-border);
+  font-size: 11px;
+  font-weight: 600;
+  text-transform: uppercase;
+  letter-spacing: .06em;
+  color: var(--apb-muted);
+}
+.ab-focus-preview-stage {
+  flex: 1;
+  min-height: 0;
+  overflow: auto;
+  padding: 20px;
+}
+.ab-focus-preview-card {
+  background: var(--apb-surface);
+  border: 1px solid var(--apb-border);
+  border-radius: var(--apb-radius);
+  padding: 16px;
+  min-height: 240px;
+}
+.ab-focus-config-pane {
+  display: flex;
+  flex-direction: column;
+  min-width: 0;
+  min-height: 0;
+  background: var(--apb-surface);
+  overflow: hidden;
+}

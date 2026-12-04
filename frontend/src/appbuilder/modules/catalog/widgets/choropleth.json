@@ -1,0 +1,113 @@
+{
+  "type": "choropleth", "label": "World map by value", "category": "Analytics",
+  "purpose": "World map by value (choropleth): every country with a value is filled from a quantised single-hue scale, others stay neutral land. Offline outlines (bundled Natural Earth 1:50m, public domain; no map tiles). Sections world, Europe or fitted to the countries with data. mapLevel 'regions': the first-level regions of one country (states, provinces, prefectures; Natural Earth admin-1, public domain, one lazy file per country, same origin). Use geomap for points (lat/lon), countrycontext for the countries of one record.",
+  "data": {
+    "needsQuery": true, "queryProperty": "queryName", "expects": "many rows",
+    "fields": [
+      {"property":"countryField","meaning":"ISO 3166 code: alpha-2 (DE), alpha-3 (DEU) or numeric (276, '0276')","required":true},
+      {"property":"valueField","meaning":"numeric value per country; several rows fold with agg","required":true}
+    ],
+    "notes": "Codes without an outline are listed in a notice, never guessed; empty/0/N/A codes are ignored. Chart query: x = country column + one metric. Data paths: 1) queryName = named page query (SQL or kind 'chart'); for a chart query the widget also reads the answer's column roles (x, group, metric, compare) and, where a field property is empty, takes the column of the matching role - the builder writes the fields explicitly anyway; the column label names the value and the column format formats it unless valueFormat is set. 2) component.dataset + properties.query (own SQL, limit dataLimit, ${field} placeholders from window[listenTo || 'capiscoSelectedRow'], reload on row-selected / appbuilder-filters-changed / appbuilder-data-changed). In the editor without rows built-in sample data is drawn (invented). Rendered in the shared ChartFrame: title from content (t:key), subtitle, table twin toggle, notes under the chart, export menu (PNG/CSV/Excel) unless exportMenu='false'. Regions: values that match no region of the country are listed in a notice (chartType 'regionmap' in the point event)."
+  },
+  "properties": [
+    {
+      "name": "content", "in": "component", "type": "string", "default": "World map", "setByCreateNew": true, "required": false,
+      "description": "Title (t:key allowed). Empty -> 'World map'. createNew sets 'World map'."
+    },
+    {
+      "name": "query", "in": "properties", "type": "string", "default": "", "setByCreateNew": true, "required": false,
+      "description": "Own SQL (only without queryName; needs component.dataset). Placeholders ${field}, ${param.x}, ${filter.x}, ${input.x}, {{...}}."
+    },
+    {
+      "name": "mapLevel", "in": "properties", "type": "enum", "default": "countries", "setByCreateNew": true, "required": false,
+      "description": "'countries' = world map of countries (countryField). 'regions' = first-level regions of one country (regionField + regionCountry); the map frames the country's main body (e.g. mainland France) and corrects the width by cos(latitude). The builder writes 'regions' for its type regionmap.",
+      "values": ["countries","regions"]
+    },
+    {
+      "name": "countryField", "in": "properties", "type": "string", "default": "", "setByCreateNew": true, "required": true,
+      "description": "Country code column. Empty -> x column of a chart answer."
+    },
+    {
+      "name": "regionField", "in": "properties", "type": "string", "default": "", "setByCreateNew": true, "required": false,
+      "description": "regions: region column: ISO 3166-2 code (US-CA), its suffix (CA), HASC (US.CA) or a name (the local or English name, or one of the translations the bundled geodata carries; case-insensitive). Ambiguous aliases are not used. Empty -> the chart answer's x column."
+    },
+    {
+      "name": "regionCountry", "in": "properties", "type": "string", "default": "", "setByCreateNew": true, "required": false,
+      "description": "regions: ISO 3166-1 alpha-2 country (US, FR ...). Empty -> the most frequent prefix of ISO 3166-2 codes in the data (US-CA -> US); without prefixes the widget asks for it. Unknown country -> error notice."
+    },
+    {
+      "name": "valueField", "in": "properties", "type": "string", "default": "", "setByCreateNew": true, "required": true,
+      "description": "Value column. Empty -> first metric of a chart answer; without: count of rows."
+    },
+    {
+      "name": "agg", "in": "properties", "type": "enum", "default": "sum", "setByCreateNew": true, "required": false,
+      "description": "How several rows of one mark (day / country) fold. 'count' counts rows and needs no value column.",
+      "values": ["sum","avg","count","min","max"]
+    },
+    {
+      "name": "valueFormat", "in": "properties", "type": "string", "default": "", "setByCreateNew": true, "required": false,
+      "description": "Number format of the values: integer | decimal[:N] | percent[:N] (share 0..1) | percent_raw | compact | delta | currency:CCC[:N] | duration:ms|s | profile:<id>. Empty = the chart query column format, else plain numbers."
+    },
+    {
+      "name": "region", "in": "properties", "type": "enum", "default": "world", "setByCreateNew": true, "required": false,
+      "description": "Map section: world (without Antarctica), Europe, or fitted to the countries with values.",
+      "values": ["world","europe","data"]
+    },
+    {
+      "name": "colorSteps", "in": "properties", "type": "number", "default": "5", "setByCreateNew": true, "required": false,
+      "description": "Stored as string: 3..9 colour classes."
+    },
+    {
+      "name": "pointClick", "in": "properties", "type": "enum", "default": "", "setByCreateNew": true, "required": false,
+      "description": "Click on a mark emits the page event appbuilder-chart-point (detail v1, same contract as the chart widget): '' = nothing; 'drill' = the drill host shows the rows behind the point (chart page query); 'select' = also announceSelection(row + groups) = cross filter; 'param' = also writes point.x into page parameter pointParam. point.x = the raw code of the clicked country (regions: the raw region value) (as in the first row), groups {}. 'crossfilter' = the clicked value(s) become page cross-filters (cf.<field>; same value again removes them; Alt+click sends the same point as 'drill' instead). With the page setting crossFilter 'on', '' behaves as 'crossfilter' unless crossFilterEmit is 'off'; without it 'crossfilter' does nothing.",
+      "values": ["","drill","select","param","crossfilter"]
+    },
+    {
+      "name": "exportMenu", "in": "properties", "type": "boolean", "default": "true", "setByCreateNew": true, "required": false,
+      "description": "String; default ON for this widget (any value but 'false'): download button with Image (PNG of the drawing with title/legend, theme colours), Data (CSV ';' + BOM) and Data (Excel) of the table twin values (numbers raw)."
+    },
+    {
+      "name": "dataLimit", "in": "properties", "type": "number", "default": "5000", "setByCreateNew": true, "required": false,
+      "description": "Stored as string; row limit of the own query only (a page query has its own limit)."
+    },
+    {
+      "name": "queryName", "in": "properties", "type": "string", "default": null, "setByCreateNew": false, "required": false,
+      "description": "Named page query (layout.queries[].name), SQL or kind 'chart'. Takes precedence over dataset+query. Not set by createNew."
+    },
+    {
+      "name": "dataset", "in": "component", "type": "string", "default": null, "setByCreateNew": false, "required": false,
+      "description": "Dataset id (string) for the own query; only used without a valid queryName. Not set by createNew."
+    },
+    {
+      "name": "listenTo", "in": "properties", "type": "string", "default": "capiscoSelectedRow", "setByCreateNew": false, "required": false,
+      "description": "Window variable with the selected row for ${field} placeholders of the own query."
+    },
+    {
+      "name": "emptyText", "in": "properties", "type": "string", "default": "", "setByCreateNew": false, "required": false,
+      "description": "Text when there are no rows (t:key allowed). Not in the panel."
+    },
+    {
+      "name": "pointParam", "in": "properties", "type": "string", "default": "", "setByCreateNew": false, "required": false,
+      "description": "Page parameter written by pointClick 'param'."
+    }
+  ],
+  "events": {
+    "emits": [
+      "appbuilder-chart-point (only with pointClick set): detail { version: 1, componentId, pageId, queryName, intent, point: { x, groups } (= body.point of POST /pages/{id}/chart/drill), series, value, row, chartType 'choropleth' | 'regionmap' }"
+    ],
+    "listensTo": ["row-selected (own-query path)","appbuilder-filters-changed (own-query path)","appbuilder-data-changed (own-query path)"],
+    "eventHandlers": []
+  },
+  "minimalExample": {
+    "id": "map-1", "type": "choropleth", "content": "Orders by country",
+    "properties": {"queryName":"ordersByCountry","countryField":"customer_country","valueField":"orders"}
+  },
+  "fullExample": {
+    "id": "map-2", "type": "choropleth", "content": "t:page.overview.map",
+    "properties": {"queryName":"chartByCountry","region":"europe","valueFormat":"integer","pointClick":"select"}
+  },
+  "pitfalls": [
+    "Small countries (e.g. Liechtenstein, Monaco) may have no outline at 1:50m - they appear in the 'no outline' notice.",
+    "Kosovo is XK / KOS (no numeric code)."
+  ]
+}

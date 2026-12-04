@@ -1,0 +1,22 @@
+{
+  "props.formbuilder.chooseWorkflow": "Choose a workflow...",
+  "props.formbuilder.columnWidth": "Column width",
+  "props.formbuilder.fieldsCount": "Fields ({{count}})",
+  "props.formbuilder.loadSample": "Load a sample form",
+  "props.formbuilder.newField": "Field {{n}}",
+  "props.formbuilder.options": "Options (label=value, comma separated)",
+  "props.formbuilder.optionsPlaceholder": "Active=active, Inactive=inactive",
+  "props.formbuilder.payloadPlaceholder": "e.g. payload",
+  "props.formbuilder.payloadVariable": "Payload variable (key in the workflow input; empty = the fields directly)",
+  "props.formbuilder.prefillVariable": "Prefill variable",
+  "props.formbuilder.removeField": "Remove the field",
+  "props.formbuilder.requiredShort": "Required",
+  "props.formbuilder.resultPlaceholder": "e.g. lastFormResult",
+  "props.formbuilder.resultVariable": "Result variable",
+  "props.formbuilder.submit": "Submit",
+  "props.formbuilder.workflow": "Workflow (run on submit)",
+  "props.formbuilder.sectionWorkflow": "On submit",
+  "props.formbuilder.sectionForm": "Form",
+  "props.formbuilder.summaryColumns": "{{count}} columns",
+  "props.formbuilder.contentTitle": "Fallback title (when the form has no title)"
+}

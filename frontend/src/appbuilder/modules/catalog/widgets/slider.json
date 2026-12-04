@@ -1,0 +1,77 @@
+{
+  "type": "slider", "label": "Slider", "category": "Input",
+  "purpose": "Numeric range slider (e.g. a price threshold) publishing a number as ${input.<stateName>}. Use input type 'number' for exact free entry.",
+  "data": {"needsQuery":false,"queryProperty":null,"expects":"none","fields":[],"notes":"Output: ${input.<stateName>} (number)."},
+  "properties": [
+    {
+      "name": "content", "in": "component", "type": "string", "default": "", "setByCreateNew": true, "required": false,
+      "description": "Not rendered by this widget (the visible caption is properties.label). Keep empty. Only used as disclosure title fallback when the generic collapsible option is on."
+    },
+    {
+      "name": "label", "in": "properties", "type": "string", "default": "Slider", "setByCreateNew": true, "required": false,
+      "description": "Caption above the control. 't:key' translation keys allowed; {{...}} bindings resolved in the viewer."
+    },
+    {
+      "name": "stateName", "in": "properties", "type": "string", "default": "", "setByCreateNew": true, "required": false,
+      "description": "Publish name. The value is written to window.appBuilderActionInputs[stateName] (and window.appBuilderInputs) and is then usable as ${input.<stateName>} (queries, button serverActionParams/setParams, titles) and as the binding {{inputs.<stateName>}}. The value is ALWAYS also published under the component id; empty = only under the component id. Use a simple identifier (letters, digits, _)."
+    },
+    {
+      "name": "min", "in": "properties", "type": "number", "default": "0", "setByCreateNew": true, "required": false,
+      "description": "Lower bound; stored as string ('0'); non-numeric -> 0."
+    },
+    {
+      "name": "max", "in": "properties", "type": "number", "default": "100", "setByCreateNew": true, "required": false,
+      "description": "Upper bound; stored as string ('100'); non-numeric -> 100."
+    },
+    {
+      "name": "step", "in": "properties", "type": "number", "default": "1", "setByCreateNew": true, "required": false,
+      "description": "Step; stored as string ('1'); non-numeric or 0 -> 1."
+    },
+    {
+      "name": "defaultValue", "in": "properties", "type": "number", "default": "0", "setByCreateNew": true, "required": false,
+      "description": "Initial value (string, ${...}/{{...}} resolved, then Number()). Non-numeric -> min."
+    },
+    {
+      "name": "showValue", "in": "properties", "type": "boolean", "default": true, "setByCreateNew": true, "required": false,
+      "description": "Shows the current value (with unit) top right. On unless false or 'false'."
+    },
+    {
+      "name": "required", "in": "properties", "type": "boolean", "default": false, "setByCreateNew": true, "required": false,
+      "description": "Only shows a red * next to the label; a slider always has a value."
+    },
+    {
+      "name": "helpText", "in": "properties", "type": "string", "default": "", "setByCreateNew": false, "required": false,
+      "description": "Hint text under the control (replaced by the 'Required field' error while invalid). 't:key' allowed."
+    },
+    {
+      "name": "disabled", "in": "properties", "type": "boolean", "default": false, "setByCreateNew": false, "required": false,
+      "description": "Disables the control. Boolean true or string 'true'."
+    },
+    {
+      "name": "showTicks", "in": "properties", "type": "boolean", "default": false, "setByCreateNew": false, "required": false,
+      "description": "Shows min and max under the track. Boolean or 'true'."
+    },
+    {
+      "name": "unit", "in": "properties", "type": "string", "default": "", "setByCreateNew": false, "required": false,
+      "description": "Unit text after the shown value, e.g. '%'. 't:key' allowed."
+    }
+  ],
+  "events": {
+    "emits": [
+      "appbuilder-input-changed (document; detail {componentId, name: stateName || componentId, value}) - on mount, whenever defaultValue changes and on every user change"
+    ],
+    "listensTo": [], "eventHandlers": []
+  },
+  "minimalExample": {"id":"slider-1","type":"slider","content":"","properties":{"label":"Temperature limit","stateName":"temperatureLimit"}},
+  "fullExample": {
+    "id": "slider-2", "type": "slider", "content": "",
+    "properties": {
+      "label": "Minimum progress", "stateName": "minProgress", "min": "0", "max": "100", "step": "5", "defaultValue": "70",
+      "showValue": true, "showTicks": true, "unit": "%"
+    }
+  },
+  "pitfalls": [
+    "An empty defaultValue becomes 0 (Number('') is 0), not min - set defaultValue explicitly when min > 0.",
+    "Changing the value does NOT re-run page queries that use ${input.x} unless that named query sets autoRunOnInput: true (optional inputDebounceMs, inputMinChars) in layout.queries; otherwise re-run them with a button (refreshQueries) or another trigger."
+  ]
+}

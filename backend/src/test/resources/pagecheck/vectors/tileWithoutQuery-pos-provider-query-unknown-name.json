@@ -1,0 +1,48 @@
+{
+  "name": "tileWithoutQuery-pos-provider-query-unknown-name",
+  "layout": {
+    "version": "1.0",
+    "containers": [
+      {
+        "id": "c1",
+        "type": "container",
+        "components": [
+          {
+            "id": "t",
+            "type": "statetimeline",
+            "properties": {
+              "queryName": "missing"
+            }
+          }
+        ]
+      }
+    ],
+    "queries": [
+      {
+        "name": "models",
+        "kind": "provider",
+        "providerId": "kserve.inferenceservices",
+        "datasetId": "",
+        "sql": "",
+        "params": {
+          "name": "${filter.model}"
+        }
+      }
+    ]
+  },
+  "context": {},
+  "expected": [
+    {
+      "rule": "tileWithoutQuery",
+      "severity": "error",
+      "key": "noQuery:containers[0].components[0]",
+      "textKey": "pageCheck.static.tileWithoutQuery",
+      "tileId": "t",
+      "tileType": "statetimeline",
+      "values": {
+        "tile": "t",
+        "type": "statetimeline"
+      }
+    }
+  ]
+}

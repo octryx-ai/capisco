@@ -1,0 +1,13 @@
+{
+  "visualization.range.preset24h": "24 h",
+  "visualization.range.presetDays": "{{count}} d",
+  "visualization.range.last24h": "Last 24 hours",
+  "visualization.range.lastDays": "Last {{count}} days",
+  "visualization.range.label": "Time range",
+  "visualization.range.custom": "Custom",
+  "visualization.range.customTitle": "Own range",
+  "visualization.range.from": "From",
+  "visualization.range.until": "Until",
+  "visualization.range.apply": "Apply",
+  "visualization.range.any": "Any time"
+}

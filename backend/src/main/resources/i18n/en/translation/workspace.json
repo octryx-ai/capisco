@@ -1,0 +1,6 @@
+{
+  "workspace.applications.name": "Applications",
+  "workspace.applications.description": "Applications not yet assigned to a workspace",
+  "workspace.administration.name": "Administration",
+  "workspace.administration.description": "Access, build tools and platform settings"
+}

@@ -1,0 +1,81 @@
+/*
+ * Templates (starters/) with Capisco tokens only, so light and dark follow. Builds on the chart builder controls
+ * (.apb-cb-*) and the widget editor preview stage (.apb-we-*).
+ */
+
+.apb-start { height: min(860px, 86vh); grid-template-rows: auto minmax(0, 1fr); }
+.apb-start__top { display: flex; align-items: center; gap: 14px; padding: 10px 16px; border-bottom: 1px solid var(--apb-border); flex-wrap: wrap; }
+.apb-start__close { margin-left: auto; }
+.apb-start-denied { margin: 24px 16px; color: var(--apb-text); }
+
+/* the ways to start: a segmented switch, used in the tile editor's header too */
+.apb-start-tabs { display: inline-flex; gap: 2px; padding: 2px; border-radius: 999px; background: var(--apb-surface-sunken);
+  border: 1px solid var(--apb-border); }
+.apb-start-tabs button { display: inline-flex; align-items: center; gap: 6px; border: 0; background: transparent; color: var(--apb-muted);
+font: inherit; font-size: 12.5px;
+  padding: 4px 12px; border-radius: 999px; cursor: pointer; }
+.apb-start-tabs button:hover { color: var(--apb-heading); }
+.apb-start-tabs button[aria-selected="true"] { background: var(--apb-surface); color: var(--apb-primary); font-weight: 600;
+  box-shadow: 0 1px 2px color-mix(in srgb, var(--apb-text) 18%, transparent); }
+.apb-start-tabs button:focus-visible { outline: 2px solid var(--apb-primary); outline-offset: 1px; }
+
+.apb-start-body { display: grid; grid-template-rows: minmax(0, 1fr) auto; min-height: 0; }
+.apb-start-foot { display: flex; align-items: center; gap: 8px; padding: 10px 16px; border-top: 1px solid var(--apb-border); flex-wrap: wrap; }
+.apb-start-foot > .apb-cb-muted { margin-right: auto; flex: 1 1 320px; }
+
+/* ------------------------------------------------------------------------------------------------ templates */
+.apb-start-tpl { display: grid; grid-template-columns: 280px minmax(0, 1fr); min-height: 0; }
+.apb-start-tpl__list { display: flex; flex-direction: column; gap: 6px; padding: 12px; border-right: 1px solid var(--apb-border); overflow-y: auto;
+  min-height: 0; }
+.apb-start-card { display: flex; gap: 10px; align-items: flex-start; text-align: left; border: 1px solid var(--apb-border); background: var(--apb-surface);
+  border-radius: var(--apb-radius, 8px); padding: 8px; font: inherit; color: var(--apb-text); cursor: pointer; position: relative; }
+.apb-start-card:hover { background: var(--apb-hover); }
+.apb-start-card[aria-pressed="true"] { border-color: var(--apb-primary); background: color-mix(in srgb, var(--apb-primary) 8%, var(--apb-surface)); }
+.apb-start-card[aria-pressed="true"]::after { content: '✓'; position: absolute; top: 6px; right: 8px; color: var(--apb-primary); font-weight: 700;
+  font-size: 12px; }
+.apb-start-card__text { display: flex; flex-direction: column; gap: 2px; min-width: 0; padding-right: 12px; }
+.apb-start-card__name { font-weight: 600; color: var(--apb-heading); }
+.apb-start-card__desc { font-size: 12px; color: var(--apb-muted); line-height: 1.4; }
+
+.apb-start-sketch { flex: none; border-radius: 6px; background: var(--apb-surface-sunken); }
+.apb-start-sketch__frame { fill: var(--apb-surface); stroke: var(--apb-border); }
+.apb-start-sketch__ink { fill: var(--apb-primary); }
+.apb-start-sketch__soft { fill: color-mix(in srgb, var(--apb-primary) 35%, transparent); }
+.apb-start-sketch__band { fill: color-mix(in srgb, var(--apb-primary) 14%, transparent); }
+.apb-start-sketch__line { stroke: var(--apb-primary); stroke-width: 2; }
+.apb-start-sketch__dash { stroke: var(--apb-muted); stroke-width: 1.5; stroke-dasharray: 3 2; }
+.apb-start-sketch__ring { stroke: color-mix(in srgb, var(--apb-primary) 30%, transparent); }
+.apb-start-sketch__arc { stroke: var(--apb-primary); }
+
+.apb-start-tpl__main { display: flex; flex-direction: column; min-height: 0; overflow-y: auto; }
+.apb-start-questions { display: grid; grid-template-columns: repeat(auto-fill, minmax(220px, 1fr)); gap: 10px 14px; padding: 12px 16px;
+  border-bottom: 1px solid var(--apb-border); }
+.apb-start-questions > p { grid-column: 1 / -1; margin: 0; }
+.apb-start-q { display: flex; flex-direction: column; gap: 5px; min-width: 0; border: 0; margin: 0; padding: 0; }
+.apb-start-q--wide { grid-column: 1 / -1; }
+.apb-start-q__label { font-weight: 600; color: var(--apb-heading); font-size: 12.5px; padding: 0; }
+.apb-start-measures { display: grid; grid-template-columns: repeat(auto-fill, minmax(220px, 1fr)); gap: 6px 10px; align-items: center; }
+.apb-start-measure { display: flex; gap: 4px; align-items: center; min-width: 0; }
+.apb-start-measure select { flex: 1; min-width: 0; }
+
+.apb-start-header { padding: 10px 16px; border-bottom: 1px solid var(--apb-border); display: flex; flex-direction: column; gap: 8px; }
+.apb-start-header__grid { display: grid; grid-template-columns: 220px minmax(0, 1fr); gap: 10px 14px; }
+.apb-start-filters { display: flex; flex-wrap: wrap; flex-direction: row; gap: 4px 14px; }
+.apb-start-filters legend { width: 100%; margin-bottom: 4px; }
+.apb-start-check { display: inline-flex; gap: 6px; align-items: center; cursor: pointer; color: var(--apb-text); }
+
+.apb-start-preview { padding: 12px 16px 16px; background: var(--apb-surface-sunken); flex: 1; }
+.apb-start-grid { display: grid; grid-template-columns: repeat(12, minmax(0, 1fr)); gap: 10px; }
+.apb-start-tile { margin: 0; display: flex; flex-direction: column; gap: 4px; min-width: 0; }
+.apb-start-tile .apb-we-stage { height: auto; min-height: 96px; }
+.apb-start-tile[data-span="12"] .apb-we-stage, .apb-start-tile[data-span="6"] .apb-we-stage { min-height: 220px; }
+
+@media (max-width: 1000px) {
+  .apb-start { height: auto; }
+  .apb-start-tpl { grid-template-columns: 1fr; }
+  .apb-start-tpl__list { border-right: 0; border-bottom: 1px solid var(--apb-border); flex-direction: row; overflow-x: auto; }
+  .apb-start-card { min-width: 240px; }
+  .apb-start-grid { grid-template-columns: 1fr; }
+  .apb-start-tile { grid-column: 1 / -1 !important; }
+  .apb-start-header__grid { grid-template-columns: 1fr; }
+}

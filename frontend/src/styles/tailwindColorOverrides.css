@@ -1,0 +1,121 @@
+@layer utilities {
+  .dark .text-gray-900 { @apply text-gray-100; }
+  .dark .text-gray-800 { @apply text-gray-100; }
+  .dark .text-gray-700 { @apply text-gray-200; }
+  .dark .text-gray-600 { @apply text-gray-300; }
+  /*
+   * Muted text in dark mode: gray-400 and gray-500 point at the dark muted tone (tailwind.config.js),
+   * so here they get the light muted value that --apb-muted carries in this mode.
+   */
+  .dark .text-gray-500,
+  .dark .text-gray-400 { color: rgba(255, 255, 255, 0.62); }
+}
+
+@layer utilities {
+  /*
+   * gray-800/900 and gray-600/700 each serve one text role in two tones, so only the text colour is
+   * unified here and backgrounds stay untouched. The dark-mode rules above win on specificity, so this
+   * applies to light mode only.
+   */
+  .text-gray-900,
+  .text-gray-800 { color: var(--apb-heading); }
+  .text-gray-700,
+  .text-gray-600 { color: var(--apb-text); }
+}
+
+/*
+ * Light-mode gray-500 gets the --apb-muted value, which holds 4.5:1 on all three surface steps
+ * where Tailwind's value does not.
+ */
+html:not(.dark) .text-gray-500 { color: #656c7a; }
+
+/* These dark-mode overrides sit outside Tailwind layers. The html selector raises specificity above generated utilities. */
+html.dark .bg-white,
+html.dark .dark\:bg-gray-800 { background-color: var(--dark-surface); }
+html.dark .bg-gray-50,
+html.dark .dark\:bg-gray-900 { background-color: var(--dark-page); }
+html.dark .dark\:bg-gray-700 { background-color: var(--dark-surface-raised); }
+html.dark .hover\:bg-gray-50:hover,
+html.dark .dark\:hover\:bg-gray-800:hover,
+html.dark .dark\:hover\:bg-gray-700:hover { background-color: var(--dark-surface-raised); }
+/*
+ * bg-gray-100 was missing from this list - 68 surfaces and 57 hover states
+ * stayed at #f3f4f6 in dark mode, i.e. nearly white. It is the same step that
+ * dark:bg-gray-700 already gets; Tailwind's three remaining grey families
+ * stand next to it so that they do not tear open the same gap.
+ */
+html.dark :where(.bg-gray-100, .bg-slate-100, .bg-zinc-100, .bg-neutral-100, .bg-stone-100),
+html.dark :where(.hover\:bg-gray-100, .hover\:bg-slate-100, .hover\:bg-zinc-100, .hover\:bg-neutral-100, .hover\:bg-stone-100):hover {
+  background-color: var(--dark-surface-raised); }
+html.dark :where(.bg-slate-50, .bg-zinc-50, .bg-neutral-50, .bg-stone-50),
+html.dark :where(.hover\:bg-slate-50, .hover\:bg-zinc-50, .hover\:bg-neutral-50, .hover\:bg-stone-50):hover { background-color: var(--dark-page); }
+
+/*
+ * Tone surfaces in dark mode: -50 becomes -950 and -100 becomes -900, so the tone and the light-mode
+ * ordering survive while the text stays readable. :where() makes the rule weigh 0-1-1, above
+ * `.bg-red-50` but below any hand-written dark:bg-*; src/__tests__/toneSurfaces.test.ts measures
+ * every pair.
+ */
+html.dark :where(.bg-red-50),     html.dark :where(.hover\:bg-red-50):hover      { background-color: #450a0a; } /* red-950 */
+html.dark :where(.bg-red-100),    html.dark :where(.hover\:bg-red-100):hover     { background-color: #4a1414; } /* house red-900 */
+html.dark :where(.bg-orange-50),  html.dark :where(.hover\:bg-orange-50):hover   { background-color: #431407; } /* orange-950 */
+html.dark :where(.bg-orange-100), html.dark :where(.hover\:bg-orange-100):hover  { background-color: #7c2d12; } /* orange-900 */
+html.dark :where(.bg-amber-50),   html.dark :where(.hover\:bg-amber-50):hover    { background-color: #451a03; } /* amber-950 */
+html.dark :where(.bg-amber-100),  html.dark :where(.hover\:bg-amber-100):hover   { background-color: #3d2708; } /* house amber-900 */
+html.dark :where(.bg-yellow-50),  html.dark :where(.hover\:bg-yellow-50):hover   { background-color: #422006; } /* yellow-950 */
+html.dark :where(.bg-yellow-100), html.dark :where(.hover\:bg-yellow-100):hover  { background-color: #713f12; } /* yellow-900 */
+html.dark :where(.bg-lime-50),    html.dark :where(.hover\:bg-lime-50):hover     { background-color: #1a2e05; } /* lime-950 */
+html.dark :where(.bg-lime-100),   html.dark :where(.hover\:bg-lime-100):hover    { background-color: #365314; } /* lime-900 */
+html.dark :where(.bg-green-50),   html.dark :where(.hover\:bg-green-50):hover    { background-color: #052e16; } /* green-950 */
+html.dark :where(.bg-green-100),  html.dark :where(.hover\:bg-green-100):hover   { background-color: #123524; } /* house green-900 */
+html.dark :where(.bg-emerald-50), html.dark :where(.hover\:bg-emerald-50):hover  { background-color: #022c22; } /* emerald-950 */
+html.dark :where(.bg-emerald-100),html.dark :where(.hover\:bg-emerald-100):hover { background-color: #064e3b; } /* emerald-900 */
+html.dark :where(.bg-teal-50),    html.dark :where(.hover\:bg-teal-50):hover     { background-color: #042f2e; } /* teal-950 */
+html.dark :where(.bg-teal-100),   html.dark :where(.hover\:bg-teal-100):hover    { background-color: #134e4a; } /* teal-900 */
+html.dark :where(.bg-cyan-50),    html.dark :where(.hover\:bg-cyan-50):hover     { background-color: #083344; } /* cyan-950 */
+html.dark :where(.bg-cyan-100),   html.dark :where(.hover\:bg-cyan-100):hover    { background-color: #164e63; } /* cyan-900 */
+html.dark :where(.bg-sky-50),     html.dark :where(.hover\:bg-sky-50):hover      { background-color: #082f49; } /* sky-950 */
+html.dark :where(.bg-sky-100),    html.dark :where(.hover\:bg-sky-100):hover     { background-color: #0c4a6e; } /* sky-900 */
+html.dark :where(.bg-blue-50),    html.dark :where(.hover\:bg-blue-50):hover     { background-color: #172554; } /* blue-950 */
+html.dark :where(.bg-blue-100),   html.dark :where(.hover\:bg-blue-100):hover    { background-color: #1a2c4a; } /* house blue-900 */
+html.dark :where(.bg-indigo-50),  html.dark :where(.hover\:bg-indigo-50):hover   { background-color: #1e1b4b; } /* indigo-950 */
+html.dark :where(.bg-indigo-100), html.dark :where(.hover\:bg-indigo-100):hover  { background-color: #312e81; } /* indigo-900 */
+html.dark :where(.bg-violet-50),  html.dark :where(.hover\:bg-violet-50):hover   { background-color: #2e1065; } /* violet-950 */
+html.dark :where(.bg-violet-100), html.dark :where(.hover\:bg-violet-100):hover  { background-color: #4c1d95; } /* violet-900 */
+html.dark :where(.bg-purple-50),  html.dark :where(.hover\:bg-purple-50):hover   { background-color: #3b0764; } /* purple-950 */
+html.dark :where(.bg-purple-100), html.dark :where(.hover\:bg-purple-100):hover  { background-color: #581c87; } /* purple-900 */
+html.dark :where(.bg-fuchsia-50), html.dark :where(.hover\:bg-fuchsia-50):hover  { background-color: #4a044e; } /* fuchsia-950 */
+html.dark :where(.bg-fuchsia-100),html.dark :where(.hover\:bg-fuchsia-100):hover { background-color: #701a75; } /* fuchsia-900 */
+html.dark :where(.bg-pink-50),    html.dark :where(.hover\:bg-pink-50):hover     { background-color: #500724; } /* pink-950 */
+html.dark :where(.bg-pink-100),   html.dark :where(.hover\:bg-pink-100):hover    { background-color: #831843; } /* pink-900 */
+html.dark :where(.bg-rose-50),    html.dark :where(.hover\:bg-rose-50):hover     { background-color: #4c0519; } /* rose-950 */
+html.dark :where(.bg-rose-100),   html.dark :where(.hover\:bg-rose-100):hover    { background-color: #881337; } /* rose-900 */
+
+/*
+ * Dark-mode text tones 600 to 900 of all 17 colours become their 300 step, readable on the dark
+ * surface; :where() lets a hand-written dark:text-* win. Step 500 stays out: it is an icon tone, not
+ * a text tone.
+ */
+html.dark :where(.text-red-600, .text-red-700, .text-red-800, .text-red-900)             { color: #eaa9a9; } /* house red-300, 7.67:1 on the ground above */
+html.dark :where(.text-orange-600, .text-orange-700, .text-orange-800, .text-orange-900) { color: #fdba74; } /* orange-300 */
+html.dark :where(.text-amber-600, .text-amber-700, .text-amber-800, .text-amber-900)     { color: #e7c98a; } /* house amber-300, 8.79:1 */
+html.dark :where(.text-yellow-600, .text-yellow-700, .text-yellow-800, .text-yellow-900) { color: #fde047; } /* yellow-300 */
+html.dark :where(.text-lime-600, .text-lime-700, .text-lime-800, .text-lime-900)         { color: #bef264; } /* lime-300 */
+html.dark :where(.text-green-600, .text-green-700, .text-green-800, .text-green-900)     { color: #a3d4bb; } /* house green-300, 8.13:1 */
+html.dark :where(.text-emerald-600, .text-emerald-700, .text-emerald-800, .text-emerald-900) { color: #6ee7b7; } /* emerald-300 */
+html.dark :where(.text-teal-600, .text-teal-700, .text-teal-800, .text-teal-900)         { color: #5eead4; } /* teal-300 */
+html.dark :where(.text-cyan-600, .text-cyan-700, .text-cyan-800, .text-cyan-900)         { color: #67e8f9; } /* cyan-300 */
+html.dark :where(.text-sky-600, .text-sky-700, .text-sky-800, .text-sky-900)             { color: #7dd3fc; } /* sky-300 */
+html.dark :where(.text-blue-600, .text-blue-700, .text-blue-800, .text-blue-900)         { color: #a9c2e6; } /* house blue-300, 7.68:1 */
+html.dark :where(.text-indigo-600, .text-indigo-700, .text-indigo-800, .text-indigo-900) { color: #a5b4fc; } /* indigo-300 */
+html.dark :where(.text-violet-600, .text-violet-700, .text-violet-800, .text-violet-900) { color: #c4b5fd; } /* violet-300 */
+html.dark :where(.text-purple-600, .text-purple-700, .text-purple-800, .text-purple-900) { color: #d8b4fe; } /* purple-300 */
+html.dark :where(.text-fuchsia-600, .text-fuchsia-700, .text-fuchsia-800, .text-fuchsia-900) { color: #f0abfc; } /* fuchsia-300 */
+html.dark :where(.text-pink-600, .text-pink-700, .text-pink-800, .text-pink-900)         { color: #f9a8d4; } /* pink-300 */
+html.dark :where(.text-rose-600, .text-rose-700, .text-rose-800, .text-rose-900)         { color: #fda4af; } /* rose-300 */
+
+html.dark .border-gray-200,
+html.dark .dark\:border-gray-700,
+html.dark .dark\:border-gray-800 { border-color: var(--dark-border); }
+html.dark .divide-gray-200 > :not([hidden]) ~ :not([hidden]),
+html.dark .dark\:divide-gray-700 > :not([hidden]) ~ :not([hidden]) { border-color: var(--dark-border); }

@@ -1,0 +1,18 @@
+{
+  "adminDialog.add": "Add",
+  "adminDialog.cancel": "Cancel",
+  "adminDialog.close": "Close",
+  "adminDialog.create": "Create",
+  "adminDialog.update": "Update",
+  "adminDialog.saving": "Saving...",
+  "adminDialog.remove": "Remove",
+  "adminDialog.showSecret": "Show",
+  "adminDialog.hideSecret": "Hide",
+  "adminDialog.testConnection": "Test Connection",
+  "adminDialog.testing": "Testing...",
+  "adminDialog.dsAddTitle": "Add New Data Source",
+  "adminDialog.dsEditTitle": "Edit Data Source",
+  "adminDialog.dsType": "Data Source Type",
+  "adminDialog.dsConnection": "Connection",
+  "adminDialog.dsParams": "Additional Parameters"
+}

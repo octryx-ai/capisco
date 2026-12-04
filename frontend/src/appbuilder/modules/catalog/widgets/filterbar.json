@@ -1,0 +1,88 @@
+{
+  "type": "filterbar", "label": "Filter bar", "category": "Input",
+  "purpose": "Global page filter bar (Grafana pattern): publishes values as ${filter.<name>} in window.appBuilderPageFilters and fires appbuilder-filters-changed so every query using ${filter.x} re-runs. Use it for list/dashboard filters shared by several widgets; use select/input for values consumed by actions; displayMode 'table' only re-hosts one aggrid's built-in filters.",
+  "data": {
+    "needsQuery": false, "queryProperty": null, "expects": "none", "fields": [],
+    "notes": "Output: ${filter.<name>} (window.appBuilderPageFilters). Options: static or optionsSource 'tenants'; no page query."
+  },
+  "properties": [
+    {
+      "name": "content", "in": "component", "type": "string", "default": "", "setByCreateNew": true, "required": false,
+      "description": "Only displayMode 'table': heading above the hosted table filters ('t:key'). Ignored in the other modes."
+    },
+    {
+      "name": "filters", "in": "properties", "type": "json-array", "default": "[]", "setByCreateNew": true, "required": true,
+      "description": "Filter definitions (JSON string). Ignored in displayMode 'table'.",
+      "structure": {
+        "itemShape": {
+          "name": "string, required - published as ${filter.<name>}", "label": "string ('t:key' allowed; falls back to name)",
+          "type": "enum text|number|date|select (default text)",
+          "options": "select only: array of strings or {value, label} objects (value goes into queries; label 't:key' allowed)",
+          "optionsSource": "select only: 'tenants' = the tenants the user may see (instead of options)",
+          "defaultValue": "string applied on every page open/reset; '${tenant.own}' = the user's own tenant; missing = empty ('All')",
+          "urlParam": "optional URL query parameter name that prefills the filter before defaultValue",
+          "allowAll": "select: false removes the empty 'All' entry (a value is then required)",
+          "required": "select: true = a value is required (no 'All'); the bar does not publish while a required select is empty",
+          "placeholder": "search mode: placeholder of the search field ('t:key')"
+        },
+        "example": [
+          {
+            "name": "status", "label": "Status", "type": "select",
+            "options": [{"value":"OPEN","label":"Open"},{"value":"CLOSED","label":"Closed"}], "defaultValue": "OPEN"
+          },
+          {"name":"tenant","label":"Tenant","type":"select","optionsSource":"tenants","defaultValue":"${tenant.own}","allowAll":false},
+          {"name":"minAmount","label":"Min amount","type":"number"}, {"name":"from","label":"Created from","type":"date","urlParam":"from"}
+        ]
+      }
+    },
+    {
+      "name": "displayMode", "in": "properties", "type": "enum", "default": "fields", "setByCreateNew": false, "required": false,
+      "description": "'fields' = framed bar, selects apply immediately, text/number/date need the Apply button; 'pills' = selects as pill buttons (Apply button only if non-select filters exist); 'search' = only the first text filter as one search box applied while typing (200 ms debounce); 'table' = host that moves an aggrid's own filters/saved views here (see targetComponentId).",
+      "values": ["fields","pills","search","table"]
+    },
+    {
+      "name": "applyLabel", "in": "properties", "type": "string", "default": "", "setByCreateNew": false, "required": false,
+      "description": "Apply button text ('t:key'). Default 'Apply'."
+    },
+    {
+      "name": "align", "in": "properties", "type": "enum", "default": "right", "setByCreateNew": false, "required": false,
+      "description": "search mode only: position of the search box (anything but 'left' = right). Not in the panel.",
+      "values": ["left","right"]
+    },
+    {
+      "name": "targetComponentId", "in": "properties", "type": "string", "default": "", "setByCreateNew": false, "required": false,
+      "description": "table mode only: component id of the aggrid whose filters are shown here. Exactly one host per table."
+    },
+    {
+      "name": "visibleFilterCount", "in": "properties", "type": "number", "default": 6, "setByCreateNew": false, "required": false,
+      "description": "table mode only: visible filter chips 1..24 (string or number)."
+    }
+  ],
+  "events": {
+    "emits": [
+      "appbuilder-filters-changed (document; detail = all values of this bar) - on apply, on select change, on search typing, and on page open when defaults differ"
+    ],
+    "listensTo": ["appbuilder-filters-reset (viewer clears filters on page enter/leave; the bar re-applies its defaults)"],
+    "eventHandlers": []
+  },
+  "minimalExample": {
+    "id": "filterbar-1", "type": "filterbar", "content": "",
+    "properties": {
+      "filters": "[{\"name\": \"status\", \"label\": \"Status\", \"type\": \"select\", \"options\": [{\"value\": \"OPEN\", \"label\": \"Open\"}, {\"value\": \"CLOSED\", \"label\": \"Closed\"}]}]"
+    }
+  },
+  "fullExample": {
+    "id": "filterbar-2", "type": "filterbar", "content": "",
+    "properties": {
+      "displayMode": "fields", "applyLabel": "Apply filters",
+      "filters": "[{\"name\": \"tenant\", \"label\": \"Tenant\", \"type\": \"select\", \"optionsSource\": \"tenants\", \"defaultValue\": \"${tenant.own}\", \"allowAll\": false}, {\"name\": \"status\", \"label\": \"t:page.orders.status\", \"type\": \"select\", \"options\": [{\"value\": \"OPEN\", \"label\": \"Open\"}, {\"value\": \"IN_REVIEW\", \"label\": \"In review\"}, {\"value\": \"CLOSED\", \"label\": \"Closed\"}], \"defaultValue\": \"OPEN\"}, {\"name\": \"customerCountry\", \"label\": \"Customer country\", \"type\": \"text\"}, {\"name\": \"minAmount\", \"label\": \"Min amount\", \"type\": \"number\"}, {\"name\": \"from\", \"label\": \"Created from\", \"type\": \"date\", \"urlParam\": \"from\"}]"
+    }
+  },
+  "pitfalls": [
+    "Each apply REPLACES window.appBuilderPageFilters with this bar's values only (page cross-filters cf.* are kept) - two filterbars on one page overwrite each other's filters.",
+    "An unset filter is '' in queries: write optional conditions as (NULLIF('${filter.x}','') IS NULL OR col = '${filter.x}'); for numbers use COALESCE(NULLIF('${filter.x}','')::int, 0) - a CAST of '' fails even behind OR.",
+    "Text/number/date values only take effect after Apply (search mode excepted).",
+    "Defaults are re-applied on every page open; a value the user chose is not remembered across pages (use urlParam for links).",
+    "displayMode 'table' ignores 'filters' and needs targetComponentId of exactly one aggrid on the page."
+  ]
+}

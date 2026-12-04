@@ -1,0 +1,37 @@
+import type { FieldItem, FieldOption } from '../../components/props';
+
+type T = (key: string, options?: Record<string, unknown>) => string;
+
+/** Panel fields the family shares, labelled once. */
+export const aggOptions = (t: T): FieldOption[] => [
+  { value: 'sum', label: t('props.visualization.aggSum', { defaultValue: 'Sum' }) },
+  { value: 'avg', label: t('props.visualization.aggAvg', { defaultValue: 'Mean' }) },
+  { value: 'count', label: t('props.visualization.aggCount', { defaultValue: 'Count of rows' }) },
+  { value: 'min', label: t('props.visualization.aggMin', { defaultValue: 'Minimum' }) },
+  { value: 'max', label: t('props.visualization.aggMax', { defaultValue: 'Maximum' }) }
+];
+
+export const aggField = (t: T): FieldItem => ({
+  kind: 'select',
+  key: 'agg',
+  label: t('props.visualization.agg', { defaultValue: 'Several rows per mark' }),
+  options: aggOptions(t),
+  fallback: 'sum'
+});
+
+export const formatField = (t: T, key = 'valueFormat'): FieldItem => ({
+  key,
+  label: t('props.visualization.valueFormat', { defaultValue: 'Number format' }),
+  placeholder: 'integer',
+  hint: t('props.visualization.valueFormatHint', {
+    defaultValue: 'integer, decimal:2, percent (share 0–1), compact, currency:EUR, duration:ms. Empty = the format of the chart query column, else plain.'
+  })
+});
+
+export const chartQueryNote = (t: T): FieldItem => ({
+  kind: 'note',
+  tone: 'muted',
+  text: t('props.visualization.chartQueryNote', {
+    defaultValue: 'With a chart query (Build chart) empty fields take the answer columns: x, then the splits, then the metrics.'
+  })
+});

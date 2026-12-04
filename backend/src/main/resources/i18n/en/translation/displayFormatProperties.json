@@ -1,0 +1,6 @@
+{
+  "props.displayFormat.displayValue": "resolved value from the mapping list",
+  "props.displayFormat.sourceValue": "raw value from the data",
+  "props.displayFormat.sourceValues": "all source values of the matched entry",
+  "props.displayFormat.textValue": "long text from the mapping list"
+}

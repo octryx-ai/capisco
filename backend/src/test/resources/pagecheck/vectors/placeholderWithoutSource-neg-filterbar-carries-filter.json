@@ -1,0 +1,32 @@
+{
+  "name": "placeholderWithoutSource-neg-filterbar-carries-filter",
+  "layout": {
+    "version": "1.0",
+    "containers": [
+      {
+        "id": "c1",
+        "type": "container",
+        "components": [
+          {
+            "id": "filter-bar",
+            "type": "filterbar",
+            "properties": {
+              "filters": "[{\"name\":\"minImportance\",\"label\":\"Minimum importance\"}]"
+            }
+          },
+          {
+            "id": "main_grid",
+            "type": "aggrid",
+            "content": "All Orders",
+            "dataset": "7",
+            "properties": {
+              "query": "SELECT * FROM orders WHERE w >= ${filter.minImportance}"
+            }
+          }
+        ]
+      }
+    ]
+  },
+  "context": {},
+  "expected": []
+}

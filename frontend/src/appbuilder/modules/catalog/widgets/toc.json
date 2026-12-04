@@ -1,0 +1,25 @@
+{
+  "type": "toc", "label": "Table of contents", "category": "Layout",
+  "purpose": "Table of contents from the page's heading components (properties.level h1-h3). In a report (pageType report) each entry shows its printed page number; on screen the entries jump to the headings.",
+  "data": {"needsQuery":false,"queryProperty":null,"expects":"none","fields":[]},
+  "properties": [
+    {
+      "name": "content", "in": "component", "type": "string", "default": "", "setByCreateNew": true, "required": false,
+      "description": "Internal title only (never shown)."
+    },
+    {
+      "name": "title", "in": "properties", "type": "string", "default": "", "setByCreateNew": true, "required": false,
+      "description": "Heading of the list ('t:key' allowed). Empty = report.toc.title ('Contents')."
+    },
+    {
+      "name": "depth", "in": "properties", "type": "number", "default": 2, "setByCreateNew": true, "required": false,
+      "description": "Heading levels listed, 1-3 (overrides settings.report.toc.depth in a report)."
+    }
+  ],
+  "events": {"emits":[],"listensTo":[],"eventHandlers":[]}, "minimalExample": {"id":"toc1","type":"toc","content":"","properties":{}},
+  "fullExample": {"id":"toc-main","type":"toc","content":"","properties":{"title":"t:report.toc.title","depth":3}},
+  "pitfalls": [
+    "A heading with print.toc = false is left out.",
+    "settings.report.toc.enabled adds a table of contents at the start of a report even without this component."
+  ]
+}

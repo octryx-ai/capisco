@@ -1,0 +1,103 @@
+/* Reference list editor (MappingListEditor) inside the Capisco dialog frame:
+   one compact row per entry, renderer options folded in underneath. */
+
+.cx-mle {
+  overflow: visible;
+}
+.cx-mle__row {
+  display: grid;
+  grid-template-columns: 28px minmax(0, 1.3fr) minmax(0, 1.3fr) minmax(0, 1fr) 140px 92px;
+  gap: 8px;
+  align-items: start;
+  padding: 8px 10px;
+}
+.cx-mle__row--head {
+  padding-top: 6px;
+  padding-bottom: 6px;
+  font-size: 11px;
+  font-weight: 600;
+  letter-spacing: 0.04em;
+  text-transform: uppercase;
+  color: var(--apb-muted);
+  background: var(--apb-surface-sunken);
+  border-bottom: 1px solid var(--apb-border);
+  border-radius: var(--apb-radius-sm, 3px) var(--apb-radius-sm, 3px) 0 0;
+}
+.cx-mle__row--head > span {
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
+}
+.cx-mle__entry {
+  border-bottom: 1px solid var(--apb-border-row, var(--apb-border));
+}
+.cx-mle__entry:last-child {
+  border-bottom: 0;
+}
+.cx-mle__entry:hover {
+  background: color-mix(in srgb, var(--apb-hover) 50%, transparent);
+}
+.cx-mle__nr {
+  display: inline-flex;
+  align-items: center;
+  height: 30px;
+  font-size: 11.5px;
+  font-variant-numeric: tabular-nums;
+  color: var(--apb-muted);
+}
+.cx-mle__actions {
+  display: inline-flex;
+  align-items: center;
+  justify-content: flex-end;
+  gap: 2px;
+  height: 30px;
+}
+.cx-mle__links {
+  display: flex;
+  gap: 10px;
+}
+.cx-mle__link {
+  display: inline-flex;
+  align-items: center;
+  gap: 3px;
+  padding: 0;
+  border: 0;
+  background: transparent;
+  font-size: 11.5px;
+  color: var(--cs-accent, #2d72d2);
+  cursor: pointer;
+}
+.cx-mle__link:hover {
+  text-decoration: underline;
+}
+.cx-mle__extra {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: flex-end;
+  gap: 10px 16px;
+  padding: 0 10px 10px 46px;
+}
+.cx-mle__color {
+  width: 56px;
+  height: 28px;
+  padding: 2px;
+  border: 1px solid var(--apb-border-field, var(--apb-border));
+  border-radius: var(--apb-radius-sm, 3px);
+  background: var(--apb-surface);
+  cursor: pointer;
+}
+.cx-mle__picker {
+  flex-basis: 100%;
+}
+.cx-mle__empty {
+  padding: 28px 16px;
+  text-align: center;
+}
+@media (max-width: 900px) {
+  .cx-mle__row {
+    grid-template-columns: 24px minmax(0, 1fr) minmax(0, 1fr);
+  }
+  .cx-mle__row--head {
+    display: none;
+  }
+}

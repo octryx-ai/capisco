@@ -1,0 +1,11 @@
+{
+  "visibility.allUsers": "All users (no restriction)",
+  "visibility.help": "Hidden in the viewer for users without a matching role/group; always visible in the editor.",
+  "visibility.moreMatches": "{{count}} more – refine the search",
+  "visibility.noMatches": "No matches",
+  "visibility.search": "Search...",
+  "visibility.visibleForGroups": "Visible for groups",
+  "visibility.visibleForRoles": "Visible for roles",
+  "visibility.removeEntry": "Remove {{name}}",
+  "visibility.title": "Visibility (roles/groups)"
+}

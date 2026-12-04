@@ -1,0 +1,84 @@
+{
+  "name": "translationMissing-pos-default-and-further-language",
+  "layout": {
+    "version": "1.0",
+    "containers": [
+      {
+        "id": "c1",
+        "type": "container",
+        "components": [
+          {
+            "id": "main_grid",
+            "type": "aggrid",
+            "content": "All Orders",
+            "dataset": "7",
+            "properties": {
+              "query": "SELECT eventid, status FROM orders",
+              "columnConfigs": "{\"eventid\":{\"field\":\"eventid\",\"title\":\"t:orders.eventid\"}}"
+            }
+          },
+          {
+            "id": "title",
+            "type": "heading",
+            "content": "t:page.title",
+            "properties": {}
+          },
+          {
+            "id": "title2",
+            "type": "heading",
+            "content": "t:page.title",
+            "properties": {
+              "label": "t:  ",
+              "other": "t: other.key "
+            }
+          }
+        ]
+      }
+    ]
+  },
+  "context": {
+    "languages": [
+      {
+        "code": "en",
+        "name": "English",
+        "isDefault": true
+      },
+      {
+        "code": "de",
+        "name": "Deutsch"
+      }
+    ],
+    "translations": {
+      "en": [
+        "page.title",
+        "other.key"
+      ],
+      "de": [
+        "orders.eventid",
+        "other.key"
+      ]
+    }
+  },
+  "expected": [
+    {
+      "rule": "translationMissing",
+      "severity": "error",
+      "key": "translation:layout.containers[0].components[0].properties.columnConfigs.eventid.title:orders.eventid",
+      "textKey": "pageCheck.static.translationMissing",
+      "values": {
+        "key": "orders.eventid",
+        "languages": "English"
+      }
+    },
+    {
+      "rule": "translationMissing",
+      "severity": "hint",
+      "key": "translation:layout.containers[0].components[1].content:page.title",
+      "textKey": "pageCheck.static.translationMissing",
+      "values": {
+        "key": "page.title",
+        "languages": "Deutsch"
+      }
+    }
+  ]
+}

@@ -1,0 +1,15 @@
+{
+  "props.gauge.fixedValuePlaceholder": "e.g. 68",
+  "props.gauge.max": "Bound (max)",
+  "props.gauge.maxField": "Bound from field",
+  "props.gauge.maxFieldPlaceholder": "e.g. capacity",
+  "props.gauge.subtitlePlaceholder": "e.g. current hour",
+  "props.gauge.target": "Target (optional)",
+  "props.gauge.targetField": "Target from field",
+  "props.gauge.targetFieldPlaceholder": "e.g. target",
+  "props.gauge.targetPlaceholder": "e.g. 80",
+  "props.gauge.thresholdsHint": "max in PERCENT of the bound, ascending. status: good | warning | serious | critical. The status always appears as a word next to the dial, never as colour alone.",
+  "props.gauge.titlePlaceholder": "e.g. utilisation",
+  "props.gauge.unitPlaceholder": "e.g. %",
+  "props.gauge.valuePlaceholder": "e.g. utilisation"
+}

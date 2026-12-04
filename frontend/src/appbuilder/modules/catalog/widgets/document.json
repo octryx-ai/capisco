@@ -1,0 +1,53 @@
+{
+  "type": "document", "label": "Attachments", "category": "Data",
+  "purpose": "File attachments for one business object (order, event): list with download, optional upload and delete, stored in Capisco's own database (/api/attachments) keyed by the same (entityKey, entityValue) pair as comment. Use comment for text notes, image for showing a picture by URL.",
+  "data": {
+    "needsQuery": false, "queryProperty": null, "expects": "none", "fields": [],
+    "notes": "GET /api/attachments?key=&value= (list: filename, sizeBytes, uploadedBy, uploadedAt), POST multipart {key, value, file}, GET /api/attachments/<id>/content (download), DELETE /api/attachments/<id>. Nothing loads in the editor."
+  },
+  "properties": [
+    {
+      "name": "content", "in": "component", "type": "string", "default": "Attachments", "setByCreateNew": true, "required": false,
+      "description": "Title. 't:key' and ${column}/${param.x} allowed. Empty = no title."
+    },
+    {
+      "name": "entityKey", "in": "properties", "type": "string", "default": "record_id", "setByCreateNew": true, "required": false,
+      "description": "Object type key, e.g. 'order_id' (use the same as the comment widget). Empty = nothing loads."
+    },
+    {
+      "name": "entityValue", "in": "properties", "type": "string", "default": "${param.record_id}", "setByCreateNew": true,
+      "required": false,
+      "description": "Object value template: ${param.x}, ${column} of the selected row (listenTo), ${filter.x}, ${input.x}. Unresolved -> 'Please select a row', no upload."
+    },
+    {
+      "name": "showUploadButton", "in": "properties", "type": "boolean", "default": "true", "setByCreateNew": true, "required": false,
+      "description": "String; anything but 'false' shows 'Add file' (only once entityValue is resolved)."
+    },
+    {
+      "name": "deletable", "in": "properties", "type": "boolean", "default": "true", "setByCreateNew": true, "required": false,
+      "description": "String; anything but 'false' shows a delete button on every attachment."
+    },
+    {
+      "name": "allowedExtensions", "in": "properties", "type": "string", "default": "", "setByCreateNew": true, "required": false,
+      "description": "Comma list of extensions WITHOUT dot, case-insensitive, e.g. 'pdf,png,jpg,eml'. Empty = all. Checked client-side before upload."
+    },
+    {
+      "name": "listenTo", "in": "properties", "type": "string", "default": "capiscoSelectedRow", "setByCreateNew": true, "required": false,
+      "description": "Window variable with the selected row for ${column} in entityValue (re-read on row-selected and every 1 s). Empty = 'capiscoSelectedRow'."
+    }
+  ],
+  "events": {"emits":[],"listensTo":["row-selected (also polls listenTo every 1 s)"],"eventHandlers":[]},
+  "minimalExample": {"id":"order-files","type":"document","content":"Attachments","properties":{"entityKey":"order_id","entityValue":"${param.order_id}"}},
+  "fullExample": {
+    "id": "order-files", "type": "document", "content": "t:order.attachments",
+    "properties": {
+      "entityKey": "order_id", "entityValue": "${param.order_id}", "showUploadButton": "true", "deletable": "false",
+      "allowedExtensions": "pdf,png,jpg,eml,msg", "listenTo": "capiscoSelectedRow"
+    }
+  },
+  "pitfalls": [
+    "createNew defaults ('record_id' / '${param.record_id}') must be changed for detail pages.",
+    "allowedExtensions entries with a dot ('.pdf') never match - write 'pdf'. Files without extension are rejected when a list is set.",
+    "deletable shows delete for ALL attachments, not only the user's own (server-side rules may still refuse)."
+  ]
+}

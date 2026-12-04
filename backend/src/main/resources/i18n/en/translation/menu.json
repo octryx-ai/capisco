@@ -1,0 +1,17 @@
+{
+  "menu.acl": "ACL",
+  "menu.allApplications": "All applications",
+  "menu.appbuilder": "App Builder",
+  "menu.applications": "Applications",
+  "menu.customwidgets": "Custom widgets",
+  "menu.dataManagement": "Data management",
+  "menu.datasets": "Datasets",
+  "menu.datasources": "Data sources",
+  "menu.development": "Development",
+  "menu.listManager": "List management",
+  "menu.openPages": "Open pages",
+  "menu.referenceLists": "Reference Lists",
+  "menu.scripts": "Scripts",
+  "menu.workflows": "Workflows",
+  "menu.inheritsRoles": "Inherits roles: {{roles}}"
+}

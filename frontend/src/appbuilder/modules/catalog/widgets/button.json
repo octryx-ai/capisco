@@ -1,0 +1,277 @@
+{
+  "type": "button", "label": "Button", "category": "Input",
+  "purpose": "A single action button with five modes evaluated in this order on click: events.onClick handlers -> serverAction (registered, server-validated page action; ends) -> setParams -> refreshQueries -> navigateTo (ends) -> mainAction workflow (+ optional subActions dropdown); use button for ONE action that is not tied to grid rows or that needs server actions, page parameters or navigation, buttongroup only for several plain buttons that fire a DOM event (e.g. open a modal), and aggrid actionButtons for actions on the selected grid row(s) (workflow/http/write/kv, request dialogs, four-eyes approvals).",
+  "data": {
+    "needsQuery": false, "queryProperty": null, "expects": "none", "fields": [],
+    "notes": "No query. Inputs at click time: window.capiscoSelectedRow(s) (mainAction), ${input.x}/${param.x}/${filter.x} (serverActionParams, setParams), {{...}} bindings in all properties (resolved at render), {{row.x}} inside repeated containers."
+  },
+  "properties": [
+    {
+      "name": "content", "in": "component", "type": "string", "default": "New button", "setByCreateNew": true, "required": true,
+      "description": "Button text (fallback 'Button'). Plain text - it is auto-registered for page translation; a 't:key' text is resolved in the viewer's language. {{...}} bindings are resolved."
+    },
+    {
+      "name": "style", "in": "properties", "type": "json-object",
+      "default": {
+        "variant": "ghost", "backgroundColor": "transparent", "hoverBackgroundColor": "var(--apb-hover, rgba(127,127,127,0.12))",
+        "textColor": "var(--apb-text, #4a5058)", "borderColor": "var(--apb-border, #e8e9ec)", "iconPosition": "left", "size": "md",
+        "borderRadius": "var(--apb-radius)"
+      },
+      "setByCreateNew": true, "required": false, "description": "Visual configuration.",
+      "structure": {
+        "shape": {
+          "variant": "enum primary|secondary|success|danger|outline|ghost|custom - preset colours (ghost = transparent, no border; outline = transparent with border)",
+          "backgroundColor": "CSS colour; overrides the preset", "hoverBackgroundColor": "CSS colour on hover", "textColor": "CSS colour",
+          "borderColor": "CSS colour (fallback: preset, then backgroundColor)",
+          "icon": "optional icon name: lucide name (e.g. 'Play', 'CheckCircle') or react-icons with prefix fa/md/io/hi/bs/fi (e.g. 'FaCheck')",
+          "iconPosition": "enum left|right|only (only = icon without text)",
+          "size": "enum sm|md|lg|inline (inline = no padding, link-like inside text/table cells)",
+          "fontWeight": "optional number|string, e.g. 600", "borderRadius": "CSS radius (default var(--apb-radius))",
+          "fullWidth": "boolean - button spans the tile width", "flat": "boolean - no drop shadow (set it for buttons in list rows/headers)"
+        },
+        "notes": "Object (a JSON string is also parsed). Missing colours come from the variant preset. Changing only 'variant' without removing explicit colours keeps the explicit colours.",
+        "example": {"variant":"primary","size":"md","icon":"Play","iconPosition":"left","flat":true}
+      }
+    },
+    {
+      "name": "mainAction", "in": "properties", "type": "json-object",
+      "default": {"requiresSelection":false,"allowMultiSelect":false,"dataVariable":"capiscoSelectedRow","inputVariableName":"selectedRow"},
+      "setByCreateNew": true, "required": false,
+      "description": "Workflow run on click (the LAST step of the click order, see pitfalls). Without workflowName/workflowId the click ends in an error toast 'No workflow selected' unless another mode returned earlier.",
+      "structure": {
+        "shape": {
+          "workflowName": "string - workflow to run by NAME (POST /internal/workflow/execute/{name}/with-user, user context attached). Wins over workflowId.",
+          "workflowId": "string - workflow id (POST /api/workflows/{id}/execute) used when workflowName is empty",
+          "workflowLabel": "string - display name only",
+          "dataVariable": "string - window variable holding the selection sent as input (default 'capiscoSelectedRow'; 'capiscoSelectedRows' for multi)",
+          "inputVariableName": "string - key of the selection in the workflow input (default 'selectedRow' / 'selectedRows')",
+          "requiresSelection": "boolean - without a selection only an info toast 'Please select records first.'",
+          "allowMultiSelect": "boolean - send an array (non-array values are wrapped)",
+          "additionalPayload": "JSON object as STRING, merged into the input after the selection key; {{...}} bindings inside are resolved at render, ${...} are NOT",
+          "confirmationRequired": "boolean - ask before running",
+          "confirmationMessage": "string - confirm text (plain text or {{...}}; 't:' NOT resolved). Default 'Run workflow \"<label>\"?'",
+          "showResultDialog": "boolean, default true - result dialog; false = success toast only",
+          "successText": "string - replaces the default success message (dialog or toast) only when result.success === true; 't:key' allowed",
+          "resultVariable": "string - identifier; result.data stored as Builder variable ({{vars.<name>}}) unless success === false"
+        },
+        "notes": "Workflow input = {<inputVariableName>: window[dataVariable], ...additionalPayload}. A paused workflow (approval/timer) shows an info dialog instead of success. payloadTemplate exists in the type but is not used.",
+        "example": {
+          "workflowName": "order_set_status", "requiresSelection": true, "allowMultiSelect": false, "dataVariable": "capiscoSelectedRow",
+          "inputVariableName": "selectedRow", "additionalPayload": "{\"newStatus\": \"CLOSED\"}", "confirmationRequired": true,
+          "confirmationMessage": "Close the selected order?", "showResultDialog": false, "successText": "Order closed",
+          "resultVariable": "closeResult"
+        }
+      }
+    },
+    {
+      "name": "subActions", "in": "properties", "type": "json-array", "default": [], "setByCreateNew": true, "required": false,
+      "description": "Extra workflow actions in a dropdown (chevron next to the button). Each item has the same fields as mainAction plus id/label/icon; missing selection fields inherit from mainAction.",
+      "structure": {
+        "itemShape": {
+          "id": "string, unique (generated when missing)", "label": "string, menu text (plain; 't:' NOT resolved)",
+          "icon": "optional icon name",
+          "workflowName": "string - workflow to run by NAME (POST /internal/workflow/execute/{name}/with-user, user context attached). Wins over workflowId.",
+          "workflowId": "string - workflow id (POST /api/workflows/{id}/execute) used when workflowName is empty",
+          "dataVariable": "string - window variable holding the selection sent as input (default 'capiscoSelectedRow'; 'capiscoSelectedRows' for multi)",
+          "inputVariableName": "string - key of the selection in the workflow input (default 'selectedRow' / 'selectedRows')",
+          "requiresSelection": "boolean - without a selection only an info toast 'Please select records first.'",
+          "allowMultiSelect": "boolean - send an array (non-array values are wrapped)",
+          "additionalPayload": "JSON object as STRING, merged into the input after the selection key; {{...}} bindings inside are resolved at render, ${...} are NOT",
+          "confirmationRequired": "boolean - ask before running",
+          "confirmationMessage": "string - confirm text (plain text or {{...}}; 't:' NOT resolved). Default 'Run workflow \"<label>\"?'"
+        },
+        "example": [
+          {"id":"sub-escalate","label":"Escalate","workflowName":"order_escalate","requiresSelection":true},
+          {
+            "id": "sub-reopen", "label": "Reopen", "workflowName": "order_reopen", "requiresSelection": true, "confirmationRequired": true,
+            "confirmationMessage": "Reopen this order?"
+          }
+        ]
+      }
+    },
+    {
+      "name": "dropdownBehavior", "in": "properties", "type": "enum", "default": "menu", "setByCreateNew": true, "required": false,
+      "description": "Only with subActions. 'menu': if mainAction has no workflow the main click opens the menu, otherwise it runs mainAction; 'split': the main click runs mainAction, the chevron opens the menu.",
+      "values": ["menu","split"]
+    },
+    {
+      "name": "variant", "in": "component", "type": "enum", "default": "ghost", "setByCreateNew": false, "required": false,
+      "description": "Legacy top-level variant, used only when properties.style.variant is missing. Prefer style.variant.",
+      "values": ["primary","secondary","success","danger","outline","ghost","custom"]
+    },
+    {
+      "name": "serverAction", "in": "properties", "type": "string", "default": "", "setByCreateNew": false, "required": false,
+      "description": "MODE 1 - registered server page action id (pattern a.b, e.g. 'jobs.start', 'jobs.register', 'jobs.set-enabled', 'jobs.preflight', 'connector.<name>.<operation>', 'tenantconfig.request'). POST /api/page-actions/{id}/execute {pageId, params}. The server only accepts actions declared by a button on the PUBLISHED page (editors also in draft) and checks params and the action's own rights. When set, this mode runs and the click ends there (setParams/navigateTo/mainAction are skipped)."
+    },
+    {
+      "name": "serverActionParams", "in": "properties", "type": "json-object", "default": "{}", "setByCreateNew": false, "required": false,
+      "description": "Params of the server action: JSON object (string or object). Each string value is resolved at click time AFTER parsing with ${input.x}, ${param.x}, ${filter.x}, ${user.x}, ${field} (field of the repeated-container row only) and {{...}}; object values are sent as JSON text, null/empty values are dropped. Invalid JSON -> error at the button, nothing sent.",
+      "structure": {
+        "shape": {"<param>":"string template | number | boolean | object"},
+        "example": {"jobId":"order_recalculate","params":"${input.jobParams}","orderId":"{{selection.order_id}}"}
+      }
+    },
+    {
+      "name": "resultParam", "in": "properties", "type": "string", "default": "", "setByCreateNew": false, "required": false,
+      "description": "Page parameter that receives result[resultField] after success (URL ?name=value, ${param.name}, {{params.name}}; re-runs dependent queries). Cleared on failure; an empty result field removes it."
+    },
+    {
+      "name": "resultField", "in": "properties", "type": "string", "default": "", "setByCreateNew": false, "required": false,
+      "description": "Field of the server action answer written to resultParam. Default: the FIRST key of the answer."
+    },
+    {
+      "name": "resultVariable", "in": "properties", "type": "string", "default": "", "setByCreateNew": false, "required": false,
+      "description": "Identifier ([A-Za-z][A-Za-z0-9_]{0,79}); the WHOLE server action answer is stored as Builder variable {{vars.<name>}} / {{variables.<name>}}; deleted on failure. (mainAction.resultVariable is the workflow equivalent.)"
+    },
+    {
+      "name": "confirmText", "in": "properties", "type": "string", "default": "", "setByCreateNew": false, "required": false,
+      "description": "Server action only: confirmation question; dialog titled and confirmed with the button text. 't:key' allowed. Empty = no confirmation."
+    },
+    {
+      "name": "confirmDanger", "in": "properties", "type": "boolean", "default": false, "setByCreateNew": false, "required": false,
+      "description": "Server action only: render the confirmation as dangerous (boolean true only; not in the panel)."
+    },
+    {
+      "name": "successText", "in": "properties", "type": "string", "default": "", "setByCreateNew": false, "required": false,
+      "description": "Server action only: success toast text ('t:key' allowed). Default 'Done.'."
+    },
+    {
+      "name": "silent", "in": "properties", "type": "boolean", "default": false, "setByCreateNew": false, "required": false,
+      "description": "Server action only: no success toast (true or 'true'). Errors are always shown (toast + red text under the button until the next attempt)."
+    },
+    {
+      "name": "autoIdempotencyKey", "in": "properties", "type": "boolean", "default": false, "setByCreateNew": false, "required": false,
+      "description": "Server action only: add a fresh random 'idempotencyKey' param per click unless serverActionParams already sets one (true or 'true')."
+    },
+    {
+      "name": "setParams", "in": "properties", "type": "json-object", "default": "", "setByCreateNew": false, "required": false,
+      "description": "MODE 2 - write page parameters without leaving the page: JSON object {param: value} (string or object). Values may use {{row.x}} and ${...} placeholders (resolved with the repeated-container row). Empty value removes the parameter. Max 200 chars per value; names [A-Za-z][A-Za-z0-9_-]{0,39}.",
+      "structure": {"shape":{"<paramName>":"string template"},"example":{"orderId":"{{row.order_id}}","operationCheck":""}}
+    },
+    {
+      "name": "refreshQueries", "in": "properties", "type": "boolean", "default": false, "setByCreateNew": false, "required": false,
+      "description": "MODE 3 - re-run all page queries (force). true or 'true'. If no navigateTo and no mainAction workflow, the click ends after the refresh."
+    },
+    {
+      "name": "navigateTo", "in": "properties", "type": "string", "default": "", "setByCreateNew": false, "required": false,
+      "description": "MODE 4 - go to a page: a numeric page id (-> /appbuilder/<id>/view) or an application path starting with '/'. Anything else is refused ('Invalid page target'). The click ends after navigating."
+    },
+    {
+      "name": "navigateParams", "in": "properties", "type": "json-object", "default": "", "setByCreateNew": false, "required": false,
+      "description": "Query parameters for navigateTo: JSON object. Only {{...}} bindings are resolved (e.g. {{row.order_id}}, {{selection.order_id}}, {{params.x}}); ${...} is NOT. Empty values and invalid names are dropped.",
+      "structure": {"shape":{"<paramName>":"string|number"},"example":{"orderId":"{{selection.order_id}}"}}
+    },
+    {
+      "name": "navigateOpenIn", "in": "properties", "type": "string", "default": "", "setByCreateNew": false, "required": false,
+      "description": "'window': navigateTo opens the page in a window over the current page (iframe route /appbuilder/{id}/window); the current page stays. Inside a window the page simply changes. Empty = normal navigation."
+    },
+    {
+      "name": "enabledWhen", "in": "properties", "type": "binding", "default": "", "setByCreateNew": false, "required": false,
+      "description": "Binding; while it resolves falsy ('', 0, false, 'false', 'null', 'undefined') the button stays visible but disabled. E.g. '{{vars.jobParamsValid}}' or '{{params.operationCheck}}'."
+    },
+    {
+      "name": "align", "in": "properties", "type": "enum", "default": "", "setByCreateNew": false, "required": false,
+      "description": "Position in its tile: '' (left), 'center', 'right'.", "values": ["","center","right"]
+    },
+    {
+      "name": "events", "in": "component", "type": "json-object", "default": {}, "setByCreateNew": false, "required": false,
+      "description": "Component-level event handlers. Supported events on button: onClick (fired FIRST on every click, awaited, before the button's own mode) and onDoubleClick. Handlers run sequentially by 'order'; a failing handler stops the chain but NOT the button's own action.",
+      "structure": {
+        "shape": {"onClick":"array of handlers","onDoubleClick":"array of handlers"},
+        "handlerShape": {
+          "id": "string, unique", "eventName": "string, MUST equal the map key ('onClick') - handlers with another eventName are ignored",
+          "actionType": "enum runWorkflow|runQuery|setVariable|setComponentProperty|showNotification|showModal|closeModal|showDrawer|closeDrawer|navigate|logout|runJavaScript|copyToClipboard|downloadFile|openUrl",
+          "config": "object, depends on actionType (see configByActionType); all {{...}} in config are resolved at run time (selection, queries, params, user, vars, inputs; {{row.x}} inside repeated containers)",
+          "condition": "optional '{{...}}' expression; handler skipped when false", "debounce": "optional ms delay before running",
+          "enabled": "optional boolean, false disables", "order": "optional number, ascending"
+        },
+        "configByActionType": {
+          "runWorkflow": "{workflowName (required), payload?: object (a JSON string is ignored)} - input = payload + __event {componentId, selection: window.capiscoSelectedRow}; by name, user context attached",
+          "runQuery": "{queryId | queryName: named page query} - forced re-run",
+          "setVariable": "{variableName, value} - Builder variable ({{vars.x}})",
+          "setComponentProperty": "{componentId, propertyPath e.g. 'properties.label', value} - not persisted",
+          "showNotification": "{message, type success|error|warning|info, duration? ms (3000)}",
+          "showModal": "{modalId} - dispatches appbuilder-open-modal {target: modalId}; empty opens every modal", "closeModal": "{modalId}",
+          "showDrawer": "{drawerId (required), data?: object} - dispatches appbuilder-open-drawer {target: drawerId, data}; opens the container with presentation 'drawer' and that id",
+          "closeDrawer": "{drawerId?} - dispatches appbuilder-close-drawer {target}; empty closes every open drawer",
+          "navigate": "{url, target? _self|_blank, queryParams?: object}", "logout": "{redirectTo? default '/login'}",
+          "runJavaScript": "{code} - function body with (context, store)", "copyToClipboard": "{text, showNotification? default true}",
+          "downloadFile": "{url, fileName?} - relative URLs go to the backend with the auth token", "openUrl": "{url} - new tab"
+        },
+        "example": {
+          "onClick": [
+            {
+              "id": "h1", "eventName": "onClick", "actionType": "runWorkflow", "order": 1,
+              "config": {"workflowName":"order_add_note","payload":{"orderId":"{{selection.order_id}}","note":"{{inputs.orderNote}}"}}
+            },
+            {"id":"h2","eventName":"onClick","actionType":"showNotification","order":2,"config":{"message":"Note saved","type":"success"}}
+          ]
+        }
+      }
+    },
+    {
+      "name": "minHeight", "in": "component", "type": "number", "default": null, "setByCreateNew": false, "required": false,
+      "description": "Builder sizing hint set by createNew (48). Leave as is."
+    },
+    {
+      "name": "minWidth", "in": "component", "type": "number", "default": null, "setByCreateNew": false, "required": false,
+      "description": "Builder sizing hint set by createNew (160). Leave as is."
+    },
+    {
+      "name": "height", "in": "component", "type": "string", "default": null, "setByCreateNew": false, "required": false,
+      "description": "Builder sizing hint, createNew 'auto'."
+    },
+    {
+      "name": "width", "in": "component", "type": "string", "default": null, "setByCreateNew": false, "required": false,
+      "description": "Builder sizing hint, createNew 'fit-content'."
+    },
+    {
+      "name": "resizable", "in": "component", "type": "boolean", "default": null, "setByCreateNew": false, "required": false,
+      "description": "Builder sizing hint, createNew true."
+    }
+  ],
+  "events": {
+    "emits": [
+      "events.onClick / events.onDoubleClick handlers (configured on the component)",
+      "page-param-changed (setParams, resultParam) - dependent ${param.x} queries re-run",
+      "Builder variable set: resultVariable / mainAction.resultVariable",
+      "page queries re-run after every successful serverAction and with refreshQueries"
+    ],
+    "listensTo": [],
+    "eventHandlers": [
+      {"name":"onClick","description":"Fired when button is clicked","parameters":[]},
+      {"name":"onDoubleClick","description":"Fired when button is double-clicked","parameters":[]}
+    ]
+  },
+  "minimalExample": {
+    "id": "button-1", "type": "button", "content": "Close order",
+    "properties": {
+      "style": {"variant":"primary"},
+      "mainAction": {"workflowName":"order_close","requiresSelection":true,"dataVariable":"capiscoSelectedRow","inputVariableName":"selectedRow"}
+    }
+  },
+  "fullExample": {
+    "id": "button-2", "type": "button", "content": "Recalculate order",
+    "properties": {
+      "style": {"variant":"primary","icon":"Play","iconPosition":"left","size":"md","flat":true}, "serverAction": "jobs.start",
+      "serverActionParams": "{\"jobId\": \"order_recalculate\", \"params\": \"${input.jobParams}\", \"orderId\": \"${param.orderId}\"}",
+      "autoIdempotencyKey": true, "resultParam": "runId", "resultField": "runId", "resultVariable": "rescoreRun",
+      "confirmText": "Start recalculation for this order?", "successText": "Recalculation started", "enabledWhen": "{{vars.jobParamsValid}}",
+      "align": "right"
+    },
+    "events": {
+      "onClick": [{"id":"h1","eventName":"onClick","actionType":"setVariable","order":1,"config":{"variableName":"lastAction","value":"rescore"}}]
+    }
+  },
+  "pitfalls": [
+    "A button whose only job is events.onClick handlers or setParams still falls through to mainAction and shows the error toast 'No workflow selected'. Add refreshQueries: true (ends the click after a reload) or give it a workflow/navigateTo.",
+    "serverAction wins over everything else: setParams, navigateTo and mainAction are ignored when serverAction is set.",
+    "serverActionParams ${field} placeholders read the repeated-container row, NOT the selected grid row - use {{selection.order_id}} for the grid selection.",
+    "navigateParams resolves only {{...}} (no ${param.x}); setParams/serverActionParams resolve both.",
+    "Server actions are refused unless the PUBLISHED page declares them on a button - publish after adding the button.",
+    "content and subActions[].label are NOT run through 't:' resolution; confirmText/successText (server action) and mainAction.successText are.",
+    "When enabling allowMultiSelect also set dataVariable 'capiscoSelectedRows' and inputVariableName 'selectedRows' - createNew stores 'capiscoSelectedRow', which then gets wrapped as a one-element array.",
+    "Event handlers live at component level ('events'), not in properties; eventName must equal the map key.",
+    "Nothing runs in Builder edit mode."
+  ]
+}

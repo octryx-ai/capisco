@@ -1,0 +1,128 @@
+{
+  "type": "delimitedtable", "label": "Value table", "category": "Data",
+  "purpose": "Renders a small read-only table built from ONE text value of a record (e.g. a field of the selected order that holds 'Store A;DE;12.50|Store B;FR;3.00' or a CSV text with a header line). Use it when the rows are packed inside a single column; for real query result rows use aggrid (lists) or table, for one record's fields use keyvalue or contentviewtable.",
+  "data": {
+    "needsQuery": false, "queryProperty": "queryName", "expects": "one row",
+    "fields": [
+      {
+        "property": "value",
+        "meaning": "template with ${field} placeholders naming the column(s) of the source row that hold the delimited/CSV text",
+        "required": true
+      },
+      {
+        "property": "columns[].name",
+        "meaning": "separator mode: positional name for the n-th field; CSV mode: header name or c0, c1, ... of the CSV column to style",
+        "required": false
+      }
+    ],
+    "notes": "Source row: 1) properties.queryName -> first row of that named page query (if the page defines it); 2) otherwise the selected row from window[listenTo] (default 'capiscoSelectedRow'), re-read on 'row-selected' and polled every 1 s. The value template is filled from that row, then split. No dataset/query path of its own."
+  },
+  "properties": [
+    {
+      "name": "content", "in": "component", "type": "string", "default": "Value table", "setByCreateNew": true, "required": false,
+      "description": "Title above the table. 't:key' is translated; ${field} placeholders are filled from the source row, and title parts whose placeholders are all empty are dropped (substituteVarsInTitle). Empty = no title bar."
+    },
+    {
+      "name": "value", "in": "properties", "type": "string", "default": "", "setByCreateNew": true, "required": true,
+      "description": "Template for the text to split, e.g. '${tags}'. Resolves ${field} (source row), ${param.x}, ${filter.x}, ${input.x}, ${user.*}, ${t:key}. NOT resolved: {{...}} bindings. Empty or whitespace -> no rows."
+    },
+    {
+      "name": "lineSeparator", "in": "properties", "type": "string", "default": "|", "setByCreateNew": true, "required": false,
+      "description": "Separator between rows (separator mode only). Empty falls back to '|'. Plain string split, not a regex. Rows are trimmed and empty rows dropped."
+    },
+    {
+      "name": "fieldSeparator", "in": "properties", "type": "string", "default": ";", "setByCreateNew": true, "required": false,
+      "description": "Separator between fields of a row (separator mode only). Empty falls back to ';'. Missing fields become '', surplus fields are discarded."
+    },
+    {
+      "name": "columns", "in": "properties", "type": "json-array", "default": "[]", "setByCreateNew": true, "required": false,
+      "description": "JSON string (an array is also accepted). Separator mode: REQUIRED, defines the columns in field order (column i gets field i). CSV mode: optional presentation rules; a rule binds to a CSV column by exact header text or by position name 'c0','c1',...; unconfigured CSV columns show their raw text with the header as label. Entries without a string 'name' are ignored; max 500. Invalid JSON = no columns.",
+      "structure": {
+        "itemShape": {
+          "name": "string (required). Separator mode: key of the n-th field. CSV mode: header text or cN.",
+          "label": "string, display title; 't:key' allowed. Fallback: format profile label, then name/header.",
+          "hidden": "boolean, hide this column",
+          "formatProfileId": "string, id of a page-level format profile (page presentation formatProfiles) whose settings are inherited; local keys win",
+          "format": "'text' | 'number' | 'timestamp'. No type inference: without 'number' digits stay text (account numbers, leading zeros).",
+          "decimals": "integer 0-8 (number format, non-currency); default up to 8 fraction digits",
+          "numberLocale": "BCP-47 locale for number formatting; default UI language",
+          "numberPrecision": "'fixed' | 'currency'. 'currency' uses the minor units of the currency code",
+          "currencyField": "string, column (name, header or cN) holding the ISO currency code for numberPrecision 'currency'",
+          "currencyCode": "string, fixed 3-letter ISO code when no currencyField",
+          "currencyDecimals": "object {ISO code: decimals 0-8} overriding minor units",
+          "dateFormat": "string date pattern (e.g. 'dd.MM.yyyy HH:mm:ss'), used for format 'timestamp' when timeZone is set on the column/profile",
+          "timeZone": "IANA zone; when set on the column, timestamps use the strict instant formatter with dateFormat",
+          "align": "'left' | 'right' | 'center'. Default: right for number, else left",
+          "mappingListId": "string id of a mapping list: the cell renders the mapped label (ReferenceValue) instead of the raw code",
+          "referencePresentation": "'compact' | 'plain' (with mappingListId)",
+          "referenceLabel": "'display' | 'text' | 'source' (with mappingListId)",
+          "referenceLookup": "'source' | 'source-or-label' (with mappingListId)"
+        },
+        "example": [
+          {"name":"customer_name","label":"Customer"}, {"name":"customer_country","label":"t:order.customerCountry"},
+          {"name":"amount","label":"Amount","format":"number","decimals":2,"align":"right"}
+        ]
+      }
+    },
+    {
+      "name": "listenTo", "in": "properties", "type": "string", "default": "capiscoSelectedRow", "setByCreateNew": true, "required": false,
+      "description": "Name of the window variable holding the selected row. Ignored when queryName is set."
+    },
+    {
+      "name": "format", "in": "properties", "type": "enum", "default": "", "setByCreateNew": false, "required": false,
+      "description": "'' (default) = split by lineSeparator/fieldSeparator and map fields positionally to columns; 'csv' = standard CSV (comma separated, double-quote escaping) whose FIRST line is the header.",
+      "values": ["","csv"]
+    },
+    {
+      "name": "queryName", "in": "properties", "type": "string", "default": "", "setByCreateNew": false, "required": false,
+      "description": "Named page query; its first row is the source row for the value template (instead of the selection). Shows loading/error with retry while the query runs."
+    },
+    {
+      "name": "timeZone", "in": "properties", "type": "string", "default": "", "setByCreateNew": false, "required": false,
+      "description": "IANA display zone for 'timestamp' columns (e.g. 'Europe/Paris'). Overrides a column timeZone when the column has one; otherwise passed to the legacy date formatter."
+    },
+    {
+      "name": "hideWhenEmpty", "in": "properties", "type": "boolean", "default": false, "setByCreateNew": false, "required": false,
+      "description": "true or 'true': in view mode the widget renders nothing when there are no rows (and no load/error). Default: shows 'Please select a row' / 'No data available for this selection'."
+    },
+    {
+      "name": "columnNavigation", "in": "properties", "type": "enum", "default": "pages", "setByCreateNew": false, "required": false,
+      "description": "CSV mode only. 'pages' (default) shows columns in groups with Previous/Next; 'scroll' shows all columns with horizontal scrolling.",
+      "values": ["pages","scroll"]
+    },
+    {
+      "name": "columnPageSize", "in": "properties", "type": "number", "default": "30", "setByCreateNew": false, "required": false,
+      "description": "CSV mode with columnNavigation 'pages': columns per group. String or number; invalid/<=0 -> 30; clamped to 1..100."
+    },
+    {
+      "name": "defaultFormatProfileId", "in": "properties", "type": "string", "default": "", "setByCreateNew": false, "required": false,
+      "description": "CSV mode only (not in the panel): format profile id applied to every CSV column unless the column rule overrides it."
+    }
+  ],
+  "events": {"emits":[],"listensTo":["row-selected (re-reads window[listenTo]; also polled every 1 s)"],"eventHandlers":[]},
+  "minimalExample": {
+    "id": "delimitedtable-1", "type": "delimitedtable", "content": "Customer matches",
+    "properties": {
+      "value": "${tags}", "lineSeparator": "|", "fieldSeparator": ";",
+      "columns": "[{\"name\": \"customer_name\", \"label\": \"Customer\"}, {\"name\": \"customer_country\", \"label\": \"t:order.customerCountry\"}, {\"name\": \"amount\", \"label\": \"Amount\", \"format\": \"number\", \"decimals\": 2, \"align\": \"right\"}]",
+      "listenTo": "capiscoSelectedRow"
+    }
+  },
+  "fullExample": {
+    "id": "delimitedtable-2", "type": "delimitedtable", "content": "Linked shipments - ${order_id}",
+    "properties": {
+      "value": "${linked_shipments_csv}", "format": "csv", "queryName": "orderDetail",
+      "columns": "[{\"name\": \"created_at\", \"label\": \"Created\", \"format\": \"timestamp\", \"timeZone\": \"Europe/Paris\", \"dateFormat\": \"dd.MM.yyyy HH:mm\"}, {\"name\": \"amount\", \"format\": \"number\", \"numberPrecision\": \"currency\", \"currencyField\": \"currency\"}, {\"name\": \"c3\", \"hidden\": true}]",
+      "lineSeparator": "|", "fieldSeparator": ";", "listenTo": "capiscoSelectedRow", "timeZone": "Europe/Paris", "hideWhenEmpty": "true",
+      "columnNavigation": "pages", "columnPageSize": "20"
+    }
+  },
+  "pitfalls": [
+    "Separator mode with columns '[]' (the createNew default) renders NO rows - you must list one column per field.",
+    "CSV mode only understands comma-separated CSV (lineSeparator/fieldSeparator are ignored); at most 100 data rows are shown, with a 'Showing x of y rows' note.",
+    "value uses substituteVars, so {{...}} bindings are not resolved there; use ${field}.",
+    "Numbers are only formatted when format is 'number' AND the text is a plain numeric literal; everything else stays raw text.",
+    "When queryName names a query the page does not define, it falls back to the selection (query.exists is false).",
+    "In edit mode without a selected row, separator mode shows a sample 'Example A;1;active|Example B;2;locked' mapped onto your columns."
+  ]
+}

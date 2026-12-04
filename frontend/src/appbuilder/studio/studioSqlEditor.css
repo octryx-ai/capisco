@@ -1,0 +1,21 @@
+/* ── Ace SQL Editor Frame ────────────────────────────────────────────── */
+.ab-sql-editor-frame {
+  position: relative;
+  border: 1px solid var(--apb-border);
+  border-radius: var(--apb-radius-sm);
+  overflow: hidden;
+  background: var(--cs-surface-sunken);
+}
+.ab-sql-editor-frame:focus-within {
+  border-color: var(--cs-accent);
+  box-shadow: 0 0 0 2px var(--cs-accent-soft);
+}
+.ab-sql-placeholder {
+  position: absolute;
+  top: 7px;
+  left: 48px;
+  pointer-events: none;
+  color: var(--apb-muted);
+  opacity: 0.65;
+  font: 12px/1.4 ui-monospace, SFMono-Regular, Menlo, monospace;
+}

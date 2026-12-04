@@ -1,0 +1,119 @@
+/*
+ * The App Builder page bar (view first, one edit switch, save state in words), using only --apb-* tokens.
+ * `app-builder-toolbar` (index.css) makes it a size container: below 1320px secondary buttons show only their icon.
+ */
+.apb-pagebar { display: flex; align-items: center; justify-content: space-between; flex-wrap: wrap; gap: 8px 12px;
+  padding: 8px 16px; background: var(--apb-surface); border-bottom: 1px solid var(--apb-border); color: var(--apb-text); }
+.apb-pagebar__left { display: flex; flex-direction: column; justify-content: center; gap: 1px; min-width: 0; flex: 1 1 0; }
+.apb-pagebar__title { font-size: 16px; font-weight: 600; line-height: 1.3; color: var(--apb-heading); white-space: nowrap; overflow: hidden;
+  text-overflow: ellipsis; min-width: 0; }
+.apb-pagebar__right { display: flex; align-items: center; justify-content: flex-end; gap: 8px; flex-shrink: 0; flex-wrap: wrap; }
+.apb-pagebar-group { display: inline-flex; gap: 2px; }
+
+/* the state in plain words: a dot carries the colour, the words stay in the text colour */
+.apb-pagebar-status { display: flex; align-items: center; gap: 6px; min-width: 0; font-size: 12px; line-height: 1.4; color: var(--apb-muted); }
+.apb-pagebar-status__text { white-space: nowrap; overflow: hidden; text-overflow: ellipsis; min-width: 0; }
+.apb-pagebar-status__dot { width: 8px; height: 8px; border-radius: 999px; flex-shrink: 0; background: var(--apb-muted); }
+.apb-pagebar-status--dirty .apb-pagebar-status__dot { background: #c27803; }
+.apb-pagebar-status--dirty { font-weight: 600; color: var(--apb-text); }
+.apb-pagebar-status--draft .apb-pagebar-status__dot { background: var(--apb-primary); }
+.apb-pagebar-status--live .apb-pagebar-status__dot { background: var(--apb-state-ok, #22a06b); }
+
+.apb-pagebar-btn, .apb-pagebar-icon { display: inline-flex; align-items: center; gap: 6px; font: inherit; font-size: 14px; cursor: pointer;
+  border: 1px solid var(--apb-border); border-radius: var(--apb-radius-sm, 6px); background: var(--apb-surface); color: var(--apb-text); }
+.apb-pagebar-btn { padding: 6px 12px; }
+.apb-pagebar-icon { padding: 6px; position: relative; }
+.apb-pagebar-btn:hover:not(:disabled), .apb-pagebar-icon:hover:not(:disabled) { background: var(--apb-hover); }
+.apb-pagebar-btn:disabled, .apb-pagebar-icon:disabled { opacity: 0.45; cursor: default; }
+.apb-pagebar-btn:focus-visible, .apb-pagebar-icon:focus-visible, .apb-pagebar-switch:focus-visible { outline: 2px solid var(--apb-primary);
+  outline-offset: 2px; }
+.apb-pagebar-btn[aria-pressed='true'], .apb-pagebar-icon[aria-pressed='true'] { background: var(--apb-hover); border-color: var(--apb-primary);
+  color: var(--apb-primary); }
+.apb-pagebar-btn--primary { background: var(--apb-primary); border-color: var(--apb-primary); color: var(--apb-surface); }
+.apb-pagebar-btn--primary:hover:not(:disabled) { background: var(--apb-primary); filter: brightness(1.08); }
+.apb-pagebar-btn--publish { background: var(--apb-success); border-color: var(--apb-success); color: var(--apb-surface); }
+.apb-pagebar-btn--publish:hover:not(:disabled) { background: var(--apb-success); filter: brightness(1.08); }
+.apb-pagebar-btn--add { border-color: var(--apb-primary); color: var(--apb-primary); font-weight: 600; }
+.apb-pagebar-btn--quiet { border-color: transparent; background: transparent; color: var(--apb-primary); padding-left: 0; }
+.apb-pagebar-badge { position: absolute; top: -6px; right: -6px; background: #c02f2f; color: #ffffff; font-size: 11px; font-weight: 700;
+  border-radius: 999px; padding: 1px 4px; line-height: 1.2; }
+
+/* "Edit" as a switch */
+.apb-pagebar-switch { display: inline-flex; align-items: center; gap: 8px; padding: 5px 12px 5px 8px; font: inherit; font-size: 14px; font-weight: 600;
+  border: 1px solid var(--apb-border); border-radius: 999px; background: var(--apb-surface); color: var(--apb-text); cursor: pointer; }
+.apb-pagebar-switch:hover { background: var(--apb-hover); }
+.apb-pagebar-switch__track { width: 30px; height: 18px; border-radius: 999px; background: var(--apb-border-field, #c9ccd3); position: relative;
+  transition: background 0.15s ease; flex-shrink: 0; }
+.apb-pagebar-switch__thumb { position: absolute; top: 2px; left: 2px; width: 14px; height: 14px; border-radius: 999px; background: var(--apb-surface);
+  box-shadow: 0 1px 2px rgba(0, 0, 0, 0.25); transition: left 0.15s ease; }
+.apb-pagebar-switch[aria-checked='true'] { border-color: var(--apb-primary); color: var(--apb-primary); }
+.apb-pagebar-switch[aria-checked='true'] .apb-pagebar-switch__track { background: var(--apb-primary); }
+.apb-pagebar-switch[aria-checked='true'] .apb-pagebar-switch__thumb { left: 14px; }
+
+/* versions: secondary, folded */
+.apb-pagebar-versions { position: relative; }
+.apb-pagebar-versions__list { position: absolute; right: 0; top: calc(100% + 4px); z-index: 120; width: 320px; max-height: 60vh; overflow-y: auto;
+  background: var(--apb-surface); border: 1px solid var(--apb-border); border-radius: var(--apb-radius, 8px); box-shadow: var(--apb-shadow-float);
+  padding: 4px; }
+.apb-pagebar-versions__hint { margin: 4px 8px 6px; font-size: 12px; color: var(--apb-muted); }
+.apb-pagebar-versions__item { display: flex; flex-direction: column; align-items: flex-start; gap: 2px; width: 100%; padding: 7px 8px; border: 0;
+background: transparent;
+  color: inherit; font: inherit; text-align: left; cursor: pointer; border-radius: var(--apb-radius-sm, 6px); }
+.apb-pagebar-versions__item:hover, .apb-pagebar-versions__item:focus-visible { background: var(--apb-hover); outline: none; }
+.apb-pagebar-versions__item[aria-current='true'] { box-shadow: inset 2px 0 0 var(--apb-primary); }
+.apb-pagebar-versions__id { display: flex; align-items: center; gap: 8px; font-size: 13px; }
+.apb-pagebar-versions__meta, .apb-pagebar-versions__open { font-size: 12px; color: var(--apb-muted); }
+.apb-pagebar-versions__comment { font-size: 12px; color: var(--apb-text); overflow: hidden; text-overflow: ellipsis; white-space: nowrap; max-width: 100%; }
+.apb-pagebar-tag { font-size: 11px; padding: 0 6px; border-radius: 999px; border: 1px solid var(--apb-border); color: var(--apb-muted); }
+.apb-pagebar-tag--published { border-color: var(--apb-success); color: var(--apb-success); }
+
+/* save dialog */
+.apb-save-overlay { position: fixed; inset: 0; z-index: 2000; display: flex; align-items: center; justify-content: center;
+  background: rgba(16, 24, 40, 0.45); padding: 16px; }
+.apb-save-dialog { width: min(520px, 94vw); background: var(--apb-surface); color: var(--apb-text); border: 1px solid var(--apb-border);
+  border-radius: var(--apb-radius, 8px); box-shadow: var(--apb-shadow-float); padding: 18px; display: flex; flex-direction: column; gap: 12px; }
+.apb-save-dialog h2 { margin: 0; font-size: 16px; font-weight: 600; color: var(--apb-heading); }
+.apb-save-dialog__what { margin: 0; font-size: 14px; }
+.apb-save-dialog__field { display: flex; flex-direction: column; gap: 4px; font-size: 13px; }
+.apb-save-dialog__field textarea { font: inherit; font-size: 14px; padding: 8px; border: 1px solid var(--apb-border-field, var(--apb-border));
+  border-radius: var(--apb-radius-sm, 6px); background: var(--apb-surface); color: var(--apb-text); resize: vertical; }
+.apb-save-dialog__author { margin: 0; font-size: 12px; color: var(--apb-muted); }
+.apb-save-dialog__actions { display: flex; align-items: center; gap: 8px; flex-wrap: wrap; }
+.apb-save-dialog__actions .apb-pagebar-btn { white-space: nowrap; }
+
+/* the notice for those who may only view */
+.apb-view-only { max-width: 640px; padding: 16px 20px; border: 1px solid var(--apb-border); border-radius: var(--apb-radius, 8px);
+  background: var(--apb-surface); color: var(--apb-text); font-size: 14px; display: flex; flex-direction: column; gap: 10px; align-items: flex-start; }
+.apb-view-only strong { color: var(--apb-heading); }
+
+/* a narrower bar keeps the state readable: the secondary buttons give up their words first (icons + tooltips) */
+@container apb-toolbar (max-width: 1600px) {
+  .apb-pagebar .apb-btn-label--secondary { display: inline-block; width: 0; overflow: hidden; white-space: nowrap; }
+  .apb-pagebar .apb-btn-label--secondary + svg { margin-left: -6px; }
+}
+
+/*
+ * The same two pieces inside the studio toolbar of the new UI (ab-toolbar):
+ * the "Edit" switch and the save state in words, at toolbar density.
+ */
+.ab-edit-switch { display: inline-flex; align-items: center; gap: 6px; height: 26px; padding: 0 10px 0 6px; font: inherit; font-size: 12px; font-weight: 600;
+  color: var(--apb-text); background: var(--apb-surface); border: 1px solid var(--apb-border-field); border-radius: var(--apb-radius-sm); cursor: pointer; }
+.ab-edit-switch:hover { background: var(--apb-hover); }
+.ab-edit-switch:focus-visible { outline: 2px solid var(--cs-accent); outline-offset: 1px; }
+.ab-edit-switch__track { position: relative; width: 24px; height: 14px; flex-shrink: 0; border-radius: 999px; background: var(--apb-border-field);
+  transition: background 0.15s ease; }
+.ab-edit-switch__thumb { position: absolute; top: 2px; left: 2px; width: 10px; height: 10px; border-radius: 999px; background: var(--apb-surface);
+  box-shadow: var(--apb-shadow); transition: left 0.15s ease; }
+.ab-edit-switch[aria-checked='true'] { color: var(--cs-accent); border-color: var(--cs-accent); }
+.ab-edit-switch[aria-checked='true'] .ab-edit-switch__track { background: var(--cs-accent); }
+.ab-edit-switch[aria-checked='true'] .ab-edit-switch__thumb { left: 12px; }
+@media (prefers-reduced-motion: reduce) { .ab-edit-switch__track, .ab-edit-switch__thumb { transition: none; } }
+
+.ab-status-pill { display: inline-flex; align-items: center; gap: 6px; min-width: 0; max-width: 360px; height: 22px; padding: 0 8px; font-size: 11px;
+  color: var(--apb-muted); background: var(--apb-surface-sunken); border: 1px solid var(--apb-border); border-radius: 999px; }
+.ab-status-pill__text { min-width: 0; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+.ab-status-pill__dot { width: 7px; height: 7px; flex-shrink: 0; border-radius: 999px; background: var(--apb-muted); }
+.ab-status-pill--dirty { color: var(--apb-heading); font-weight: 600; }
+.ab-status-pill--dirty .ab-status-pill__dot { background: var(--cs-warn); }
+.ab-status-pill--draft .ab-status-pill__dot { background: var(--cs-accent); }
+.ab-status-pill--live .ab-status-pill__dot { background: var(--cs-ok); }

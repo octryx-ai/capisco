@@ -1,0 +1,4 @@
+{
+  "profiles.numericRequired": "Choose an available numeric field format.",
+  "profiles.invalidLocale": "The number locale is invalid."
+}

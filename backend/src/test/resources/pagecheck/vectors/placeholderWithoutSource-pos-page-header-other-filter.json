@@ -1,0 +1,41 @@
+{
+  "name": "placeholderWithoutSource-pos-page-header-other-filter",
+  "layout": {
+    "version": "1.0",
+    "settings": {
+      "pageFilters": "{\"time\":{\"name\":\"period\"},\"filters\":[{\"name\":\"tenant\",\"type\":\"select\"}]}"
+    },
+    "containers": [
+      {
+        "id": "c1",
+        "type": "container",
+        "components": [
+          {
+            "id": "main_grid",
+            "type": "aggrid",
+            "content": "All Orders",
+            "dataset": "7",
+            "properties": {
+              "query": "SELECT * FROM orders WHERE tenant_id = '${filter.tenant}' AND created_at >= '${filter.period.from}' AND status = '${filter.status}' AND x = '${filter.range}'"
+            }
+          }
+        ]
+      }
+    ]
+  },
+  "context": {},
+  "expected": [
+    {
+      "rule": "placeholderWithoutSource",
+      "severity": "error",
+      "key": "placeholder:containers[0].components[0].properties.query",
+      "textKey": "pageCheck.static.placeholderWithoutSource",
+      "tileId": "main_grid",
+      "tileType": "aggrid",
+      "values": {
+        "tile": "main_grid (aggrid) · query",
+        "placeholder": "filter.status, filter.range"
+      }
+    }
+  ]
+}

@@ -1,0 +1,14 @@
+node_modules/
+build/
+dist/
+.gradle/
+logs/
+*.log
+.env
+.DS_Store
+._*
+.idea/
+.vscode/
+coverage/
+test-results/
+playwright-report/

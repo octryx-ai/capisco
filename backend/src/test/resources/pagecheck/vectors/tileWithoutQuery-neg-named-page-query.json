@@ -1,0 +1,30 @@
+{
+  "name": "tileWithoutQuery-neg-named-page-query",
+  "layout": {
+    "version": "1.0",
+    "queries": [
+      {
+        "name": "places",
+        "datasetId": "7",
+        "sql": "SELECT lat, lon FROM places"
+      }
+    ],
+    "containers": [
+      {
+        "id": "c1",
+        "type": "container",
+        "components": [
+          {
+            "id": "map-tile",
+            "type": "geomap",
+            "properties": {
+              "queryName": "places"
+            }
+          }
+        ]
+      }
+    ]
+  },
+  "context": {},
+  "expected": []
+}

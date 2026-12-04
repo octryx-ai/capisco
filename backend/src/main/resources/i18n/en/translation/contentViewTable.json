@@ -1,0 +1,5 @@
+{
+  "contentViewTable.copyable": "Offer a copy button for this value",
+  "contentViewTable.tooltip": "Tooltip",
+  "contentViewTable.tooltipHint": "shown on hover; ${field} placeholders are replaced"
+}

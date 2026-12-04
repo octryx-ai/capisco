@@ -1,0 +1,57 @@
+{
+  "name": "eventWithoutSender-pos-nobody-sends",
+  "layout": {
+    "version": "1.0",
+    "containers": [
+      {
+        "id": "c1",
+        "type": "container",
+        "components": [
+          {
+            "id": "hints",
+            "type": "html",
+            "content": "Hints",
+            "properties": {
+              "html": "<p>${note}</p>",
+              "listenTo": "rowSelected"
+            }
+          },
+          {
+            "id": "h2",
+            "type": "html",
+            "properties": {
+              "html": "<p>${x}</p>"
+            }
+          }
+        ]
+      }
+    ]
+  },
+  "context": {},
+  "expected": [
+    {
+      "rule": "eventWithoutSender",
+      "severity": "hint",
+      "key": "noSender:containers[0].components[0]",
+      "textKey": "pageCheck.static.eventWithoutSender",
+      "tileId": "hints",
+      "tileType": "html",
+      "values": {
+        "tile": "Hints",
+        "event": "rowSelected"
+      }
+    },
+    {
+      "rule": "eventWithoutSender",
+      "severity": "hint",
+      "key": "noSender:containers[0].components[1]",
+      "textKey": "pageCheck.static.eventWithoutSender",
+      "tileId": "h2",
+      "tileType": "html",
+      "values": {
+        "tile": "h2",
+        "event": "capiscoSelectedRow"
+      }
+    }
+  ]
+}

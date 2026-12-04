@@ -1,0 +1,7 @@
+/* One look for every input widget: field border, surface, accent focus ring.
+   !important because the widgets set border and outline inline. */
+.apb-field { background-color: var(--apb-surface); color: var(--apb-heading); accent-color: var(--cs-accent); }
+.apb-field:focus-visible, .apb-field:focus-within { border-color: var(--cs-accent) !important; box-shadow: 0 0 0 2px var(--cs-accent-soft); }
+.apb-field[aria-invalid="true"]:focus-visible { border-color: var(--cs-danger) !important; box-shadow: 0 0 0 2px var(--cs-danger-soft); }
+.apb-field:disabled { opacity: 0.6; cursor: not-allowed; }
+.apb-field input[type="checkbox"], .apb-field input[type="radio"] { accent-color: var(--cs-accent); }

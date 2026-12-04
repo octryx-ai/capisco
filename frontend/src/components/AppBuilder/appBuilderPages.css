@@ -1,0 +1,34 @@
+/* App Builder page list: one table card per application (Capisco look). */
+.abp-group { margin-bottom: 10px; }
+.abp-group__head {
+  display: flex; align-items: center; justify-content: space-between; gap: 8px;
+  height: 44px; padding: 0 12px; cursor: pointer;
+  background: var(--apb-surface);
+}
+.abp-group__head[data-open="true"] { border-bottom: 1px solid var(--apb-border); }
+.abp-group__head:hover { background: var(--apb-hover); }
+.abp-group__head:focus-visible { outline: 2px solid var(--cs-accent, #2d72d2); outline-offset: -2px; }
+.abp-group__title { display: flex; align-items: center; gap: 8px; min-width: 0; color: var(--apb-muted); }
+.abp-group__icon { display: inline-flex; align-items: center; justify-content: center; width: 22px; height: 22px;
+  border-radius: var(--apb-radius-sm, 3px); flex-shrink: 0; }
+.abp-group__name { font-size: 13px; font-weight: 600; color: var(--apb-heading); white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+.abp-group__name--none { color: var(--apb-muted); }
+.abp-group__body { overflow-x: auto; }
+.abp-table { min-width: 860px; }
+.abp-table td { height: 40px; padding-top: 4px; padding-bottom: 4px; }
+.abp-name { display: flex; align-items: baseline; gap: 8px; min-width: 0; }
+.abp-name__link { background: none; border: 0; padding: 0; cursor: pointer; font-size: 12.5px; text-align: left; max-width: 60%; flex-shrink: 1; }
+.abp-meta { font-family: ui-monospace, SFMono-Regular, Menlo, monospace; font-size: 11px; color: var(--apb-muted); white-space: nowrap;
+  overflow: hidden; text-overflow: ellipsis; }
+.abp-status { display: flex; align-items: center; gap: 4px; }
+.abp-app-select { width: 100%; max-width: 184px; height: 26px; }
+.abp-actions { width: 100%; }
+.abp-rename { display: grid; gap: 4px; max-width: 420px; }
+.abp-input {
+  height: 26px; padding: 0 8px; font-size: 12px; color: var(--apb-heading);
+  background: var(--apb-surface-sunken); border: 1px solid var(--apb-border);
+  border-radius: var(--apb-radius-sm, 3px); outline: none;
+}
+.abp-input:focus { border-color: var(--cs-accent, #2d72d2); }
+.abp-table td:has(.abp-rename) { height: auto; padding-top: 8px; padding-bottom: 8px; }
+.abp-empty { text-align: center; color: var(--apb-muted); padding: 16px 12px !important; }

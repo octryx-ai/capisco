@@ -1,0 +1,160 @@
+{
+  "name": "wholePage-pos-js-whitespace-numbers-and-anchors",
+  "layout": {
+    "version": "1.0",
+    "containers": [
+      {
+        "id": "c1",
+        "type": "container",
+        "components": [
+          {
+            "id": 0.000001,
+            "type": "aggrid",
+            "content": "All Orders",
+            "dataset": "7",
+            "properties": {
+              "query": "SELECT a AS b\n, c::numeric(10, 2) d -- , e\n, \"Q\" FROM t\n",
+              "columnConfigs": "{\"ref_no\":{\"title\":\" \"},\"b\":{\"title\":\"B \"},\"d\":{},\"q\":{},\"x\":{\"hidden\":\" true\"}}",
+              "linkColumns": "{\"b\":{\"pageId\":\" 44 \",\"params\":{\"id\":\"b\",\"n\":7}},\"d\":{\"pageId\":\"0x2C\"},\"q\":{\"pageId\":\"4.4e1\"},\"z\":{\"pageId\":true}}"
+            }
+          },
+          {
+            "id": 1e-7,
+            "type": "breadcrumb",
+            "content": "﻿",
+            "properties": {
+              "items": [
+                {
+                  "pageId": 1e+21
+                },
+                {
+                  "pageId": [
+                    55
+                  ]
+                },
+                {
+                  "pageId": "12abc"
+                },
+                {
+                  "pageId": 2.5
+                }
+              ]
+            }
+          },
+          {
+            "id": "q2",
+            "type": "chart",
+            "dataset": "7",
+            "properties": {
+              "query": "/* from table */ SELECT x FROM t WHERE y = 'from table' AND z = ${filter. f }"
+            }
+          },
+          {
+            "id": "fb",
+            "type": "filterbar",
+            "properties": {
+              "filters": [
+                {
+                  "name": "F"
+                }
+              ]
+            }
+          }
+        ]
+      }
+    ]
+  },
+  "context": {
+    "pages": [
+      {
+        "id": 44,
+        "name": "Order Analysis",
+        "published": true
+      },
+      {
+        "id": 55,
+        "name": "Order Overview",
+        "published": false
+      }
+    ]
+  },
+  "expected": [
+    {
+      "rule": "placeholderWithoutSource",
+      "severity": "error",
+      "key": "placeholder:containers[0].components[2].properties.query",
+      "textKey": "pageCheck.static.placeholderWithoutSource",
+      "tileId": "q2",
+      "tileType": "chart",
+      "values": {
+        "tile": "q2 (chart) · query",
+        "placeholder": "filter. f"
+      }
+    },
+    {
+      "rule": "rawHeading",
+      "severity": "hint",
+      "key": "rawHeading:containers[0].components[0]",
+      "textKey": "pageCheck.static.rawHeader",
+      "tileId": "0.000001",
+      "tileType": "aggrid",
+      "values": {
+        "tile": "All Orders",
+        "count": 1,
+        "columns": "ref_no"
+      }
+    },
+    {
+      "rule": "targetPageMissing",
+      "severity": "error",
+      "key": "targetMissing:containers[0].components[0]:z:1",
+      "textKey": "pageCheck.static.targetPageMissing",
+      "tileId": "0.000001",
+      "tileType": "aggrid",
+      "values": {
+        "tile": "All Orders",
+        "where": "z",
+        "target": 1
+      }
+    },
+    {
+      "rule": "targetPageMissing",
+      "severity": "error",
+      "key": "targetMissing:containers[0].components[1]:1e+21:1e+21",
+      "textKey": "pageCheck.static.targetPageMissing",
+      "tileId": "1e-7",
+      "tileType": "breadcrumb",
+      "values": {
+        "tile": "1e-7",
+        "where": "1e+21",
+        "target": 1e+21
+      }
+    },
+    {
+      "rule": "targetPageNotPublished",
+      "severity": "hint",
+      "key": "targetDraft:containers[0].components[1]:55:55",
+      "textKey": "pageCheck.static.targetPageNotPublished",
+      "tileId": "1e-7",
+      "tileType": "breadcrumb",
+      "values": {
+        "tile": "1e-7",
+        "where": "55",
+        "target": "Order Overview"
+      }
+    },
+    {
+      "rule": "targetPageMissing",
+      "severity": "error",
+      "key": "targetMissing:containers[0].components[1]:2.5:2.5",
+      "textKey": "pageCheck.static.targetPageMissing",
+      "tileId": "1e-7",
+      "tileType": "breadcrumb",
+      "values": {
+        "tile": "1e-7",
+        "where": "2.5",
+        "target": 2.5
+      }
+    }
+  ]
+}

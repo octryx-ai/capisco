@@ -1,0 +1,59 @@
+/* ── Figma-Style Right-Click Context Menu ────────────────────────────── */
+.ab-ctx-menu {
+  position: fixed;
+  width: 224px;
+  padding: 4px;
+  background: var(--apb-surface);
+  color: var(--apb-text);
+  border: 1px solid var(--cs-border-strong);
+  border-radius: var(--apb-radius);
+  box-shadow: var(--apb-shadow-float);
+  z-index: 2400;
+}
+.ab-ctx-head {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 8px;
+  padding: 5px 8px 6px;
+  border-bottom: 1px solid var(--apb-border);
+  margin-bottom: 3px;
+}
+.ab-ctx-title {
+  font-size: 11.5px;
+  font-weight: 600;
+  color: var(--apb-heading);
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
+}
+.ab-ctx-id {
+  font: 500 10px/1 ui-monospace, SFMono-Regular, Menlo, monospace;
+  color: var(--apb-muted);
+  flex: none;
+}
+.ab-ctx-item {
+  width: 100%;
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  padding: 6px 8px;
+  border: 0;
+  border-radius: var(--apb-radius-sm);
+  background: transparent;
+  color: var(--apb-text);
+  font-size: 12px;
+  text-align: left;
+  cursor: pointer;
+}
+.ab-ctx-item > span { flex: 1; }
+.ab-ctx-item:hover { background: var(--apb-hover); color: var(--apb-heading); }
+.ab-ctx-item[data-danger='true']:hover {
+  background: rgba(205, 66, 70, 0.12);
+  color: var(--cs-danger);
+}
+.ab-ctx-sep {
+  height: 1px;
+  background: var(--apb-border);
+  margin: 4px 2px;
+}

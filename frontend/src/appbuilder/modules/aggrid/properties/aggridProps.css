@@ -1,0 +1,147 @@
+/*
+ * The grid panel's own pieces on top of the shared props primitives
+ * (components/props/props.css): the column editor rows with their inline
+ * settings, notes, chips and small list rows. Tokens only, so light and dark
+ * follow the theme.
+ */
+
+/* ---- Notes (info / warning / done) ----------------------------------------- */
+.apb-grid-note {
+  margin: 0; padding: var(--apb-space-related) var(--apb-space-group);
+  border: 1px solid var(--apb-border); border-radius: var(--apb-radius);
+  background: var(--apb-surface-sunken); color: var(--apb-text);
+  font-size: var(--apb-text-label); line-height: 1.5;
+}
+.apb-grid-note--info { border-color: color-mix(in srgb, var(--apb-primary) 35%, var(--apb-border));
+  background: color-mix(in srgb, var(--apb-primary) 8%, var(--apb-surface)); }
+.apb-grid-note--warn { border-color: color-mix(in srgb, #b7791f 45%, var(--apb-border)); background: color-mix(in srgb, #b7791f 10%, var(--apb-surface)); }
+.apb-grid-note > strong { display: block; color: var(--apb-heading); font-weight: 600; }
+.apb-grid-note .apb-prop-button { margin-top: var(--apb-space-related); }
+
+/* ---- Toolbar rows ---------------------------------------------------------- */
+.apb-grid-toolbar { display: flex; align-items: center; gap: var(--apb-space-related); min-width: 0; }
+.apb-grid-toolbar > .apb-grid-toolbar__grow { flex: 1 1 auto; min-width: 0; }
+.apb-grid-toolbar .apb-prop-button { display: inline-flex; align-items: center; gap: var(--apb-space-tight); }
+.apb-grid-bulk { display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); gap: var(--apb-space-tight); }
+/* Four buttons in one row only when they fit untruncated (longer translated labels need ~520px); else 2x2. */
+@container (max-width: 520px) { .apb-grid-bulk { grid-template-columns: repeat(2, minmax(0, 1fr)); } }
+.apb-grid-bulk .apb-prop-button { display: inline-flex; align-items: center; justify-content: center; gap: var(--apb-space-tight);
+  padding: 0 var(--apb-space-related); min-width: 0; }
+.apb-grid-bulk .apb-prop-button > span { overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+.apb-grid-search { position: relative; flex: 1 1 auto; min-width: 0; }
+.apb-grid-search > svg { position: absolute; left: 9px; top: 50%; transform: translateY(-50%); color: var(--apb-muted); pointer-events: none; }
+.apb-props .apb-grid-search > input { width: 100%; padding-left: 28px; }
+.apb-props .apb-grid-toolbar > select { width: auto; flex: none; max-width: 45%; }
+
+/* ---- Column list ------------------------------------------------------------ */
+.apb-grid-cols { border: 1px solid var(--apb-border); border-radius: var(--apb-radius); background: var(--apb-surface); min-width: 0; }
+.apb-grid-cols__empty { margin: 0; padding: var(--apb-space-group); font-size: var(--apb-text-label); color: var(--apb-muted); }
+.apb-grid-col + .apb-grid-col { border-top: 1px solid var(--apb-border-row); }
+.apb-grid-col__head {
+  display: grid; grid-template-columns: 14px auto minmax(0, 1fr) auto; align-items: center;
+  gap: var(--apb-space-related); min-height: 40px; padding: 4px var(--apb-space-tight) 4px var(--apb-space-related);
+}
+.apb-grid-col__head:hover { background: var(--apb-hover); }
+.apb-grid-col[data-open="true"] > .apb-grid-col__head { background: color-mix(in srgb, var(--apb-primary) 8%, var(--apb-surface)); }
+.apb-grid-col[data-dragover="true"] > .apb-grid-col__head { box-shadow: inset 0 2px 0 var(--apb-primary); }
+.apb-grid-col__handle { display: flex; color: var(--apb-muted); cursor: grab; }
+.apb-grid-col__type {
+  display: inline-flex; align-items: center; gap: 3px; height: 20px; padding: 0 6px;
+  border-radius: var(--apb-radius-sm, 3px); background: var(--apb-surface-alt); color: var(--apb-muted);
+  font-size: var(--apb-text-meta); font-weight: 500; white-space: nowrap;
+}
+.apb-grid-col__type svg { width: 12px; height: 12px; }
+.apb-grid-col__text {
+  display: flex; flex-direction: column; min-width: 0; padding: 0; border: 0; background: none;
+  text-align: left; cursor: pointer; font: inherit; color: inherit;
+}
+.apb-grid-col__text:focus-visible { outline: 2px solid var(--apb-primary); outline-offset: 2px; border-radius: var(--apb-radius-sm); }
+.apb-grid-col__name { font-size: var(--apb-text-body); font-weight: 500; color: var(--apb-heading); overflow: hidden; text-overflow: ellipsis;
+  white-space: nowrap; }
+.apb-grid-col__label { font-size: var(--apb-text-label); color: var(--apb-muted); overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+.apb-grid-col[data-hidden="true"] .apb-grid-col__name { color: var(--apb-muted); text-decoration: line-through; }
+.apb-grid-col__actions { display: flex; align-items: center; gap: 0; }
+.apb-grid-col__actions .apb-props-iconbutton[aria-pressed="true"] { color: var(--apb-primary); }
+.apb-grid-col__body {
+  display: flex; flex-direction: column; gap: var(--apb-space-group);
+  padding: var(--apb-space-group); border-top: 1px solid var(--apb-border-row);
+  background: var(--apb-surface-sunken);
+}
+.apb-grid-col__footer { display: flex; justify-content: flex-end; }
+
+/* ---- A titled block inside a column's settings (no extra frame) ------------- */
+.apb-grid-block { display: flex; flex-direction: column; gap: var(--apb-space-group); min-width: 0; padding-top: var(--apb-space-group);
+  border-top: 1px solid var(--apb-border-row); }
+.apb-grid-block__title { margin: 0; font-size: var(--apb-text-label); font-weight: 600; color: var(--apb-muted); }
+
+/* ---- Small editable rows (value mappings, colour stops, filters) ------------ */
+.apb-grid-item { display: flex; flex-direction: column; gap: var(--apb-space-related); min-width: 0; padding: var(--apb-space-related) 0; }
+.apb-grid-item + .apb-grid-item { border-top: 1px solid var(--apb-border-row); }
+.apb-grid-item__head { display: flex; align-items: center; justify-content: space-between; gap: var(--apb-space-related); min-width: 0; }
+.apb-grid-item__title { font-size: var(--apb-text-label); font-weight: 600; color: var(--apb-heading); min-width: 0; overflow: hidden;
+  text-overflow: ellipsis; white-space: nowrap; }
+.apb-grid-inline { display: flex; flex-wrap: wrap; align-items: center; gap: var(--apb-space-related); min-width: 0; }
+.apb-props .apb-grid-inline > :is(select, input:not([type="checkbox"])) { width: auto; flex: 1 1 110px; min-width: 0; }
+.apb-grid-inline__label { font-size: var(--apb-text-meta); color: var(--apb-muted); }
+.apb-grid-check { display: inline-flex; align-items: center; gap: var(--apb-space-tight); font-size: var(--apb-text-label); color: var(--apb-text);
+  white-space: nowrap; }
+.apb-grid-static { cursor: default; }
+
+/* ---- Chips (source values), presets ------------------------------------------ */
+.apb-grid-chips { display: flex; flex-wrap: wrap; gap: var(--apb-space-tight); }
+.apb-grid-chip {
+  display: inline-flex; align-items: center; gap: 2px; padding: 1px 2px 1px 8px; border-radius: var(--apb-radius-sm, 3px);
+  background: color-mix(in srgb, var(--apb-primary) 14%, var(--apb-surface)); color: var(--apb-heading); font-size: var(--apb-text-meta);
+}
+.apb-grid-chip > button { border: 0; background: none; color: inherit; cursor: pointer; width: 18px; height: 18px; border-radius: var(--apb-radius-sm, 3px); }
+.apb-grid-chip > button:hover { background: var(--apb-hover); }
+.apb-grid-presets { display: flex; flex-wrap: wrap; gap: var(--apb-space-tight); }
+.apb-grid-presets .apb-prop-button { min-height: 24px; padding: 0 var(--apb-space-related); font-size: var(--apb-text-meta); }
+
+/* ---- Value mapping preview ---------------------------------------------------- */
+.apb-grid-preview { display: flex; align-items: center; justify-content: center; padding: var(--apb-space-group);
+  border: 1px dashed var(--apb-border-field); border-radius: var(--apb-radius); background: var(--apb-surface); }
+.apb-grid-preview > span { display: inline-flex; align-items: center; gap: 6px; padding: 4px 10px; border-radius: var(--apb-radius);
+  font-size: var(--apb-text-body); font-weight: 500; }
+
+/* ---- Action bar button rows --------------------------------------------------- */
+.apb-grid-action-chip { display: inline-flex; align-items: center; gap: 6px; max-width: 100%; padding: 2px 8px;
+  border: 1px solid var(--apb-border-field); border-radius: var(--apb-radius); font-size: var(--apb-text-label); overflow: hidden;
+  white-space: nowrap; text-overflow: ellipsis; }
+.apb-grid-col__meta { font-size: var(--apb-text-meta); color: var(--apb-muted); white-space: nowrap; }
+
+/* ---- Dialogs (save mappings as list) ------------------------------------------ */
+.apb-grid-dialog-backdrop { position: fixed; inset: 0; z-index: 1000; display: flex; align-items: center; justify-content: center;
+  background: rgba(0, 0, 0, .45); }
+.apb-grid-dialog {
+  width: min(400px, 90vw); display: flex; flex-direction: column; gap: var(--apb-space-group);
+  padding: var(--apb-space-section);
+  border-radius: var(--apb-radius);
+  background: var(--apb-surface);
+  color: var(--apb-text);
+  box-shadow: var(--apb-shadow-float);
+}
+.apb-grid-dialog h3 { margin: 0; font-size: var(--apb-text-section); font-weight: 600; color: var(--apb-heading); }
+.apb-grid-dialog p { margin: 0; font-size: var(--apb-text-body); color: var(--apb-muted); line-height: 1.5; }
+.apb-grid-dialog__actions { display: flex; justify-content: flex-end; gap: var(--apb-space-related); }
+.apb-grid-dialog__actions .apb-prop-button--primary { width: auto; }
+.apb-grid-toast {
+  position: fixed; top: 20px; right: 20px; z-index: 1001; max-width: 300px; padding: 10px 14px; border-radius: var(--apb-radius);
+  color: #fff; font-size: var(--apb-text-body); font-weight: 500; box-shadow: var(--apb-shadow-float);
+}
+.apb-grid-toast--success { background: #047857; }
+.apb-grid-toast--error { background: #b91c1c; }
+
+/* ---- Filters ------------------------------------------------------------------ */
+.apb-grid-checklist { max-height: 240px; overflow-y: auto; padding: var(--apb-space-tight) var(--apb-space-related); }
+.apb-grid-checklist__item { display: flex; padding: 4px 0; }
+.apb-grid-checklist__item > span:first-of-type { flex: 1; min-width: 0; overflow: hidden; text-overflow: ellipsis; }
+.apb-grid-filter__head { grid-template-columns: auto minmax(0, 1fr) auto; }
+.apb-grid-filter__body { display: flex; flex-wrap: wrap; align-items: center; gap: var(--apb-space-related) var(--apb-space-group);
+  padding: 0 var(--apb-space-related) var(--apb-space-related); }
+.apb-props .apb-grid-filter__body > input[type="text"] { width: 100%; }
+
+/* Buttons with an icon: icon and text on one line. */
+.apb-props .apb-grid-btn { display: inline-flex; align-items: center; justify-content: center; gap: var(--apb-space-tight); }
+.apb-props .apb-grid-btn.apb-prop-button--primary { width: auto; }
+.apb-grid-dialog-backdrop--top { z-index: 1001; }

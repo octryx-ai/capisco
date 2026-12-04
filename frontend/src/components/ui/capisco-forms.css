@@ -1,0 +1,19 @@
+/*
+ * Capisco settings vocabulary, the form side of capisco.css: underline tabs, settings sections,
+ * toggle, notice, key/value list and chip. Everything draws from the --apb-* / --cs-* tokens, so
+ * light and dark both follow.
+ */
+
+@import './forms/formPageFrame.css';
+@import './forms/underlineTabs.css';
+@import './forms/settingsSection.css';
+@import './forms/formFields.css';
+@import './forms/toggle.css';
+@import './forms/inlineSaveBar.css';
+@import './forms/notice.css';
+@import './forms/keyValueList.css';
+@import './forms/chip.css';
+@import './forms/textAndEmptyState.css';
+@import './forms/tableRowFields.css';
+@import './forms/connectorPanels.css';
+@import './forms/fileInput.css';

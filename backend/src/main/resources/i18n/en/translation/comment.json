@@ -1,0 +1,21 @@
+{
+  "comment.addNote": "Add a note...",
+  "comment.deleteNote": "Delete note",
+  "comment.deleteNoteError": "Failed to delete note: ",
+  "comment.externalSource": "External system",
+  "comment.loadHistoryError": "Failed to load history: ",
+  "comment.loadNotesError": "Failed to load notes: ",
+  "comment.loadingHistory": "Loading history...",
+  "comment.noComments": "No comments yet",
+  "comment.props.dataset": "Dataset for the history",
+  "comment.props.deletable": "Own notes may be deleted",
+  "comment.props.entityKey": "Key",
+  "comment.props.entityKeyHint": "Same key as in the external history so both histories match",
+  "comment.props.entityValue": "Value",
+  "comment.props.entityValueHint": "Placeholder from page parameter or selected row",
+  "comment.props.listenTo": "Listens to",
+  "comment.props.query": "History query (external system, optional)",
+  "comment.saveNoteError": "Failed to save note: ",
+  "props.comment.sectionObject": "Referenced object",
+  "props.comment.sectionHistory": "External history"
+}

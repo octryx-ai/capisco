@@ -1,0 +1,18 @@
+{
+  "props.filters.addDefaultFilter": "Add default filter",
+  "props.filters.addFilter": "Add filter",
+  "props.filters.allMandatory": "All mandatory",
+  "props.filters.chooseColumn": "Column…",
+  "props.filters.chooseOrSearchColumn": "Choose or search a column...",
+  "props.filters.defaultSystemFilters": "Default system filters",
+  "props.filters.defaultSystemFiltersHelp": "Applied automatically when the page opens. Users can edit or remove them at runtime.",
+  "props.filters.enforce": "Enforce",
+  "props.filters.fallbackLabel": "Label (default: {{column}})",
+  "props.filters.noDefaultFilters": "No default filters defined.",
+  "props.filters.noTenantDefault": "No default (all visible tenants)",
+  "props.filters.operatorAtRuntime": "The operator is chosen by the user at runtime.",
+  "props.filters.ownTenant": "Own tenant of the signed-in user",
+  "props.filters.removeDefaultFilter": "Remove default filter",
+  "props.filters.singleMandatory": "Single mandatory",
+  "props.filters.value": "Value"
+}

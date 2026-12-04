@@ -1,0 +1,23 @@
+{
+  "countryHistory.title": "Countries over time",
+  "countryHistory.config.countryField": "Country column",
+  "countryHistory.config.mapHeight": "Map height (px)",
+  "countryHistory.config.observationIdField": "Unique observation ID column",
+  "countryHistory.config.referenceListId": "Country reference list (optional)",
+  "countryHistory.config.roleField": "Country role column (optional)",
+  "countryHistory.config.timeField": "Observation time column",
+  "countryHistory.config.timeZone": "Time zone",
+  "countryHistory.count": "Observations",
+  "countryHistory.countries": "{{count}} countries",
+  "countryHistory.country": "Country",
+  "countryHistory.countryTimeline": "Countries and observed period",
+  "countryHistory.empty": "No country observations for this period.",
+  "countryHistory.invalid": "The country history is ambiguous or its field configuration is invalid.",
+  "countryHistory.invalidRows": "{{count}} rows lack a valid observation ID or timestamp.",
+  "countryHistory.observations": "{{count}} observations",
+  "countryHistory.period": "First / last in period",
+  "countryHistory.scope": "Country level · Observations in the selected period.",
+  "countryHistory.truncated": "The delivered selection is limited. This overview only covers that subset.",
+  "countryHistory.unknown": "{{count}} observations have no recognized country.",
+  "props.countryhistory.sectionMap": "Map"
+}

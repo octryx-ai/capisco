@@ -1,0 +1,50 @@
+/* Query library in the Studio: the manage list in "From library" and the "Save to library" form of a page query.
+   Tokens only (--apb-*), so light and dark follow the Studio theme. */
+
+.apb-pq-lib__list { list-style: none; margin: 0; padding: 0; display: flex; flex-direction: column; gap: 1px; }
+.apb-pq-lib__row { display: flex; align-items: center; gap: 2px; min-width: 0; border-radius: var(--apb-radius-sm); }
+.apb-pq-lib__row:hover { background: var(--apb-hover); }
+.apb-pq-lib__row > .apb-pq-library__item { flex: 1; min-width: 0; }
+.apb-pq-lib__row > .apb-pq-library__item:hover { background: none; }
+.apb-pq-lib__row .apb-pq-library__name,
+.apb-pq-lib__row .apb-prop-field__hint { overflow: hidden; text-overflow: ellipsis; white-space: nowrap; max-width: 100%; }
+.apb-pq-lib__tools { display: inline-flex; flex: none; gap: 2px; padding-right: 4px; opacity: .55; }
+.apb-pq-lib__row:hover .apb-pq-lib__tools,
+.apb-pq-lib__tools:focus-within { opacity: 1; }
+.apb-pq-lib__row--edit,
+.apb-pq-lib__row--confirm { padding: 4px 6px; background: var(--apb-surface-alt, var(--apb-hover)); }
+.apb-pq-lib__row--confirm { flex-direction: column; align-items: stretch; gap: 6px; }
+.apb-pq-lib__input {
+  flex: 1; min-width: 0; height: 26px; padding: 0 8px; font-size: var(--apb-text-label);
+  border: 1px solid var(--apb-border-field, var(--apb-border)); border-radius: var(--apb-radius-sm);
+  background: var(--apb-surface); color: var(--apb-heading);
+}
+.apb-pq-lib__input:focus { outline: none; border-color: var(--apb-primary); }
+.apb-pq-lib__question { font-size: var(--apb-text-label); color: var(--apb-text); }
+.apb-pq-lib__confirm { display: flex; gap: 6px; justify-content: flex-end; }
+.apb-pq-lib__danger { color: var(--cs-danger-ink, #c23030); }
+.apb-pq-lib__error { margin: 0 0 6px; font-size: var(--apb-text-meta); color: var(--cs-danger-ink, #c23030); }
+
+.apb-pq-save {
+  display: flex; flex-direction: column; gap: var(--apb-space-related); margin: 4px 0 2px;
+  padding: 10px; border: 1px solid var(--apb-border); border-radius: var(--apb-radius); background: var(--apb-surface-alt, var(--apb-surface));
+}
+.apb-pq-save__field { display: flex; flex-direction: column; gap: 3px; }
+.apb-pq-save__field input {
+  height: 28px; padding: 0 8px; font-size: var(--apb-text-body);
+  border: 1px solid var(--apb-border-field, var(--apb-border)); border-radius: var(--apb-radius-sm);
+  background: var(--apb-surface); color: var(--apb-heading);
+}
+.apb-pq-save__field input:focus { outline: none; border-color: var(--apb-primary); }
+.apb-pq-save__actions { display: flex; gap: 6px; justify-content: flex-end; }
+.apb-pq-save__primary { background: var(--apb-primary); border-color: var(--apb-primary); color: #fff; }
+.apb-pq-save__primary:hover:not(:disabled) { background: var(--apb-primary); filter: brightness(1.08); }
+.apb-pq-save__primary:disabled { opacity: .5; cursor: not-allowed; }
+.apb-pq-save__question,
+.apb-pq-save__ok { margin: 0; font-size: var(--apb-text-label); color: var(--apb-text); }
+
+/* The menu spans the head of the section instead of hanging off the right edge of the two buttons, so it stays
+   inside the narrow Data & Queries rail. */
+.apb-pq-section__head { position: relative; flex-wrap: wrap; }
+.apb-pq-section__head > .apb-pq-actions { position: static; }
+.apb-pq-section__head .apb-pq-library { left: 0; right: 0; width: auto; max-width: 360px; margin-left: auto; }

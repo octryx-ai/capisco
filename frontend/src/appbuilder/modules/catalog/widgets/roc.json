@@ -1,0 +1,164 @@
+{
+  "type": "roc", "label": "ROC curve", "category": "Data",
+  "purpose": "ROC curve of a binary score: either computed from raw rows (labelField + scoreField, optional comparison score, AUC and Youden optimum) or drawn from pre-computed FPR/TPR points; curveMode 'observed' draws only source-provided points (no AUC). Use confusion for the 2x2 counts at one threshold.",
+  "data": {
+    "needsQuery": true, "queryProperty": "queryName", "expects": "many rows",
+    "fields": [
+      {"property":"labelField","meaning":"raw mode: actual label column (positive when equal to positiveValue)","required":false},
+      {"property":"scoreField","meaning":"raw mode: numeric score column","required":false},
+      {"property":"compareScoreField","meaning":"raw mode: second score column drawn as comparison curve","required":false},
+      {"property":"fprField","meaning":"pre-computed/observed: false positive rate column (0..1)","required":false},
+      {"property":"tprField","meaning":"pre-computed/observed: true positive rate column (0..1)","required":false},
+      {"property":"thresholdField","meaning":"pre-computed/observed: threshold/cut column shown in tooltip/table","required":false},
+      {"property":"seriesField","meaning":"observed mode: column splitting points into independent curves","required":false},
+      {"property":"pointOrderField","meaning":"observed mode: tie order at equal FPR (numeric)","required":false}
+    ],
+    "notes": "Modes: legacy (default) a) fprField+tprField set -> pre-computed points (raw fields ignored); b) else labelField+scoreField -> TPR/FPR computed (AUC at full resolution, curve thinned to maxPoints). curveMode='observed' -> only fprField/tprField points, invalid rates (outside [0,1]) block the chart, no AUC/endpoints/thinning. Paths: 1) queryName 2) dataset+query (resolveAllSql: {{...}} and ${...}; listenTo row). Own query reloads on row-selected (if SQL changed), appbuilder-filters-changed, appbuilder-data-changed. No 'no data source' error: unconfigured shows the 'Fields missing' empty text. Edit mode without rows (legacy only) shows sample data. Rendered inside the shared ChartFrame: title from content (t:key allowed), an automatic subtitle, a legend only from 2 series on, a Table/Chart toggle button (table twin with the drawn values), a truncation note below the chart, and while reloading the previous drawing stays dimmed."
+  },
+  "properties": [
+    {
+      "name": "content", "in": "component", "type": "string", "default": "ROC curve", "setByCreateNew": true, "required": false,
+      "description": "Title shown in the chart frame. Accepts a t:key (resolveI18n). Empty -> 'ROC curve'. createNew sets 'ROC curve'."
+    },
+    {
+      "name": "query", "in": "properties", "type": "string", "default": "", "setByCreateNew": true, "required": false,
+      "description": "Own SQL (used only without a valid queryName; needs component.dataset). Placeholders: {{...}} bindings, ${field} of the listenTo row, ${param.x}, ${filter.x}, ${input.x}, ${user.language}, ${user.username}, ${t:key}."
+    },
+    {
+      "name": "labelField", "in": "properties", "type": "string", "default": "", "setByCreateNew": true, "required": false,
+      "description": "Raw mode: label column. Rows with null label or non-numeric score are skipped."
+    },
+    {
+      "name": "scoreField", "in": "properties", "type": "string", "default": "", "setByCreateNew": true, "required": false,
+      "description": "Raw mode: score column (higher = more positive)."
+    },
+    {
+      "name": "positiveValue", "in": "properties", "type": "string", "default": "1", "setByCreateNew": true, "required": false,
+      "description": "Label value counted as positive (createNew '1'). Matches by string equality, boolean true with 'true', or numeric equality ('1.0' = '1'). Empty -> '1'."
+    },
+    {
+      "name": "maxPoints", "in": "properties", "type": "number", "default": "200", "setByCreateNew": true, "required": false,
+      "description": "Drawn curve points (string, createNew '200', min 2). AUC is computed before thinning. Ignored in observed mode."
+    },
+    {
+      "name": "dataLimit", "in": "properties", "type": "number", "default": "20000", "setByCreateNew": true, "required": false,
+      "description": "Row limit of the own query (string, createNew '20000'). A notice appears when the row count reaches it."
+    },
+    {
+      "name": "queryName", "in": "properties", "type": "string", "default": null, "setByCreateNew": false, "required": false,
+      "description": "Name of a named page query (layout.queries[].name). Takes precedence over dataset+query. Not set by createNew; empty = use own query."
+    },
+    {
+      "name": "dataset", "in": "component", "type": "string", "default": null, "setByCreateNew": false, "required": false,
+      "description": "Dataset id (as string, e.g. '5') for the widget's own query. Only used when queryName is empty or unknown. Not set by createNew."
+    },
+    {
+      "name": "listenTo", "in": "properties", "type": "string", "default": "capiscoSelectedRow", "setByCreateNew": false, "required": false,
+      "description": "Window variable holding the selected row used for ${field} placeholders in the own query."
+    },
+    {
+      "name": "compareScoreField", "in": "properties", "type": "string", "default": "", "setByCreateNew": false, "required": false,
+      "description": "Raw mode: second score for a comparison curve (own AUC in legend)."
+    },
+    {
+      "name": "fprField", "in": "properties", "type": "string", "default": "", "setByCreateNew": false, "required": false,
+      "description": "FPR column. With tprField it takes precedence over raw mode; required in observed mode."
+    },
+    {
+      "name": "tprField", "in": "properties", "type": "string", "default": "", "setByCreateNew": false, "required": false,
+      "description": "TPR column (see fprField)."
+    },
+    {
+      "name": "thresholdField", "in": "properties", "type": "string", "default": "", "setByCreateNew": false, "required": false,
+      "description": "Threshold column for pre-computed/observed points (tooltip, table; observed: 'Native cut' tooltip line)."
+    },
+    {
+      "name": "seriesLabel", "in": "properties", "type": "string", "default": "", "setByCreateNew": false, "required": false,
+      "description": "Name of the main curve; t:key allowed. Empty -> scoreField (raw) or 'Curve'. Observed mode: label of the single series."
+    },
+    {
+      "name": "compareLabel", "in": "properties", "type": "string", "default": "", "setByCreateNew": false, "required": false,
+      "description": "Name of the comparison curve; t:key allowed. Empty -> compareScoreField."
+    },
+    {
+      "name": "curveMode", "in": "properties", "type": "enum", "default": "legacy", "setByCreateNew": false, "required": false,
+      "description": "'observed' = draw only source points (no AUC, no optimum, no interpolation); anything else = legacy behaviour.",
+      "values": ["legacy","observed"]
+    },
+    {
+      "name": "seriesField", "in": "properties", "type": "string", "default": "", "setByCreateNew": false, "required": false,
+      "description": "Observed mode: one curve per value (sorted alphabetically)."
+    },
+    {
+      "name": "pointOrderField", "in": "properties", "type": "string", "default": "", "setByCreateNew": false, "required": false,
+      "description": "Observed mode: numeric tie order at equal FPR; otherwise ascending TPR."
+    },
+    {
+      "name": "pointGeometry", "in": "properties", "type": "enum", "default": "points", "setByCreateNew": false, "required": false,
+      "description": "Observed mode: points only, or step connectors (horizontal-then-vertical / vertical-then-horizontal).",
+      "values": ["points","stepAfter","stepBefore"]
+    },
+    {
+      "name": "xScale", "in": "properties", "type": "enum", "default": "linear", "setByCreateNew": false, "required": false,
+      "description": "Observed mode FPR axis. 'log' omits FPR=0 points from the drawing (kept in the table).", "values": ["linear","log"]
+    },
+    {
+      "name": "fprMin", "in": "properties", "type": "number", "default": "0 (log: 0.0001)", "setByCreateNew": false, "required": false,
+      "description": "Observed mode display range minimum (string). Must satisfy 0 <= min < max <= 1, log min > 0, else an error is shown."
+    },
+    {
+      "name": "fprMax", "in": "properties", "type": "number", "default": "1", "setByCreateNew": false, "required": false,
+      "description": "Observed mode display range maximum (string)."
+    },
+    {
+      "name": "fprTicks", "in": "properties", "type": "string", "default": null, "setByCreateNew": false, "required": false,
+      "description": "Observed mode only: tick rates of the FPR axis, comma separated fractions in [0,1] (e.g. '0.001,0.003,0.005,0.01,0.02,0.03' for 0.1-3% on a log axis). Ticks outside fprMin..fprMax (and 0 on a log axis) are dropped; empty -> decades (log) or quarters of the range (linear). Tick labels carry only the decimals they need (0.1%, 3%)."
+    },
+    {
+      "name": "fprAxisLabel", "in": "properties", "type": "string", "default": "FPR", "setByCreateNew": false, "required": false,
+      "description": "Observed mode x-axis title; t:key allowed."
+    },
+    {
+      "name": "tprAxisLabel", "in": "properties", "type": "string", "default": "TPR", "setByCreateNew": false, "required": false,
+      "description": "Observed mode y-axis title; t:key allowed."
+    },
+    {
+      "name": "tooltipFields", "in": "properties", "type": "json-array", "default": "", "setByCreateNew": false, "required": false,
+      "description": "Observed mode: JSON array as STRING of extra source fields for tooltip and table. Invalid JSON -> none.",
+      "structure": {
+        "itemShape": {
+          "field": "string, source column (required)", "label": "string, t:key allowed (default = field)",
+          "format": "string|integer|decimal|percent (default string = raw text)"
+        },
+        "example": "[{\"field\":\"samples\",\"label\":\"Samples\",\"format\":\"integer\"}]"
+      }
+    }
+  ],
+  "events": {
+    "emits": [],
+    "listensTo": [
+      "row-selected (own-query path: reload if resolved SQL changed)", "appbuilder-filters-changed (own-query path: forced reload)",
+      "appbuilder-data-changed (own-query path: forced reload)"
+    ],
+    "eventHandlers": []
+  },
+  "minimalExample": {
+    "id": "roc-1", "type": "roc", "content": "ROC of the model score",
+    "properties": {"queryName":"labelledScores","labelField":"is_churned","scoreField":"score","positiveValue":"1"}
+  },
+  "fullExample": {
+    "id": "roc-2", "type": "roc", "content": "t:page.evaluation.roc", "dataset": "5",
+    "properties": {
+      "query": "SELECT is_churned, score, baseline_score FROM customer_scores WHERE created_at >= now() - interval '90 days'",
+      "labelField": "is_churned", "scoreField": "score", "compareScoreField": "baseline_score", "positiveValue": "1",
+      "seriesLabel": "Churn score", "compareLabel": "Baseline score", "maxPoints": "200", "dataLimit": "50000"
+    }
+  },
+  "pitfalls": [
+    "fprField+tprField take precedence: if both are set, labelField/scoreField are ignored.",
+    "Raw mode needs both classes; with only positives or only negatives the chart shows 'ROC cannot be computed'.",
+    "Raw mode computes in the browser over at most dataLimit rows; a sample that hits the limit is noted but not representative.",
+    "Observed mode rejects rates outside [0,1] (e.g. percentages 0..100) with a visible error - divide by 100 in SQL.",
+    "positiveValue is compared as text/number; 'Y'/'CHURNED' style labels work only if positiveValue matches exactly."
+  ]
+}

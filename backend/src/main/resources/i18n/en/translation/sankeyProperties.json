@@ -1,0 +1,7 @@
+{
+  "props.sankey.drawFailed": "The flow diagram could not be drawn - the data probably contains a cycle.",
+  "props.sankey.queryHint": "Edge list: one row per flow (source, target, value); nodes arise implicitly.",
+  "props.sankey.rowLimitHint": "Above the limit only the first rows are evaluated and this is pointed out.",
+  "props.sankey.valueField": "Value field (numeric, positive)",
+  "props.sankey.valueFieldHint": "Identical edges are summed; rows without a positive value are skipped."
+}

@@ -1,0 +1,42 @@
+{
+  "type": "divider", "label": "Divider", "category": "Layout",
+  "purpose": "Horizontal separator line, optionally with an embedded label. Use heading for real section titles, container appearance for framing.",
+  "data": {"needsQuery":false,"queryProperty":null,"expects":"none","fields":[]},
+  "properties": [
+    {
+      "name": "content", "in": "component", "type": "string", "default": "", "setByCreateNew": true, "required": false,
+      "description": "Fallback label when properties.text is empty."
+    },
+    {
+      "name": "text", "in": "properties", "type": "string", "default": "", "setByCreateNew": true, "required": false,
+      "description": "Label inside the line ('t:', ${param.x} and {{...}} allowed). Empty = plain line."
+    },
+    {
+      "name": "align", "in": "properties", "type": "enum", "default": "center", "setByCreateNew": true, "required": false,
+      "description": "Label position.", "values": ["left","center","right"]
+    },
+    {
+      "name": "thickness", "in": "properties", "type": "number", "default": "1", "setByCreateNew": true, "required": false,
+      "description": "Line thickness in px (string)."
+    },
+    {
+      "name": "color", "in": "properties", "type": "string", "default": "#e8e9ec", "setByCreateNew": true, "required": false,
+      "description": "Line colour."
+    },
+    {
+      "name": "lineStyle", "in": "properties", "type": "enum", "default": "solid", "setByCreateNew": true, "required": false,
+      "description": "CSS border style.", "values": ["solid","dashed","dotted"]
+    },
+    {
+      "name": "textColor", "in": "properties", "type": "string", "default": "#656c7a", "setByCreateNew": true, "required": false,
+      "description": "Label colour."
+    },
+    {
+      "name": "marginY", "in": "properties", "type": "number", "default": "12", "setByCreateNew": true, "required": false,
+      "description": "Vertical margin in px (string)."
+    }
+  ],
+  "events": {"emits":[],"listensTo":[],"eventHandlers":[]}, "minimalExample": {"id":"sep","type":"divider","content":"","properties":{}},
+  "fullExample": {"id":"sep-history","type":"divider","content":"","properties":{"text":"History","align":"left","lineStyle":"dashed","marginY":"16"}},
+  "pitfalls": []
+}

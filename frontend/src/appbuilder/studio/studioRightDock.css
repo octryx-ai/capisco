@@ -1,0 +1,25 @@
+/* ── Dock Resize Handle & Right Inspector Dock ── */
+.ab-resize-handle {
+  position: absolute;
+  top: 0;
+  bottom: 0;
+  width: 6px;
+  margin-right: -3px;
+  cursor: col-resize;
+  z-index: 15;
+  transition: background .12s ease;
+}
+.ab-resize-handle:hover,
+.ab-resize-handle[data-active='true'] {
+  background: var(--cs-accent-soft);
+}
+.ab-right-dock {
+  height: 100%;
+  flex: none;
+  border-left: 1px solid var(--apb-border);
+  background: var(--apb-surface);
+  z-index: 10;
+  overflow: hidden;
+  display: flex;
+  flex-direction: column;
+}

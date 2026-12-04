@@ -1,0 +1,13 @@
+/* A file picker in a settings row: its button in the cx-btn shape. */
+.cx-form-row__control input[type="file"]::file-selector-button {
+  height: 28px;
+  margin-right: 8px;
+  padding: 0 10px;
+  border: 1px solid var(--apb-border);
+  border-radius: var(--apb-radius-sm, 3px);
+  background: var(--apb-surface);
+  color: var(--apb-heading);
+  font-size: 12px;
+  font-weight: 500;
+  cursor: pointer;
+}

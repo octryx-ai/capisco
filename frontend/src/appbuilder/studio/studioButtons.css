@@ -1,0 +1,117 @@
+/* ── Precision Studio Buttons & Segmented Controls ───────────────────── */
+.ab-btn {
+  position: relative;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: 5px;
+  height: 28px;
+  padding: 0 9px;
+  border: 1px solid var(--apb-border);
+  border-radius: var(--apb-radius-sm);
+  background: var(--apb-surface);
+  color: var(--apb-text);
+  font-size: 12.5px;
+  font-weight: 500;
+  line-height: 1;
+  cursor: pointer;
+  white-space: nowrap;
+  transition: background .1s ease, border-color .1s ease, color .1s ease;
+}
+.ab-btn:hover:not(:disabled) {
+  background: var(--cs-surface-raised);
+  border-color: var(--cs-border-strong);
+  color: var(--apb-heading);
+}
+.ab-btn:focus-visible {
+  outline: 2px solid var(--cs-accent);
+  outline-offset: -1px;
+}
+.ab-btn:disabled {
+  opacity: .42;
+  cursor: default;
+}
+.ab-btn[data-active='true'] {
+  background: var(--cs-accent-soft);
+  border-color: var(--cs-accent);
+  color: var(--cs-accent);
+}
+.ab-btn-icon {
+  width: 28px;
+  padding: 0;
+}
+.ab-btn-mono {
+  font-family: ui-monospace, SFMono-Regular, Menlo, monospace;
+  font-size: 11.5px;
+}
+.ab-btn-primary {
+  background: var(--cs-accent);
+  border-color: var(--cs-accent);
+  color: #ffffff;
+}
+.ab-btn-primary:hover:not(:disabled) {
+  background: var(--cs-accent-hover);
+  border-color: var(--cs-accent-hover);
+  color: #ffffff;
+}
+.ab-btn-publish {
+  background: var(--cs-ok);
+  border-color: var(--cs-ok);
+  color: #ffffff;
+}
+.ab-btn-publish:hover:not(:disabled) {
+  filter: brightness(0.92);
+  color: #ffffff;
+}
+.ab-btn-warn {
+  background: var(--cs-warn);
+  border-color: var(--cs-warn);
+  color: #ffffff;
+}
+
+.ab-seg {
+  display: inline-flex;
+  align-items: center;
+  padding: 2px;
+  border: 1px solid var(--apb-border);
+  border-radius: var(--apb-radius-sm);
+  background: var(--cs-surface-sunken);
+  gap: 1px;
+}
+.ab-seg-btn {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: 5px;
+  height: 22px;
+  padding: 0 8px;
+  border: 0;
+  border-radius: 3px;
+  background: transparent;
+  color: var(--apb-muted);
+  font-size: 12px;
+  font-weight: 500;
+  cursor: pointer;
+  white-space: nowrap;
+  transition: background .1s ease, color .1s ease;
+}
+.ab-seg-btn:hover { color: var(--apb-heading); }
+.ab-seg-btn[data-active='true'] {
+  background: var(--apb-surface);
+  color: var(--apb-heading);
+  box-shadow: 0 1px 2px rgba(0, 0, 0, .08);
+}
+
+.ab-badge-dot {
+  position: absolute;
+  top: -5px;
+  right: -5px;
+  min-width: 16px;
+  height: 16px;
+  padding: 0 4px;
+  border-radius: 999px;
+  background: var(--cs-danger);
+  color: #ffffff;
+  font: 700 10px/16px ui-monospace, SFMono-Regular, Menlo, monospace;
+  text-align: center;
+}

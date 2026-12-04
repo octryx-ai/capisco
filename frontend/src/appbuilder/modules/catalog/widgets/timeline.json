@@ -1,0 +1,150 @@
+{
+  "type": "timeline", "label": "Timeline", "category": "Data",
+  "purpose": "Vertical list of dated events (marker + connector line, time, title, text; timelineStyle 'outline' = day headers, line icons and status shapes like the event timeline) from MANY rows - e.g. order history, status changes, reviewer actions, shipment events. Use recordtimeline for the few date milestones of ONE record on a horizontal line, statetimeline for durations of states per entity (Gantt-like segments), comment for editable notes.",
+  "data": {
+    "needsQuery": true, "queryProperty": "queryName", "expects": "many rows",
+    "fields": [
+      {
+        "property": "timeField", "meaning": "column with the event time (sorting + time line); empty = FIRST column of the row",
+        "required": false
+      },
+      {"property":"titleField","meaning":"column (or ${} template) for the bold title","required":false},
+      {"property":"textField","meaning":"column (or ${} template) for the description","required":false},
+      {"property":"textFields[].field / suffixField / previousField","meaning":"columns of the formatted description","required":false},
+      {"property":"colorField","meaning":"column with a CSS colour per event (marker/icon)","required":false},
+      {"property":"iconField","meaning":"column with an icon spec per event (Lucide/react-icons/FA name)","required":false}
+    ],
+    "notes": "Rows: 1) queryName (named page query, preferred); 2) component.dataset + properties.query (own SQL with dataLimit, ${column} from the listenTo row, reloads on row-selected/filters/data change). Rows are sorted client-side by timeField (sortOrder) and cut to dataLimit."
+  },
+  "properties": [
+    {
+      "name": "content", "in": "component", "type": "string", "default": "", "setByCreateNew": true, "required": false,
+      "description": "Header title of the widget. 't:key' allowed. Empty = no header."
+    },
+    {
+      "name": "queryName", "in": "properties", "type": "string", "default": "", "setByCreateNew": true, "required": false,
+      "description": "Named page query supplying the events (preferred). When it exists, query/dataset are ignored."
+    },
+    {
+      "name": "query", "in": "properties", "type": "string", "default": "", "setByCreateNew": true, "required": false,
+      "description": "SQL of the widget's own query, run against component.dataset via POST /api/datasets/<id>/query. Placeholders: ${column} of the selected row (listenTo), ${param.x}, ${filter.x}, ${input.x}, ${user.language}, ${t:key}, {{...}} (SQL-escaped). Only used when queryName is empty or names no existing page query."
+    },
+    {
+      "name": "timeField", "in": "properties", "type": "string", "default": "", "setByCreateNew": true, "required": false,
+      "description": "Column with the event time (ISO string, JDBC 'YYYY-MM-DD HH:mm:ss', epoch ms). Empty = first column of the first row. Unparseable times sort as 0."
+    },
+    {
+      "name": "titleField", "in": "properties", "type": "string", "default": "", "setByCreateNew": true, "required": false,
+      "description": "Column name, OR a template when it contains '${' (e.g. '${event_type} by ${actor}', {{...}} too). The result is translated when it is a 't:key' (so a column may hold 't:order.created')."
+    },
+    {
+      "name": "textField", "in": "properties", "type": "string", "default": "", "setByCreateNew": true, "required": false,
+      "description": "Description line, column name or '${...}' template (same rules as titleField). Ignored when textFields has entries. Line breaks are kept."
+    },
+    {
+      "name": "sortOrder", "in": "properties", "type": "enum", "default": "desc", "setByCreateNew": true, "required": false,
+      "description": "desc = newest first (default), asc = oldest first.", "values": ["desc","asc"]
+    },
+    {
+      "name": "timelineStyle", "in": "properties", "type": "enum", "default": "outline", "setByCreateNew": true, "required": false,
+      "description": "Look: 'outline' (createNew default) = the shared timeline look (day headers, line icons on light discs, neutral rail, status as shape and pill, clock time at the right); missing/'classic' = the list as before.",
+      "values": ["outline","classic"]
+    },
+    {
+      "name": "timeFormat", "in": "properties", "type": "enum", "default": "datetime", "setByCreateNew": true, "required": false,
+      "description": "Time display: datetime/date/time = browser locale (toLocaleString/-DateString/-TimeString), raw = value as delivered. With timeZone only 'datetime' changes (see timeZone).",
+      "values": ["datetime","date","time","raw"]
+    },
+    {
+      "name": "dataLimit", "in": "properties", "type": "number", "default": "100", "setByCreateNew": true, "required": false,
+      "description": "String: max events shown (default 100; <=0/invalid = 100). Also the server limit of the own SQL. When more rows exist a note 'Display limited to N events' appears."
+    },
+    {
+      "name": "defaultColor", "in": "properties", "type": "string", "default": "#2f5ba8", "setByCreateNew": true, "required": false,
+      "description": "CSS colour of markers without colorField value (default '#2f5ba8')."
+    },
+    {
+      "name": "dataset", "in": "component", "type": "string", "default": null, "setByCreateNew": false, "required": false,
+      "description": "Dataset id (as string) for the widget's own SQL in properties.query. Fallback path; prefer queryName."
+    },
+    {
+      "name": "textFields", "in": "properties", "type": "json-array", "default": "[]", "setByCreateNew": false, "required": false,
+      "description": "JSON string: formatted description built from several columns, joined with ' · '; replaces textField when non-empty. Max 8 entries rendered (the editor allows 24); entries without string 'field' are dropped; invalid JSON = ignored. Null/absent values are skipped.",
+      "structure": {
+        "itemShape": {
+          "field": "string, REQUIRED - column of the row", "label": "string, 't:key' allowed; printed as 'Label: value'",
+          "type": "'text' (default) | 'number' | 'timestamp' - value type for formatting",
+          "decimals": "number of decimals for type number (default 0)", "numberLocale": "locale for numbers",
+          "mappingListId": "id (string) of a server mapping list: code -> display text",
+          "referencePresentation / referenceLabel / referenceLookup": "as in recordsummary fields (mapped reference text)",
+          "displayFormat": "with mappingListId: template using ${sourceValue}, ${displayValue}, ${textValue}",
+          "suffixField": "column appended after the value (e.g. currency)", "suffixMappingListId": "mapping list for the suffix",
+          "suffixCode": "boolean - with suffixMappingListId: append the 3-letter alpha code (e.g. 978 -> EUR)",
+          "literal": "boolean - show the raw value unchanged (no mapping/formatting; for free-text notes)",
+          "translate": "boolean - generated content (e.g. AI-generated questions): the value machine-translated into the viewer's language, no formatting; the original until the translation arrives. Never for free-text notes (use literal)",
+          "previousField": "column; the entry is skipped when value equals row[previousField] (show status only when it changed)",
+          "formatProfileId": "id of a page format profile; local keys override it"
+        },
+        "example": [
+          {"field":"actor","label":"t:order.changedBy","literal":true},
+          {"field":"after_status","previousField":"before_status","label":"Status"},
+          {"field":"amount","type":"number","decimals":2,"suffixField":"currency"}
+        ]
+      }
+    },
+    {
+      "name": "colorField", "in": "properties", "type": "string", "default": "", "setByCreateNew": false, "required": false,
+      "description": "Column with a CSS colour per event (marker ring or icon colour). Empty value = defaultColor."
+    },
+    {
+      "name": "iconField", "in": "properties", "type": "string", "default": "", "setByCreateNew": false, "required": false,
+      "description": "Column with an icon spec per event ('AlertTriangle', 'FaUser', 'fas fa-user', 'shopping-cart'); replaces the dot marker. Unknown = dot."
+    },
+    {
+      "name": "statusField", "in": "properties", "type": "string", "default": null, "setByCreateNew": false, "required": false,
+      "description": "Outline look: column with a status per event (critical, delayed, ok ...): shown as shape + colour on the icon disc and as a pill under the text."
+    },
+    {
+      "name": "timeZone", "in": "properties", "type": "string", "default": "", "setByCreateNew": false, "required": false,
+      "description": "IANA zone, e.g. 'Europe/Paris'. Only with timeFormat 'datetime': time printed as '28 Oct, 14:05' (day-month style of the locale, no seconds, year only with includeYear) in that zone. Values WITH offset/epoch are converted; local JDBC strings 'YYYY-MM-DD HH:mm:ss' are shown as wall clock, never shifted."
+    },
+    {
+      "name": "includeYear", "in": "properties", "type": "boolean", "default": "false", "setByCreateNew": false, "required": false,
+      "description": "String 'true' adds the year to the timeZone format (only used together with timeZone)."
+    },
+    {
+      "name": "emptyText", "in": "properties", "type": "string", "default": "", "setByCreateNew": false, "required": false,
+      "description": "Text when there are no events ('t:' allowed). Default 'No events'."
+    },
+    {
+      "name": "listenTo", "in": "properties", "type": "string", "default": "capiscoSelectedRow", "setByCreateNew": false, "required": false,
+      "description": "Window variable holding the selected row (only for ${column} placeholders in the own SQL). Empty = 'capiscoSelectedRow' (row last selected in any aggrid/table/list)."
+    }
+  ],
+  "events": {
+    "emits": [],
+    "listensTo": ["row-selected / appbuilder-filters-changed / appbuilder-data-changed (own SQL path only)","named query updates (queryName)"],
+    "eventHandlers": []
+  },
+  "minimalExample": {
+    "id": "timeline-1", "type": "timeline", "content": "Order history",
+    "properties": {"queryName":"orderEvents","timeField":"event_ts","titleField":"event_type","textField":"comment"}
+  },
+  "fullExample": {
+    "id": "order-history", "type": "timeline", "content": "t:order.history",
+    "properties": {
+      "queryName": "orderEvents", "query": "", "timeField": "event_ts", "titleField": "event_title", "textField": "",
+      "textFields": "[{\"field\":\"actor\",\"label\":\"t:order.changedBy\",\"literal\":true},{\"field\":\"after_status\",\"previousField\":\"before_status\",\"label\":\"Status\"},{\"field\":\"amount\",\"type\":\"number\",\"decimals\":2,\"suffixField\":\"currency\"},{\"field\":\"note\",\"literal\":true}]",
+      "colorField": "event_color", "iconField": "event_icon", "sortOrder": "desc", "timeFormat": "datetime", "timeZone": "Europe/Paris",
+      "includeYear": "true", "dataLimit": "200", "defaultColor": "#2f5ba8", "emptyText": "t:order.noEvents"
+    }
+  },
+  "pitfalls": [
+    "There is NO height property: the widget fills its cell and scrolls internally; give the tile a height via the container (e.g. flowHeight).",
+    "Without timeField the FIRST column of the row is used as time - put the time column first or set timeField.",
+    "titleField/textField are a column name unless they contain '${'; '${event_type}' and 'event_type' render the same, but 'Event: event_type' prints the literal text.",
+    "timeZone has no effect unless timeFormat is 'datetime'; without timeZone times use the browser zone and locale.",
+    "textFields renders at most 8 entries; textField is ignored as soon as textFields is a non-empty valid array.",
+    "Sorting is client-side by parsed time; values that do not parse (e.g. '28.10.2026 14:00') sort as 0."
+  ]
+}

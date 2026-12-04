@@ -1,0 +1,39 @@
+plugins {
+    id 'java-library'
+    id 'maven-publish'
+}
+
+// The coordinates modules build against: ai.octryx:capisco-module-api.
+// Until it is published, a module consumes it through a Gradle composite build
+// or from mavenLocal (./gradlew :capisco-module-api:publishToMavenLocal in backend/).
+group = 'ai.octryx'
+version = '0.0.1'
+
+java {
+    toolchain { languageVersion = JavaLanguageVersion.of(21) }
+    withSourcesJar()
+    withJavadocJar()
+}
+
+tasks.withType(Javadoc).configureEach {
+    options.addStringOption('Xdoclint:none', '-quiet')
+}
+
+publishing {
+    publications {
+        moduleApi(MavenPublication) {
+            artifactId = 'capisco-module-api'
+            from components.java
+            pom {
+                name = 'Capisco module API'
+                description = 'The contract Capisco modules implement'
+                licenses {
+                    license {
+                        name = 'Apache-2.0'
+                        url = 'https://www.apache.org/licenses/LICENSE-2.0'
+                    }
+                }
+            }
+        }
+    }
+}

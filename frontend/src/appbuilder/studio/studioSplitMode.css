@@ -1,0 +1,25 @@
+/* ── Split Mode (Canvas + Live Ace YAML/JSON) ────────────────────────── */
+.ab-split-stage {
+  display: grid;
+  height: 100%;
+  min-height: 0;
+  width: 100%;
+  overflow: hidden;
+}
+.ab-split-pane {
+  min-width: 0;
+  min-height: 0;
+  height: 100%;
+  overflow: hidden;
+  display: flex;
+  flex-direction: column;
+}
+.ab-code-wrap-compact {
+  padding: 0;
+  height: 100%;
+}
+.ab-code-wrap-compact .ab-code-card {
+  border: 0;
+  border-radius: 0;
+  height: 100%;
+}

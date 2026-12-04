@@ -1,0 +1,12 @@
+{
+  "props.radar.axisField": "Axis field (dimension)",
+  "props.radar.axisFieldHint": "Every value is one axis of the radar; at most 12 axes, the rest are named in the capping notice.",
+  "props.radar.axisFieldPlaceholder": "e.g. attribute",
+  "props.radar.rowLimitHint": "Maximum rows loaded; cappings are reported in the chart.",
+  "props.radar.seriesField": "Series field (optional, groups rows)",
+  "props.radar.seriesFieldHint": "Alternative to the comma list: each group becomes one area (max. 8, chosen by frequency); several rows per axis are averaged.",
+  "props.radar.seriesFieldPlaceholder": "e.g. product",
+  "props.radar.valueFields": "Value columns (comma list)",
+  "props.radar.valueFieldsHint": "Each column becomes one radar area (max. 8). With a series field only the first column serves as the value.",
+  "props.radar.valueFieldsPlaceholder": "e.g. product_a,product_b"
+}

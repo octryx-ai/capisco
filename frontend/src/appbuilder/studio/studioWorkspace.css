@@ -1,0 +1,81 @@
+/* ── Main 3-Pane Studio Workspace ────────────────────────────────────── */
+.ab-workspace {
+  display: flex;
+  flex: 1;
+  min-height: 0;
+  overflow: hidden;
+  position: relative;
+}
+
+/* 42px left activity rail */
+.ab-activity-rail {
+  width: 42px;
+  flex: none;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  padding: 6px 0;
+  gap: 4px;
+  background: var(--cs-surface-raised);
+  border-right: 1px solid var(--apb-border);
+  z-index: 12;
+}
+.ab-activity-btn {
+  position: relative;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  width: 32px;
+  height: 32px;
+  border: 1px solid transparent;
+  border-radius: var(--apb-radius-sm);
+  background: transparent;
+  color: var(--apb-muted);
+  cursor: pointer;
+  transition: background .1s ease, color .1s ease, border-color .1s ease;
+}
+.ab-activity-btn:hover {
+  background: var(--apb-hover);
+  color: var(--apb-heading);
+}
+.ab-activity-btn[data-active='true'] {
+  background: var(--cs-accent-soft);
+  color: var(--cs-accent);
+  border-color: rgba(45, 114, 210, .28);
+}
+.ab-activity-btn[data-active='true']::before {
+  content: '';
+  position: absolute;
+  left: -5px;
+  top: 5px;
+  bottom: 5px;
+  width: 2.5px;
+  border-radius: 0 2px 2px 0;
+  background: var(--cs-accent);
+}
+.ab-activity-count {
+  position: absolute;
+  top: 2px;
+  right: 2px;
+  min-width: 14px;
+  height: 14px;
+  padding: 0 3px;
+  border-radius: 999px;
+  background: var(--cs-accent);
+  color: #ffffff;
+  font: 600 9px/14px ui-monospace, SFMono-Regular, Menlo, monospace;
+  text-align: center;
+}
+.ab-activity-spacer { flex: 1; }
+
+.ab-left-dock {
+  width: 244px;
+  height: 100%;
+  flex: none;
+  border-right: 1px solid var(--apb-border);
+  background: var(--apb-surface);
+  z-index: 10;
+  display: flex;
+  flex-direction: column;
+  overflow: hidden;
+}

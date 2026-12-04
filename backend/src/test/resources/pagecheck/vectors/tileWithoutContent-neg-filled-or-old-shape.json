@@ -1,0 +1,46 @@
+{
+  "name": "tileWithoutContent-neg-filled-or-old-shape",
+  "layout": {
+    "version": "1.0",
+    "containers": [
+      {
+        "id": "c1",
+        "type": "container",
+        "components": [
+          {
+            "id": "main_grid",
+            "type": "aggrid",
+            "content": "All Orders",
+            "dataset": "7",
+            "properties": {
+              "query": "SELECT eventid, status FROM orders"
+            }
+          },
+          {
+            "id": "hint",
+            "type": "html",
+            "properties": {
+              "html": "<p>${status}</p>"
+            }
+          },
+          {
+            "id": "alt",
+            "type": "html",
+            "content": "<p>Static text</p>",
+            "properties": {}
+          },
+          {
+            "id": "q",
+            "type": "html",
+            "properties": {
+              "html": "",
+              "query": "SELECT 1"
+            }
+          }
+        ]
+      }
+    ]
+  },
+  "context": {},
+  "expected": []
+}

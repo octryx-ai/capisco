@@ -1,0 +1,12 @@
+{
+  "props.tree.clickHint": "A click on a node sets the selection and fires &apos;row-selected&apos;.",
+  "props.tree.idField": "ID field",
+  "props.tree.labelField": "Label field (or template)",
+  "props.tree.labelFieldPlaceholder": "e.g. name or ${name} (${type})",
+  "props.tree.maxRecords": "Max. records",
+  "props.tree.parentField": "Parent field",
+  "props.tree.rootValue": "Root value (optional)",
+  "props.tree.rootValueHint": "Records without a parent value, with the root value, or with an unknown parent are treated as roots.",
+  "props.tree.rootValuePlaceholder": "e.g. 0",
+  "props.tree.summaryDepth": "open to depth {{depth}}"
+}

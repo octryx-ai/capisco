@@ -1,0 +1,86 @@
+{
+  "type": "form", "label": "Form", "category": "Input",
+  "purpose": "Direct dataset write form: renders 'fields' and on submit does INSERT/UPDATE via POST /api/datasets/{dataset}/write (local datasets only, subject to dataset write approval policies). Use form for simple CRUD on a local table; use formbuilder ('Workflow form') when the submit must run a workflow (business rules, audit, revision checks); use parameterform only to collect typed job parameters for a button.",
+  "data": {
+    "needsQuery": false, "queryProperty": "dataset", "expects": "one row",
+    "fields": [
+      {"property":"fields[].name","meaning":"column names of the target table and of the selected row used for prefill","required":true},
+      {"property":"whereField","meaning":"key column of the selected row for UPDATE","required":false}
+    ],
+    "notes": "Reads no query. Prefill: 1) value of the selected row (window[listenTo], default capiscoSelectedRow) 2) field defaultValue. Re-prefills on row-selected without overwriting typed values."
+  },
+  "properties": [
+    {
+      "name": "content", "in": "component", "type": "string", "default": "New form", "setByCreateNew": true, "required": false,
+      "description": "Form title above the fields ('t:key' allowed). Empty = no title."
+    },
+    {
+      "name": "operation", "in": "properties", "type": "enum", "default": "INSERT", "setByCreateNew": true, "required": false,
+      "description": "INSERT creates a row (form clears after success); UPDATE changes rows WHERE whereField = selected row's value.",
+      "values": ["INSERT","UPDATE"]
+    },
+    {
+      "name": "table", "in": "properties", "type": "string", "default": "", "setByCreateNew": true, "required": true,
+      "description": "Target table name in that dataset."
+    },
+    {
+      "name": "fields", "in": "properties", "type": "json-array", "default": "[]", "setByCreateNew": true, "required": true,
+      "description": "Field definitions (JSON string). Invalid JSON = no fields.",
+      "structure": {
+        "itemShape": {
+          "name": "string, column name in the target table (required); also the key read from the selected row for prefill",
+          "label": "string, 't:key' allowed (falls back to name)",
+          "type": "enum text|number|date|datetime|textarea|checkbox (default text). number is sent as Number; checkbox sends 1/0",
+          "required": "boolean - submit refused with 'Required field missing: <label>'",
+          "defaultValue": "string; ${field}/${param.x}/${input.x}/${filter.x} resolved against the selected row; used only when the row has no value for name"
+        },
+        "example": [
+          {"name":"status","label":"Status","type":"text","required":true}, {"name":"amount","label":"Amount","type":"number"},
+          {"name":"note","label":"Note","type":"textarea"}
+        ]
+      }
+    },
+    {
+      "name": "dataset", "in": "component", "type": "string", "default": "", "setByCreateNew": false, "required": true,
+      "description": "Dataset id (as string) of the WRITE target; only local-* datasets are writable (backend DatasetWriteService). Not set by createNew."
+    },
+    {
+      "name": "whereField", "in": "properties", "type": "string", "default": "", "setByCreateNew": false, "required": false,
+      "description": "UPDATE only: key column; its value is taken from the selected row (window[listenTo]). Missing -> 'UPDATE needs a selection with a WHERE field.'"
+    },
+    {
+      "name": "listenTo", "in": "properties", "type": "string", "default": "capiscoSelectedRow", "setByCreateNew": false, "required": false,
+      "description": "Window variable holding the row used for prefill and the UPDATE key. Not in the panel."
+    },
+    {
+      "name": "submitLabel", "in": "properties", "type": "string", "default": "", "setByCreateNew": false, "required": false,
+      "description": "Submit button text ('t:key' allowed). Default 'Save'."
+    }
+  ],
+  "events": {
+    "emits": ["appbuilder-data-changed (document; detail {table}) after a successful write - queries re-run"],
+    "listensTo": ["row-selected (prefill)"], "eventHandlers": []
+  },
+  "minimalExample": {
+    "id": "form-1", "type": "form", "content": "New contact request", "dataset": "5",
+    "properties": {
+      "operation": "INSERT", "table": "contact_requests",
+      "fields": "[{\"name\": \"customer_id\", \"label\": \"Customer\", \"type\": \"text\", \"required\": true}, {\"name\": \"reason\", \"label\": \"Reason\", \"type\": \"textarea\"}]"
+    }
+  },
+  "fullExample": {
+    "id": "form-2", "type": "form", "content": "t:page.order.edit", "dataset": "5",
+    "properties": {
+      "operation": "UPDATE", "table": "orders", "whereField": "order_id", "listenTo": "capiscoSelectedRow",
+      "fields": "[{\"name\": \"status\", \"label\": \"Status\", \"type\": \"text\", \"required\": true}, {\"name\": \"amount\", \"label\": \"Amount\", \"type\": \"number\"}, {\"name\": \"follow_up\", \"label\": \"Follow-up\", \"type\": \"date\"}, {\"name\": \"escalated\", \"label\": \"Escalated\", \"type\": \"checkbox\"}]",
+      "submitLabel": "Save order"
+    }
+  },
+  "pitfalls": [
+    "dataset is a TOP-LEVEL component key (not in properties) and createNew does not set it - without dataset and table submit fails with 'not configured completely'.",
+    "Only local-* datasets are writable; a dataset with a write approval policy answers 403.",
+    "Empty fields are not sent (an UPDATE cannot clear a column to '').",
+    "Field prefill keeps already typed values (initial values are merged under existing draft values).",
+    "type 'select' is not supported here (renders a text field) - use formbuilder for choices."
+  ]
+}

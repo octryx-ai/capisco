@@ -1,0 +1,26 @@
+{
+  "type": "querymonitor", "label": "Query monitor", "category": "Data",
+  "purpose": "Diagnostic table of all named page queries of the page: status, duration (coloured by thresholds), queue time, trace id, row count, run count, error, and a re-run button. For page authors/admins while tuning a page; not for end users.",
+  "data": {"needsQuery":false,"queryProperty":null,"expects":"none","fields":[],"notes":"Reads the page query store directly (layout.queries)."},
+  "properties": [
+    {
+      "name": "content", "in": "component", "type": "string", "default": "Query monitor", "setByCreateNew": true, "required": false,
+      "description": "Title (plain text); empty = 'Query-Monitor'."
+    },
+    {
+      "name": "slowThresholdMs", "in": "properties", "type": "number", "default": 1000, "setByCreateNew": true, "required": false,
+      "description": "Real number: duration (ms) from which the time is shown amber (default 1000)."
+    },
+    {
+      "name": "verySlowThresholdMs", "in": "properties", "type": "number", "default": 3000, "setByCreateNew": true, "required": false,
+      "description": "Real number: duration (ms) from which the time is shown red (default 3000)."
+    }
+  ],
+  "events": {"emits":[],"listensTo":[],"eventHandlers":[]},
+  "minimalExample": {"id":"qm","type":"querymonitor","content":"Query monitor","properties":{"slowThresholdMs":1000,"verySlowThresholdMs":3000}},
+  "fullExample": {
+    "id": "qm", "type": "querymonitor", "content": "Query monitor",
+    "properties": {"slowThresholdMs":500,"verySlowThresholdMs":2000,"visibleRoles":"ADMIN"}
+  },
+  "pitfalls": ["Visible to everyone unless restricted (e.g. visibleRoles 'ADMIN')."]
+}

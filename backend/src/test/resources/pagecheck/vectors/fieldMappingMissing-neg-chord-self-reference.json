@@ -1,0 +1,28 @@
+{
+  "name": "fieldMappingMissing-neg-chord-self-reference",
+  "layout": {
+    "version": "1.0",
+    "containers": [
+      {
+        "id": "c1",
+        "type": "container",
+        "components": [
+          {
+            "id": "demo-chord",
+            "type": "chord",
+            "content": "Tile chord",
+            "dataset": "7",
+            "properties": {
+              "query": "SELECT class_label, status, item_count FROM evaluation",
+              "sourceField": "class_label",
+              "targetField": "class_label",
+              "valueField": "item_count"
+            }
+          }
+        ]
+      }
+    ]
+  },
+  "context": {},
+  "expected": []
+}

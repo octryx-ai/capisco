@@ -1,0 +1,7 @@
+# Test-only: the module connector fixtures, loaded by ModuleConnectorsTest through its own class loader
+# (this folder is deliberately not on the plain test class path, so no other test sees these connectors).
+ai.octryx.capisco.connector.fixture.FakeConnectorProvider
+ai.octryx.capisco.connector.fixture.BrokenConnectorProvider
+ai.octryx.capisco.connector.fixture.ClashingConnectorProvider
+ai.octryx.capisco.connector.fixture.UnsteadyConnectorProvider
+ai.octryx.capisco.connector.fixture.DoesNotExistProvider

@@ -1,0 +1,8 @@
+/* Generate Dashboard Modal (Text-to-Dashboard Studio dialog): token-native for light and dark, no inline hex.
+   Sections are imported in cascade order. */
+@import './generateDashboard/generateDashboard.dialog.css';
+@import './generateDashboard/generateDashboard.prompt.css';
+@import './generateDashboard/generateDashboard.layout.css';
+@import './generateDashboard/generateDashboard.review.css';
+@import './generateDashboard/generateDashboard.preview.css';
+@import './generateDashboard/generateDashboard.actions.css';

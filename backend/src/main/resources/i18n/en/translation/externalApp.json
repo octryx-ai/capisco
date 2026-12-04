@@ -1,0 +1,6 @@
+{
+  "externalApp.loadError": "The application could not be loaded.",
+  "externalApp.loading": "Loading application...",
+  "externalApp.notFound": "This application is not available.",
+  "externalApp.openNewTab": "Open in new tab"
+}

@@ -1,0 +1,6 @@
+{
+  "props.buttongroup.clickEvent": "Event name on a click",
+  "props.buttongroup.fullWidth": "Spread the buttons over the full width",
+  "props.buttongroup.rolesHint": "visibleRoles empty = visible to everyone. target is put into the event detail (e.g. a modal id).",
+  "props.buttongroup.summaryFull": "full width"
+}

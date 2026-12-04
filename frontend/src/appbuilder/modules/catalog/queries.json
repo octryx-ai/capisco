@@ -1,0 +1,49 @@
+{
+  "description": "Named page queries live in layout.queries. Defined once, consumed by any number of widgets via properties.queryName and by bindings as {{queries.<name>.data}}. Widgets with a queryName show loading/error states of the query and rerender when it reruns.",
+  "kinds": {
+    "sql": "default. datasetId + sql (read-only SELECT; the server rejects writes and multiple statements, caps rows at dataset.query.max-rows).",
+    "cypher": "Apache AGE graph query: graphName + sql holds the Cypher text + returnColumns ('source agtype, target agtype'); wrapped server-side in SELECT * FROM cypher(...).",
+    "provider": "server-registered data provider: providerId + params (values may contain placeholders); no datasetId/sql. Catalogue: GET /api/page-providers.",
+    "derived": "derive: {from: '<other query>', where: {col: value}, columns: {out: in}, search: {filter: '<filter name>', fields: [...]}} - a local view of another query, no request."
+  },
+  "fields": {
+    "name": "unique name (required)",
+    "description": "optional: what the query delivers in plain words ('Reporting period and comparisons'); the page's query overview shows it instead of the technical name",
+    "kind": "'sql' | 'cypher' | 'provider' | 'chart' (absent = sql). chart: a description instead of SQL, built in the widget editor 'by fields'.",
+    "datasetId": "dataset id (sql/cypher)",
+    "sql": "query text with placeholders",
+    "providerId / params": "provider kind",
+    "graphName / returnColumns": "cypher kind",
+    "runOnLoad": "run when the page loads (default true)",
+    "loadOnFirstUse": "wait until a widget with this queryName mounts (lazy tabs)",
+    "dependsOn": "['selection' | 'filters' | 'params' | 'data'] triggers; default derived from the placeholders (${filter.x} -> filters, ${param.x}/${input.x} -> params, ${column} -> selection)",
+    "contextQuery": "name of a query that must return ONE row; ${column} placeholders bind to that row instead of the selection",
+    "limit": "row limit",
+    "cacheTtlMs": "dedupe window for identical resolved SQL (default 1500)",
+    "timeoutMs": "server query timeout",
+    "refreshIntervalMs": "auto-rerun while visible (min 5000)",
+    "refreshFrom": "live update: name of a page filter holding off/15s/30s/1m/5m; overrides refreshIntervalMs; reruns only queries a mounted widget shows",
+    "autoRunOnInput / inputDebounceMs / inputMinChars": "rerun on bound ${input.x} changes (search-as-you-type)",
+    "reuseOnSameSqlFilters": "keep the snapshot when a filter event resolves to the same SQL",
+    "priority": "start order when queued",
+    "derive": "derived kind"
+  },
+  "placeholders": {
+    "${column}": "field of the selected row (or of contextQuery's row). Missing -> the query is NOT sent (widgets wait). A present NULL becomes SQL NULL.",
+    "${param.x}": "URL page parameter. Unquoted = required (query waits); quoted '${param.x}' = optional (empty string).",
+    "${filter.x}": "filter bar value - always optional; write it quoted and handle '' yourself, e.g. ('${filter.status}' = '' OR status = '${filter.status}'). For numbers: col >= COALESCE(NULLIF('${filter.min}','')::int, 0) - a CAST('' AS INTEGER) fails even behind OR.",
+    "${input.x}": "value of an input widget with stateName x (optional like filters)",
+    "${user.username} / ${user.language} / ${t:key}": "signed-in user, viewer language (2 letters), translated text",
+    "literals": "Unquoted placeholders become typed SQL literals (numbers bare, everything else quoted and escaped); inside quotes only the escaped value is inserted.",
+    "bindings": "{{...}} bindings are resolved before ${...}.",
+    "${filter.cf.<field>}": "page cross-filter value (settings.crossFilter 'on'); '' while none is set. A time bucket is 'between <from> and <to>'; its bounds are ${filter.cf.<field>.from} / ${filter.cf.<field>.to} (local yyyy-MM-ddTHH:mm:ss, to exclusive). Any query using it reruns on cross-filter changes (filters trigger)."
+  },
+  "results": "Widgets read data (all rows) and row (first row). A result is 'truncated' when it hit the limit; record widgets with requireUnique treat that as ambiguous.",
+  "example": {
+    "name": "orderDetail",
+    "datasetId": 5,
+    "sql": "SELECT * FROM orders WHERE order_id = ${param.order_id}",
+    "runOnLoad": true,
+    "limit": 1
+  }
+}

@@ -1,0 +1,7 @@
+{
+  "componentMenu.addItem": "New Menu Item",
+  "componentMenu.addSection": "New Section",
+  "componentMenu.deleteConfirm": "Are you sure you want to delete this menu item?",
+  "componentMenu.loadFailed": "The menu could not be loaded: {{detail}}",
+  "componentMenu.title": "Menu Management"
+}

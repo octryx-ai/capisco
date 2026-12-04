@@ -1,0 +1,20 @@
+{
+  "document.addFile": "Add file",
+  "document.delete": "Delete",
+  "document.deleteError": "Delete failed: ",
+  "document.download": "Download",
+  "document.downloadError": "Download failed: ",
+  "document.invalidFileType": "Only the following file types are allowed: {{types}}",
+  "document.loadError": "Failed to load attachments: ",
+  "document.noAttachments": "No attachments",
+  "document.props.allowDelete": "Allow delete",
+  "document.props.allowedExtensions": "Allowed extensions",
+  "document.props.allowedExtensionsHint": "Empty = all",
+  "document.props.entityKey": "Key",
+  "document.props.entityKeyHint": "Same key as the notes of this object",
+  "document.props.entityValue": "Value",
+  "document.props.listenTo": "Listens to",
+  "document.props.showUpload": "Offer upload",
+  "document.uploadError": "Upload failed: ",
+  "props.document.sectionFiles": "Upload & files"
+}

@@ -1,0 +1,11 @@
+/* ── Page frame ────────────────────────────────────────────────────────── */
+.cx-form-page {
+  display: flex;
+  flex-direction: column;
+  gap: 12px;
+  width: 100%;
+  box-sizing: border-box;
+}
+.cx-form-page > .cx-header {
+  margin-bottom: 0;
+}

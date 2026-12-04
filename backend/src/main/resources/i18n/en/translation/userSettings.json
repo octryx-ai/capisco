@@ -1,0 +1,11 @@
+{
+  "userSettings.deleteFilterSetFailed": "Failed to delete filter set",
+  "userSettings.loadFilterSetsFailed": "Failed to load filter sets",
+  "userSettings.loadSettingsFailed": "Failed to load {{type}} settings",
+  "userSettings.loadTableSettingsFailed": "Failed to load table settings",
+  "userSettings.saveFilterSetFailed": "Failed to save filter set",
+  "userSettings.saveSettingFailed": "Failed to save {{type}} setting",
+  "userSettings.saveTableSettingFailed": "Failed to save table setting",
+  "userSettings.setDefaultFailed": "Failed to set as default",
+  "userSettings.updateFilterSetFailed": "Failed to update filter set"
+}

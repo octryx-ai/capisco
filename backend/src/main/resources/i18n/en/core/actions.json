@@ -1,0 +1,9 @@
+{
+  "actions.add": "Add",
+  "actions.cancel": "Cancel",
+  "actions.delete": "Delete",
+  "actions.edit": "Edit",
+  "actions.refresh": "Refresh",
+  "actions.save": "Save",
+  "actions.search": "Search"
+}

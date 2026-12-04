@@ -1,0 +1,5 @@
+/* The number format choice (widget editor, KPI tile panel). */
+.apb-we-number { display: flex; flex-direction: column; gap: 4px; }
+.apb-we-number__label { font-size: 12px; color: var(--apb-muted); }
+.apb-we-number .apb-we-number__row { display: flex; gap: 6px; }
+.apb-we-number .apb-we-number__row > * { flex: 1 1 0; min-width: 0; }

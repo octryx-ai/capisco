@@ -1,0 +1,18 @@
+{
+  "numberFormat.precision": "Decimal precision",
+  "numberFormat.inheritPrecision": "Existing or shared precision",
+  "numberFormat.fixedPrecision": "Configured decimal places",
+  "numberFormat.currencyPrecision": "Browser currency precision (Intl/CLDR)",
+  "numberFormat.currencyField": "Currency field (ISO code)",
+  "numberFormat.currencyCode": "Static currency code (without field)",
+  "numberFormat.currencyHint": "Use an ISO code field for mixed currencies, or clear the field to use one static code. Missing codes keep the source text; amounts are not scaled.",
+  "numberFormat.overrideTitle": "Shared currency precision overrides",
+  "numberFormat.searchRules": "Find currency rule",
+  "numberFormat.overrideDigits": "Decimal places",
+  "numberFormat.removeOverride": "Remove currency rule",
+  "numberFormat.ruleLimit": "Showing {{shown}} of {{total}} rules. Search for a currency.",
+  "numberFormat.newCode": "New ISO currency code",
+  "numberFormat.newDigits": "New decimal places",
+  "numberFormat.addOverride": "Add currency rule",
+  "numberFormat.nativeFallback": "Configured rules take precedence. Other currencies use the browser catalogue (Intl/CLDR)."
+}

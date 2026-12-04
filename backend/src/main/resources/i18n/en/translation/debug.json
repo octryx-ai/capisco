@@ -1,0 +1,14 @@
+{
+  "debug.clearLog": "Clear the log",
+  "debug.close": "Close the console",
+  "debug.empty": "No entries yet - queries, events and binding errors appear here.",
+  "debug.errorCount": " ({{count}} errors)",
+  "debug.errors": "Errors",
+  "debug.lastRun": "Last run",
+  "debug.loading": "loading…",
+  "debug.log": "Log",
+  "debug.noPageQueries": "No page queries defined.",
+  "debug.queriesCount": "Queries ({{n}})",
+  "debug.rows": "Rows",
+  "debug.runs": "Runs"
+}

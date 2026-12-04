@@ -1,0 +1,74 @@
+{
+  "type": "buttongroup", "label": "Button group", "category": "Navigation",
+  "purpose": "A row of simple coloured buttons, each with optional role visibility, that only DISPATCH a DOM event (eventName, detail.action/target). It runs no workflow, server action or navigation itself - use button for that, aggrid actionButtons for row actions. Typical use: open modals ('appbuilder-open-modal' + target).",
+  "data": {"needsQuery":false,"queryProperty":null,"expects":"none","fields":[]},
+  "properties": [
+    {
+      "name": "content", "in": "component", "type": "string", "default": "", "setByCreateNew": true, "required": false,
+      "description": "Not rendered by this widget (the visible caption is properties.label). Keep empty. Only used as disclosure title fallback when the generic collapsible option is on."
+    },
+    {
+      "name": "buttons", "in": "properties", "type": "json-array",
+      "default": "[\n  {\n    \"id\": \"btn1\",\n    \"label\": \"Freigeben\",\n    \"action\": \"approve\",\n    \"bgColor\": \"#1c7a52\",\n    \"textColor\": \"#ffffff\"\n  },\n  {\n    \"id\": \"btn2\",\n    \"label\": \"Reject\",\n    \"action\": \"reject\",\n    \"bgColor\": \"#c02f2f\",\n    \"textColor\": \"#ffffff\"\n  }\n]",
+      "setByCreateNew": true, "required": true,
+      "description": "Buttons as JSON string/array. Items without both label and id are dropped. Invalid JSON = no buttons.",
+      "structure": {
+        "itemShape": {
+          "id": "string, unique (default btn<n>)", "label": "string; 't:key' and ${...}/{{...}} allowed (falls back to id)",
+          "action": "string, sent as detail.action (default: id)", "bgColor": "CSS colour (default '#2f5ba8')",
+          "textColor": "CSS colour (default '#ffffff')", "icon": "optional icon name (AppIcon resolver: lucide names etc.)",
+          "visibleRoles": "optional comma-separated roles; empty = everyone",
+          "target": "optional string sent as detail.target (e.g. a modal component id)"
+        },
+        "example": [
+          {
+            "id": "open-note", "label": "Add note", "action": "add-note", "target": "modal-note", "bgColor": "#2f5ba8",
+            "textColor": "#ffffff", "icon": "MessageSquare"
+          }
+        ]
+      }
+    },
+    {
+      "name": "eventName", "in": "properties", "type": "string", "default": "appbuilder-button-action", "setByCreateNew": true,
+      "required": false,
+      "description": "DOM event dispatched on document per click with detail {componentId, buttonId, action, label, target}. Default 'appbuilder-button-action'. Use 'appbuilder-open-modal' (+ button target = modal id) to open a modal widget."
+    },
+    {
+      "name": "align", "in": "properties", "type": "enum", "default": "left", "setByCreateNew": true, "required": false,
+      "description": "Horizontal alignment.", "values": ["left","center","right"]
+    },
+    {
+      "name": "gap", "in": "properties", "type": "number", "default": "8", "setByCreateNew": true, "required": false,
+      "description": "Gap in px; stored as string ('8')."
+    },
+    {
+      "name": "size", "in": "properties", "type": "enum", "default": "md", "setByCreateNew": true, "required": false,
+      "description": "Button size.", "values": ["sm","md","lg"]
+    },
+    {
+      "name": "fullWidth", "in": "properties", "type": "boolean", "default": "false", "setByCreateNew": true, "required": false,
+      "description": "Stretch buttons over the full width. Stored as STRING 'true'/'false'; only 'true' (case-insensitive) or boolean true is on."
+    }
+  ],
+  "events": {
+    "emits": ["<eventName> (document; default 'appbuilder-button-action'; detail {componentId, buttonId, action, label, target})"],
+    "listensTo": [], "eventHandlers": []
+  },
+  "minimalExample": {
+    "id": "buttongroup-1", "type": "buttongroup", "content": "",
+    "properties": {"buttons":"[{\"id\": \"open-note\", \"label\": \"Add note\", \"target\": \"modal-note\"}]","eventName":"appbuilder-open-modal"}
+  },
+  "fullExample": {
+    "id": "buttongroup-2", "type": "buttongroup", "content": "",
+    "properties": {
+      "buttons": "[{\"id\": \"open-note\", \"label\": \"Add note\", \"action\": \"note\", \"target\": \"modal-note\", \"bgColor\": \"#2f5ba8\", \"textColor\": \"#ffffff\", \"icon\": \"MessageSquare\"}, {\"id\": \"open-escalate\", \"label\": \"Escalate\", \"action\": \"escalate\", \"target\": \"modal-escalate\", \"bgColor\": \"#c02f2f\", \"textColor\": \"#ffffff\", \"visibleRoles\": \"SUPERVISOR,ADMIN\"}]",
+      "eventName": "appbuilder-open-modal", "align": "right", "gap": "8", "size": "md", "fullWidth": "false"
+    }
+  },
+  "pitfalls": [
+    "Nothing in the platform listens to the default 'appbuilder-button-action' - with the default eventName the buttons do nothing visible.",
+    "With eventName 'appbuilder-open-modal' a button without target opens EVERY modal on the page.",
+    "createNew sample buttons are placeholders with no listener - replace them.",
+    "visibleRoles hides buttons only in the viewer (security must be enforced by the target action)."
+  ]
+}

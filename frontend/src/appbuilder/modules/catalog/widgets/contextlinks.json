@@ -1,0 +1,61 @@
+{
+  "type": "contextlinks", "label": "Authorized context links", "category": "Data",
+  "purpose": "Row of permission-checked links from the ONE selected record to other App Builder pages (e.g. 'Open customer', 'Orders of this customer'). Links appear only for pages the viewer may open. Use recordsummary field.link for a link on a value, aggrid linkColumns for links in a table.",
+  "data": {
+    "needsQuery": false, "queryProperty": null, "expects": "one row",
+    "fields": [{"property":"links[].params.<urlParam>","meaning":"column whose value goes into the URL parameter","required":true}],
+    "notes": "Needs an actual single-row selection on THIS page (window.capiscoSelectedRows has exactly 1 row, set by a grid/list on the same page)."
+  },
+  "properties": [
+    {
+      "name": "content", "in": "component", "type": "string", "default": "t:contextLinks.contextTitle", "setByCreateNew": true,
+      "required": false, "description": "Title; 't:' allowed. Empty = default 'context' title."
+    },
+    {
+      "name": "listenTo", "in": "properties", "type": "string", "default": "capiscoSelectedRow", "setByCreateNew": true, "required": false,
+      "description": "Selection variable (default 'capiscoSelectedRow'). Its plural variable (<name>s) must hold exactly one row."
+    },
+    {
+      "name": "links", "in": "properties", "type": "json-array", "default": "[]", "setByCreateNew": true, "required": true,
+      "description": "JSON string, max 8 links.",
+      "structure": {
+        "itemShape": {
+          "label": "link text, 't:' allowed", "pageId": "number, target App Builder page id",
+          "params": "object {urlParam: 'column'} or {urlParam: {field: 'column', transform: 'identity'|'date', offsetDays: n}} - 'date' takes the calendar day of the value and adds offsetDays (|n| <= 366)",
+          "requiredParams": "array of urlParam names that must have a value; default = ALL params"
+        },
+        "example": [
+          {
+            "label": "Customer history", "pageId": 14,
+            "params": {"customer_id":"customer_id","from":{"field":"created_at","transform":"date","offsetDays":-30}}
+          }
+        ]
+      }
+    },
+    {
+      "name": "selectionComponentId", "in": "properties", "type": "string", "default": "", "setByCreateNew": false, "required": false,
+      "description": "Optional id of the grid whose selection counts (window.capiscoSelectedRowOwner must match). Empty = any widget on the page."
+    },
+    {
+      "name": "queryName", "in": "properties", "type": "string", "default": "", "setByCreateNew": false, "required": false,
+      "description": "Optional: take the record from this named query instead of the selection. The single-selection requirement still applies."
+    }
+  ],
+  "events": {"emits":[],"listensTo":["row-selected","assistant-context-changed"],"eventHandlers":[]},
+  "minimalExample": {
+    "id": "order-links", "type": "contextlinks", "content": "Related",
+    "properties": {"links":"[{\"label\":\"Customer\",\"pageId\":14,\"params\":{\"customer_id\":\"customer_id\"}}]"}
+  },
+  "fullExample": {
+    "id": "order-links", "type": "contextlinks", "content": "t:contextLinks.contextTitle",
+    "properties": {
+      "listenTo": "capiscoSelectedRow", "selectionComponentId": "order-grid",
+      "links": "[{\"label\":\"Customer history\",\"pageId\":14,\"params\":{\"customer_id\":\"customer_id\",\"from\":{\"field\":\"created_at\",\"transform\":\"date\",\"offsetDays\":-30}},\"requiredParams\":[\"customer_id\"]},{\"label\":\"Supplier\",\"pageId\":15,\"params\":{\"supplier_id\":\"supplier_id\"}}]"
+    }
+  },
+  "pitfalls": [
+    "Shows nothing without a single-row grid selection on the same page - it does not work on detail pages that only have ${param.x}; use recordsummary field.link there.",
+    "Links to pages the user cannot view are silently omitted (checked via /permissions/mine).",
+    "A param whose source value is empty makes the link disappear unless it is not in requiredParams."
+  ]
+}

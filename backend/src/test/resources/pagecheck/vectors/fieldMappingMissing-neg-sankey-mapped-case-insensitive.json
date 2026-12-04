@@ -1,0 +1,40 @@
+{
+  "name": "fieldMappingMissing-neg-sankey-mapped-case-insensitive",
+  "layout": {
+    "version": "1.0",
+    "containers": [
+      {
+        "id": "c1",
+        "type": "container",
+        "components": [
+          {
+            "id": "demo-sankey",
+            "type": "sankey",
+            "content": "Tile sankey",
+            "dataset": "7",
+            "properties": {
+              "query": "SELECT class_label, status, item_count FROM evaluation",
+              "sourceField": "class_label",
+              "targetField": "status",
+              "valueField": "item_count"
+            }
+          },
+          {
+            "id": "k",
+            "type": "sankey",
+            "content": "Flow",
+            "dataset": "7",
+            "properties": {
+              "query": "SELECT ORIGIN, DESTINATION, AMOUNT FROM edges",
+              "sourceField": "origin",
+              "targetField": "destination",
+              "valueField": "amount"
+            }
+          }
+        ]
+      }
+    ]
+  },
+  "context": {},
+  "expected": []
+}

@@ -1,0 +1,12 @@
+{
+  "dialogLibrary.title": "Forms",
+  "dialogLibrary.subtitle": "Forms that action buttons use - an input form asks for values before a workflow runs, a result view shows values after it ran.",
+  "dialogLibrary.new": "New form",
+  "dialogLibrary.editTitle": "Edit form: {{name}}",
+  "dialogLibrary.deleteTitle": "Delete form",
+  "dialogLibrary.emptyTitle": "No forms yet",
+  "dialogLibrary.emptyText": "Create the first one with \"New form\".",
+  "dialogLibrary.loadFailed": "Loading the forms failed",
+  "dialogLibrary.purposeInput": "Input form",
+  "dialogLibrary.purposeResult": "Result view"
+}

@@ -1,0 +1,7 @@
+/* A row of a table whose value is still missing. */
+.cx-table tbody tr.cx-row--warn td {
+  background: color-mix(in srgb, var(--cs-warn, #c87619) 7%, transparent);
+}
+.cx-table td .cx-input {
+  width: 100%;
+}

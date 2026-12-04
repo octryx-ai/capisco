@@ -1,0 +1,198 @@
+/* ── Fields ────────────────────────────────────────────────────────────── */
+.cx-dlg-grid {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 12px 14px;
+  align-items: start;
+}
+.cx-dlg-grid--3 {
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+}
+.cx-dlg-grid--1 {
+  grid-template-columns: minmax(0, 1fr);
+}
+@media (max-width: 560px) {
+  .cx-dlg-grid,
+  .cx-dlg-grid--3 {
+    grid-template-columns: minmax(0, 1fr);
+  }
+}
+.cx-dlg-field {
+  display: flex;
+  flex-direction: column;
+  gap: 4px;
+  min-width: 0;
+}
+.cx-dlg-field--full {
+  grid-column: 1 / -1;
+}
+.cx-dlg-field__label {
+  display: inline-flex;
+  align-items: center;
+  gap: 5px;
+  font-size: 12px;
+  font-weight: 500;
+  line-height: 1.35;
+  color: var(--apb-muted);
+}
+.cx-dlg-field__req {
+  color: var(--cs-danger-ink, #9e2b2f);
+}
+.cx-dlg-field__help {
+  font-size: 11.5px;
+  line-height: 1.45;
+  color: var(--apb-muted);
+}
+.cx-dlg-field__warn {
+  font-size: 11.5px;
+  line-height: 1.45;
+  color: var(--cs-warn-ink, #8a4f0c);
+}
+.cx-dlg-field__error {
+  font-size: 11.5px;
+  line-height: 1.45;
+  color: var(--cs-danger-ink, #9e2b2f);
+}
+.cx-dlg-field__ok {
+  font-size: 11.5px;
+  line-height: 1.45;
+  color: var(--cs-ok-ink, #165e38);
+}
+.cx-dlg-field__row {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  min-width: 0;
+}
+.cx-dlg-field__row > .cx-dlg-input {
+  flex: 1;
+}
+
+/* The control: 30px, theme tokens, accent focus ring. */
+.cx-dlg-input,
+.cx-dlg .cx-dlg__body :is(input.input, select.input, textarea.input, .cx-input, .cx-select) {
+  width: 100%;
+  height: 30px;
+  padding: 0 9px;
+  font-size: 12.5px;
+  line-height: 1.4;
+  color: var(--apb-heading);
+  background: var(--apb-surface);
+  border: 1px solid var(--apb-border-field, var(--apb-border));
+  border-radius: var(--apb-radius-sm, 3px);
+  box-shadow: none;
+  outline: none;
+  min-width: 0;
+  box-sizing: border-box;
+  transition: border-color 0.12s ease, box-shadow 0.12s ease;
+}
+.cx-dlg .cx-dlg__body :is(.cx-input--num) {
+  width: 96px;
+}
+textarea.cx-dlg-input,
+.cx-dlg .cx-dlg__body textarea.input {
+  height: auto;
+  min-height: 60px;
+  padding: 6px 9px;
+  line-height: 1.5;
+}
+select.cx-dlg-input,
+.cx-dlg .cx-dlg__body select.input {
+  appearance: none;
+  -webkit-appearance: none;
+  padding-right: 28px;
+  background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='12' height='12' viewBox='0 0 24 24' fill='none' stroke='%238a919a' stroke-width='2.2' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpath d='m6 9 6 6 6-6'/%3E%3C/svg%3E");
+  background-repeat: no-repeat;
+  background-position: right 9px center;
+  background-size: 12px 12px;
+}
+select.cx-dlg-input[multiple] {
+  height: auto;
+  padding: 4px;
+  background-image: none;
+}
+.cx-dlg-input::placeholder,
+.cx-dlg .cx-dlg__body .input::placeholder {
+  color: var(--apb-muted);
+  opacity: 0.75;
+}
+.cx-dlg-input:focus,
+.cx-dlg .cx-dlg__body :is(input.input, select.input, textarea.input, .cx-input, .cx-select):focus {
+  border-color: var(--cs-accent, #2d72d2);
+  box-shadow: 0 0 0 1px var(--cs-accent, #2d72d2);
+}
+.cx-dlg-input:disabled,
+.cx-dlg-input[readonly],
+.cx-dlg .cx-dlg__body .input:disabled {
+  background: var(--apb-surface-sunken);
+  color: var(--apb-muted);
+  cursor: not-allowed;
+}
+.cx-dlg-input[readonly] {
+  cursor: default;
+}
+.cx-dlg-input--invalid,
+.cx-dlg-input[aria-invalid="true"] {
+  border-color: var(--cs-danger, #cd4246);
+}
+.cx-dlg-input--invalid:focus,
+.cx-dlg-input[aria-invalid="true"]:focus {
+  box-shadow: 0 0 0 1px var(--cs-danger, #cd4246);
+}
+.cx-dlg-input--mono {
+  font-family: ui-monospace, SFMono-Regular, Menlo, monospace;
+  font-size: 12px;
+}
+.cx-dlg-input--sm {
+  height: 26px;
+  font-size: 12px;
+  padding: 0 7px;
+}
+
+/* An input with an icon at its right end (search). */
+.cx-dlg-search {
+  position: relative;
+}
+.cx-dlg-search > svg {
+  position: absolute;
+  right: 9px;
+  top: 50%;
+  transform: translateY(-50%);
+  color: var(--apb-muted);
+  pointer-events: none;
+}
+.cx-dlg-search > .cx-dlg-input {
+  padding-right: 28px;
+}
+
+/* Checkbox / radio with a word. */
+.cx-dlg-check {
+  display: inline-flex;
+  align-items: center;
+  gap: 7px;
+  font-size: 12.5px;
+  color: var(--apb-text);
+  cursor: pointer;
+  user-select: none;
+}
+.cx-dlg-check input[type="checkbox"],
+.cx-dlg-check input[type="radio"],
+.cx-dlg input.cx-dlg-checkbox {
+  width: 14px;
+  height: 14px;
+  margin: 0;
+  accent-color: var(--cs-accent, #2d72d2);
+  cursor: pointer;
+  flex-shrink: 0;
+}
+.cx-dlg-check--top {
+  align-items: flex-start;
+}
+.cx-dlg-check--top input {
+  margin-top: 2px !important;
+}
+.cx-dlg-check__help {
+  display: block;
+  font-size: 11.5px;
+  color: var(--apb-muted);
+}

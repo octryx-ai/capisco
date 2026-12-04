@@ -1,0 +1,13 @@
+{
+  "props.visualization.agg": "Several rows per mark",
+  "props.visualization.aggAvg": "Mean",
+  "props.visualization.aggCount": "Count of rows",
+  "props.visualization.aggMax": "Maximum",
+  "props.visualization.aggMin": "Minimum",
+  "props.visualization.aggSum": "Sum",
+  "props.visualization.chartQueryNote": "With a chart query (Build chart) empty fields take the answer columns: x, then the splits, then the metrics.",
+  "props.visualization.exportOn": "Export",
+  "props.visualization.interactionSection": "Click and export",
+  "props.visualization.valueFormat": "Number format",
+  "props.visualization.valueFormatHint": "integer, decimal:2, percent (share 0–1), compact, currency:EUR, duration:ms. Empty = the format of the chart query column, else plain."
+}

@@ -1,0 +1,11 @@
+{
+  "chart.noData": "No data",
+  "chart.props.mappingList": "Mapping list for labels and colours",
+  "chart.props.mappingListHint": "Set this when the query returns raw codes: the label comes from the list entry and so does the colour, so the same code always keeps the same colour. Unknown codes keep their raw value.",
+  "chart.props.mappingListNone": "-- none (raw values, palette by position) --",
+  "chart.props.marginAuto": "auto",
+  "chart.props.marginBottom": "Bottom",
+  "chart.props.marginLeft": "Left",
+  "chart.props.marginRight": "Right",
+  "chart.props.marginTop": "Top"
+}

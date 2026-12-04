@@ -1,0 +1,64 @@
+{
+  "name": "tileWithoutQuery-neg-provider-query",
+  "layout": {
+    "version": "1.0",
+    "containers": [
+      {
+        "id": "c1",
+        "type": "container",
+        "components": [
+          {
+            "id": "t",
+            "type": "statetimeline",
+            "properties": {
+              "queryName": "models"
+            }
+          },
+          {
+            "id": "g",
+            "type": "aggrid",
+            "properties": {
+              "queryName": "models",
+              "columnConfigs": {
+                "name": {
+                  "field": "name"
+                },
+                "status": {
+                  "field": "status"
+                }
+              }
+            }
+          }
+        ]
+      }
+    ],
+    "queries": [
+      {
+        "name": "models",
+        "kind": "provider",
+        "providerId": "kserve.inferenceservices",
+        "datasetId": "",
+        "sql": "",
+        "params": {
+          "name": "${filter.model}"
+        }
+      }
+    ]
+  },
+  "context": {},
+  "expected": [
+    {
+      "rule": "rawHeading",
+      "severity": "hint",
+      "key": "rawHeading:containers[0].components[1]",
+      "textKey": "pageCheck.static.rawHeader",
+      "tileId": "g",
+      "tileType": "aggrid",
+      "values": {
+        "tile": "g",
+        "count": 2,
+        "columns": "name, status"
+      }
+    }
+  ]
+}

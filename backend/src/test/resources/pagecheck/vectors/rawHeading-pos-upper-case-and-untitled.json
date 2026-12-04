@@ -1,0 +1,55 @@
+{
+  "name": "rawHeading-pos-upper-case-and-untitled",
+  "layout": {
+    "version": "1.0",
+    "containers": [
+      {
+        "id": "c1",
+        "type": "container",
+        "components": [
+          {
+            "id": "main_grid",
+            "type": "aggrid",
+            "content": "All Orders",
+            "dataset": "7",
+            "properties": {
+              "query": "SELECT eventid, status FROM orders",
+              "columnConfigs": "{\"eventid\":{\"field\":\"eventid\",\"title\":\"EVENTID\"},\"createdon\":{\"field\":\"createdon\",\"title\":\"CREATEDON\"},\"customer_id\":{\"field\":\"customer_id\"},\"ref_no\":{\"title\":\"Ref_No\"}}"
+            }
+          }
+        ]
+      }
+    ]
+  },
+  "context": {},
+  "expected": [
+    {
+      "rule": "columnWithoutData",
+      "severity": "error",
+      "key": "columnWithoutData:containers[0].components[0]",
+      "textKey": "pageCheck.static.columnWithoutData",
+      "tileId": "main_grid",
+      "tileType": "aggrid",
+      "values": {
+        "tile": "All Orders",
+        "count": 3,
+        "visible": 4,
+        "returned": 2,
+        "columns": "createdon, customer_id, ref_no"
+      }
+    },
+    {
+      "rule": "rawHeading",
+      "severity": "hint",
+      "key": "rawHeading:containers[0].components[0]",
+      "textKey": "pageCheck.static.rawHeader",
+      "tileId": "main_grid",
+      "tileType": "aggrid",
+      "values": {
+        "tile": "All Orders",
+        "count": 4,
+        "columns": "EVENTID, CREATEDON, customer_id, Ref_No"
+      }
+    }
+  ]
+}

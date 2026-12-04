@@ -1,0 +1,120 @@
+{
+  "type": "confusion", "label": "Confusion matrix", "category": "Data",
+  "purpose": "2x2 confusion matrix (TP/FN/FP/TN) of a binary score at a threshold with precision, recall, specificity, F1 and accuracy; optional slider to move the threshold, which is published as an input value. Use roc for performance over all thresholds.",
+  "data": {
+    "needsQuery": true, "queryProperty": "queryName", "expects": "many rows",
+    "fields": [
+      {"property":"labelField","meaning":"raw mode: actual label column","required":false},
+      {"property":"scoreField","meaning":"raw mode: numeric score; predicted positive when score >= threshold","required":false},
+      {"property":"tpField","meaning":"pre-computed mode: TP count column of the FIRST row","required":false},
+      {"property":"fpField","meaning":"pre-computed mode: FP count column","required":false},
+      {"property":"fnField","meaning":"pre-computed mode: FN count column","required":false},
+      {"property":"tnField","meaning":"pre-computed mode: TN count column","required":false}
+    ],
+    "notes": "Pre-computed mode is active only when ALL four tp/fp/fn/tnField are set (first result row is read; threshold then lives in the SQL). Otherwise raw rows are counted in the browser. Paths: 1) queryName 2) dataset+query (resolveAllSql: {{...}} and ${...} incl. ${input.<stateName>}); own query reloads on row-selected/appbuilder-filters-changed/appbuilder-data-changed but NOT on appbuilder-input-changed. Edit mode without rows shows sample data. Table twin lists counts, shares and metrics. Rendered inside the shared ChartFrame: title from content (t:key allowed), an automatic subtitle, a legend only from 2 series on, a Table/Chart toggle button (table twin with the drawn values), a truncation note below the chart, and while reloading the previous drawing stays dimmed."
+  },
+  "properties": [
+    {
+      "name": "content", "in": "component", "type": "string", "default": "Confusion matrix", "setByCreateNew": true, "required": false,
+      "description": "Title shown in the chart frame. Accepts a t:key (resolveI18n). Empty -> 'Confusion matrix'. createNew sets 'Confusion matrix'."
+    },
+    {
+      "name": "query", "in": "properties", "type": "string", "default": "", "setByCreateNew": true, "required": false,
+      "description": "Own SQL (used only without a valid queryName; needs component.dataset). Placeholders: {{...}} bindings, ${field} of the listenTo row, ${param.x}, ${filter.x}, ${input.x}, ${user.language}, ${user.username}, ${t:key}."
+    },
+    {
+      "name": "labelField", "in": "properties", "type": "string", "default": "", "setByCreateNew": true, "required": false,
+      "description": "Raw mode label column."
+    },
+    {
+      "name": "scoreField", "in": "properties", "type": "string", "default": "", "setByCreateNew": true, "required": false,
+      "description": "Raw mode score column."
+    },
+    {
+      "name": "positiveValue", "in": "properties", "type": "string", "default": "1", "setByCreateNew": true, "required": false,
+      "description": "Positive label (createNew '1'); compared case-insensitively as text, numerically ('1.0' = '1'), and booleans match '1'/'true'."
+    },
+    {
+      "name": "threshold", "in": "properties", "type": "number", "default": "0.5", "setByCreateNew": true, "required": false,
+      "description": "Starting threshold (string, createNew '0.5'); predicted positive when score >= threshold. Invalid -> 0.5."
+    },
+    {
+      "name": "allowThresholdChange", "in": "properties", "type": "boolean", "default": "false", "setByCreateNew": true, "required": false,
+      "description": "String 'true' (or boolean true) shows a slider in the widget (raw mode only). createNew 'false'."
+    },
+    {
+      "name": "dataLimit", "in": "properties", "type": "number", "default": "20000", "setByCreateNew": true, "required": false,
+      "description": "Row limit of the own query (string, createNew '20000'); raw-mode notice when reached."
+    },
+    {
+      "name": "queryName", "in": "properties", "type": "string", "default": null, "setByCreateNew": false, "required": false,
+      "description": "Name of a named page query (layout.queries[].name). Takes precedence over dataset+query. Not set by createNew; empty = use own query."
+    },
+    {
+      "name": "dataset", "in": "component", "type": "string", "default": null, "setByCreateNew": false, "required": false,
+      "description": "Dataset id (as string, e.g. '5') for the widget's own query. Only used when queryName is empty or unknown. Not set by createNew."
+    },
+    {
+      "name": "listenTo", "in": "properties", "type": "string", "default": "capiscoSelectedRow", "setByCreateNew": false, "required": false,
+      "description": "Window variable holding the selected row used for ${field} placeholders in the own query."
+    },
+    {
+      "name": "thresholdMin", "in": "properties", "type": "number", "default": "0", "setByCreateNew": false, "required": false,
+      "description": "Slider minimum (string)."
+    },
+    {
+      "name": "thresholdMax", "in": "properties", "type": "number", "default": "1", "setByCreateNew": false, "required": false,
+      "description": "Slider maximum (string)."
+    },
+    {
+      "name": "thresholdStep", "in": "properties", "type": "number", "default": "(max-min)/100", "setByCreateNew": false, "required": false,
+      "description": "Slider step (string); empty/<=0 -> span/100 (0.01 when span <= 0)."
+    },
+    {
+      "name": "stateName", "in": "properties", "type": "string", "default": "", "setByCreateNew": false, "required": false,
+      "description": "Name under which slider changes are published (window.appBuilderInputs/appBuilderActionInputs[stateName] and the event detail.name) so other queries can use ${input.<stateName>}. Empty -> published under the component id only."
+    },
+    {
+      "name": "tpField", "in": "properties", "type": "string", "default": "", "setByCreateNew": false, "required": false,
+      "description": "Pre-computed TP column (all four needed)."
+    },
+    {
+      "name": "fpField", "in": "properties", "type": "string", "default": "", "setByCreateNew": false, "required": false,
+      "description": "Pre-computed FP column."
+    },
+    {
+      "name": "fnField", "in": "properties", "type": "string", "default": "", "setByCreateNew": false, "required": false,
+      "description": "Pre-computed FN column."
+    },
+    {
+      "name": "tnField", "in": "properties", "type": "string", "default": "", "setByCreateNew": false, "required": false,
+      "description": "Pre-computed TN column."
+    }
+  ],
+  "events": {
+    "emits": ["appbuilder-input-changed (on slider change; detail = {componentId, name: stateName || componentId, value: threshold number})"],
+    "listensTo": [
+      "row-selected (own-query path: reload if resolved SQL changed)", "appbuilder-filters-changed (own-query path: forced reload)",
+      "appbuilder-data-changed (own-query path: forced reload)"
+    ],
+    "eventHandlers": []
+  },
+  "minimalExample": {
+    "id": "confusion-1", "type": "confusion", "content": "Matrix at 0.5",
+    "properties": {"queryName":"labelledScores","labelField":"is_churned","scoreField":"score","threshold":"0.5"}
+  },
+  "fullExample": {
+    "id": "confusion-2", "type": "confusion", "content": "t:page.evaluation.confusion",
+    "properties": {
+      "queryName": "labelledScores", "labelField": "is_churned", "scoreField": "score", "positiveValue": "1", "threshold": "0.7",
+      "allowThresholdChange": "true", "thresholdMin": "0", "thresholdMax": "1", "thresholdStep": "0.01", "stateName": "cutoff",
+      "dataLimit": "20000"
+    }
+  },
+  "pitfalls": [
+    "Pre-computed mode needs all four tp/fp/fn/tnField; with fewer set the widget silently stays in raw mode.",
+    "The slider exists only in raw mode and only when allowThresholdChange is 'true'.",
+    "The confusion widget's own query does not reload on its own slider change; other widgets/page queries that use ${input.<stateName>} must react to appbuilder-input-changed (named page queries do).",
+    "Score scale must match the threshold scale (0..1 vs 0..100): adjust threshold/thresholdMax accordingly."
+  ]
+}

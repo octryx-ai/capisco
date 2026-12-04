@@ -1,0 +1,145 @@
+/* Access-control styles specific to this screen use shared theme tokens. */
+
+.dataset-access-page {
+  display: flex;
+  flex-direction: column;
+  gap: 12px;
+}
+.dataset-access-page > .cx-header {
+  margin-bottom: 0;
+}
+
+/* Rules shown in a table cell: small badges that wrap to one line at most. */
+.dataset-access-rules {
+  display: flex;
+  align-items: center;
+  gap: 4px;
+  min-width: 0;
+  overflow: hidden;
+}
+.dataset-access-more {
+  font-size: 11px;
+  color: var(--apb-muted);
+  white-space: nowrap;
+}
+.dataset-access-muted {
+  color: var(--apb-muted);
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
+}
+
+/* Access simulator: two sections side by side. */
+.dataset-access-split {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) minmax(0, 1fr);
+  gap: 12px;
+  align-items: start;
+}
+@media (max-width: 1023px) {
+  .dataset-access-split {
+    grid-template-columns: minmax(0, 1fr);
+  }
+}
+.dataset-access-split > .cx-section + .cx-section {
+  margin-top: 0;
+}
+.dataset-access-scroll {
+  max-height: 440px;
+  overflow-y: auto;
+}
+
+/* One pickable row of a list: 44px, name and one muted line. */
+.dataset-access-list {
+  list-style: none;
+  margin: 0;
+  padding: 0;
+}
+.dataset-access-item {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  width: 100%;
+  min-height: 44px;
+  padding: 6px 16px;
+  border: 0;
+  border-bottom: 1px solid var(--apb-border);
+  background: transparent;
+  text-align: left;
+  color: var(--apb-text);
+}
+.dataset-access-list > li:last-child > .dataset-access-item {
+  border-bottom: 0;
+}
+button.dataset-access-item {
+  cursor: pointer;
+}
+button.dataset-access-item:hover {
+  background: var(--apb-hover);
+}
+.dataset-access-item[aria-pressed="true"] {
+  background: color-mix(in srgb, var(--cs-accent, #2d72d2) 10%, transparent);
+  box-shadow: inset 2px 0 0 var(--cs-accent, #2d72d2);
+}
+.dataset-access-item:focus-visible {
+  outline: 2px solid var(--cs-accent, #2d72d2);
+  outline-offset: -2px;
+}
+.dataset-access-item__main {
+  flex: 1;
+  min-width: 0;
+}
+.dataset-access-item__name {
+  font-size: 12.5px;
+  font-weight: 600;
+  color: var(--apb-heading);
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
+}
+.dataset-access-item__meta {
+  margin-top: 1px;
+  font-size: 11.5px;
+  color: var(--apb-muted);
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
+}
+.dataset-access-item__side {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  flex-shrink: 0;
+  font-size: 11.5px;
+  color: var(--apb-muted);
+}
+.dataset-access-item__check {
+  color: var(--cs-accent, #2d72d2);
+}
+.dataset-access-clause {
+  display: block;
+  margin-top: 3px;
+  font-family: ui-monospace, SFMono-Regular, Menlo, monospace;
+  font-size: 11px;
+  color: var(--apb-muted);
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
+}
+
+/* The rewritten query of a test run. */
+.dataset-access-code {
+  margin: 0;
+  padding: 8px 10px;
+  max-width: 100%;
+  overflow-x: auto;
+  font-family: ui-monospace, SFMono-Regular, Menlo, monospace;
+  font-size: 11.5px;
+  line-height: 1.5;
+  color: var(--apb-text);
+  background: var(--apb-surface-sunken);
+  border: 1px solid var(--apb-border);
+  border-radius: var(--apb-radius-sm, 3px);
+  white-space: pre-wrap;
+  word-break: break-word;
+}

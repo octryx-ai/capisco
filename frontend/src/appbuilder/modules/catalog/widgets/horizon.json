@@ -1,0 +1,116 @@
+{
+  "type": "horizon", "label": "Horizon", "category": "Analytics",
+  "purpose": "Horizon chart: many series (tenants, rules, products) as compact bands of one row each - the dense form for a wall screen. Each band folds the values into 2-4 layers (darker = further from the baseline), above the baseline blue, below red; baseline 0 or the series mean (deviation from normal). Shared scale (comparable) or per row (shape only). Use chart for few series.",
+  "data": {
+    "needsQuery": true, "queryProperty": "queryName", "expects": "many rows",
+    "fields": [
+      {"property":"timeField","meaning":"time column","required":true},
+      {"property":"seriesField","meaning":"series column (long); empty = each value column one band","required":false},
+      {"property":"valueFields","meaning":"value column(s)","required":true}
+    ],
+    "notes": "Series are aligned on the union of all times; missing points are gaps. Chart query: x = time, groupBy[0] = series, one metric (or several metrics without a split). Data paths: 1) queryName = named page query (SQL or kind 'chart'); for a chart query the widget also reads the answer's column roles (x, group, metric, compare) and, where a field property is empty, takes the column of the matching role - the builder writes the fields explicitly anyway; the column label names the value and the column format formats it unless valueFormat is set. 2) component.dataset + properties.query (own SQL, limit dataLimit, ${field} placeholders from window[listenTo || 'capiscoSelectedRow'], reload on row-selected / appbuilder-filters-changed / appbuilder-data-changed). In the editor without rows built-in sample data is drawn (invented). Rendered in the shared ChartFrame: title from content (t:key), subtitle, table twin toggle, notes under the chart, export menu (PNG/CSV/Excel) unless exportMenu='false'."
+  },
+  "properties": [
+    {
+      "name": "content", "in": "component", "type": "string", "default": "Horizon", "setByCreateNew": true, "required": false,
+      "description": "Title (t:key allowed). Empty -> 'Horizon'. createNew sets 'Horizon'."
+    },
+    {
+      "name": "query", "in": "properties", "type": "string", "default": "", "setByCreateNew": true, "required": false,
+      "description": "Own SQL (only without queryName; needs component.dataset). Placeholders ${field}, ${param.x}, ${filter.x}, ${input.x}, {{...}}."
+    },
+    {
+      "name": "timeField", "in": "properties", "type": "string", "default": "", "setByCreateNew": true, "required": true,
+      "description": "Time column. Empty -> x of a chart answer."
+    },
+    {
+      "name": "seriesField", "in": "properties", "type": "string", "default": "", "setByCreateNew": true, "required": false,
+      "description": "Series column. Empty -> first group of a chart answer; none: wide."
+    },
+    {
+      "name": "valueFields", "in": "properties", "type": "string", "default": "", "setByCreateNew": true, "required": true,
+      "description": "Comma list; long: the first; wide: each a band. Empty -> metric(s) of a chart answer."
+    },
+    {
+      "name": "valueFormat", "in": "properties", "type": "string", "default": "", "setByCreateNew": true, "required": false,
+      "description": "Number format of the values: integer | decimal[:N] | percent[:N] (share 0..1) | percent_raw | compact | delta | currency:CCC[:N] | duration:ms|s | profile:<id>. Empty = the chart query column format, else plain numbers."
+    },
+    {
+      "name": "bands", "in": "properties", "type": "enum", "default": "3", "setByCreateNew": true, "required": false,
+      "description": "Layers per band.", "values": ["2","3","4"]
+    },
+    {
+      "name": "baseline", "in": "properties", "type": "enum", "default": "zero", "setByCreateNew": true, "required": false,
+      "description": "'mean' = deviation from each series' own mean (red = below usual).", "values": ["zero","mean"]
+    },
+    {
+      "name": "scale", "in": "properties", "type": "enum", "default": "shared", "setByCreateNew": true, "required": false,
+      "description": "'shared' = the same layer size for all rows; 'row' = each row its own (compare shapes, not sizes).",
+      "values": ["shared","row"]
+    },
+    {
+      "name": "sort", "in": "properties", "type": "enum", "default": "", "setByCreateNew": true, "required": false,
+      "description": "Row order: query order, name, largest deviation, last value.", "values": ["","name","max","last"]
+    },
+    {
+      "name": "rowHeight", "in": "properties", "type": "number", "default": "28", "setByCreateNew": true, "required": false,
+      "description": "Stored as string: row height in px (12..80); shrinks to fit the tile."
+    },
+    {
+      "name": "maxSeries", "in": "properties", "type": "number", "default": "40", "setByCreateNew": true, "required": false,
+      "description": "Stored as string: series drawn (1..200), the rest named in a notice."
+    },
+    {
+      "name": "pointClick", "in": "properties", "type": "enum", "default": "", "setByCreateNew": true, "required": false,
+      "description": "Click on a mark emits the page event appbuilder-chart-point (detail v1, same contract as the chart widget): '' = nothing; 'drill' = the drill host shows the rows behind the point (chart page query); 'select' = also announceSelection(row + groups) = cross filter; 'param' = also writes point.x into page parameter pointParam. A click emits point.x = the raw time nearest to the pointer, groups { <seriesField>: series of the row } (wide: {}). 'crossfilter' = the clicked value(s) become page cross-filters (cf.<field>; same value again removes them; Alt+click sends the same point as 'drill' instead). With the page setting crossFilter 'on', '' behaves as 'crossfilter' unless crossFilterEmit is 'off'; without it 'crossfilter' does nothing.",
+      "values": ["","drill","select","param","crossfilter"]
+    },
+    {
+      "name": "exportMenu", "in": "properties", "type": "boolean", "default": "true", "setByCreateNew": true, "required": false,
+      "description": "String; default ON for this widget (any value but 'false'): download button with Image (PNG of the drawing with title/legend, theme colours), Data (CSV ';' + BOM) and Data (Excel) of the table twin values (numbers raw)."
+    },
+    {
+      "name": "dataLimit", "in": "properties", "type": "number", "default": "10000", "setByCreateNew": true, "required": false,
+      "description": "Stored as string; row limit of the own query only (a page query has its own limit)."
+    },
+    {
+      "name": "queryName", "in": "properties", "type": "string", "default": null, "setByCreateNew": false, "required": false,
+      "description": "Named page query (layout.queries[].name), SQL or kind 'chart'. Takes precedence over dataset+query. Not set by createNew."
+    },
+    {
+      "name": "dataset", "in": "component", "type": "string", "default": null, "setByCreateNew": false, "required": false,
+      "description": "Dataset id (string) for the own query; only used without a valid queryName. Not set by createNew."
+    },
+    {
+      "name": "listenTo", "in": "properties", "type": "string", "default": "capiscoSelectedRow", "setByCreateNew": false, "required": false,
+      "description": "Window variable with the selected row for ${field} placeholders of the own query."
+    },
+    {
+      "name": "emptyText", "in": "properties", "type": "string", "default": "", "setByCreateNew": false, "required": false,
+      "description": "Text when there are no rows (t:key allowed). Not in the panel."
+    },
+    {
+      "name": "pointParam", "in": "properties", "type": "string", "default": "", "setByCreateNew": false, "required": false,
+      "description": "Page parameter written by pointClick 'param'."
+    }
+  ],
+  "events": {
+    "emits": [
+      "appbuilder-chart-point (only with pointClick set): detail { version: 1, componentId, pageId, queryName, intent, point: { x, groups } (= body.point of POST /pages/{id}/chart/drill), series, value, row, chartType }"
+    ],
+    "listensTo": ["row-selected (own-query path)","appbuilder-filters-changed (own-query path)","appbuilder-data-changed (own-query path)"],
+    "eventHandlers": []
+  },
+  "minimalExample": {
+    "id": "hz-1", "type": "horizon", "content": "Returns per tenant",
+    "properties": {"queryName":"returnsPerTenantHour","timeField":"hour","seriesField":"tenant","valueFields":"returns"}
+  },
+  "fullExample": {
+    "id": "hz-2", "type": "horizon", "content": "t:page.wall.horizon",
+    "properties": {"queryName":"chartTenantHours","baseline":"mean","bands":"4","sort":"max","rowHeight":"22","pointClick":"drill"}
+  },
+  "pitfalls": [
+    "With baseline 'zero' and only positive values only blue appears - use 'mean' to see deviations.",
+    "Shared scale: one loud series flattens all others; use scale 'row' or sort by max."
+  ]
+}

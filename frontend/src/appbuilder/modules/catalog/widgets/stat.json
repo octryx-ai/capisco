@@ -1,0 +1,122 @@
+{
+  "type": "stat", "label": "KPI tile", "category": "Layout",
+  "purpose": "Compact KPI tile: label, one value with unit, optional +/- trend arrow and an icon; optionally clickable. Use it for rows of simple counters on detail pages (open orders, overdue count, sum of amounts). Use bignumber when the value needs number formatting (compact/percent), a comparison delta or a history sparkline; gauge for one value against a limit/target; sparkline for the trend line itself; progress for a share of a maximum (bar/ring).",
+  "data": {
+    "needsQuery": true, "queryProperty": "queryName", "expects": "many rows",
+    "fields": [
+      {
+        "property": "valueField", "meaning": "column holding the value (first row with agg 'first', otherwise aggregated over all rows)",
+        "required": false
+      },
+      {"property":"trendField","meaning":"column of the FIRST row holding the trend number (e.g. -4.2)","required":false}
+    ],
+    "notes": "Value precedence: 1) queryName + agg != 'first' (+ valueField, or agg 'count' without field) -> aggregate over all rows; 2) queryName + valueField -> row[0][valueField]; 3) properties.value (placeholders resolved against the FIRST row of queryName, or nothing). No own SQL/dataset path and no listenTo: ${column} only works with queryName. With agg 'first' one row is enough."
+  },
+  "properties": [
+    {
+      "name": "content", "in": "component", "type": "string", "default": "", "setByCreateNew": true, "required": false,
+      "description": "Not used by this widget (leave '')."
+    },
+    {
+      "name": "label", "in": "properties", "type": "string", "default": "Big number", "setByCreateNew": true, "required": false,
+      "description": "Caption above the value (shown uppercase). 't:key' allowed; ${column} of the first query row, ${param.x}, {{...}} resolved. Empty in the viewer = no caption."
+    },
+    {
+      "name": "value", "in": "properties", "type": "string", "default": "0", "setByCreateNew": true, "required": false,
+      "description": "Fixed value or template, used when no query field/aggregate supplies one. 't:key', ${column} (first row of queryName), ${param.x}, ${filter.x}, ${input.x}, {{queries.x.data.length}} etc. allowed. Shown as text; decimals is applied only if the result is a plain number."
+    },
+    {
+      "name": "unit", "in": "properties", "type": "string", "default": "", "setByCreateNew": true, "required": false,
+      "description": "Small text after the value (EUR, %, ms). 't:key' and placeholders allowed."
+    },
+    {
+      "name": "queryName", "in": "properties", "type": "string", "default": "", "setByCreateNew": true, "required": false,
+      "description": "Named page query (layout.queries[].name) that supplies the value/trend. Empty = only properties.value/trend are shown."
+    },
+    {
+      "name": "valueField", "in": "properties", "type": "string", "default": "", "setByCreateNew": true, "required": false,
+      "description": "Column of the query result holding the value (see agg). Empty with agg 'first' = use properties.value."
+    },
+    {
+      "name": "trend", "in": "properties", "type": "string", "default": "", "setByCreateNew": true, "required": false,
+      "description": "Fixed trend number or template (${column}, ${param.x}); '+', '%' and spaces are stripped before parsing, e.g. '-4.2' or '+3%'. Non-numeric = no trend line. Used when trendField is empty or missing in the row."
+    },
+    {
+      "name": "trendField", "in": "properties", "type": "string", "default": "", "setByCreateNew": true, "required": false,
+      "description": "Column of the FIRST query row holding the trend number (overrides trend)."
+    },
+    {
+      "name": "trendSuffix", "in": "properties", "type": "string", "default": "%", "setByCreateNew": true, "required": false,
+      "description": "Text appended to the trend number (default '%'; '' for none, ' pp' etc.)."
+    },
+    {
+      "name": "invertTrendColor", "in": "properties", "type": "boolean", "default": "false", "setByCreateNew": true, "required": false,
+      "description": "String 'true'/'false' (only 'true' or real true is on): on = rising is red, falling green (for error counts, losses). Off = rising green. Zero is grey."
+    },
+    {
+      "name": "icon", "in": "properties", "type": "string", "default": "", "setByCreateNew": true, "required": false,
+      "description": "Icon on the right: Lucide name ('ShieldAlert'), react-icons name ('FaShoppingCart'), FontAwesome class ('fas fa-user') or kebab name ('shopping-cart'). Empty/unknown = no icon."
+    },
+    {
+      "name": "iconColor", "in": "properties", "type": "string", "default": "", "setByCreateNew": true, "required": false,
+      "description": "CSS colour of the icon (default '#2f5ba8')."
+    },
+    {
+      "name": "valueColor", "in": "properties", "type": "string", "default": "", "setByCreateNew": true, "required": false,
+      "description": "CSS colour of the value (default '#16181d'; a fixed dark colour - set e.g. 'var(--apb-heading)' for dark themes)."
+    },
+    {
+      "name": "align", "in": "properties", "type": "enum", "default": "left", "setByCreateNew": true, "required": false,
+      "description": "Alignment of label/value/trend in the tile. left = text left and icon right.", "values": ["left","center","right"]
+    },
+    {
+      "name": "decimals", "in": "properties", "type": "number", "default": "", "setByCreateNew": true, "required": false,
+      "description": "String: number of decimals (0-10) applied with toFixed when the value is numeric. Empty = value shown as delivered (an avg can show 15 decimals - set it for avg). No thousands separators are added."
+    },
+    {
+      "name": "format", "in": "properties", "type": "string", "default": "", "setByCreateNew": true, "required": false,
+      "description": "Number format of a numeric value, the chart format vocabulary: integer | decimal:N | percent[:N] (value is a share 0-1: 0.00867 -> 0.87 % with percent:2) | currency:CCC[:N] | duration:ms | duration:s | compact[:N]. Empty = the format of valueField's column in a chart page query's answer (columns[].format), else decimals as before. Wins over decimals. The widget editor's 'Number format' writes it."
+    },
+    {
+      "name": "clickEvent", "in": "properties", "type": "string", "default": "appbuilder-stat-click", "setByCreateNew": true,
+      "required": false,
+      "description": "Name of the DOM CustomEvent dispatched on document when the tile is clicked (viewer only), detail = {componentId, action: clickAction, label, value, target: <this component's id>}. Empty = not clickable. Default 'appbuilder-stat-click' has NO built-in listener."
+    },
+    {
+      "name": "clickAction", "in": "properties", "type": "string", "default": "", "setByCreateNew": true, "required": false,
+      "description": "Free text passed as detail.action in the click event (lets one listener distinguish tiles)."
+    },
+    {
+      "name": "agg", "in": "properties", "type": "enum", "default": "first", "setByCreateNew": false, "required": false,
+      "description": "Aggregation over ALL rows of the query (utils/aggregate.ts): 'first' = value of the first row (default); 'sum' / 'avg' / 'min' / 'max' = over the numeric values of valueField (non-numeric/null values are skipped; \"1'234\", \"12,5\" are parsed); 'count' = rows where valueField is not null/undefined (without valueField: all rows - stat only); 'countTrue' / 'countFalse' = rows whose valueField is true/'true' resp. false/'false' (case-insensitive; 1/0, 'Y'/'N' do NOT count). No numeric value at all -> no value ('-'). Requires queryName; while the query loads, '...' is shown.",
+      "values": ["first","sum","avg","count","countTrue","countFalse","min","max"]
+    },
+    {
+      "name": "density", "in": "properties", "type": "enum", "default": "standard", "setByCreateNew": false, "required": false,
+      "description": "standard = label above a large value (about 80 px high); compact = one slim line: small icon, label (cut with an ellipsis, full text on hover), value, unit, trend (about 32 px high) - for a strip of counters above a list. align is ignored in compact; the value colour defaults to the theme text colour there.",
+      "values": ["standard","compact"]
+    }
+  ],
+  "events": {
+    "emits": ["<clickEvent> (default 'appbuilder-stat-click'; detail {componentId, action, label, value, target})"],
+    "listensTo": ["named query updates (queryName)"], "eventHandlers": []
+  },
+  "minimalExample": {"id":"stat-open-orders","type":"stat","properties":{"label":"Open orders","queryName":"orderList","agg":"count","clickEvent":""}},
+  "fullExample": {
+    "id": "stat-refund-amount", "type": "stat", "content": "",
+    "properties": {
+      "label": "t:kpi.refundAmount", "queryName": "orderKpis", "valueField": "refund_amount", "agg": "first", "decimals": "2", "unit": "EUR",
+      "trendField": "refund_amount_change_pct", "trendSuffix": "%", "invertTrendColor": "true", "icon": "ShieldAlert",
+      "iconColor": "#c02f2f", "valueColor": "#16181d", "align": "left", "clickEvent": "", "clickAction": "", "value": "0", "trend": ""
+    }
+  },
+  "pitfalls": [
+    "createNew sets value '0' and label 'Big number': with a queryName whose valueField is missing in the row, the tile silently shows '0'. Clear value or check the column name.",
+    "agg 'count' WITHOUT valueField counts all rows (stat only - bignumber needs a valueField for every aggregate).",
+    "countTrue/countFalse only count true/false or 'true'/'false'; numeric 1/0 or 'Y'/'N' flags count as neither - compute such counts in SQL.",
+    "trendField is always read from the FIRST row, even when the value is aggregated over all rows.",
+    "Default clickEvent 'appbuilder-stat-click' makes the tile look clickable (pointer) although nothing listens; set clickEvent '' for a plain tile. Setting clickEvent to 'appbuilder-open-modal' does NOT open a modal: detail.target is the tile's own id, not the modal's.",
+    "No own SQL/dataset and no selection (listenTo) support: data only via a named page query.",
+    "decimals does not add thousands separators (12345.5 -> '12345.50'); use bignumber for formatted numbers."
+  ]
+}

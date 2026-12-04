@@ -1,0 +1,16 @@
+{
+  "props.bullet.clickHint": "A row click sends its label as x.",
+  "props.bullet.direction": "Better is",
+  "props.bullet.higher": "Higher (lowest range is poor)",
+  "props.bullet.labelField": "Row label column",
+  "props.bullet.lower": "Lower (highest range is poor)",
+  "props.bullet.maxField": "Scale end column (optional)",
+  "props.bullet.rangeFields": "Range columns (upper bounds, comma list)",
+  "props.bullet.rangeFieldsHint": "Each column is the upper end of one qualitative range of the row, e.g. poor up to 0.5, fair up to 0.7, good up to 1.",
+  "props.bullet.ranges": "Fixed ranges (when there are no range columns)",
+  "props.bullet.rowLimitHint": "One row per bullet.",
+  "props.bullet.sharedScale": "One scale for all rows (with axis)",
+  "props.bullet.sharedScaleHint": "Off: every row has its own scale up to its largest range - right for rows of different size.",
+  "props.bullet.targetField": "Target column",
+  "props.bullet.valueField": "Actual value column"
+}

@@ -1,0 +1,25 @@
+# Optional profile "container" for running Capisco in a container: switch it on
+# with SPRING_PROFILES_ACTIVE=container. Local development keeps application.yml
+# as it is.
+
+# stdout only: in a container a log file lands on a filesystem that nobody
+# reads and a restart throws away. The container runtime collects stdout.
+logging:
+  file:
+    name: ""
+  level:
+    # Never debug-level logging in a running installation.
+    org.springframework.security: INFO
+    org.springframework.security.oauth2: INFO
+    ai.octryx.capisco: INFO
+    ai.octryx.capisco.auth.OAuthCallbackController: INFO
+    ai.octryx.capisco.audit: INFO
+
+app:
+  audit:
+    # Audit events to stdout only (AccessLogLoggerConfiguration). The audit
+    # trail itself lives in the database (audit_logs) either way.
+    log-file: ""
+  staging:
+    # With a read-only root filesystem, /tmp is the writable place (mount a volume).
+    workdir: /tmp/staging-work

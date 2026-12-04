@@ -1,0 +1,70 @@
+{
+  "type": "wordcloud", "label": "Word cloud", "category": "Data",
+  "purpose": "Word cloud of terms sized by frequency or summed weight (deterministic, descending rows, no spiral layout), e.g. most frequent customer names or tags. Use it for a quick qualitative overview; a bar chart is better for exact ranking.",
+  "data": {
+    "needsQuery": true, "queryProperty": "queryName", "expects": "many rows",
+    "fields": [
+      {"property":"textField","meaning":"term column (trimmed; identical texts merged); empty -> 'term'","required":true},
+      {"property":"weightField","meaning":"optional numeric weight summed per term; without it the frequency counts","required":false}
+    ],
+    "notes": "Font size by square root of weight (12..34 px). Data paths in priority order: 1) queryName = named page query (layout.queries[].name); if the name is set but not defined on the page the widget silently falls back to path 2. 2) component.dataset (dataset id, top level) + properties.query (own SQL, POST /api/datasets/{id}/query with limit=dataLimit). Own SQL resolves {{...}} bindings first, then ${field} from the row in window[listenTo || 'capiscoSelectedRow'], ${param.x}, ${filter.x}, ${input.x}, ${user.language}, ${user.username}, ${t:key}; substituted values are SQL-quoted automatically (numbers bare) unless the placeholder is already inside quotes. Unresolved placeholders become empty and the SQL is still sent (no waiting for a selection). The own query reloads on row-selected (only if the resolved SQL changed) and is forced on appbuilder-filters-changed / appbuilder-data-changed; it does NOT react to appbuilder-input-changed. In view mode with neither path configured the widget shows 'No data source configured'. In the builder (edit mode) with no rows it draws built-in sample data. With a named page query, dataLimit is NOT sent (the page query has its own limit). Rendered inside the shared ChartFrame: title from content (t:key allowed), an automatic subtitle, a legend only from 2 series on, a Table/Chart toggle button (table twin with the drawn values), a truncation note below the chart, and while reloading the previous drawing stays dimmed."
+  },
+  "properties": [
+    {
+      "name": "content", "in": "component", "type": "string", "default": "Word cloud", "setByCreateNew": true, "required": false,
+      "description": "Title shown in the chart frame. Accepts a t:key (resolveI18n). Empty -> 'Word cloud'. createNew sets 'Word cloud'."
+    },
+    {
+      "name": "query", "in": "properties", "type": "string", "default": "", "setByCreateNew": true, "required": false,
+      "description": "Own SQL (used only without a valid queryName; needs component.dataset). Placeholders: {{...}} bindings, ${field} of the listenTo row, ${param.x}, ${filter.x}, ${input.x}, ${user.language}, ${user.username}, ${t:key}."
+    },
+    {
+      "name": "textField", "in": "properties", "type": "string", "default": "", "setByCreateNew": true, "required": true,
+      "description": "Term column. Empty -> 'term'."
+    },
+    {
+      "name": "weightField", "in": "properties", "type": "string", "default": "", "setByCreateNew": true, "required": false,
+      "description": "Optional weight column; non-positive weights are ignored."
+    },
+    {
+      "name": "maxWords", "in": "properties", "type": "number", "default": "60", "setByCreateNew": true, "required": false,
+      "description": "Max terms shown (string, createNew '60'); the heaviest are kept, the table twin lists all."
+    },
+    {
+      "name": "dataLimit", "in": "properties", "type": "number", "default": "20000", "setByCreateNew": true, "required": false,
+      "description": "Stored as string (e.g. '20000'), parsed with parseInt; unparsable -> 20000. Own query row limit only."
+    },
+    {
+      "name": "queryName", "in": "properties", "type": "string", "default": null, "setByCreateNew": false, "required": false,
+      "description": "Name of a named page query (layout.queries[].name). Takes precedence over dataset+query. Not set by createNew; empty = use own query."
+    },
+    {
+      "name": "dataset", "in": "component", "type": "string", "default": null, "setByCreateNew": false, "required": false,
+      "description": "Dataset id (as string, e.g. '5') for the widget's own query. Only used when queryName is empty or unknown. Not set by createNew."
+    },
+    {
+      "name": "listenTo", "in": "properties", "type": "string", "default": "capiscoSelectedRow", "setByCreateNew": false, "required": false,
+      "description": "Window variable holding the selected row used for ${field} placeholders in the own query."
+    }
+  ],
+  "events": {
+    "emits": [],
+    "listensTo": [
+      "row-selected (own-query path: reload if resolved SQL changed)", "appbuilder-filters-changed (own-query path: forced reload)",
+      "appbuilder-data-changed (own-query path: forced reload)"
+    ],
+    "eventHandlers": []
+  },
+  "minimalExample": {"id":"wordcloud-1","type":"wordcloud","content":"Frequent customers","properties":{"queryName":"orderList","textField":"customer_name"}},
+  "fullExample": {
+    "id": "wordcloud-2", "type": "wordcloud", "content": "t:page.orders.tags", "dataset": "5",
+    "properties": {
+      "query": "SELECT tag, count(*) AS hits FROM order_tags GROUP BY 1", "textField": "tag", "weightField": "hits", "maxWords": "40",
+      "dataLimit": "5000"
+    }
+  },
+  "pitfalls": [
+    "Empty field properties do NOT mean 'off': the code falls back to the column names of its built-in sample data (e.g. textField -> 'term'). In view mode those columns usually do not exist, so the widget renders 'No data'/'No usable values'. Always set the fields.",
+    "Colours only separate neighbours (rotating by rank) and carry no meaning."
+  ]
+}

@@ -1,0 +1,146 @@
+{
+  "type": "bignumber", "label": "Big number", "category": "Data",
+  "purpose": "Key-figure tile with a large formatted hero number (compact 12,9K, percent, integer...), a coloured comparison delta (vs. a compare column or the previous history point) and an optional sparkline of the last 12 points, plus a table toggle. Use it for headline figures that need formatting/comparison/history; use stat for plain counters with icon/click, gauge for value vs. limit/target, sparkline for a standalone trend line, progress for a share of a maximum.",
+  "data": {
+    "needsQuery": true, "queryProperty": "queryName", "expects": "many rows",
+    "fields": [
+      {"property":"valueField","meaning":"column of the value (first row with agg 'first', else aggregated over all rows)","required":false},
+      {"property":"compareField","meaning":"column of the FIRST row with the comparison value (previous period)","required":false},
+      {"property":"trendField","meaning":"column with the history values for the sparkline (one per row)","required":false},
+      {"property":"timeField","meaning":"column used to sort the history rows (dates or sortable strings)","required":false}
+    ],
+    "notes": "Rows: 1) queryName (named page query); 2) component.dataset + properties.query (own SQL, limit dataLimit, ${column} from the listenTo row). Value precedence: valueField (agg) -> numeric properties.value -> last history point. Comparison: compareField of row[0] -> second-to-last history point. History: rows with numeric trendField, sorted by timeField ascending, last 12 points."
+  },
+  "properties": [
+    {
+      "name": "content", "in": "component", "type": "string", "default": "", "setByCreateNew": true, "required": false,
+      "description": "Fallback caption when label is empty."
+    },
+    {
+      "name": "label", "in": "properties", "type": "string", "default": "Big number", "setByCreateNew": true, "required": false,
+      "description": "Caption (tile title). 't:key', ${column} of the first row, ${param.x}, {{...}} allowed. Empty = content."
+    },
+    {
+      "name": "description", "in": "properties", "type": "string", "default": "", "setByCreateNew": true, "required": false,
+      "description": "Subtitle under the caption, e.g. 'Last 30 days'. 't:key' allowed (no ${} placeholders)."
+    },
+    {
+      "name": "queryName", "in": "properties", "type": "string", "default": "", "setByCreateNew": true, "required": false,
+      "description": "Named page query (preferred). When it exists, query/dataset are ignored."
+    },
+    {
+      "name": "query", "in": "properties", "type": "string", "default": "", "setByCreateNew": true, "required": false,
+      "description": "SQL of the widget's own query, run against component.dataset via POST /api/datasets/<id>/query. Placeholders: ${column} of the selected row (listenTo), ${param.x}, ${filter.x}, ${input.x}, ${user.language}, ${t:key}, {{...}} (SQL-escaped). Only used when queryName is empty or names no existing page query."
+    },
+    {
+      "name": "valueField", "in": "properties", "type": "string", "default": "", "setByCreateNew": true, "required": false,
+      "description": "Column holding the value. Empty = numeric properties.value, else the last sparkline point."
+    },
+    {
+      "name": "agg", "in": "properties", "type": "enum", "default": "first", "setByCreateNew": true, "required": false,
+      "description": "Aggregation over ALL rows of the query (utils/aggregate.ts): 'first' = value of the first row (default); 'sum' / 'avg' / 'min' / 'max' = over the numeric values of valueField (non-numeric/null values are skipped; \"1'234\", \"12,5\" are parsed); 'count' = rows where valueField is not null/undefined (without valueField: all rows - stat only); 'countTrue' / 'countFalse' = rows whose valueField is true/'true' resp. false/'false' (case-insensitive; 1/0, 'Y'/'N' do NOT count). No numeric value at all -> no value ('-'). In bignumber EVERY aggregate (also count) needs valueField. 'ratio' = sum of valueField / sum of denominatorField (a share over several rows, e.g. one per tenant).",
+      "values": ["first","sum","avg","count","countTrue","countFalse","min","max"]
+    },
+    {
+      "name": "value", "in": "properties", "type": "string", "default": "", "setByCreateNew": true, "required": false,
+      "description": "Fixed value / template (${column} of row[0], ${param.x}, {{...}}, 't:key'); must resolve to a NUMBER (\"1'234\", '12,5' parsed), otherwise ignored. Used only when valueField is empty or there are no rows."
+    },
+    {
+      "name": "format", "in": "properties", "type": "string", "default": "compact", "setByCreateNew": true, "required": false,
+      "description": "Hero number format, in the number style of the UI language's locale (e.g. English 1,284.5; French 1 284,5). compact = 1,284 / 12.9K / 4.2M / 1.1B in English, the locale's own abbreviations elsewhere (decimals apply from 10,000; below 10 a non-integer shows 2 decimals); integer = rounded, thousands separators; decimal = fixed decimals; percent = value is a SHARE 0-1 (0.042 -> 4.2%); percent_raw = value already in percent (4.2 -> 4.2%); delta = signed percent of a share; number = 0 or 2 decimals (or numberLocale formatting). Panel offers number/compact/integer/decimal/percent. Also a format text of the chart vocabulary: duration:ms | duration:s (850 ms, 1.2 s, 3.5 min) and currency:CCC[:N]; the widget editor writes duration this way and currency as number/decimal + unit."
+    },
+    {
+      "name": "decimals", "in": "properties", "type": "number", "default": "1", "setByCreateNew": true, "required": false,
+      "description": "String: decimals 0-8 for compact/decimal/percent (and number/integer with numberLocale). Empty/invalid = 1."
+    },
+    {
+      "name": "unit", "in": "properties", "type": "string", "default": "", "setByCreateNew": true, "required": false,
+      "description": "Text after the hero number (EUR, ms). 't:key' and placeholders allowed."
+    },
+    {
+      "name": "compareField", "in": "properties", "type": "string", "default": "", "setByCreateNew": true, "required": false,
+      "description": "Column of row[0] with the comparison value. Empty = second-to-last history point. Delta shown as relative % (+ absolute in brackets) when the comparison is non-zero, else absolute. With agg other than 'first' the comparison is aggregated over all rows like the value (sum, avg, ratio ...)."
+    },
+    {
+      "name": "compareLabel", "in": "properties", "type": "string", "default": "vs. previous period", "setByCreateNew": true,
+      "required": false, "description": "Text beside the delta ('vs. previous period'). 't:key' and placeholders allowed."
+    },
+    {
+      "name": "trendField", "in": "properties", "type": "string", "default": "", "setByCreateNew": true, "required": false,
+      "description": "Column with the history values (sparkline + table toggle). Empty = no history; then the comparison needs compareField."
+    },
+    {
+      "name": "timeField", "in": "properties", "type": "string", "default": "", "setByCreateNew": true, "required": false,
+      "description": "Column to sort the history by (ascending); dates or strings. Empty = row order (then the LAST rows form the sparkline). With agg other than 'first' the rows of one point in time are combined first (e.g. one row per tenant and month: sum, or the ratio of the sums with trendDenominatorField)."
+    },
+    {
+      "name": "showSparkline", "in": "properties", "type": "boolean", "default": "true", "setByCreateNew": true, "required": false,
+      "description": "String; only 'false' hides the sparkline (empty/'true' = shown; needs >= 2 history points). The history still drives the comparison when hidden."
+    },
+    {
+      "name": "invertDelta", "in": "properties", "type": "boolean", "default": "false", "setByCreateNew": true, "required": false,
+      "description": "String 'true' = a rise is bad (red), for refund amounts/losses. Default 'false' = rise green."
+    },
+    {
+      "name": "dataLimit", "in": "properties", "type": "number", "default": "1000", "setByCreateNew": true, "required": false,
+      "description": "String: max rows for the OWN SQL (default 1000). Ignored with queryName."
+    },
+    {
+      "name": "listenTo", "in": "properties", "type": "string", "default": "", "setByCreateNew": true, "required": false,
+      "description": "Window variable holding the selected row, only for ${column} placeholders in the own SQL. Empty = 'capiscoSelectedRow'."
+    },
+    {
+      "name": "dataset", "in": "component", "type": "string", "default": null, "setByCreateNew": false, "required": false,
+      "description": "Dataset id (as string) for the widget's own SQL in properties.query. Fallback path; prefer queryName."
+    },
+    {
+      "name": "numberLocale", "in": "properties", "type": "string", "default": "", "setByCreateNew": false, "required": false,
+      "description": "BCP-47 locale (e.g. 'fr-FR', 'en-US'); used only for format number/integer/decimal via Intl.NumberFormat. Invalid locale -> error in the tile."
+    },
+    {
+      "name": "formatProfileId", "in": "properties", "type": "string", "default": "", "setByCreateNew": false, "required": false,
+      "description": "Id of a format profile of the page presentation (themeTokens.formatProfiles) with format 'number'; supplies format/decimals/numberLocale for keys NOT set locally. Unknown id or non-number profile -> error 'Choose an available numeric field format'."
+    },
+    {
+      "name": "compareDenominatorField", "in": "properties", "type": "string", "default": "", "setByCreateNew": false, "required": false,
+      "description": "agg 'ratio' only: column whose sum divides the sum of compareField (the comparison period's denominator). Empty = denominatorField."
+    },
+    {
+      "name": "trendDenominatorField", "in": "properties", "type": "string", "default": "", "setByCreateNew": false, "required": false,
+      "description": "agg 'ratio' with a history: column whose sum per point in time divides the trendField sum. Empty = denominatorField. Lets the hero value be e.g. y_cur/adv_cur while the sparkline is y/adv per month."
+    },
+    {
+      "name": "denominatorField", "in": "properties", "type": "string", "default": null, "setByCreateNew": false, "required": false,
+      "description": "Column whose sum divides the sum of valueField when agg is 'ratio'."
+    }
+  ],
+  "events": {
+    "emits": [],
+    "listensTo": [
+      "row-selected (own SQL re-runs if the resolved SQL changed)", "appbuilder-filters-changed", "appbuilder-data-changed",
+      "named query updates (queryName)"
+    ],
+    "eventHandlers": []
+  },
+  "minimalExample": {
+    "id": "bignumber-1", "type": "bignumber",
+    "properties": {"label":"Open orders","queryName":"orderList","valueField":"order_id","agg":"count","format":"integer"}
+  },
+  "fullExample": {
+    "id": "bignumber-refund-amount", "type": "bignumber", "content": "",
+    "properties": {
+      "label": "t:kpi.refundAmountDaily", "description": "Last 30 days, per day", "queryName": "refundAmountDaily", "query": "",
+      "valueField": "", "agg": "first", "value": "", "format": "compact", "decimals": "1", "unit": "EUR", "compareField": "",
+      "compareLabel": "vs. previous day", "trendField": "refund_amount", "timeField": "day", "showSparkline": "true", "invertDelta": "true",
+      "dataLimit": "1000", "listenTo": ""
+    }
+  },
+  "pitfalls": [
+    "agg 'count' needs valueField here (count of non-null valueField); without valueField the aggregate is skipped.",
+    "With agg 'first' the value is rows[0] - order the query so the wanted row comes first (e.g. ORDER BY day DESC), while the sparkline sorts by timeField itself.",
+    "format 'percent' expects a share 0-1; a value already in percent (4.2) needs 'percent_raw', else it shows 420%.",
+    "createNew sets format 'compact' and decimals '1' locally, so a formatProfileId's format/decimals only take effect after those keys are removed (panel 'reset').",
+    "A non-numeric properties.value (e.g. 'n/a') is ignored - the tile shows 'No value'.",
+    "History is capped to the last 12 points (a note says so)."
+  ]
+}

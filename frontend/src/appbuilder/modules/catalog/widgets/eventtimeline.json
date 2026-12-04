@@ -1,0 +1,231 @@
+{
+  "type": "eventtimeline", "label": "Event timeline", "category": "Data",
+  "purpose": "Horizontal event timeline of one record (e.g. the shipments of a customer around an order) on a local time axis (days/hours of a time zone, default: the browser's zone), in four drawings (timelineStyle): 'lanes' (recommended, createNew default) = one swim lane per category or laneField value, every event a small status shape (disc with ! = critical/failed, triangle = warning/delayed, tick = good/completed, diamond = other) sized by amount, value pills only for the biggest values per lane, the hovered and the selected event, a density strip (volume, critical share in its colour) above the axis; 'track' = one track with a line icon per event (iconField/iconMap), compact value pills alternating above/below without overlap, dense stretches as count chips (ring in the worst status), minimap to choose the range; 'card' = event cards (icon, time, amount, country pill, second line, status mark) above/below the axis on hairlines, for the few events of an order; 'classic' (no key) = pins with a stem and boxed label below the axis, labels stacked in rows, clusters ('12 events') where rows run out. In every style: colour by field (inline map, mapping list, else house status colours by the category's words, else palette), a legend with counts that hides/shows categories, vertical markers (e.g. a due time, now) with a label chip, a selection that dims the rest (focus; click on the empty plot ends it), zoom with pinch, Ctrl/Cmd+wheel or the buttons, pan by dragging or horizontal wheel, own date range (from / to / days) that can write page parameters for the query, full screen, tooltip with a field list, a click selects the row, sets a page parameter or opens a page; bundles open (zoom in) on click, so 1000+ events stay readable. Use statetimeline for several tracks/status durations, timeline for a vertical event list.",
+  "data": {
+    "needsQuery": true, "queryProperty": "queryName", "expects": "many rows",
+    "fields": [
+      {"property":"timeField","meaning":"event time (ISO/parsable date or epoch); empty -> 'event_time'","required":true},
+      {
+        "property": "labelField",
+        "meaning": "value shown in the pin's label box (formatted by labelFormat); empty -> no label, only the dot", "required": false
+      },
+      {"property":"colorField","meaning":"category column for colour and legend (e.g. status)","required":false}
+    ],
+    "notes": "One event per row; rows with unreadable time are skipped (counted in a note). Data paths: 1) queryName = named page query; 2) component.dataset + properties.query (own SQL with ${field}/${param.x} placeholders, POST /api/datasets/{id}/query with limit dataLimit, default 5000). The own query reloads on row-selected, page-param-changed, appbuilder-filters-changed and appbuilder-data-changed. With fromParam/toParam the date range control writes those page parameters as YYYY-MM-DD (local dates of timeZone, 'to' inclusive) - use them in the page query as ${param.<name>}; dragging/zooming only changes the view, it does not re-query. Without page parameters the start range is defaultDays days ending with the day of the newest event, or all events (empty defaultDays). In the builder (edit mode) without rows it draws sample data. Plain vertical wheel scrolling is left to the page."
+  },
+  "properties": [
+    {
+      "name": "content", "in": "component", "type": "string", "default": "Timeline", "setByCreateNew": true, "required": false,
+      "description": "Title (t:key allowed). Empty -> 'Timeline'."
+    },
+    {
+      "name": "timelineStyle", "in": "properties", "type": "enum", "default": "lanes", "setByCreateNew": true, "required": false,
+      "description": "Drawing: lanes (recommended; createNew writes it), track, card or classic. Missing/unknown = classic. Data, range, zoom, legend, markers, tooltip and click are the same in every style.",
+      "values": ["lanes","track","card","classic"]
+    },
+    {
+      "name": "queryName", "in": "properties", "type": "string", "default": "", "setByCreateNew": true, "required": false,
+      "description": "Named page query with the events (recommended)."
+    },
+    {
+      "name": "timeField", "in": "properties", "type": "string", "default": "event_time", "setByCreateNew": true, "required": false,
+      "description": "Event time column (default 'event_time')."
+    },
+    {
+      "name": "labelField", "in": "properties", "type": "string", "default": "amount", "setByCreateNew": true, "required": false,
+      "description": "Column shown on the pin label (e.g. amount). Empty -> dots only."
+    },
+    {
+      "name": "labelFormat", "in": "properties", "type": "enum", "default": "currency", "setByCreateNew": true, "required": false,
+      "description": "Format of the label value; currency uses currencyField (per row) or currency (fixed ISO code).",
+      "values": ["text","currency","number","compact","datetime"]
+    },
+    {
+      "name": "currencyField", "in": "properties", "type": "string", "default": "currency", "setByCreateNew": true, "required": false,
+      "description": "labelFormat currency: column with the ISO currency code per row."
+    },
+    {
+      "name": "colorField", "in": "properties", "type": "string", "default": "status", "setByCreateNew": true, "required": false,
+      "description": "Category column for pin colour and legend (e.g. status)."
+    },
+    {
+      "name": "colors", "in": "properties", "type": "json-object", "default": "", "setByCreateNew": true, "required": false,
+      "description": "JSON string {value: colour}; colour = good | warning | serious | critical (theme status colours) or a CSS colour. Wins over colorListId.",
+      "structure": {"Failed":"critical","Completed":"#2a78d6"}
+    },
+    {
+      "name": "markers", "in": "properties", "type": "json-array", "default": "", "setByCreateNew": true, "required": false,
+      "description": "JSON string of vertical lines (max 20). source 'field' = field of the first row of page query 'query' (or of the first event row that has it), 'param' = page parameter, 'value' = fixed ISO time, 'now'. label (t:key allowed) shows in the legend row, colour token or CSS colour (default critical).",
+      "structure": [
+        {"label":"t:order.dueTime","source":"field","field":"due_time","query":"orderContext","color":"critical"},
+        {"label":"Now","source":"now","color":"#656c7a"}
+      ]
+    },
+    {
+      "name": "timeZone", "in": "properties", "type": "string", "default": "", "setByCreateNew": true, "required": false,
+      "description": "IANA time zone of the axis, the date inputs and the page parameters (default: the browser's zone; unknown -> UTC)."
+    },
+    {
+      "name": "maxLabelRows", "in": "properties", "type": "string", "default": "6", "setByCreateNew": true, "required": false,
+      "description": "Label rows before close events are bundled (1..20, default 6; full screen uses the screen height)."
+    },
+    {
+      "name": "zoom", "in": "properties", "type": "boolean", "default": "true", "setByCreateNew": true, "required": false,
+      "description": "'true' (default) | 'false': zoom/pan gestures and buttons."
+    },
+    {
+      "name": "showRangeControl", "in": "properties", "type": "boolean", "default": "true", "setByCreateNew": true, "required": false,
+      "description": "'false' hides the range control. Default: ONE range-picker button in the header (caption 'Last 7 days' or the dates) with presets 24 h / 7 / 30 / 90 days counted back from the end of the last event's day, and a custom from/until pair; it writes fromParam/toParam when set."
+    },
+    {
+      "name": "clickAction", "in": "properties", "type": "enum", "default": "select", "setByCreateNew": true, "required": false,
+      "description": "Click on a pin: 'select' (default) makes the row the page selection (row-selected, {{components.<id>.selectedRow.x}}); 'param' sets page parameter selectionParam to row[selectionField || idField]; 'link' opens page link 'link'; 'none'. A click on a cluster always zooms into it.",
+      "values": ["select","param","link","none"]
+    },
+    {
+      "name": "query", "in": "properties", "type": "string", "default": null, "setByCreateNew": false, "required": false,
+      "description": "Own SQL when no page query is used (needs component.dataset)."
+    },
+    {
+      "name": "dataLimit", "in": "properties", "type": "string", "default": null, "setByCreateNew": false, "required": false,
+      "description": "Row limit of the own SQL (default 5000)."
+    },
+    {
+      "name": "listenTo", "in": "properties", "type": "string", "default": null, "setByCreateNew": false, "required": false,
+      "description": "Window selection variable for ${field} placeholders of the own SQL (default capiscoSelectedRow)."
+    },
+    {
+      "name": "currency", "in": "properties", "type": "string", "default": null, "setByCreateNew": false, "required": false,
+      "description": "labelFormat currency: fixed ISO code when there is no currencyField."
+    },
+    {
+      "name": "decimals", "in": "properties", "type": "string", "default": null, "setByCreateNew": false, "required": false,
+      "description": "Decimals for currency/number/compact (empty = automatic)."
+    },
+    {
+      "name": "idField", "in": "properties", "type": "string", "default": null, "setByCreateNew": false, "required": false,
+      "description": "Stable id column (selection identity; also the default value for clickAction 'param')."
+    },
+    {
+      "name": "colorListId", "in": "properties", "type": "string", "default": null, "setByCreateNew": false, "required": false,
+      "description": "Mapping list id: sourceValue -> displayValue (legend text) and backgroundColor/iconColor/textColor (pin colour). Values without entry take the palette."
+    },
+    {
+      "name": "laneField", "in": "properties", "type": "string", "default": null, "setByCreateNew": false, "required": false,
+      "description": "lanes: column whose values form the lanes (empty = colorField). Shapes still follow colorField."
+    },
+    {
+      "name": "laneOrder", "in": "properties", "type": "string", "default": null, "setByCreateNew": false, "required": false,
+      "description": "lanes: comma-separated lane values in this order (case-insensitive); the rest follows by status level (calm first, critical nearest the axis), the empty value last. More than 12 values: the rarest share an 'Other' lane."
+    },
+    {
+      "name": "sizeField", "in": "properties", "type": "string", "default": null, "setByCreateNew": false, "required": false,
+      "description": "lanes: numeric column for the marker size (area grows with the value, scale capped at the 98th percentile) and the top-N pills; empty = labelField."
+    },
+    {
+      "name": "topLabels", "in": "properties", "type": "string", "default": null, "setByCreateNew": false, "required": false,
+      "description": "lanes: value pills per lane for the biggest values (default 3, 0 = only hover/selection)."
+    },
+    {
+      "name": "iconField", "in": "properties", "type": "string", "default": null, "setByCreateNew": false, "required": false,
+      "description": "track/card: column with an icon key per row (built-in line icons e.g. person, device, location, phone, email ...; uploads from the icon library) or a value mapped by iconMap."
+    },
+    {
+      "name": "iconMap", "in": "properties", "type": "json-object", "default": null, "setByCreateNew": false, "required": false,
+      "description": "track/card: JSON string {value: iconKey} for iconField values (e.g. channel codes).",
+      "structure": {"web":"computer","app":"phone"}
+    },
+    {
+      "name": "defaultIcon", "in": "properties", "type": "string", "default": null, "setByCreateNew": false, "required": false,
+      "description": "track/card: icon key when a row has none (default 'card')."
+    },
+    {
+      "name": "subtitleField", "in": "properties", "type": "string", "default": null, "setByCreateNew": false, "required": false,
+      "description": "card (and tooltip of the styled views): second line of a card, e.g. the customer name."
+    },
+    {
+      "name": "countryField", "in": "properties", "type": "string", "default": null, "setByCreateNew": false, "required": false,
+      "description": "card (and tooltip): country code column (alpha-2/alpha-3/numeric) shown as a round flag with the country name."
+    },
+    {
+      "name": "minimap", "in": "properties", "type": "boolean", "default": null, "setByCreateNew": false, "required": false,
+      "description": "track/card: overview strip below the chart (all events, critical ones in their colour; drag the window to pan, its edges to change the range). String 'true'/'false'; default true for track, false for card."
+    },
+    {
+      "name": "tooltipFields", "in": "properties", "type": "json-array", "default": null, "setByCreateNew": false, "required": false,
+      "description": "JSON string [{field, label?, format?}] shown in the tooltip below time, label and category.",
+      "structure": [{"field":"customer","label":"Customer"}]
+    },
+    {
+      "name": "locale", "in": "properties", "type": "string", "default": null, "setByCreateNew": false, "required": false,
+      "description": "Optional locale for dates/numbers (default: the UI language's locale; English shows en-GB day-month order)."
+    },
+    {
+      "name": "defaultDays", "in": "properties", "type": "string", "default": null, "setByCreateNew": false, "required": false,
+      "description": "Days shown at start, ending with the day of the newest event (empty = fit all events)."
+    },
+    {
+      "name": "fromParam", "in": "properties", "type": "string", "default": null, "setByCreateNew": false, "required": false,
+      "description": "Page parameter written with the range start (YYYY-MM-DD) when the user changes from/to/days; also read as the initial range."
+    },
+    {
+      "name": "toParam", "in": "properties", "type": "string", "default": null, "setByCreateNew": false, "required": false,
+      "description": "Page parameter written with the range end (YYYY-MM-DD, inclusive)."
+    },
+    {
+      "name": "selectionParam", "in": "properties", "type": "string", "default": null, "setByCreateNew": false, "required": false,
+      "description": "clickAction 'param': page parameter name."
+    },
+    {
+      "name": "selectionField", "in": "properties", "type": "string", "default": null, "setByCreateNew": false, "required": false,
+      "description": "clickAction 'param': column whose value is written."
+    },
+    {
+      "name": "link", "in": "properties", "type": "json-object", "default": null, "setByCreateNew": false, "required": false,
+      "description": "clickAction 'link': page link {pageId, params:{param: field}, openIn?:'window'} like other widgets."
+    },
+    {
+      "name": "emptyText", "in": "properties", "type": "string", "default": null, "setByCreateNew": false, "required": false,
+      "description": "Text without events (t: allowed)."
+    },
+    {
+      "name": "titleIcon", "in": "properties", "type": "string", "default": null, "setByCreateNew": false, "required": false,
+      "description": "Optional icon name before the title."
+    },
+    {
+      "name": "titleIconColor", "in": "properties", "type": "string", "default": null, "setByCreateNew": false, "required": false,
+      "description": "Colour of the title icon."
+    }
+  ],
+  "events": {
+    "emits": ["row-selected (clickAction select)","page-param-changed (range control with fromParam/toParam, clickAction param)"],
+    "listensTo": ["row-selected","page-param-changed","appbuilder-filters-changed","appbuilder-data-changed"], "eventHandlers": []
+  },
+  "minimalExample": {
+    "id": "shipment-timeline", "type": "eventtimeline", "content": "Timeline", "column": 0, "columnSpan": 12,
+    "properties": {
+      "timelineStyle": "lanes", "queryName": "customerShipments", "timeField": "shipped_at", "labelField": "amount",
+      "labelFormat": "currency", "currencyField": "currency", "colorField": "status"
+    }
+  },
+  "fullExample": {
+    "id": "shipment-timeline", "type": "eventtimeline", "content": "t:order.timeline", "column": 0, "columnSpan": 12,
+    "properties": {
+      "queryName": "customerShipments", "timeField": "shipped_at", "labelField": "amount", "labelFormat": "currency",
+      "currencyField": "currency", "colorField": "status",
+      "colors": "{\"Delivered\":\"#2a78d6\",\"Delayed\":\"warning\",\"Lost\":\"critical\"}",
+      "markers": "[{\"label\":\"t:order.dueTime\",\"source\":\"field\",\"field\":\"due_time\",\"query\":\"orderContext\",\"color\":\"critical\"}]",
+      "tooltipFields": "[{\"field\":\"customer_name\",\"label\":\"t:field.customer_name\"}]", "timeZone": "Europe/Paris", "defaultDays": "5",
+      "fromParam": "from", "toParam": "to", "maxLabelRows": "6", "zoom": "true", "showRangeControl": "true", "clickAction": "select",
+      "timelineStyle": "track", "iconField": "category_icon", "subtitleField": "customer_name", "countryField": "customer_country"
+    }
+  },
+  "pitfalls": [
+    "fromParam/toParam only help when the page query uses ${param.<name>}; without them the range control only changes the view.",
+    "Times without a zone are read by the browser as local time; deliver ISO timestamps with offset or UTC 'Z'.",
+    "Ctrl/Cmd+wheel zooms; a plain vertical wheel scrolls the page (so the widget can sit in a continuous sections page).",
+    "Not the vertical list 'timeline' and not 'statetimeline' (several tracks).",
+    "timelineStyle missing = classic (old pages unchanged); set 'lanes' for many events, 'card' for the few events of one order, 'track' when icons per category matter.",
+    "The status shape comes from the category's words (positive words such as completed/ok = tick, warning words such as delayed/pending/warning = triangle, critical words such as failed/error = disc with !) or its colour hue; give colors for categories with other names."
+  ]
+}

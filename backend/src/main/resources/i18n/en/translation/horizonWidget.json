@@ -1,0 +1,17 @@
+{
+  "widget.horizon.above": "positive",
+  "widget.horizon.aboveMean": "above the usual (mean)",
+  "widget.horizon.aria": "Horizon chart of {{n}} series",
+  "widget.horizon.below": "negative",
+  "widget.horizon.belowMean": "below the usual (mean)",
+  "widget.horizon.cut": "{{n}} more series are not drawn (at most {{max}}).",
+  "widget.horizon.last": "Last",
+  "widget.horizon.layers": "{{n}} layers of {{step}}",
+  "widget.horizon.max": "Max",
+  "widget.horizon.mean": "Mean",
+  "widget.horizon.meanIs": "Mean {{value}}",
+  "widget.horizon.min": "Min",
+  "widget.horizon.perRow": "per row",
+  "widget.horizon.series": "{{n}} series",
+  "widget.horizon.title": "Horizon"
+}

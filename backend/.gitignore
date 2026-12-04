@@ -1,0 +1,9 @@
+.gradle
+build
+logs
+# macOS AppleDouble files
+._*
+**/._*
+.DS_Store
+# Local secrets (JWT_SECRET, JASYPT_ENCRYPTOR_PASSWORD); template without values: .env.example
+.env

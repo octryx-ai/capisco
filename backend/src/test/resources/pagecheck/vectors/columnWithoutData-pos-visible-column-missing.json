@@ -1,0 +1,42 @@
+{
+  "name": "columnWithoutData-pos-visible-column-missing",
+  "layout": {
+    "version": "1.0",
+    "containers": [
+      {
+        "id": "c1",
+        "type": "container",
+        "components": [
+          {
+            "id": "main-grid",
+            "type": "aggrid",
+            "content": "All Orders",
+            "dataset": "7",
+            "properties": {
+              "query": "SELECT eventid, status FROM orders",
+              "columnConfigs": "{\"eventid\":{\"field\":\"eventid\",\"title\":\"Event ID\"},\"status\":{\"field\":\"status\",\"title\":\"Status\"},\"tenant\":{\"field\":\"tenant\",\"title\":\"Tenant\"}}"
+            }
+          }
+        ]
+      }
+    ]
+  },
+  "context": {},
+  "expected": [
+    {
+      "rule": "columnWithoutData",
+      "severity": "error",
+      "key": "columnWithoutData:containers[0].components[0]",
+      "textKey": "pageCheck.static.columnWithoutData",
+      "tileId": "main-grid",
+      "tileType": "aggrid",
+      "values": {
+        "tile": "All Orders",
+        "count": 1,
+        "visible": 3,
+        "returned": 2,
+        "columns": "tenant"
+      }
+    }
+  ]
+}

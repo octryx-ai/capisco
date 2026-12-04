@@ -1,0 +1,100 @@
+{
+  "type": "signallist", "label": "Indicator list", "category": "Data",
+  "purpose": "Lists the notes, indicators or reasons attached to ONE record (e.g. data quality notes, status reasons, open points vs. confirmed facts) with icon, source and category. Use two signallists with tone 'concern' (warning) and 'support' (positive) side by side, e.g. open issues next to completed checks; use recordsummary for scalar facts, timeline for dated events.",
+  "data": {
+    "needsQuery": true, "queryProperty": "queryName", "expects": "one row",
+    "fields": [
+      {"property":"signals[].field","meaning":"column holding one or more entry texts","required":true},
+      {"property":"signals[].detailField","meaning":"column with a detail line","required":false}
+    ],
+    "notes": "Row source as recordsummary: queryName first row, else selected row (listenTo)."
+  },
+  "properties": [
+    {
+      "name": "content", "in": "component", "type": "string", "default": "Indicators", "setByCreateNew": true, "required": false,
+      "description": "Panel title shown in the header (default 'Indicators'). 't:<key>' is translated. Empty = no header."
+    },
+    {
+      "name": "queryName", "in": "properties", "type": "string", "default": "", "setByCreateNew": true, "required": false,
+      "description": "Name of a named page query (layout.queries[].name). When set, the widget shows that query's FIRST row and ignores the selection. Empty = show the page's selected row (see listenTo). Preferred for detail pages driven by ${param.x}."
+    },
+    {
+      "name": "listenTo", "in": "properties", "type": "string", "default": "capiscoSelectedRow", "setByCreateNew": true, "required": false,
+      "description": "Only used when queryName is empty: the window variable holding the selected row. 'capiscoSelectedRow' = the row last selected in any aggrid/table/list on the page. Another name is looked up in window.appBuilderRecordSelections first, then window[name]."
+    },
+    {
+      "name": "tone", "in": "properties", "type": "enum", "default": "neutral", "setByCreateNew": true, "required": false,
+      "description": "Styling and header icon: concern = warning (alert icon), support = reassuring (check icon), neutral = info.",
+      "values": ["neutral","concern","support"]
+    },
+    {
+      "name": "signals", "in": "properties", "type": "json-array",
+      "default": "[{\"field\":\"indicators\",\"icon\":\"info\",\"source\":\"Source\"}]", "setByCreateNew": true, "required": true,
+      "description": "JSON string: which row fields carry entries. Each field value may be a string, a string split by 'separator', an array of strings, or an array of objects {title, detail, source, category, icon}. Texts are shown verbatim (never as HTML).",
+      "structure": {
+        "itemShape": {
+          "field": "string, REQUIRED - column with the entry text(s)",
+          "separator": "string, e.g. ' | ' - split a single text into several entries",
+          "title": "fixed title; the field value then becomes the detail line", "detailField": "column whose value is the detail line",
+          "source": "provenance label shown per entry (default: the field name); 't:' allowed",
+          "category": "small category label; 't:' allowed",
+          "icon": "info (default) | alert | check | shield | pin | card | store | chart | clock | calendar | user | file"
+        },
+        "limits": "max 24 bindings", "example": [{"field":"open_points","separator":" | ","source":"Validation","icon":"alert"}]
+      }
+    },
+    {
+      "name": "requiredQuery", "in": "properties", "type": "string", "default": "", "setByCreateNew": false, "required": false,
+      "description": "Optional named page query that must have returned a row before this widget shows anything (gate for dependent panels)."
+    },
+    {
+      "name": "requireUnique", "in": "properties", "type": "boolean", "default": false, "setByCreateNew": false, "required": false,
+      "description": "With queryName: show an 'ambiguous record' error when the query returns more than one row (or was truncated) instead of silently using the first. Real boolean (=== true)."
+    },
+    {
+      "name": "emptyText", "in": "properties", "type": "string", "default": "", "setByCreateNew": false, "required": false,
+      "description": "Text when there is no row. 't:' allowed. Default: 'Please select a row' (selection mode) or 'No data for the selected filters' (queryName mode)."
+    },
+    {
+      "name": "editorPreview", "in": "properties", "type": "enum", "default": "", "setByCreateNew": false, "required": false,
+      "description": "Editor only (never in the viewer): '' = bound record, 'sample' = synthetic values per configured field, 'long' = long texts, 'missing' = all null. For checking layout.",
+      "values": ["","sample","long","missing"]
+    },
+    {
+      "name": "maxVisible", "in": "properties", "type": "number", "default": 0, "setByCreateNew": false, "required": false,
+      "description": "Entries shown before a 'Show all N entries' button (1-100). 0/empty = all."
+    },
+    {
+      "name": "sourcePlacement", "in": "properties", "type": "enum", "default": "row", "setByCreateNew": false, "required": false,
+      "description": "row = source under every entry; footer = one 'Source: a · b' line at the bottom.", "values": ["row","footer"]
+    },
+    {
+      "name": "translateContent", "in": "properties", "type": "boolean", "default": false, "setByCreateNew": false, "required": false,
+      "description": "true/'true': machine-translate entry titles and details into the viewer's language (for generated texts such as AI-generated summaries)."
+    }
+  ],
+  "events": {
+    "emits": [],
+    "listensTo": [
+      "row-selected", "appbuilder-record-selected", "appbuilder-filters-changed",
+      "appbuilder-data-changed (selection mode; also polls the variable every 250 ms)", "named query updates (queryName mode)"
+    ],
+    "eventHandlers": []
+  },
+  "minimalExample": {
+    "id": "order-notes", "type": "signallist", "content": "Open points",
+    "properties": {"queryName":"orderDetail","signals":"[{\"field\":\"open_points\",\"separator\":\" | \"}]"}
+  },
+  "fullExample": {
+    "id": "order-notes", "type": "signallist", "content": "t:order.openPoints",
+    "properties": {
+      "queryName": "orderDetail", "tone": "concern", "maxVisible": 3, "sourcePlacement": "footer",
+      "signals": "[{\"field\":\"validation_notes\",\"separator\":\" | \",\"source\":\"Validation\",\"icon\":\"alert\"},{\"field\":\"status_reasons\",\"source\":\"System\",\"category\":\"Auto\",\"icon\":\"chart\"}]"
+    }
+  },
+  "pitfalls": [
+    "Empty/null fields produce no entry; if no binding yields an entry the panel says 'No entries provided by this source.'",
+    "Objects inside an array value need 'title' or 'detail', otherwise they are dropped.",
+    "HTML in the data is shown as text, not rendered."
+  ]
+}

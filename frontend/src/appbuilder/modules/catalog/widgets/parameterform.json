@@ -1,0 +1,110 @@
+{
+  "type": "parameterform", "label": "Parameter form", "category": "Input",
+  "purpose": "Input-only form for DECLARED typed parameters (e.g. job params): validates them and publishes a JSON object as ${input.<stateName>} plus {{vars.<stateName>Valid}}, but starts nothing: pair it with a button (serverAction e.g. 'jobs.start', enabledWhen on the Valid variable). Use formbuilder when the input should go to a workflow, form for table writes.",
+  "data": {
+    "needsQuery": false, "queryProperty": "queryName", "expects": "one row",
+    "fields": [
+      {"property":"idField","meaning":"row id compared with the page parameter selectionParam","required":false},
+      {"property":"schemaField","meaning":"column holding the parameter declarations","required":false},
+      {"property":"revisionField","meaning":"positive integer revision column","required":false},
+      {"property":"enabledField","meaning":"boolean column gating the form","required":false},
+      {"property":"canRunField","meaning":"boolean column gating the form","required":false}
+    ],
+    "notes": "1) queryName + page param selectionParam -> exactly one matching row -> its schemaField 2) static properties.schema when queryName is empty."
+  },
+  "properties": [
+    {
+      "name": "content", "in": "component", "type": "string", "default": "", "setByCreateNew": true, "required": false,
+      "description": "Not rendered (the caption is properties.label). Keep empty."
+    },
+    {
+      "name": "mode", "in": "properties", "type": "enum", "default": "values", "setByCreateNew": true, "required": false,
+      "description": "'values' = typed inputs for the declared parameters, output = JSON object of values; 'schema' = editor for the parameter declarations, output = JSON array of definitions.",
+      "values": ["values","schema"]
+    },
+    {
+      "name": "stateName", "in": "properties", "type": "string", "default": "jobParams", "setByCreateNew": true, "required": false,
+      "description": "Output name ([A-Za-z][A-Za-z0-9_]{0,64}; invalid -> 'parameters_<componentId>'). Output JSON string as ${input.<stateName>}; validity as Builder variable {{vars.<stateName>Valid}} (true/false)."
+    },
+    {
+      "name": "queryName", "in": "properties", "type": "string", "default": "", "setByCreateNew": true, "required": false,
+      "description": "Named page query that provides the parameter declarations per row. Empty = static properties.schema."
+    },
+    {
+      "name": "schema", "in": "properties", "type": "json-array", "default": "[]", "setByCreateNew": true, "required": false,
+      "description": "Static parameter declarations (JSON string) used when queryName is empty. Max 30 entries / 8000 chars; invalid -> 'schemaInvalid' notice and no output.",
+      "structure": {
+        "itemShape": {
+          "name": "string [A-Za-z_][A-Za-z0-9_]{0,63}, unique (not __proto__/prototype/constructor)",
+          "label": "string <= 200 ('t:key' allowed; falls back to name)", "type": "enum string|integer|number|boolean|enum",
+          "required": "boolean (MUST be present)", "options": "string[] (enum only, 1..50 unique trimmed values)",
+          "defaultValue": "string (typed text, e.g. '10', 'true'); must be valid for the type",
+          "maxLength": "integer 1..2000 (string; default 200)"
+        },
+        "example": [
+          {"name":"lookback_days","label":"Lookback days","type":"integer","required":true,"defaultValue":"30"},
+          {"name":"tenant","label":"Tenant","type":"enum","required":true,"options":["HAN","EBA"]},
+          {"name":"dry_run","label":"Dry run","type":"boolean","required":false,"defaultValue":"true"}
+        ]
+      }
+    },
+    {
+      "name": "schemaField", "in": "properties", "type": "string", "default": "parameterSchema", "setByCreateNew": true, "required": false,
+      "description": "Column of the query row holding the declarations (JSON string or array). Default 'parameterSchema'."
+    },
+    {
+      "name": "selectionParam", "in": "properties", "type": "string", "default": "jobId", "setByCreateNew": true, "required": false,
+      "description": "Page parameter whose value selects the row (default 'jobId')."
+    },
+    {
+      "name": "idField", "in": "properties", "type": "string", "default": "jobId", "setByCreateNew": true, "required": false,
+      "description": "Row column compared with the selection parameter (default 'jobId'); exactly one row must match."
+    },
+    {
+      "name": "revisionField", "in": "properties", "type": "string", "default": "revision", "setByCreateNew": true, "required": false,
+      "description": "Row column with a positive safe integer revision (default 'revision'); otherwise the form is locked. A revision change resets the inputs."
+    },
+    {
+      "name": "label", "in": "properties", "type": "string", "default": "", "setByCreateNew": false, "required": false,
+      "description": "Caption ('t:key' allowed)."
+    },
+    {
+      "name": "enabledField", "in": "properties", "type": "string", "default": "", "setByCreateNew": false, "required": false,
+      "description": "Optional boolean row column; unless exactly true the form is locked ('disabled')."
+    },
+    {
+      "name": "canRunField", "in": "properties", "type": "string", "default": "", "setByCreateNew": false, "required": false,
+      "description": "Optional boolean row column; unless exactly true the form is locked ('denied')."
+    },
+    {
+      "name": "resetKey", "in": "properties", "type": "binding", "default": "", "setByCreateNew": false, "required": false,
+      "description": "Optional binding (not in the panel); a change resets drafts."
+    }
+  ],
+  "events": {
+    "emits": ["appbuilder-input-changed (detail {componentId, name, value: JSON string or ''})","Builder variable <stateName>Valid (true/false)"],
+    "listensTo": ["page parameters and the named query (re-evaluates automatically)"], "eventHandlers": []
+  },
+  "minimalExample": {
+    "id": "parameterform-1", "type": "parameterform", "content": "",
+    "properties": {
+      "mode": "values", "stateName": "jobParams", "label": "Job parameters",
+      "schema": "[{\"name\": \"lookback_days\", \"label\": \"Lookback days\", \"type\": \"integer\", \"required\": true, \"defaultValue\": \"30\"}]"
+    }
+  },
+  "fullExample": {
+    "id": "parameterform-2", "type": "parameterform", "content": "",
+    "properties": {
+      "mode": "values", "stateName": "jobParams", "label": "Job parameters", "queryName": "jobParameters", "schema": "[]",
+      "schemaField": "parameterSchema", "selectionParam": "jobId", "idField": "jobId", "revisionField": "revision",
+      "enabledField": "enabled", "canRunField": "canRun"
+    }
+  },
+  "pitfalls": [
+    "The output is EMPTY ('') whenever anything is invalid, loading, missing or locked - gate the consuming button with enabledWhen '{{vars.jobParamsValid}}'.",
+    "With queryName: page param selectionParam must select exactly one row and revisionField must be a positive integer, otherwise the form shows 'select job' and publishes nothing.",
+    "Each declaration needs an explicit boolean 'required' or the whole schema is rejected.",
+    "Optional empty values are omitted from the output object; numbers/booleans are typed in the JSON.",
+    "Nothing is published in Builder edit mode."
+  ]
+}

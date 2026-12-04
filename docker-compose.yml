@@ -1,0 +1,14 @@
+# Development database for Capisco. Listens on 127.0.0.1 only.
+services:
+  db:
+    image: postgres:16
+    environment:
+      POSTGRES_DB: capisco
+      POSTGRES_USER: capisco
+      POSTGRES_PASSWORD: capisco
+    ports:
+      - "127.0.0.1:${CAPISCO_DB_PORT:-5432}:5432"
+    volumes:
+      - capisco-db:/var/lib/postgresql/data
+volumes:
+  capisco-db:

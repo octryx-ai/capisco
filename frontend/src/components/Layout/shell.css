@@ -1,0 +1,16 @@
+/*
+ * Capisco operational shell chrome: a 44px top command bar, a 236px application-scoped rail, a 24px
+ * telemetry bar and a full-width start page. The graphite frame recedes so data leads, and the
+ * administrator's instance design (--apb-header-bg, --apb-sidebar-bg) stays respected.
+ */
+
+@import './shell/shellFrame.css';
+@import './shell/topCommandBar.css';
+@import './shell/switcherPopover.css';
+@import './shell/navigationRail.css';
+@import './shell/statusBar.css';
+@import './shell/commandPalette.css';
+@import './shell/startPage.css';
+@import './shell/homeDirectory.css';
+@import './shell/contextPanels.css';
+@import './shell/workspaces.css';

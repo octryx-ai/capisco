@@ -1,0 +1,17 @@
+{
+  "widget.choropleth.aria": "World map of {{label}}",
+  "widget.choropleth.countries": "{{n}} countries",
+  "widget.choropleth.country": "Country",
+  "widget.choropleth.name": "Name",
+  "widget.choropleth.noCountryField": "No country column (countryField) configured",
+  "widget.choropleth.noValue": "no value",
+  "widget.choropleth.rank": "Rank {{rank}} of {{n}}",
+  "widget.choropleth.title": "World map",
+  "widget.choropleth.unknown": "{{n}} codes have no country outline and are not drawn: {{codes}}.",
+  "widget.choropleth.noRegionCountry": "Which country? Set regionCountry, or use ISO 3166-2 codes such as US-CA.",
+  "widget.choropleth.noRegionField": "No region column (regionField) configured",
+  "widget.choropleth.noRegions": "There are no region outlines for {{country}}.",
+  "widget.choropleth.regions": "{{n}} regions of {{country}}",
+  "widget.choropleth.regionsAria": "Map of the regions of {{country}} by {{label}}",
+  "widget.choropleth.unknownRegion": "No region of {{country}} matches these values, they are not drawn: {{codes}}."
+}

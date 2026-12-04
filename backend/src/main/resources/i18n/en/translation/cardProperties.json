@@ -1,0 +1,11 @@
+{
+  "props.card.body": "Body (content, HTML allowed)",
+  "props.card.borderColor": "Border colour",
+  "props.card.borderWidth": "Border width",
+  "props.card.footer": "Footer",
+  "props.card.shadow": "Shadow",
+  "props.card.sectionIcon": "Icon",
+  "props.card.iconName": "Icon",
+  "props.card.iconHint": "Lucide name (\"ShoppingCart\") or Font Awesome class (\"far fa-user\").",
+  "props.card.radiusTheme": "Theme"
+}

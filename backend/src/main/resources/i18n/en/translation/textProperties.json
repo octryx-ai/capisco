@@ -1,0 +1,21 @@
+{
+  "props.text.hideWhenEmpty": "Hide when empty",
+  "props.text.multiline": "Keep line breaks",
+  "props.text.nowrap": "Single line (no wrapping)",
+  "props.text.variant": "Variant",
+  "props.text.variantBody": "Body",
+  "props.text.variantCaption": "Caption",
+  "props.text.variantDefault": "Standard",
+  "props.text.variantEyebrow": "Eyebrow",
+  "props.text.variantLabel": "Label",
+  "props.text.variantLabelSmall": "Label (small)",
+  "props.text.variantMetric": "Key figure",
+  "props.text.variantMetricSmall": "Key figure (small)",
+  "props.text.variantMuted": "Muted",
+  "props.text.variantSmall": "Small",
+  "props.text.variantStrong": "Emphasised",
+  "props.text.variantTitle": "Title",
+  "props.text.variantNote": "Note (centred block)",
+  "props.text.minHeightHint": "Aligns rows of tiles.",
+  "props.text.minHeightLabel": "Minimum height"
+}

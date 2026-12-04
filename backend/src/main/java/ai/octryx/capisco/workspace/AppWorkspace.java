@@ -1,0 +1,47 @@
+package ai.octryx.capisco.workspace;
+
+import jakarta.persistence.*;
+import java.util.ArrayList;
+import java.util.List;
+
+/** A purpose-built group of applications; a user sees it when they may open at least one of them. */
+@Entity
+@Table(name = "workspaces")
+public class AppWorkspace {
+    @Id @GeneratedValue(strategy = GenerationType.IDENTITY) private Long id;
+    /** Stable, URL-safe name ("ops"). Not "key": reserved word in several databases. */
+    @Column(name = "workspace_key", nullable = false, unique = true, length = 40) private String key;
+    @Column(nullable = false, length = 80) private String name;
+    @Column(columnDefinition = "TEXT") private String description;
+    /** Lucide icon name, rendered by the shared icon component. */
+    @Column(nullable = false, length = 40) private String icon = "LayoutGrid";
+    /** One of {@link AppWorkspaceRules#COLORS}: white icons stay readable on each. */
+    @Column(nullable = false, length = 7) private String color = AppWorkspaceRules.COLORS.get(0);
+    @Column(name = "sort_order", nullable = false) private int sortOrder = 50;
+    /** The administration workspace: seeded, ADMIN only, cannot be deleted or renamed. */
+    @Column(name = "built_in", nullable = false) private boolean builtIn = false;
+
+    @ElementCollection(fetch = FetchType.EAGER)
+    @CollectionTable(name = "workspace_applications", joinColumns = @JoinColumn(name = "workspace_id"))
+    @OrderColumn(name = "position")
+    @Column(name = "application_id", nullable = false)
+    private List<Long> applicationIds = new ArrayList<>();
+
+    public Long getId() { return id; }
+    public String getKey() { return key; }
+    public void setKey(String key) { this.key = key; }
+    public String getName() { return name; }
+    public void setName(String name) { this.name = name; }
+    public String getDescription() { return description; }
+    public void setDescription(String description) { this.description = description; }
+    public String getIcon() { return icon; }
+    public void setIcon(String icon) { this.icon = icon; }
+    public String getColor() { return color; }
+    public void setColor(String color) { this.color = color; }
+    public int getSortOrder() { return sortOrder; }
+    public void setSortOrder(int sortOrder) { this.sortOrder = sortOrder; }
+    public boolean isBuiltIn() { return builtIn; }
+    public void setBuiltIn(boolean builtIn) { this.builtIn = builtIn; }
+    public List<Long> getApplicationIds() { return applicationIds; }
+    public void setApplicationIds(List<Long> applicationIds) { this.applicationIds = new ArrayList<>(applicationIds); }
+}

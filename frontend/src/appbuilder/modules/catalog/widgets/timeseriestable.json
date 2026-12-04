@@ -1,0 +1,130 @@
+{
+  "type": "timeseriestable", "label": "Time-series table", "category": "Analytics",
+  "purpose": "Time-series table: one row per entity (customer, tenant, product) with the current value, a sparkline of the range and the change against the previous point, the first point or a comparison column; optional direction colour of the change (always with an arrow) and an alert threshold on the current value; sortable by header click. Without an entity column every value column is one row (KPI table).",
+  "data": {
+    "needsQuery": true, "queryProperty": "queryName", "expects": "many rows",
+    "fields": [
+      {"property":"entityField","meaning":"row column (long rows); empty = wide: each value column one row","required":false},
+      {"property":"timeField","meaning":"time column (x)","required":true},
+      {"property":"valueFields","meaning":"value column(s); long: the first, wide: each one row","required":true}
+    ],
+    "notes": "Chart query: x (time grain) + groupBy[0] = entity + metric(s); with a comparison offset (output actual) the compare column <id>__prev_<k> is used automatically. current = last point of the entity, change = current - compared, change % = change / |compared|. Data paths: 1) queryName = named page query (SQL or kind 'chart'); for a chart query the widget also reads the answer's column roles (x, group, metric, compare) and, where a field property is empty, takes the column of the matching role - the builder writes the fields explicitly anyway; the column label names the value and the column format formats it unless valueFormat is set. 2) component.dataset + properties.query (own SQL, limit dataLimit, ${field} placeholders from window[listenTo || 'capiscoSelectedRow'], reload on row-selected / appbuilder-filters-changed / appbuilder-data-changed). In the editor without rows built-in sample data is drawn (invented). Rendered in the shared ChartFrame: title from content (t:key), subtitle, table twin toggle, notes under the chart, export menu (PNG/CSV/Excel) unless exportMenu='false'."
+  },
+  "properties": [
+    {
+      "name": "content", "in": "component", "type": "string", "default": "Time series", "setByCreateNew": true, "required": false,
+      "description": "Title (t:key allowed). Empty -> 'Time series'. createNew sets 'Time series'."
+    },
+    {
+      "name": "query", "in": "properties", "type": "string", "default": "", "setByCreateNew": true, "required": false,
+      "description": "Own SQL (only without queryName; needs component.dataset). Placeholders ${field}, ${param.x}, ${filter.x}, ${input.x}, {{...}}."
+    },
+    {
+      "name": "entityField", "in": "properties", "type": "string", "default": "", "setByCreateNew": true, "required": false,
+      "description": "Row column. Empty -> first group column of a chart answer; none: wide mode."
+    },
+    {
+      "name": "timeField", "in": "properties", "type": "string", "default": "", "setByCreateNew": true, "required": true,
+      "description": "Time column. Empty -> x of a chart answer."
+    },
+    {
+      "name": "valueFields", "in": "properties", "type": "string", "default": "", "setByCreateNew": true, "required": true,
+      "description": "Comma list. Empty -> first metric (long) or all metrics (wide) of a chart answer."
+    },
+    {
+      "name": "agg", "in": "properties", "type": "enum", "default": "sum", "setByCreateNew": true, "required": false,
+      "description": "How several rows of one mark (day / country) fold. 'count' counts rows and needs no value column.",
+      "values": ["sum","avg","count","min","max"]
+    },
+    {
+      "name": "valueFormat", "in": "properties", "type": "string", "default": "", "setByCreateNew": true, "required": false,
+      "description": "Number format of the values: integer | decimal[:N] | percent[:N] (share 0..1) | percent_raw | compact | delta | currency:CCC[:N] | duration:ms|s | profile:<id>. Empty = the chart query column format, else plain numbers."
+    },
+    {
+      "name": "compare", "in": "properties", "type": "enum", "default": "", "setByCreateNew": true, "required": false,
+      "description": "'' = comparison column if the chart answer has one, else previous; 'previous' = the point before the last; 'first' = the first point of the range; 'column' = compareField of the last row.",
+      "values": ["","previous","first","column"]
+    },
+    {
+      "name": "compareField", "in": "properties", "type": "string", "default": "", "setByCreateNew": true, "required": false,
+      "description": "Comparison column for compare 'column' (e.g. returns__prev_1w)."
+    },
+    {
+      "name": "changeAs", "in": "properties", "type": "enum", "default": "percent", "setByCreateNew": true, "required": false,
+      "description": "Change column as relative % or as difference.", "values": ["percent","absolute"]
+    },
+    {
+      "name": "colorRule", "in": "properties", "type": "enum", "default": "none", "setByCreateNew": true, "required": false,
+      "description": "Colour of the change: upBad = increase red / decrease green (error counts), upGood the other way round. Arrows show the direction in every case.",
+      "values": ["none","upBad","upGood"]
+    },
+    {
+      "name": "alertAbove", "in": "properties", "type": "number", "default": "", "setByCreateNew": true, "required": false,
+      "description": "Stored as string: current values above it get a warning icon and the critical tone."
+    },
+    {
+      "name": "maxRows", "in": "properties", "type": "number", "default": "50", "setByCreateNew": true, "required": false,
+      "description": "Stored as string: rows shown (1..500), the rest named in a notice."
+    },
+    {
+      "name": "sortBy", "in": "properties", "type": "enum", "default": "current", "setByCreateNew": true, "required": false,
+      "description": "Initial sort (the reader can re-sort by header click).", "values": ["current","changePct","change","label"]
+    },
+    {
+      "name": "sortDir", "in": "properties", "type": "enum", "default": "desc", "setByCreateNew": true, "required": false,
+      "description": "Initial sort direction.", "values": ["desc","asc"]
+    },
+    {
+      "name": "pointClick", "in": "properties", "type": "enum", "default": "", "setByCreateNew": true, "required": false,
+      "description": "Click on a mark emits the page event appbuilder-chart-point (detail v1, same contract as the chart widget): '' = nothing; 'drill' = the drill host shows the rows behind the point (chart page query); 'select' = also announceSelection(row + groups) = cross filter; 'param' = also writes point.x into page parameter pointParam. A row click (or Enter) emits point.x = the entity's last raw time, groups { <entityField>: entity } (wide: {} and series = the column). 'crossfilter' = the clicked value(s) become page cross-filters (cf.<field>; same value again removes them; Alt+click sends the same point as 'drill' instead). With the page setting crossFilter 'on', '' behaves as 'crossfilter' unless crossFilterEmit is 'off'; without it 'crossfilter' does nothing.",
+      "values": ["","drill","select","param","crossfilter"]
+    },
+    {
+      "name": "exportMenu", "in": "properties", "type": "boolean", "default": "true", "setByCreateNew": true, "required": false,
+      "description": "String; default ON for this widget (any value but 'false'): download button with Image (PNG of the drawing with title/legend, theme colours), Data (CSV ';' + BOM) and Data (Excel) of the table twin values (numbers raw)."
+    },
+    {
+      "name": "dataLimit", "in": "properties", "type": "number", "default": "5000", "setByCreateNew": true, "required": false,
+      "description": "Stored as string; row limit of the own query only (a page query has its own limit)."
+    },
+    {
+      "name": "queryName", "in": "properties", "type": "string", "default": null, "setByCreateNew": false, "required": false,
+      "description": "Named page query (layout.queries[].name), SQL or kind 'chart'. Takes precedence over dataset+query. Not set by createNew."
+    },
+    {
+      "name": "dataset", "in": "component", "type": "string", "default": null, "setByCreateNew": false, "required": false,
+      "description": "Dataset id (string) for the own query; only used without a valid queryName. Not set by createNew."
+    },
+    {
+      "name": "listenTo", "in": "properties", "type": "string", "default": "capiscoSelectedRow", "setByCreateNew": false, "required": false,
+      "description": "Window variable with the selected row for ${field} placeholders of the own query."
+    },
+    {
+      "name": "emptyText", "in": "properties", "type": "string", "default": "", "setByCreateNew": false, "required": false,
+      "description": "Text when there are no rows (t:key allowed). Not in the panel."
+    },
+    {
+      "name": "pointParam", "in": "properties", "type": "string", "default": "", "setByCreateNew": false, "required": false,
+      "description": "Page parameter written by pointClick 'param'."
+    }
+  ],
+  "events": {
+    "emits": [
+      "appbuilder-chart-point (only with pointClick set): detail { version: 1, componentId, pageId, queryName, intent, point: { x, groups } (= body.point of POST /pages/{id}/chart/drill), series, value, row, chartType }"
+    ],
+    "listensTo": ["row-selected (own-query path)","appbuilder-filters-changed (own-query path)","appbuilder-data-changed (own-query path)"],
+    "eventHandlers": []
+  },
+  "minimalExample": {
+    "id": "ts-1", "type": "timeseriestable", "content": "Customer trends",
+    "properties": {"queryName":"returnsPerCustomerDay","entityField":"customer","timeField":"day","valueFields":"returns"}
+  },
+  "fullExample": {
+    "id": "ts-2", "type": "timeseriestable", "content": "t:page.watch.title",
+    "properties": {"queryName":"chartCustomerWatch","colorRule":"upBad","alertAbove":"100","sortBy":"changePct","pointClick":"select"}
+  },
+  "pitfalls": [
+    "The change compares POINTS, not calendar periods: with gaps 'previous' may be days apart - use a chart query with fill 'zero' or a comparison offset.",
+    "change % is empty when the compared value is 0."
+  ]
+}

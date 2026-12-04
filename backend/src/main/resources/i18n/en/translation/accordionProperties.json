@@ -1,0 +1,6 @@
+{
+  "props.accordion.allowMultiple": "Several sections open at once",
+  "props.accordion.defaultOpen": "Open on load (ids, comma separated)",
+  "props.accordion.summaryMultiple": "several open",
+  "props.accordion.summarySingle": "one open"
+}

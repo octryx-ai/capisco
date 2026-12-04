@@ -1,0 +1,73 @@
+{
+  "type": "icon", "label": "Icon", "category": "Data",
+  "purpose": "One icon (optionally data-driven via ${column}) with optional caption, tooltip and click event. Use badge for a coloured status text, stat for an icon with a number.",
+  "data": {
+    "needsQuery": false, "queryProperty": "queryName", "expects": "one row", "fields": [],
+    "notes": "Data context for ${column}: 1) queryName first row; 2) component.dataset + query first row; 3) selected row (listenTo)."
+  },
+  "properties": [
+    {
+      "name": "content", "in": "component", "type": "string", "default": "", "setByCreateNew": true, "required": false,
+      "description": "Fallback icon spec when icon is empty."
+    },
+    {
+      "name": "icon", "in": "properties", "type": "string", "default": "Info", "setByCreateNew": true, "required": false,
+      "description": "Icon spec: Lucide ('ShieldAlert'), react-icons ('FaShoppingCart'), FontAwesome class ('fas fa-shopping-cart') or kebab ('shopping-cart'); ${column}/${param.x} allowed (e.g. '${status_icon}'). Unknown = text 'Icon \"x\" is unknown' (or fallbackIcon)."
+    },
+    {
+      "name": "size", "in": "properties", "type": "number", "default": "24", "setByCreateNew": true, "required": false,
+      "description": "String: size in px (default 24)."
+    },
+    {
+      "name": "color", "in": "properties", "type": "string", "default": "var(--apb-text, #4a5058)", "setByCreateNew": true,
+      "required": false, "description": "CSS colour of icon and caption (createNew 'var(--apb-text, #4a5058)'; fallback '#4a5058')."
+    },
+    {
+      "name": "clickEvent", "in": "properties", "type": "string", "default": "", "setByCreateNew": true, "required": false,
+      "description": "DOM event name dispatched on click (viewer), detail {componentId, data: the context row}. Empty = not clickable."
+    },
+    {
+      "name": "dataset", "in": "component", "type": "string", "default": null, "setByCreateNew": false, "required": false,
+      "description": "Dataset id (as string) for the widget's own SQL in properties.query. Fallback path; prefer queryName."
+    },
+    {
+      "name": "label", "in": "properties", "type": "string", "default": "", "setByCreateNew": false, "required": false,
+      "description": "Caption next to the icon; 't:key' and placeholders allowed."
+    },
+    {
+      "name": "tooltip", "in": "properties", "type": "string", "default": "", "setByCreateNew": false, "required": false,
+      "description": "Hover text; 't:key' and placeholders allowed."
+    },
+    {
+      "name": "fallbackIcon", "in": "properties", "type": "string", "default": "", "setByCreateNew": false, "required": false,
+      "description": "Icon used when the resolved spec is unknown."
+    },
+    {
+      "name": "queryName", "in": "properties", "type": "string", "default": "", "setByCreateNew": false, "required": false,
+      "description": "Named page query whose first row is the placeholder context."
+    },
+    {
+      "name": "query", "in": "properties", "type": "string", "default": "", "setByCreateNew": false, "required": false,
+      "description": "SQL of the widget's own query, run against component.dataset via POST /api/datasets/<id>/query. Placeholders: ${column} of the selected row (listenTo), ${param.x}, ${filter.x}, ${input.x}, ${user.language}, ${t:key}, {{...}} (SQL-escaped). Only used when queryName is empty or names no existing page query. First row only."
+    },
+    {
+      "name": "listenTo", "in": "properties", "type": "string", "default": "capiscoSelectedRow", "setByCreateNew": false, "required": false,
+      "description": "Window variable holding the selected row (context when no query is set; also ${column} in own SQL). Empty = 'capiscoSelectedRow' (row last selected in any aggrid/table/list)."
+    }
+  ],
+  "events": {
+    "emits": ["<clickEvent> (detail {componentId, data})"],
+    "listensTo": ["row-selected","appbuilder-filters-changed","appbuilder-data-changed"], "eventHandlers": []
+  },
+  "minimalExample": {"id":"icon-1","type":"icon","properties":{"icon":"ShieldAlert","size":"24","color":"#c02f2f"}},
+  "fullExample": {
+    "id": "icon-channel", "type": "icon", "content": "",
+    "properties": {
+      "icon": "${channel_icon}", "fallbackIcon": "HelpCircle", "size": "20", "color": "var(--apb-text, #4a5058)", "label": "${channel}",
+      "tooltip": "t:order.channel", "clickEvent": "", "queryName": "orderDetail"
+    }
+  },
+  "pitfalls": [
+    "A click event only does something if some widget/script listens to that event name; the showModal action is the normal way to open dialogs."
+  ]
+}

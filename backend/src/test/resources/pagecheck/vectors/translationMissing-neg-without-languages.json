@@ -1,0 +1,22 @@
+{
+  "name": "translationMissing-neg-without-languages",
+  "layout": {
+    "version": "1.0",
+    "containers": [
+      {
+        "id": "c1",
+        "type": "container",
+        "components": [
+          {
+            "id": "title",
+            "type": "heading",
+            "content": "t:page.title",
+            "properties": {}
+          }
+        ]
+      }
+    ]
+  },
+  "context": {},
+  "expected": []
+}

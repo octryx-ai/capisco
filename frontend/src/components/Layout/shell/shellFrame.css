@@ -1,0 +1,64 @@
+.cs-shell {
+  /* Light mode — clean light chrome */
+  --cs-chrome: var(--apb-header-bg, #ffffff);
+  --cs-chrome-text: var(--apb-header-text, #182026);
+  --cs-chrome-hover: rgba(17, 24, 39, .06);
+  --cs-chrome-active: rgba(17, 24, 39, .10);
+  --cs-chrome-input-bg: #f3f5f8;
+  --cs-chrome-input-hover: #eaeef3;
+  --cs-rail: var(--apb-sidebar-bg, #f6f8fa);
+  --cs-rail-text: var(--apb-nav-text, #24292f);
+  --cs-rail-active-text: #0f294a;
+  --cs-rail-hover: var(--apb-nav-hover, #eaeef2);
+  --cs-rail-active: var(--apb-nav-surface, #e4eefc);
+  --cs-line: var(--apb-shell-border, #d8dee6);
+  --cs-muted: #5c7080;
+  --cs-app-card-bg: #ffffff;
+  --cs-scroll-thumb: #c5cdd6;
+  display: flex;
+  flex-direction: column;
+  height: 100vh;
+  background: var(--cs-page);
+  color: var(--cs-ink);
+  font-feature-settings: 'tnum' 1, 'cv11' 1;
+}
+
+.dark .cs-shell {
+  /* Dark mode — obsidian-graphite chrome */
+  --cs-chrome: var(--apb-header-bg, #14181d);
+  --cs-chrome-text: var(--apb-header-text, #e6e9ed);
+  --cs-chrome-hover: rgba(255, 255, 255, .08);
+  --cs-chrome-active: rgba(255, 255, 255, .12);
+  --cs-chrome-input-bg: rgba(255, 255, 255, .045);
+  --cs-chrome-input-hover: rgba(255, 255, 255, .08);
+  --cs-rail: var(--apb-sidebar-bg, #181d23);
+  --cs-rail-text: var(--apb-nav-text, #dfe3e8);
+  --cs-rail-active-text: #ffffff;
+  --cs-rail-hover: var(--apb-nav-hover, #1f252d);
+  --cs-rail-active: var(--apb-nav-surface, #262d36);
+  --cs-line: var(--apb-shell-border, #2b333d);
+  --cs-muted: #8b949e;
+  --cs-app-card-bg: rgba(255, 255, 255, .025);
+  --cs-scroll-thumb: #39424d;
+}
+
+.cs-body { flex: 1; min-height: 0; display: flex; }
+.cs-main { flex: 1; min-width: 0; display: flex; flex-direction: column; overflow: hidden; }
+.cs-content {
+  flex: 1;
+  overflow-x: hidden;
+  overflow-y: auto;
+  background: var(--cs-page);
+  padding: 20px 24px 32px;
+}
+.cs-content[data-home='true'] { padding: 28px 32px 48px; }
+.cs-content[data-studio='true'] {
+  padding: 0;
+  overflow: hidden;
+  display: flex;
+  flex-direction: column;
+}
+@media (max-width: 640px) {
+  .cs-content { padding: 12px; }
+  .cs-content[data-home='true'] { padding: 16px; }
+}

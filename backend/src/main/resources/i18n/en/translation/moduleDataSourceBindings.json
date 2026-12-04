@@ -1,0 +1,14 @@
+{
+  "moduleDataSourceBindings.bound": "Binding saved.",
+  "moduleDataSourceBindings.error.loading": "Failed to load the module data source needs.",
+  "moduleDataSourceBindings.error.saving": "Could not save the binding: {message}",
+  "moduleDataSourceBindings.explain": "A module says which data it needs, not which data source holds it. Bind each need to one of the data sources above; until then the module reports that it is not configured.",
+  "moduleDataSourceBindings.loading": "Loading module data source needs...",
+  "moduleDataSourceBindings.missing": "The bound data source no longer exists. Pick another one.",
+  "moduleDataSourceBindings.table.binding": "Reads from",
+  "moduleDataSourceBindings.table.module": "Module",
+  "moduleDataSourceBindings.table.need": "Needs",
+  "moduleDataSourceBindings.title": "Module data sources",
+  "moduleDataSourceBindings.unassigned": "— not bound —",
+  "moduleDataSourceBindings.unbound": "Binding removed."
+}

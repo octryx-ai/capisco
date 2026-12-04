@@ -1,0 +1,276 @@
+/*
+ * Inspector (App Builder properties panel): all colours come from the --apb-* / --cs-* tokens, so light and dark share one code path.
+ * Rhythm is a 4px grid, controls are 28px high, labels 11px semibold, hints 11px muted.
+ */
+.properties-panel,
+.properties-panel-empty {
+  --pp-on-accent: var(--cs-on-accent, #fff);
+  box-sizing: border-box;
+  min-width: 0;
+  height: 100%;
+  overflow: auto;
+  overflow-wrap: anywhere;
+  padding: 12px 12px 24px;
+  font-size: 12px;
+  line-height: 1.5;
+  color: var(--apb-text);
+  background: var(--apb-surface);
+}
+/* PropsFrame owns its own sticky header and padded body; outer padding would push sticky below top:0. */
+.properties-panel.apb-props {
+  padding: 0;
+  overflow-wrap: break-word;
+  background: var(--apb-surface-sunken);
+}
+.properties-panel fieldset { min-width: 0; }
+.properties-panel label { line-height: 1.5; }
+.properties-panel :is(input, textarea, select) { box-sizing: border-box; max-width: 100%; min-width: 0; }
+.properties-panel label > :is(input:not([type="checkbox"]):not([type="radio"]):not([type="color"]), textarea, select) {
+  display: block;
+  width: 100%;
+  margin-top: 4px;
+}
+.pp-input { width: 100%; }
+.properties-panel :is(input[type="checkbox"], input[type="radio"]) { flex-shrink: 0; accent-color: var(--cs-accent); }
+
+/* Every text control in the inspector, including the ones modules render
+   without their own style: one height, one border, one focus ring. */
+.properties-panel :is(input:not([type="checkbox"]):not([type="radio"]):not([type="color"]):not([type="range"]), select, textarea) {
+  font: inherit;
+  font-size: 12px;
+  color: var(--apb-text);
+  background: var(--apb-surface);
+  border: 1px solid var(--apb-border-field);
+  border-radius: var(--apb-radius-sm);
+}
+.properties-panel :is(input:not([type="checkbox"]):not([type="radio"]):not([type="color"]):not([type="range"]), select) {
+  min-height: 28px;
+  padding: 4px 8px;
+}
+.properties-panel textarea { padding: 6px 8px; min-height: 64px; resize: vertical; }
+.properties-panel :is(input, select, textarea)::placeholder { color: var(--apb-placeholder); }
+.properties-panel :is(input, select, textarea):focus-visible {
+  outline: none;
+  border-color: var(--cs-accent);
+  box-shadow: 0 0 0 2px var(--cs-accent-soft);
+}
+.properties-panel :is(input, select, textarea):disabled {
+  color: var(--apb-muted);
+  background: var(--apb-surface-alt);
+  cursor: not-allowed;
+}
+
+/* Header: title left, minimise right, one hairline below. */
+.pp-head {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 8px;
+  margin: 0 0 12px;
+  padding-bottom: 8px;
+  border-bottom: 1px solid var(--apb-border);
+}
+.pp-title {
+  margin: 0;
+  min-width: 0;
+  font-size: 11px;
+  font-weight: 600;
+  letter-spacing: 0.06em;
+  text-transform: uppercase;
+  line-height: 1.4;
+  color: var(--apb-muted);
+}
+.pp-icon-btn {
+  display: inline-flex;
+  flex-shrink: 0;
+  padding: 4px;
+  color: var(--apb-muted);
+  background: transparent;
+  border: 0;
+  border-radius: var(--apb-radius-sm);
+  cursor: pointer;
+}
+.pp-icon-btn:hover { color: var(--apb-heading); background: var(--apb-hover); }
+.pp-head-title-wrap { min-width: 0; display: flex; flex-direction: column; gap: 2px; }
+.pp-head-actions { display: inline-flex; align-items: center; gap: 2px; flex: none; }
+.pp-id-chip {
+  font: 500 10px/1.2 ui-monospace, SFMono-Regular, Menlo, monospace;
+  color: var(--apb-muted);
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+.pp-tabs {
+  display: grid;
+  grid-template-columns: repeat(4, minmax(0, 1fr));
+  gap: 2px;
+  padding: 2px;
+  margin-bottom: 12px;
+  border: 1px solid var(--apb-border);
+  border-radius: var(--apb-radius-sm);
+  background: var(--cs-surface-sunken, var(--apb-surface-sunken));
+}
+.pp-tab {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: 4px;
+  height: 24px;
+  padding: 0 4px;
+  border: 0;
+  border-radius: 2px;
+  background: transparent;
+  color: var(--apb-muted);
+  font-size: 11px;
+  font-weight: 500;
+  cursor: pointer;
+  white-space: nowrap;
+}
+.pp-tab:hover { color: var(--apb-heading); }
+.pp-tab:focus-visible {
+  outline: 2px solid var(--cs-accent);
+  outline-offset: -2px;
+}
+.pp-tab[data-active='true'] {
+  background: var(--apb-surface);
+  color: var(--cs-accent);
+  font-weight: 600;
+  box-shadow: inset 0 0 0 1px var(--apb-border);
+}
+.pp-tab-count {
+  font: 600 9.5px/13px ui-monospace, SFMono-Regular, Menlo, monospace;
+  padding: 0 4px;
+  border-radius: 999px;
+  background: var(--cs-accent-soft);
+  color: var(--cs-accent);
+}
+
+/* A group of related settings. Sections are separated by a hairline, not by
+   boxes in boxes; the sunken variant marks a self-contained editor. */
+.pp-section,
+.properties-panel fieldset.pp-section {
+  margin: 0 0 12px;
+  padding: 12px;
+  color: var(--apb-text);
+  background: var(--apb-surface);
+  border: 1px solid var(--apb-border);
+  border-radius: var(--apb-radius-sm);
+}
+.pp-section.is-sunken { background: var(--apb-surface-sunken); }
+.pp-section.is-row { display: flex; gap: 8px; }
+.pp-section.is-row > * { flex: 1; min-width: 0; }
+.pp-section > legend,
+.pp-legend {
+  padding: 0 4px;
+  font-size: 11px;
+  font-weight: 600;
+  color: var(--apb-heading);
+}
+.pp-block { margin-bottom: 12px; }
+.pp-block:last-child { margin-bottom: 0; }
+
+.pp-label,
+.properties-panel .properties-label {
+  display: block;
+  margin-bottom: 4px;
+  font-size: 11px;
+  font-weight: 600;
+  color: var(--apb-text);
+}
+.pp-field { display: block; margin-bottom: 8px; font-size: 12px; color: var(--apb-text); }
+.pp-field:last-child { margin-bottom: 0; }
+.pp-check { display: flex; align-items: center; gap: 8px; margin-bottom: 8px; font-size: 12px; cursor: pointer; }
+.pp-value { font-size: 13px; color: var(--apb-heading); overflow-wrap: anywhere; }
+
+.pp-hint { margin-top: 8px; font-size: 11px; line-height: 1.45; color: var(--apb-muted); }
+.pp-hint strong { color: var(--apb-text); font-weight: 600; }
+.pp-hint.is-lead { margin: 0 0 8px; }
+.pp-hint.is-flush { margin-top: 0; }
+.pp-hint.is-error { color: var(--cs-danger); }
+.pp-callout {
+  padding: 8px;
+  font-size: 11px;
+  line-height: 1.45;
+  color: var(--apb-text);
+  background: var(--cs-accent-soft);
+  border: 1px solid var(--cs-accent);
+  border-radius: var(--apb-radius-sm);
+}
+
+/* Buttons. Segmented choices show the active option with aria-pressed. */
+.pp-btn {
+  min-height: 28px;
+  padding: 4px 8px;
+  font: inherit;
+  font-size: 12px;
+  font-weight: 500;
+  color: var(--apb-text);
+  background: var(--apb-surface);
+  border: 1px solid var(--apb-border-field);
+  border-radius: var(--apb-radius-sm);
+  cursor: pointer;
+}
+.pp-btn:hover:not(:disabled) { color: var(--apb-heading); background: var(--apb-hover); }
+.pp-btn:focus-visible { outline: 2px solid var(--cs-accent); outline-offset: 1px; }
+.pp-btn:disabled { color: var(--apb-placeholder); background: var(--apb-surface-alt); cursor: not-allowed; }
+.pp-btn.is-icon { display: inline-flex; align-items: center; justify-content: center; width: 28px; padding: 0; }
+.pp-btn.is-primary { width: 100%; margin-top: 12px; color: var(--pp-on-accent); background: var(--cs-accent); border-color: var(--cs-accent); }
+.pp-btn.is-primary:hover:not(:disabled) { color: var(--pp-on-accent); background: var(--cs-accent); filter: brightness(1.08); }
+.pp-btn.is-primary:disabled { color: var(--apb-muted); background: var(--apb-surface-alt); border-color: var(--apb-border-field); }
+
+.pp-grid-2 { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 4px; }
+
+.pp-segmented {
+  display: flex;
+  padding: 2px;
+  gap: 2px;
+  background: var(--apb-surface-sunken);
+  border: 1px solid var(--apb-border-field);
+  border-radius: var(--apb-radius-sm);
+}
+.pp-segmented > .pp-btn { flex: 1; min-height: 24px; border-color: transparent; background: transparent; }
+.pp-segmented > .pp-btn[aria-pressed="true"] { color: var(--pp-on-accent); background: var(--cs-accent); border-color: var(--cs-accent); }
+.pp-segmented > .pp-btn[aria-pressed="true"]:hover { color: var(--pp-on-accent); background: var(--cs-accent); }
+
+/* Column editor (full-width containers). */
+.pp-stepper { display: flex; align-items: center; gap: 8px; }
+.pp-stepper > output { flex: 1; text-align: center; font-size: 14px; font-weight: 600; color: var(--apb-heading); }
+.pp-width-row { display: flex; align-items: center; gap: 8px; margin-bottom: 4px; }
+.pp-width-row > span { width: 20px; font-size: 11px; color: var(--apb-muted); }
+.pp-width-row > span:last-child { width: auto; }
+.pp-preview { display: flex; height: 16px; overflow: hidden; background: var(--apb-surface-alt); border-radius: var(--apb-radius-sm); }
+.pp-preview > span { height: 100%; background: var(--cs-accent); }
+.pp-preview > span:nth-child(even) { opacity: 0.55; }
+.pp-preview > span + span { box-shadow: inset 1px 0 0 var(--apb-surface); }
+.pp-dimmed { opacity: 0.5; pointer-events: none; }
+
+/* Inspector header chip, action cluster, and segmented tab bar */
+.pp-head-title-wrap {
+  display: flex;
+  flex-direction: column;
+  gap: 2px;
+  min-width: 0;
+}
+.pp-id-chip {
+  font: 500 10.5px/1.2 ui-monospace, SFMono-Regular, Menlo, monospace;
+  color: var(--apb-muted);
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+.pp-head-actions {
+  display: inline-flex;
+  align-items: center;
+  gap: 2px;
+  flex-shrink: 0;
+}
+
+/* Inspector tabs on the inspector frame: a tab shows only its cards (a search shows all). */
+.apb-props__body[data-inspector-tab='data'] > [data-prop-section]:not([data-inspector-tab='data']),
+.apb-props__body[data-inspector-tab='layout'] > [data-prop-section]:not([data-inspector-tab='layout']),
+.apb-props__body[data-inspector-tab='events'] > [data-prop-section]:not([data-inspector-tab='events']) { display: none; }
+.apb-props__top .pp-tabs { margin: 8px 0 0; }
+.properties-panel.apb-props .apb-props-search input:not([type="checkbox"]):not([type="radio"]):not([type="color"]):not([type="range"]) {
+  padding: 4px 8px 4px 30px;
+  background: var(--apb-surface-sunken);
+}

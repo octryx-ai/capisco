@@ -1,0 +1,12 @@
+{
+  "props.heading.h1": "Heading 1 (H1)",
+  "props.heading.h2": "Heading 2 (H2)",
+  "props.heading.h3": "Heading 3 (H3)",
+  "props.heading.h4": "Heading 4 (H4)",
+  "props.heading.h5": "Heading 5 (H5)",
+  "props.heading.h6": "Heading 6 (H6)",
+  "props.heading.level": "Heading level",
+  "props.heading.iconPlacement": "Icon placement",
+  "props.heading.iconInline": "Before the text",
+  "props.heading.iconTile": "In a tile above (empty state)"
+}

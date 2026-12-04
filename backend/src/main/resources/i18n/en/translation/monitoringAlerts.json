@@ -1,0 +1,7 @@
+{
+  "monitoring.banner.title": "Monitoring: {{count}} alert(s) active",
+  "monitoring.alert.generic.title": "Monitoring alert {{alertname}}",
+  "monitoring.alert.generic.text": "Severity {{severity}}.",
+  "monitoring.alert.CapiscoMetricsUnavailable.title": "Monitoring data unavailable",
+  "monitoring.alert.CapiscoMetricsUnavailable.text": "Capisco has not been able to read the monitoring metrics for more than 10 minutes; alerts may be missing."
+}

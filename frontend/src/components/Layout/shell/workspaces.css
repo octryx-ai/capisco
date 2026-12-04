@@ -1,0 +1,212 @@
+/* ── Workspaces ───────────────────────────────────────────────────── */
+/* Icon tile in the workspace colour (fixed palette, white icon). */
+.cs-ws-tile {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  flex: none;
+  width: 20px;
+  height: 20px;
+  border-radius: 4px;
+}
+.cs-ws-tile[data-size='lg'] { width: 36px; height: 36px; border-radius: 8px; }
+
+/* Trigger in the top bar: tile, name, chevron. */
+.cs-ws-trigger {
+  display: inline-flex;
+  align-items: center;
+  gap: 8px;
+  height: 30px;
+  max-width: 260px;
+  padding: 0 8px 0 5px;
+  border: 1px solid transparent;
+  border-radius: 6px;
+  background: transparent;
+  font-size: 13px;
+  font-weight: 500;
+  cursor: pointer;
+  flex: none;
+  min-width: 0;
+}
+.cs-ws-trigger.is-static { cursor: default; }
+.cs-ws-trigger[aria-expanded='true'] { border-color: var(--cs-accent); box-shadow: 0 0 0 2px var(--cs-accent-soft); }
+.cs-ws-name { min-width: 0; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+.cs-ws-chev { flex: none; opacity: .65; }
+@media (max-width: 640px) { .cs-ws-name { display: none; } }
+
+/* Switcher popover: one row per workspace. */
+.cs-ws-popover { width: min(560px, calc(100vw - 16px)); }
+.cs-ws-row {
+  display: grid;
+  grid-template-columns: 36px minmax(0, 1fr) auto;
+  align-items: center;
+  gap: 12px;
+  width: 100%;
+  padding: 8px 10px;
+  border: 0;
+  border-radius: 4px;
+  background: transparent;
+  color: var(--cs-ink);
+  text-align: left;
+  cursor: pointer;
+}
+.cs-ws-row:hover { background: var(--apb-hover); }
+.cs-ws-row:focus-visible { outline: 2px solid var(--cs-accent); outline-offset: -2px; }
+.cs-ws-row[data-active='true'] { background: var(--cs-accent-soft); box-shadow: inset 2px 0 0 var(--cs-accent); }
+.cs-ws-row-text { min-width: 0; display: flex; flex-direction: column; gap: 2px; }
+.cs-ws-row-text strong { font-size: 13px; font-weight: 500; }
+.cs-ws-row-text small { font-size: 12px; color: var(--cs-ink-muted); overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+.cs-ws-row-trail {
+  display: inline-flex;
+  align-items: center;
+  gap: 4px;
+  font-size: 11px;
+  color: var(--cs-ink-muted);
+  font-family: ui-monospace, SFMono-Regular, Menlo, monospace;
+}
+.cs-ws-row[data-active='true'] .cs-ws-row-trail { color: var(--cs-accent); }
+.cs-ws-divided { margin-top: 6px; border-top: 1px solid var(--cs-border); padding-top: 12px; }
+.cs-ws-foot {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 12px;
+  padding: 10px 14px;
+  border-top: 1px solid var(--cs-border);
+  background: var(--cs-surface-raised);
+  color: var(--cs-ink-muted);
+  font-size: 12px;
+}
+.cs-ws-foot a { color: var(--cs-accent); text-decoration: none; white-space: nowrap; font-weight: 500; }
+.cs-ws-foot a:hover { text-decoration: underline; }
+
+/* Rail: the open application unfolds its menu under its own entry. */
+.cs-rail .cs-rail-head .cs-ws-tile { width: 26px; height: 26px; border-radius: 5px; }
+.cs-item[data-open='true']:not([aria-current='page']) { color: var(--cs-rail-text); font-weight: 600; }
+.cs-ws-appnav {
+  margin: 2px 8px 6px 20px;
+  padding-left: 4px;
+  border-left: 1px solid var(--cs-line);
+}
+.cs-ws-appnav .cs-item { margin-left: 0; margin-right: 0; width: 100%; height: 28px; font-size: 12.5px; }
+.cs-ws-appnav .cs-section { padding-left: 8px; }
+.cs-ws-appnav .cs-nav-group + .cs-nav-group { margin-top: 6px; }
+
+/* Start page of a workspace. */
+.cs-ws-head { display: flex; align-items: flex-start; gap: 14px; min-width: 0; }
+.cs-ws-head > .cs-ws-tile { margin-top: 14px; }
+.cs-home-cmd { text-decoration: none; }
+.cs-home-cmd.is-primary { background: var(--cs-accent); border-color: var(--cs-accent); color: var(--cs-on-accent, white); }
+.cs-home-cmd.is-primary:hover { background: var(--cs-accent); border-color: var(--cs-accent); filter: brightness(1.08); }
+
+.cs-ws-kpis {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(180px, 1fr));
+  gap: 1px;
+  margin-bottom: 20px;
+  background: var(--cs-border);
+  border: 1px solid var(--cs-border);
+  border-radius: 4px;
+  overflow: hidden;
+}
+.cs-ws-kpi {
+  display: flex;
+  flex-direction: column;
+  gap: 2px;
+  padding: 12px 16px;
+  background: var(--cs-surface);
+  color: var(--cs-ink);
+  text-decoration: none;
+}
+.cs-ws-kpi > span { font-size: 11px; font-weight: 600; text-transform: uppercase; letter-spacing: .06em; color: var(--cs-ink-muted); }
+.cs-ws-kpi > strong { font-size: 24px; font-weight: 600; line-height: 1.2; font-variant-numeric: tabular-nums; }
+.cs-ws-kpi > small { font-size: 11.5px; color: var(--cs-ink-muted); }
+.cs-ws-kpi.is-link:hover { background: var(--cs-surface-raised); }
+.cs-ws-kpi.is-link:hover > strong { color: var(--cs-accent); }
+.cs-ws-kpi[data-tone='warn'] > strong { color: var(--cs-warn); }
+
+.cs-ws-attention { margin-bottom: 20px; }
+.cs-ws-attention h2 small { font-size: 11px; font-weight: 500; color: var(--cs-ink-muted); font-family: ui-monospace, SFMono-Regular, Menlo, monospace; }
+.cs-ws-attn-row {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  min-height: 44px;
+  padding: 6px 10px;
+  border-radius: 4px;
+  color: var(--cs-ink);
+  text-decoration: none;
+}
+.cs-ws-attn-row:hover { background: var(--apb-hover); }
+.cs-ws-attn-row > svg { flex: none; color: var(--cs-warn); }
+.cs-ws-attn-action { display: inline-flex; align-items: center; gap: 2px; flex: none; font-size: 12px; font-weight: 500; color: var(--cs-accent); }
+.cs-ws-calm { display: flex; align-items: center; gap: 8px; }
+.cs-ws-calm svg { color: var(--cs-ok); flex: none; }
+
+.cs-ws-table-wrap { overflow-x: auto; margin-bottom: 20px; background: var(--cs-surface); border: 1px solid var(--cs-border); border-radius: 4px; }
+.cs-ws-table { width: 100%; table-layout: fixed; border-collapse: collapse; font-size: 12.5px; color: var(--cs-ink); }
+/* Fixed widths on the right, the application column takes the rest. */
+.cs-ws-table th:nth-child(2) { width: 44%; }
+.cs-ws-table th:nth-child(3) { width: 112px; }
+.cs-ws-table td { min-width: 0; overflow: hidden; }
+.cs-ws-table th {
+  padding: 8px 12px;
+  text-align: left;
+  font-size: 11px;
+  font-weight: 600;
+  text-transform: uppercase;
+  letter-spacing: .06em;
+  color: var(--cs-ink-muted);
+  background: var(--cs-surface-raised);
+  border-bottom: 1px solid var(--cs-border);
+  white-space: nowrap;
+}
+.cs-ws-table td { padding: 6px 12px; border-bottom: 1px solid var(--cs-border); vertical-align: middle; }
+.cs-ws-table tbody tr:last-child td { border-bottom: 0; }
+.cs-ws-table tbody tr:hover td { background: var(--apb-hover); }
+.cs-ws-table .is-right { text-align: right; }
+.cs-ws-table .cs-tile-areas { margin: 0; padding: 0; border: 0; background: transparent; }
+.cs-ws-app-cell {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  width: 100%;
+  min-width: 0;
+  padding: 4px 0;
+  border: 0;
+  background: transparent;
+  color: inherit;
+  text-align: left;
+  cursor: pointer;
+}
+.cs-ws-app-cell strong { display: inline-flex; align-items: center; gap: 5px; max-width: 100%; }
+/* Descriptions wrap to at most two lines instead of pushing the columns out. */
+.cs-ws-app-cell .cs-row-main em {
+  white-space: normal;
+  display: -webkit-box;
+  -webkit-line-clamp: 2;
+  -webkit-box-orient: vertical;
+  overflow: hidden;
+  line-height: 1.35;
+}
+@media (max-width: 720px) {
+  .cs-ws-table th:nth-child(2), .cs-ws-table td:nth-child(2) { display: none; }
+}
+.cs-ws-app-cell:hover strong { color: var(--cs-accent); }
+.cs-ws-app-cell:focus-visible { outline: 2px solid var(--cs-accent); outline-offset: 2px; border-radius: 4px; }
+.cs-ws-app-icon {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  flex: none;
+  width: 28px;
+  height: 28px;
+  border-radius: 5px;
+  background: var(--cs-surface-sunken);
+  color: var(--cs-ink-muted);
+}
+.cs-ws-dash, .cs-ws-mono { color: var(--cs-ink-muted); font-family: ui-monospace, SFMono-Regular, Menlo, monospace; font-size: 11.5px; white-space: nowrap; }
+.cs-ws-skeleton-row { height: 40px; margin: 6px; border-radius: 4px; }
+/* Only the trailing chevron is muted; the icon inside the workspace tile stays white. */
+.cs-ws-other > svg:last-child { color: var(--cs-ink-muted); flex: none; }
+.cs-ws-tile svg { color: inherit; }

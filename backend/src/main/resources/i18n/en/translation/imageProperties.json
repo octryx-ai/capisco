@@ -1,0 +1,16 @@
+{
+  "props.image.hideWhenEmpty": "Hide when there is no image",
+  "props.image.showOriginal": "Offer \"view original size\"",
+  "props.image.alt": "Alternative text (\"t:key\" for i18n)",
+  "props.image.fallbackText": "Fallback text",
+  "props.image.fallbackTextPlaceholder": "Image not available",
+  "props.image.fallbackUrl": "Fallback URL on a load error (optional)",
+  "props.image.fit": "Fit",
+  "props.image.fitContain": "contain (fully visible)",
+  "props.image.fitCover": "cover (fills the area)",
+  "props.image.fitFill": "fill (distorted)",
+  "props.image.fitNone": "none (original size)",
+  "props.image.url": "Image URL (with ${field}/${param.x} placeholders)",
+  "props.image.fitScaleDown": "scale-down (shrinks only)",
+  "props.image.summaryHidesEmpty": "hidden when empty"
+}

@@ -1,0 +1,26 @@
+/* ── Key / value list (read-only details) ──────────────────────────────── */
+.cx-kv {
+  display: grid;
+  grid-template-columns: repeat(auto-fill, minmax(260px, 1fr));
+  gap: 10px 24px;
+  margin: 0;
+}
+.cx-kv__item {
+  min-width: 0;
+}
+.cx-kv dt {
+  font-size: 11px;
+  font-weight: 600;
+  letter-spacing: 0.04em;
+  text-transform: uppercase;
+  color: var(--apb-muted);
+}
+.cx-kv dd {
+  margin: 2px 0 0;
+  font-size: 12.5px;
+  color: var(--apb-heading);
+  overflow-wrap: anywhere;
+}
+.cx-kv__empty {
+  color: var(--apb-muted);
+}

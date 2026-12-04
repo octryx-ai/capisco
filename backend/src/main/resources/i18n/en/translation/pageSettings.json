@@ -1,0 +1,12 @@
+{
+  "settings.descriptionPlaceholder": "Main dashboard with a sales overview",
+  "settings.maxCanvasWidth": "Maximum canvas width",
+  "settings.maxCanvasWidthHint": "Default: 100% (the canvas uses the full width). A fixed px value caps the width and centres the content.",
+  "settings.public": "Public",
+  "settings.signedInOnly": "Signed-in users only",
+  "settings.publicHint": "Visible to all signed-in application users within their role and tenant permissions (not exposed anonymously).",
+  "props.settings.sectionPage": "Page",
+  "props.settings.sectionContext": "Required context",
+  "props.settings.widthUnit": "Unit",
+  "props.settings.summaryOverrides": "{{count}} own colours"
+}

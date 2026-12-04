@@ -1,0 +1,31 @@
+/* ── Canvas Stage & Mobile Frame ── */
+.ab-canvas-stage {
+  flex: 1;
+  min-width: 0;
+  display: flex;
+  flex-direction: column;
+  overflow: hidden;
+  background: var(--cs-page);
+}
+.ab-canvas-stage[data-edit='true'] {
+  background-color: var(--cs-page);
+  background-image: radial-gradient(var(--cs-border-strong) 0.9px, transparent 0.9px);
+  background-size: 18px 18px;
+}
+.ab-canvas-viewport { flex: 1; min-height: 0; overflow: hidden; }
+.ab-mobile-frame-wrap {
+  height: 100%;
+  overflow: auto;
+  background: var(--cs-page);
+  padding: 20px 0;
+}
+.ab-mobile-frame {
+  max-width: 390px;
+  margin: 0 auto;
+  min-height: calc(100% - 24px);
+  background: var(--apb-surface);
+  border: 1px solid var(--cs-border-strong);
+  border-radius: 10px;
+  box-shadow: var(--apb-shadow-float);
+  overflow: hidden;
+}

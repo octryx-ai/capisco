@@ -1,0 +1,81 @@
+{
+  "type": "codeviewer", "label": "Code viewer", "category": "Data",
+  "purpose": "Read-only monospace text block with line numbers (configuration snippets, SQL, YAML, raw messages) taken from a record column or a fixed template. No syntax highlighting. Use jsonviewer for browsable JSON, keyvalue for field lists.",
+  "data": {
+    "needsQuery": false, "queryProperty": "queryName", "expects": "one row",
+    "fields": [{"property":"field","meaning":"column whose text is shown (objects are pretty-printed as JSON)","required":false}],
+    "notes": "Record: 1) properties.queryName -> first row of the named page query; 2) component.dataset + properties.query -> own first row (limit 1), placeholders resolved SQL-safe against window[listenTo], reloading on row-selected (if SQL changed)/filters/data changes; 3) otherwise the selected row (row-selected detail.data / window[listenTo]). Text: properties.field wins; else properties.code (or component.content) as template resolved against the record."
+  },
+  "properties": [
+    {
+      "name": "content", "in": "component", "type": "string", "default": "", "setByCreateNew": true, "required": false,
+      "description": "NOT a title: used as the code template when properties.code is empty. Keep '' unless you want that."
+    },
+    {
+      "name": "field", "in": "properties", "type": "string", "default": "", "setByCreateNew": true, "required": false,
+      "description": "Column of the record to show; takes precedence over code. Null/missing -> empty text."
+    },
+    {
+      "name": "code", "in": "properties", "type": "string", "default": "", "setByCreateNew": true, "required": false,
+      "description": "Fixed text template (when field is empty); resolves ${column}, ${param.x}, ${filter.x}, ${input.x}, ${user.*}, {{...}} against the record."
+    },
+    {
+      "name": "language", "in": "properties", "type": "string", "default": "", "setByCreateNew": true, "required": false,
+      "description": "Display label only (e.g. 'yaml', 'sql'), shown upper-case in the header; no highlighting."
+    },
+    {
+      "name": "showLineNumbers", "in": "properties", "type": "boolean", "default": "true", "setByCreateNew": true, "required": false,
+      "description": "String flag; anything but 'false' shows a line-number gutter."
+    },
+    {
+      "name": "wrap", "in": "properties", "type": "boolean", "default": "false", "setByCreateNew": true, "required": false,
+      "description": "String flag; only 'true' wraps long lines (otherwise horizontal scroll)."
+    },
+    {
+      "name": "fontSize", "in": "properties", "type": "string", "default": "12px", "setByCreateNew": true, "required": false,
+      "description": "CSS font size of code and line numbers; empty -> '12px'."
+    },
+    {
+      "name": "maxLines", "in": "properties", "type": "number", "default": "2000", "setByCreateNew": true, "required": false,
+      "description": "Max lines rendered (string; invalid/<=0 -> 2000); 'Display limited' note when cut."
+    },
+    {
+      "name": "title", "in": "properties", "type": "string", "default": "", "setByCreateNew": false, "required": false,
+      "description": "Header text above the code; 't:key' translated. The header bar shows when title or language is set."
+    },
+    {
+      "name": "emptyText", "in": "properties", "type": "string", "default": "", "setByCreateNew": false, "required": false,
+      "description": "Shown when there is no text; 't:key' allowed. Fallback 'No content'."
+    },
+    {
+      "name": "queryName", "in": "properties", "type": "string", "default": "", "setByCreateNew": false, "required": false,
+      "description": "Named page query whose first row is the record."
+    },
+    {
+      "name": "dataset", "in": "component", "type": "string", "default": "", "setByCreateNew": false, "required": false,
+      "description": "Dataset id for the own query fallback."
+    },
+    {
+      "name": "query", "in": "properties", "type": "string", "default": "", "setByCreateNew": false, "required": false,
+      "description": "Own SQL fallback (first row)."
+    },
+    {
+      "name": "listenTo", "in": "properties", "type": "string", "default": "capiscoSelectedRow", "setByCreateNew": false, "required": false,
+      "description": "Window variable holding the selected row."
+    }
+  ],
+  "events": {"emits":[],"listensTo":["row-selected","appbuilder-filters-changed","appbuilder-data-changed"],"eventHandlers":[]},
+  "minimalExample": {"id":"codeviewer-1","type":"codeviewer","content":"","properties":{"title":"Raw message","field":"raw_message"}},
+  "fullExample": {
+    "id": "codeviewer-2", "type": "codeviewer", "content": "",
+    "properties": {
+      "title": "t:order.shippingConfig", "queryName": "orderDetail", "field": "shipping_yaml", "code": "", "language": "yaml",
+      "showLineNumbers": "true", "wrap": "false", "fontSize": "12px", "maxLines": "2000", "emptyText": "t:order.noRule",
+      "listenTo": "capiscoSelectedRow"
+    }
+  },
+  "pitfalls": [
+    "component.content is the code fallback, not the header - put the header in properties.title.",
+    "In edit mode an empty result shows a sample YAML snippet, so the editor preview is not proof that the field exists."
+  ]
+}

@@ -1,0 +1,91 @@
+/* Studio-configurable font size presets for RecordSummary & BigNumber — calibrated for notebook density (sm/md) */
+.apb-workbench-canvas h1 {
+  font-size: 20px !important;
+  line-height: 1.25;
+  margin-block: 0 4px !important;
+}
+.apb-workbench-canvas .apb-record-panel {
+  padding: 12px 14px;
+  font-size: 13px;
+}
+.apb-workbench-canvas .apb-record-title {
+  font-size: 13.5px;
+}
+.apb-workbench-canvas .apb-summary dt {
+  font-size: 11px;
+}
+.apb-workbench-canvas .apb-summary dd,
+.apb-workbench-canvas .apb-record-compact .apb-summary dd {
+  font-size: 13px;
+  line-height: 1.3;
+}
+.apb-workbench-canvas .apb-summary .is-emphasis dd,
+.apb-workbench-canvas .apb-record-compact .apb-summary .is-emphasis dd,
+.apb-workbench-canvas .apb-record-compact .apb-summary-strip .is-emphasis dd {
+  font-size: 16px;
+  letter-spacing: -0.02em;
+}
+.apb-record-panel .apb-summary.apb-summary-size-sm dd { font-size: 12px !important; line-height: 1.3; }
+.apb-record-panel .apb-summary.apb-summary-size-sm .is-emphasis dd { font-size: 14px !important; letter-spacing: -0.015em; }
+.apb-record-panel .apb-summary.apb-summary-size-md dd { font-size: 13px !important; line-height: 1.3; }
+.apb-record-panel .apb-summary.apb-summary-size-md .is-emphasis dd { font-size: 16px !important; letter-spacing: -0.02em; }
+.apb-record-panel .apb-summary.apb-summary-size-lg dd { font-size: 15px !important; line-height: 1.25; }
+.apb-record-panel .apb-summary.apb-summary-size-lg .is-emphasis dd { font-size: 20px !important; letter-spacing: -0.025em; }
+.apb-record-panel .apb-summary.apb-summary-size-custom dd,
+.apb-record-panel .apb-summary.apb-summary-size-custom .is-emphasis dd { font-size: var(--apb-summary-font-size) !important; line-height: 1.25; }
+
+/* Per-field font size override inside Summary fields (wins over widget-level size and emphasis) */
+.apb-record-panel .apb-summary > div.is-size-sm dd { font-size: 12px !important; line-height: 1.3; letter-spacing: -0.01em; }
+.apb-record-panel .apb-summary > div.is-emphasis.is-size-sm dd { font-size: 13px !important; letter-spacing: -0.015em; }
+.apb-record-panel .apb-summary > div.is-size-md dd { font-size: 13px !important; line-height: 1.3; letter-spacing: -0.015em; }
+.apb-record-panel .apb-summary > div.is-emphasis.is-size-md dd { font-size: 15px !important; letter-spacing: -0.02em; }
+.apb-record-panel .apb-summary > div.is-size-lg dd { font-size: 16px !important; line-height: 1.25; letter-spacing: -0.02em; }
+.apb-record-panel .apb-summary > div.is-emphasis.is-size-lg dd { font-size: 20px !important; letter-spacing: -0.025em; }
+.apb-record-panel .apb-summary > div.is-size-custom dd,
+.apb-record-panel .apb-summary > div.is-emphasis.is-size-custom dd { font-size: var(--apb-field-font-size) !important; line-height: 1.25; }
+
+.apb-bignumber-value--sm { font-size: 18px; }
+.apb-bignumber-value--md { font-size: 22px; }
+.apb-bignumber-value--lg { font-size: 28px; }
+.apb-bignumber-value--custom { font-size: var(--apb-bignumber-font-size, 22px); }
+
+.apb-stat-value--sm { font-size: 15px; }
+.apb-stat-value--md { font-size: 18px; }
+.apb-stat-value--lg { font-size: 22px; }
+.apb-stat-value--custom { font-size: var(--apb-stat-font-size, 18px); }
+
+.apb-text-size--sm { font-size: 11px !important; }
+.apb-text-size--md { font-size: 13px !important; }
+.apb-text-size--lg { font-size: 15px !important; }
+.apb-text-size--custom { font-size: var(--apb-text-custom-size, 13px) !important; }
+
+.apb-workbench-canvas .apb-heading-size--sm, .apb-heading-size--sm { font-size: 14px !important; }
+.apb-workbench-canvas .apb-heading-size--md, .apb-heading-size--md { font-size: 16px !important; }
+.apb-workbench-canvas .apb-heading-size--lg, .apb-heading-size--lg { font-size: 20px !important; }
+.apb-workbench-canvas .apb-heading-size--custom, .apb-heading-size--custom { font-size: var(--apb-heading-custom-size, 16px) !important; }
+
+/* Universal widget font-size override (Studio: Layout & visibility -> Font size) */
+.apb-widget-font { width: 100%; height: 100%; }
+.apb-widget-font--sm { --apb-wf: 12px; }
+.apb-widget-font--md { --apb-wf: 14px; }
+.apb-widget-font--lg { --apb-wf: 18px; }
+.apb-widget-font--custom { --apb-wf: var(--apb-widget-font-size, 14px); }
+.apb-widget-font,
+.apb-widget-font :is(div, p, li, td, th, dt, dd, span, strong, small, a, button, label,
+  input, select, textarea, h2, h3, h4, .ag-cell, .ag-header-cell-text, svg text) {
+  font-size: var(--apb-wf) !important;
+}
+.apb-widget-font .ag-theme-alpine,
+.apb-widget-font .ag-theme-quartz {
+  --ag-font-size: var(--apb-wf);
+}
+
+/* Row-stretched RecordSummary panels align cleanly with sibling FilterBar / KPI cards without clipping */
+.apb-record-compact:has(.apb-summary-strip) {
+  min-height: 100%;
+  height: auto;
+  padding: 8px 14px;
+  display: flex;
+  flex-direction: column;
+  justify-content: safe center;
+}

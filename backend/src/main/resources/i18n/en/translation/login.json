@@ -1,0 +1,13 @@
+{
+  "login.forgotPassword": "Forgot password?",
+  "login.loadingOptions": "Loading sign-in options…",
+  "login.password": "Password",
+  "login.rememberMe": "Stay signed in",
+  "login.signIn": "Sign in",
+  "login.signInWith": "Sign in with",
+  "login.proxyOnly": "Sign-in happens through the sign-in proxy in front of Capisco. Open Capisco from there - or reload if you just signed in.",
+  "login.signingIn": "Signing in…",
+  "login.subtitle": "Please sign in to continue",
+  "login.title": "Capisco",
+  "login.username": "Username"
+}

@@ -1,0 +1,18 @@
+.apb-reference-value { display: inline-flex; align-items: center; gap: 5px; min-width: 0; max-width: 100%; vertical-align: middle; line-height: 1.35;
+  white-space: nowrap; color: inherit; }
+.apb-reference-value.is-compact { padding: 2px 6px; border: 1px solid; border-radius: var(--apb-reference-radius,4px); font-size: inherit;
+  font-weight: 500; }
+.apb-reference-icon { display: inline-flex; align-items: center; flex: none; }
+.apb-reference-label { min-width: 0; overflow: hidden; text-overflow: ellipsis; }
+.apb-source-details { margin-top: 8px; font-size: 12px; color: var(--apb-muted); font-weight: 400; }
+.apb-source-details>summary { cursor: pointer; line-height: 1.4; }
+
+.apb-profile-editor { font-size: 12px; display: grid; gap: 8px; margin: 12px 0; }
+.apb-profile-editor p { margin: 0; }
+.apb-profile-editor details { background: var(--apb-surface); border: 1px solid var(--apb-border); padding: 8px; border-radius: var(--apb-radius-sm); }
+.apb-profile-editor summary { cursor: pointer; font-weight: 600; }
+.apb-profile-editor label, .apb-format-picker label { display: grid; gap: 4px; margin: 8px 0; }
+.apb-profile-editor input, .apb-profile-editor select, .apb-format-picker select { box-sizing: border-box; width: 100%; min-width: 0; padding: 6px;
+  border: 1px solid var(--apb-border); border-radius: var(--apb-radius-sm); color: var(--apb-text); background: var(--apb-surface); }
+.apb-format-picker small { display: block; font-size: 11px; color: var(--apb-muted); line-height: 1.4; }
+.apb-format-picker button { margin-top: 6px; }

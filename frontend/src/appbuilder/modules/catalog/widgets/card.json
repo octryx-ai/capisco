@@ -1,0 +1,73 @@
+{
+  "type": "card", "label": "Card", "category": "Layout",
+  "purpose": "Framed static content block: title, subtitle, icon, HTML body and footer. It does NOT contain other widgets - to frame a group of widgets set the container's appearance ('card'/'panel'). Use stat/bignumber for numbers.",
+  "data": {
+    "needsQuery": false, "queryProperty": null, "expects": "none", "fields": [],
+    "notes": "Texts resolve 't:', ${param.x}/${filter.x}/${input.x} and {{...}} bindings."
+  },
+  "properties": [
+    {
+      "name": "content", "in": "component", "type": "string", "default": "<p>Card content</p>", "setByCreateNew": true, "required": false,
+      "description": "Body: sanitised HTML (bodyIsHtml) or text."
+    },
+    {
+      "name": "title", "in": "properties", "type": "string", "default": "Title", "setByCreateNew": true, "required": false,
+      "description": "Header title."
+    },
+    {
+      "name": "subtitle", "in": "properties", "type": "string", "default": "", "setByCreateNew": true, "required": false,
+      "description": "Small line under the title."
+    },
+    {
+      "name": "icon", "in": "properties", "type": "string", "default": "", "setByCreateNew": true, "required": false,
+      "description": "Icon name (Lucide/react-icons/FontAwesome)."
+    },
+    {
+      "name": "iconColor", "in": "properties", "type": "string", "default": "#2f5ba8", "setByCreateNew": true, "required": false,
+      "description": "Icon colour."
+    },
+    {"name":"footer","in":"properties","type":"string","default":"","setByCreateNew":true,"required":false,"description":"Footer text."},
+    {
+      "name": "shadow", "in": "properties", "type": "enum", "default": "none", "setByCreateNew": true, "required": false,
+      "description": "Shadow.", "values": ["none","sm","md","lg"]
+    },
+    {"name":"borderWidth","in":"properties","type":"number","default":"1","setByCreateNew":true,"required":false,"description":"Border px."},
+    {
+      "name": "borderColor", "in": "properties", "type": "string", "default": "", "setByCreateNew": true, "required": false,
+      "description": "Border colour (default theme border)."
+    },
+    {
+      "name": "radius", "in": "properties", "type": "number", "default": "", "setByCreateNew": true, "required": false,
+      "description": "Corner radius px."
+    },
+    {
+      "name": "background", "in": "properties", "type": "string", "default": "", "setByCreateNew": true, "required": false,
+      "description": "Background colour; neutral tones adapt to dark mode. Empty = theme surface."
+    },
+    {
+      "name": "padding", "in": "properties", "type": "number", "default": "16", "setByCreateNew": true, "required": false,
+      "description": "Inner padding px."
+    },
+    {
+      "name": "bodyIsHtml", "in": "properties", "type": "boolean", "default": "true", "setByCreateNew": true, "required": false,
+      "description": "'true' (default) = HTML body, 'false' = plain text."
+    },
+    {
+      "name": "iconSize", "in": "properties", "type": "number", "default": 20, "setByCreateNew": false, "required": false,
+      "description": "Icon size in px."
+    }
+  ],
+  "events": {"emits":[],"listensTo":[],"eventHandlers":[]},
+  "minimalExample": {"id":"info-card","type":"card","content":"<p>Orders older than 30 days are escalated.</p>","properties":{"title":"Escalation rule"}},
+  "fullExample": {
+    "id": "info-card", "type": "card", "content": "<p>Assigned to <b>{{queries.orderDetail.data[0].assignee}}</b></p>",
+    "properties": {
+      "title": "Assignment", "subtitle": "Order {{params.order_id}}", "icon": "UserCheck", "shadow": "none", "bodyIsHtml": "true",
+      "footer": "Updated nightly"
+    }
+  },
+  "pitfalls": [
+    "Default background '#ffffff' and border colours are fixed values in createNew; remove them to follow the theme.",
+    "Widgets cannot be nested inside a card."
+  ]
+}

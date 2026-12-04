@@ -1,0 +1,143 @@
+{
+  "name": "tileWithoutQuery-pos-all-query-only-types",
+  "layout": {
+    "version": "1.0",
+    "containers": [
+      {
+        "id": "c1",
+        "type": "container",
+        "components": [
+          {
+            "id": "k0",
+            "type": "graph",
+            "content": "graph",
+            "properties": {}
+          },
+          {
+            "id": "k1",
+            "type": "tree",
+            "content": "tree",
+            "properties": {}
+          },
+          {
+            "id": "k2",
+            "type": "roc",
+            "content": "roc",
+            "properties": {}
+          },
+          {
+            "id": "k3",
+            "type": "confusion",
+            "content": "confusion",
+            "properties": {}
+          },
+          {
+            "id": "k4",
+            "type": "pivot",
+            "content": "pivot",
+            "properties": {}
+          },
+          {
+            "id": "k5",
+            "type": "sankey",
+            "content": "sankey",
+            "properties": {}
+          },
+          {
+            "id": "k7",
+            "type": "timeline",
+            "content": "timeline",
+            "properties": {}
+          }
+        ]
+      }
+    ]
+  },
+  "context": {},
+  "expected": [
+    {
+      "rule": "tileWithoutQuery",
+      "severity": "error",
+      "key": "noQuery:containers[0].components[0]",
+      "textKey": "pageCheck.static.tileWithoutQuery",
+      "tileId": "k0",
+      "tileType": "graph",
+      "values": {
+        "tile": "graph",
+        "type": "graph"
+      }
+    },
+    {
+      "rule": "tileWithoutQuery",
+      "severity": "error",
+      "key": "noQuery:containers[0].components[1]",
+      "textKey": "pageCheck.static.tileWithoutQuery",
+      "tileId": "k1",
+      "tileType": "tree",
+      "values": {
+        "tile": "tree",
+        "type": "tree"
+      }
+    },
+    {
+      "rule": "tileWithoutQuery",
+      "severity": "error",
+      "key": "noQuery:containers[0].components[2]",
+      "textKey": "pageCheck.static.tileWithoutQuery",
+      "tileId": "k2",
+      "tileType": "roc",
+      "values": {
+        "tile": "roc",
+        "type": "roc"
+      }
+    },
+    {
+      "rule": "tileWithoutQuery",
+      "severity": "error",
+      "key": "noQuery:containers[0].components[3]",
+      "textKey": "pageCheck.static.tileWithoutQuery",
+      "tileId": "k3",
+      "tileType": "confusion",
+      "values": {
+        "tile": "confusion",
+        "type": "confusion"
+      }
+    },
+    {
+      "rule": "tileWithoutQuery",
+      "severity": "error",
+      "key": "noQuery:containers[0].components[4]",
+      "textKey": "pageCheck.static.tileWithoutQuery",
+      "tileId": "k4",
+      "tileType": "pivot",
+      "values": {
+        "tile": "pivot",
+        "type": "pivot"
+      }
+    },
+    {
+      "rule": "tileWithoutQuery",
+      "severity": "error",
+      "key": "noQuery:containers[0].components[5]",
+      "textKey": "pageCheck.static.tileWithoutQuery",
+      "tileId": "k5",
+      "tileType": "sankey",
+      "values": {
+        "tile": "sankey",
+        "type": "sankey"
+      }
+    },
+    {
+      "rule": "tileWithoutQuery",
+      "severity": "error",
+      "key": "noQuery:containers[0].components[6]",
+      "textKey": "pageCheck.static.tileWithoutQuery",
+      "tileId": "k7",
+      "tileType": "timeline",
+      "values": {
+        "tile": "timeline",
+        "type": "timeline"
+      }
+    }
+  ]
+}

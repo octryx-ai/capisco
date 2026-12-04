@@ -1,0 +1,124 @@
+{
+  "name": "fieldMappingMissing-pos-named-query-radar-funnel-graph",
+  "layout": {
+    "version": "1.0",
+    "queries": [
+      {
+        "name": "evaluation",
+        "datasetId": "7",
+        "sql": "SELECT class_label, item_count FROM stat"
+      }
+    ],
+    "containers": [
+      {
+        "id": "c1",
+        "type": "container",
+        "components": [
+          {
+            "id": "k",
+            "type": "treemap",
+            "content": "Tree",
+            "properties": {
+              "queryName": "evaluation"
+            }
+          },
+          {
+            "id": "demo-radar",
+            "type": "radar",
+            "content": "Tile radar",
+            "dataset": "7",
+            "properties": {
+              "query": "SELECT class_label, status, item_count FROM evaluation",
+              "axisField": "class_label",
+              "valueFields": "item_count, revenue,,"
+            }
+          },
+          {
+            "id": "demo-funnel",
+            "type": "funnel",
+            "content": "Tile funnel",
+            "dataset": "7",
+            "properties": {
+              "query": "SELECT class_label, status, item_count FROM evaluation"
+            }
+          },
+          {
+            "id": "demo-graph",
+            "type": "graph",
+            "content": "Tile graph",
+            "dataset": "7",
+            "properties": {
+              "query": "SELECT class_label, status, item_count FROM evaluation",
+              "format": "edges"
+            }
+          },
+          {
+            "id": "demo-parcoords",
+            "type": "parcoords",
+            "content": "Tile parcoords",
+            "dataset": "7",
+            "properties": {
+              "query": "SELECT class_label, status, item_count FROM evaluation",
+              "valueFields": "CLASS_LABEL,item_count"
+            }
+          }
+        ]
+      }
+    ]
+  },
+  "context": {},
+  "expected": [
+    {
+      "rule": "fieldMappingMissing",
+      "severity": "error",
+      "key": "fieldUnknown:containers[0].components[0]",
+      "textKey": "pageCheck.static.fieldNotInQuery",
+      "tileId": "k",
+      "tileType": "treemap",
+      "values": {
+        "tile": "Tree",
+        "type": "treemap",
+        "fields": "name, value"
+      }
+    },
+    {
+      "rule": "fieldMappingMissing",
+      "severity": "error",
+      "key": "fieldUnknown:containers[0].components[1]",
+      "textKey": "pageCheck.static.fieldNotInQuery",
+      "tileId": "demo-radar",
+      "tileType": "radar",
+      "values": {
+        "tile": "Tile radar",
+        "type": "radar",
+        "fields": "revenue"
+      }
+    },
+    {
+      "rule": "fieldMappingMissing",
+      "severity": "error",
+      "key": "fieldMissing:containers[0].components[2]",
+      "textKey": "pageCheck.static.fieldNotSet",
+      "tileId": "demo-funnel",
+      "tileType": "funnel",
+      "values": {
+        "tile": "Tile funnel",
+        "type": "funnel",
+        "fields": "labelField, valueField"
+      }
+    },
+    {
+      "rule": "fieldMappingMissing",
+      "severity": "error",
+      "key": "fieldUnknown:containers[0].components[3]",
+      "textKey": "pageCheck.static.fieldNotInQuery",
+      "tileId": "demo-graph",
+      "tileType": "graph",
+      "values": {
+        "tile": "Tile graph",
+        "type": "graph",
+        "fields": "source, target"
+      }
+    }
+  ]
+}

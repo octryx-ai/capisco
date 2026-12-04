@@ -1,0 +1,9 @@
+{
+  "app.menu.stages": "Stages",
+  "app.menu.stagesHint": "Only on these installations (comma-separated, e.g. non-prod); elsewhere the entry does not exist. Empty = everywhere.",
+  "builder.stagesPlaceholder": "Stages (e.g. non-prod)",
+  "builder.stagesHint": "Only on these installations (comma-separated); elsewhere the page does not exist. Empty = everywhere.",
+  "builder.stagesBadge": "Exists only on these installations",
+  "componentProps.workflow.header.stages": "Stages:",
+  "componentProps.workflow.header.stages.help": "Only on these installations (comma-separated, e.g. non-prod); elsewhere the workflow does not start. Empty = everywhere."
+}

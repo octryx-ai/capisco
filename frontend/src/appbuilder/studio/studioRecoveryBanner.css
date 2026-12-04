@@ -1,0 +1,14 @@
+/* ── Crash-Recovery Banner ── */
+.ab-recovery-banner {
+  flex: none;
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 12px;
+  padding: 6px 14px;
+  background: var(--cs-warn-soft, rgba(200, 118, 25, 0.14));
+  border-bottom: 1px solid rgba(200, 118, 25, 0.35);
+  color: var(--apb-heading);
+  font-size: 12px;
+  font-weight: 500;
+}

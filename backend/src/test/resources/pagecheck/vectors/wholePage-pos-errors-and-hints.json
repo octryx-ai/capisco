@@ -1,0 +1,54 @@
+{
+  "name": "wholePage-pos-errors-and-hints",
+  "layout": {
+    "version": "1.0",
+    "containers": [
+      {
+        "id": "c1",
+        "type": "container",
+        "components": [
+          {
+            "id": "map-tile",
+            "type": "geomap",
+            "properties": {}
+          },
+          {
+            "id": "hints",
+            "type": "html",
+            "properties": {
+              "html": "<p>${x}</p>",
+              "listenTo": "rowSelected"
+            }
+          }
+        ]
+      }
+    ]
+  },
+  "context": {},
+  "expected": [
+    {
+      "rule": "tileWithoutQuery",
+      "severity": "error",
+      "key": "noQuery:containers[0].components[0]",
+      "textKey": "pageCheck.static.tileWithoutQuery",
+      "tileId": "map-tile",
+      "tileType": "geomap",
+      "values": {
+        "tile": "map-tile",
+        "type": "geomap"
+      }
+    },
+    {
+      "rule": "eventWithoutSender",
+      "severity": "hint",
+      "key": "noSender:containers[0].components[1]",
+      "textKey": "pageCheck.static.eventWithoutSender",
+      "tileId": "hints",
+      "tileType": "html",
+      "values": {
+        "tile": "hints",
+        "event": "rowSelected"
+      }
+    }
+  ]
+}

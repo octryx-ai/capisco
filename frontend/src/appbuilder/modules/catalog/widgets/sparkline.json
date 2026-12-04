@@ -1,0 +1,82 @@
+{
+  "type": "sparkline", "label": "Sparkline", "category": "Analytics",
+  "purpose": "Word-sized trend line (48 px, no axes, no frame title) of ONE value series with the latest value shown large; optional rising/falling status colour. Use sparkline inside dense KPI rows; bignumber when the headline value with delta matters most, chart when axes and exact comparisons are needed.",
+  "data": {
+    "needsQuery": true, "queryProperty": "queryName", "expects": "many rows",
+    "fields": [
+      {"property":"valueField","meaning":"numeric column; empty -> 'value'","required":true},
+      {"property":"xField","meaning":"optional sort column (numeric, else date, else text)","required":false}
+    ],
+    "notes": "Without xField the query row order is used. The current value = last point (compact format). NOT rendered in ChartFrame: no title, legend or table toggle; errors/'No data' appear inline. Data paths in priority order: 1) queryName = named page query (layout.queries[].name); if the name is set but not defined on the page the widget silently falls back to path 2. 2) component.dataset (dataset id, top level) + properties.query (own SQL, POST /api/datasets/{id}/query with limit=dataLimit). Own SQL resolves {{...}} bindings first, then ${field} from the row in window[listenTo || 'capiscoSelectedRow'], ${param.x}, ${filter.x}, ${input.x}, ${user.language}, ${user.username}, ${t:key}; substituted values are SQL-quoted automatically (numbers bare) unless the placeholder is already inside quotes. Unresolved placeholders become empty and the SQL is still sent (no waiting for a selection). The own query reloads on row-selected (only if the resolved SQL changed) and is forced on appbuilder-filters-changed / appbuilder-data-changed; it does NOT react to appbuilder-input-changed. In view mode with neither path configured the widget shows 'No data source configured'. In the builder (edit mode) with no rows it draws built-in sample data. With a named page query, dataLimit is NOT sent (the page query has its own limit)."
+  },
+  "properties": [
+    {
+      "name": "content", "in": "component", "type": "string", "default": "Sparkline", "setByCreateNew": true, "required": false,
+      "description": "Set by createNew ('Sparkline') but NOT rendered. Use 'label' for visible text."
+    },
+    {
+      "name": "query", "in": "properties", "type": "string", "default": "", "setByCreateNew": true, "required": false,
+      "description": "Own SQL (used only without a valid queryName; needs component.dataset). Placeholders: {{...}} bindings, ${field} of the listenTo row, ${param.x}, ${filter.x}, ${input.x}, ${user.language}, ${user.username}, ${t:key}."
+    },
+    {
+      "name": "valueField", "in": "properties", "type": "string", "default": "", "setByCreateNew": true, "required": true,
+      "description": "Numeric column. Empty -> 'value' (sample column)."
+    },
+    {
+      "name": "xField", "in": "properties", "type": "string", "default": "", "setByCreateNew": true, "required": false,
+      "description": "Optional sort column; sorting is numeric if all values are numbers, else by date if all parse, else alphabetical. Rows with null x are dropped."
+    },
+    {
+      "name": "label", "in": "properties", "type": "string", "default": "", "setByCreateNew": true, "required": false,
+      "description": "Small caption above the current value; t:key allowed. Empty -> none."
+    },
+    {
+      "name": "showValue", "in": "properties", "type": "boolean", "default": "true", "setByCreateNew": true, "required": false,
+      "description": "Anything but 'false' shows the last value (createNew 'true')."
+    },
+    {
+      "name": "trendColor", "in": "properties", "type": "boolean", "default": "false", "setByCreateNew": true, "required": false,
+      "description": "String 'true': line green when last >= first, red otherwise (createNew 'false')."
+    },
+    {
+      "name": "dataLimit", "in": "properties", "type": "number", "default": "500", "setByCreateNew": true, "required": false,
+      "description": "Stored as string (e.g. '500'), parsed with parseInt; unparsable -> 500. Also a drawing limit (named queries too): thinned evenly, the last point is always kept."
+    },
+    {
+      "name": "queryName", "in": "properties", "type": "string", "default": null, "setByCreateNew": false, "required": false,
+      "description": "Name of a named page query (layout.queries[].name). Takes precedence over dataset+query. Not set by createNew; empty = use own query."
+    },
+    {
+      "name": "dataset", "in": "component", "type": "string", "default": null, "setByCreateNew": false, "required": false,
+      "description": "Dataset id (as string, e.g. '5') for the widget's own query. Only used when queryName is empty or unknown. Not set by createNew."
+    },
+    {
+      "name": "listenTo", "in": "properties", "type": "string", "default": "capiscoSelectedRow", "setByCreateNew": false, "required": false,
+      "description": "Window variable holding the selected row used for ${field} placeholders in the own query."
+    }
+  ],
+  "events": {
+    "emits": [],
+    "listensTo": [
+      "row-selected (own-query path: reload if resolved SQL changed)", "appbuilder-filters-changed (own-query path: forced reload)",
+      "appbuilder-data-changed (own-query path: forced reload)"
+    ],
+    "eventHandlers": []
+  },
+  "minimalExample": {
+    "id": "sparkline-1", "type": "sparkline",
+    "properties": {"queryName":"dailyCaseCounts","valueField":"order_count","xField":"day","label":"Orders, 30 days"}
+  },
+  "fullExample": {
+    "id": "sparkline-2", "type": "sparkline", "content": "", "dataset": "5",
+    "properties": {
+      "query": "SELECT created_at::date AS day, count(*) AS order_count FROM orders WHERE created_at >= now() - interval '30 days' GROUP BY 1",
+      "valueField": "order_count", "xField": "day", "label": "t:kpi.orders30d", "showValue": "true", "trendColor": "true", "dataLimit": "60"
+    }
+  },
+  "pitfalls": [
+    "content is not displayed; put the caption into 'label'.", "Needs at least 2 numeric points, otherwise 'No data'.",
+    "trendColor treats rising as good - for metrics where rising is bad (error rate) leave it off.",
+    "Empty field properties do NOT mean 'off': the code falls back to the column names of its built-in sample data (e.g. valueField -> 'value'). In view mode those columns usually do not exist, so the widget renders 'No data'/'No usable values'. Always set the fields."
+  ]
+}

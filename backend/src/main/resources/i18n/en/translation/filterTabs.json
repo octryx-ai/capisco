@@ -1,0 +1,22 @@
+{
+  "filterTabs.automaticOwnTenant": "Automatic (own tenant)",
+  "filterTabs.columnSettings": "Column settings",
+  "filterTabs.configureSharing": "Configure sharing",
+  "filterTabs.createNew": "Create new filter tab",
+  "filterTabs.delete": "Delete tab",
+  "filterTabs.deleteConfirm": "Do you really want to delete this filter tab? This action cannot be undone.",
+  "filterTabs.deleteTitle": "Delete filter tab",
+  "filterTabs.enterName": "Enter tab name…",
+  "filterTabs.loadingTenants": "Loading tenants…",
+  "filterTabs.newTab": "New Tab",
+  "filterTabs.newTabNamePlaceholder": "Enter new tab name...",
+  "filterTabs.noTenants": "No tenants found",
+  "filterTabs.permRead": "Read (use only)",
+  "filterTabs.permWrite": "Write (may modify)",
+  "filterTabs.rename": "Rename tab",
+  "filterTabs.renameConfirm": "Rename",
+  "filterTabs.renameTab": "Rename filter tab",
+  "filterTabs.selectTenant": "Select tenant",
+  "filterTabs.shareWithTenant": "Share with tenant",
+  "filterTabs.sharing": "Sharing"
+}

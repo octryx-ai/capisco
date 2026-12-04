@@ -1,0 +1,104 @@
+{
+  "type": "statetimeline", "label": "Status timeline", "category": "Data",
+  "purpose": "Grafana-style state timeline: one horizontal track per entity (e.g. order_id) with coloured segments per status over time, built from status-change rows; with display 'events' a swimlane event timeline instead: one dot per row on its track (e.g. one lane per machine, a dot per maintenance event coloured by outcome), flags with text for changes, a dot can open a page. Use statetimeline to compare status durations or the event history of several tracks; timeline/recordtimeline for an event list of one record, chart for counts over time.",
+  "data": {
+    "needsQuery": true, "queryProperty": "queryName", "expects": "many rows",
+    "fields": [
+      {"property":"entityField","meaning":"track (entity) column; empty -> 'ticket_id'","required":true},
+      {"property":"stateField","meaning":"status column; empty -> 'status'","required":true},
+      {"property":"timeField","meaning":"start time of the status (ISO/parsable date); empty -> 'timestamp'","required":true}
+    ],
+    "notes": "One row per status CHANGE. A segment ends at the next different status of the same track; the last segment of every track runs to the latest time across all rows. Rows with unparsable time are skipped (counted). Data paths in priority order: 1) queryName = named page query (layout.queries[].name); if the name is set but not defined on the page the widget silently falls back to path 2. 2) component.dataset (dataset id, top level) + properties.query (own SQL, POST /api/datasets/{id}/query with limit=dataLimit). Own SQL resolves {{...}} bindings first, then ${field} from the row in window[listenTo || 'capiscoSelectedRow'], ${param.x}, ${filter.x}, ${input.x}, ${user.language}, ${user.username}, ${t:key}; substituted values are SQL-quoted automatically (numbers bare) unless the placeholder is already inside quotes. Unresolved placeholders become empty and the SQL is still sent (no waiting for a selection). The own query reloads on row-selected (only if the resolved SQL changed) and is forced on appbuilder-filters-changed / appbuilder-data-changed; it does NOT react to appbuilder-input-changed. In view mode with neither path configured the widget shows 'No data source configured'. In the builder (edit mode) with no rows it draws built-in sample data. With a named page query, dataLimit is NOT sent (the page query has its own limit). Rendered inside the shared ChartFrame: title from content (t:key allowed), an automatic subtitle, a legend only from 2 series on, a Table/Chart toggle button (table twin with the drawn values), a truncation note below the chart, and while reloading the previous drawing stays dimmed."
+  },
+  "properties": [
+    {
+      "name": "content", "in": "component", "type": "string", "default": "State timeline", "setByCreateNew": true, "required": false,
+      "description": "Title shown in the chart frame. Accepts a t:key (resolveI18n). Empty -> 'State timeline'. createNew sets 'State timeline'."
+    },
+    {
+      "name": "query", "in": "properties", "type": "string", "default": "", "setByCreateNew": true, "required": false,
+      "description": "Own SQL (used only without a valid queryName; needs component.dataset). Placeholders: {{...}} bindings, ${field} of the listenTo row, ${param.x}, ${filter.x}, ${input.x}, ${user.language}, ${user.username}, ${t:key}."
+    },
+    {
+      "name": "entityField", "in": "properties", "type": "string", "default": "", "setByCreateNew": true, "required": true,
+      "description": "Track column. Empty -> 'ticket_id'."
+    },
+    {
+      "name": "stateField", "in": "properties", "type": "string", "default": "", "setByCreateNew": true, "required": true,
+      "description": "Status column. Empty -> 'status'."
+    },
+    {
+      "name": "timeField", "in": "properties", "type": "string", "default": "", "setByCreateNew": true, "required": true,
+      "description": "Status start time column. Empty -> 'timestamp'."
+    },
+    {
+      "name": "maxTracks", "in": "properties", "type": "number", "default": "20", "setByCreateNew": true, "required": false,
+      "description": "Track limit (string, createNew '20'); the first tracks in data order are kept, with a notice."
+    },
+    {
+      "name": "dataLimit", "in": "properties", "type": "number", "default": "20000", "setByCreateNew": true, "required": false,
+      "description": "Stored as string (e.g. '20000'), parsed with parseInt; unparsable -> 20000. Own query row limit only."
+    },
+    {
+      "name": "queryName", "in": "properties", "type": "string", "default": null, "setByCreateNew": false, "required": false,
+      "description": "Name of a named page query (layout.queries[].name). Takes precedence over dataset+query. Not set by createNew; empty = use own query."
+    },
+    {
+      "name": "dataset", "in": "component", "type": "string", "default": null, "setByCreateNew": false, "required": false,
+      "description": "Dataset id (as string, e.g. '5') for the widget's own query. Only used when queryName is empty or unknown. Not set by createNew."
+    },
+    {
+      "name": "listenTo", "in": "properties", "type": "string", "default": "capiscoSelectedRow", "setByCreateNew": false, "required": false,
+      "description": "Window variable holding the selected row used for ${field} placeholders in the own query."
+    },
+    {
+      "name": "display", "in": "properties", "type": "enum", "default": null, "setByCreateNew": false, "required": false,
+      "description": "segments (default) = every row is a state CHANGE and draws a segment until the next change; events = every row is one event, drawn as a dot on its track coloured by stateField.",
+      "values": ["segments","events"]
+    },
+    {
+      "name": "markerField", "in": "properties", "type": "string", "default": null, "setByCreateNew": false, "required": false,
+      "description": "events only: column with a flag text; a non-empty value draws a flag above that dot (e.g. 'Safari -> Chrome', 'iOS 18.7 -> 26.6.1'). Empty = no flags."
+    },
+    {
+      "name": "detailField", "in": "properties", "type": "string", "default": null, "setByCreateNew": false, "required": false,
+      "description": "events only: column added to the dot's tooltip and to the table twin."
+    },
+    {
+      "name": "stateColors", "in": "properties", "type": "json-object", "default": null, "setByCreateNew": false, "required": false,
+      "description": "JSON string: state value -> colour. Status tokens good / warning / serious / critical use the theme's reserved status colours (light and dark); any other value is used as CSS colour. States not listed keep the categorical palette (order of first appearance). Works in both displays."
+    },
+    {
+      "name": "link", "in": "properties", "type": "json-object", "default": null, "setByCreateNew": false, "required": false,
+      "description": "events only: JSON string {pageId, params:{paramName: column}} - clicking a dot opens that page with values of the dot's row (same format as recordsummary field links)."
+    }
+  ],
+  "events": {
+    "emits": [],
+    "listensTo": [
+      "row-selected (own-query path: reload if resolved SQL changed)", "appbuilder-filters-changed (own-query path: forced reload)",
+      "appbuilder-data-changed (own-query path: forced reload)"
+    ],
+    "eventHandlers": []
+  },
+  "minimalExample": {
+    "id": "statetimeline-1", "type": "statetimeline", "content": "Order status history",
+    "properties": {"queryName":"orderStatusHistory","entityField":"order_id","stateField":"status","timeField":"changed_at"}
+  },
+  "fullExample": {
+    "id": "statetimeline-2", "type": "statetimeline", "content": "t:page.orders.statusTimeline", "dataset": "5",
+    "properties": {
+      "query": "SELECT order_id, status, changed_at FROM order_status_history WHERE changed_at >= now() - interval '14 days' ORDER BY order_id, changed_at",
+      "entityField": "order_id", "stateField": "status", "timeField": "changed_at", "maxTracks": "30", "dataLimit": "20000"
+    }
+  },
+  "pitfalls": [
+    "Empty field properties do NOT mean 'off': the code falls back to the column names of its built-in sample data (e.g. entityField -> 'ticket_id', stateField -> 'status', timeField -> 'timestamp'). In view mode those columns usually do not exist, so the widget renders 'No data'/'No usable values'. Always set the fields.",
+    "Open states run to the latest timestamp in the data, not to 'now'.",
+    "maxTracks keeps the first tracks in row order - ORDER BY the most relevant entities first.",
+    "More than 8 distinct states reuse palette colours (no 'Other' bundling).",
+    "display 'events' needs one row per EVENT (not per change) - sort is done by the widget; keep the query bounded (e.g. last 200 events) because every row is drawn.",
+    "stateColors keys must match the state VALUES exactly (case-sensitive), e.g. {\"failed\":\"critical\",\"ok\":\"good\"}.",
+    "Time axis, subtitle range and segment table use one unit chosen from the span (viewer's local time): < 2 min HH:mm:ss; < 1 day HH:mm, switching to HH:mm:ss when the tick step is under 10 min or two ticks would read the same; 1-3 days date + time; > 3 days date. A tick label equal to its left neighbour is not drawn."
+  ]
+}

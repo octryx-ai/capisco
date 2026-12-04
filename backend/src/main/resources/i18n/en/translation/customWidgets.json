@@ -1,0 +1,21 @@
+{
+  "widgets.category": "Category",
+  "widgets.deleteFailed": "Deleting failed",
+  "widgets.deleteText": "Delete \"{{name}}\"? Pages using it will show an empty placeholder.",
+  "widgets.deleteTitle": "Delete widget",
+  "widgets.deleted": "Widget deleted",
+  "widgets.description": "Description",
+  "widgets.empty": "No custom widgets yet. Start with \"New widget\" – a sample with a workflow call is prefilled.",
+  "widgets.enabledLabel": "Active (visible in the palette)",
+  "widgets.label": "Label *",
+  "widgets.loadFailed": "Widgets could not be loaded (ADMIN required)",
+  "widgets.nameLabelRequired": "Name and label are required",
+  "widgets.newWidget": "New widget",
+  "widgets.saveFailed": "Saving failed",
+  "widgets.saved": "Widget saved",
+  "widgets.schemaInvalid": "The properties schema must be valid JSON",
+  "widgets.subtitle": "Build your own components (HTML/CSS/JS with the widget bridge API); they appear in the editor palette under \"Custom Widgets\".",
+  "widgets.technicalName": "Technical name *",
+  "widgets.title": "Custom widgets",
+  "customWidget.disabled": "disabled"
+}

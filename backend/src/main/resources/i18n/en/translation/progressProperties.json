@@ -1,0 +1,13 @@
+{
+  "props.progress.bar": "Bar",
+  "props.progress.color": "Colour (fallback without thresholds)",
+  "props.progress.maxFieldOfQuery": "Maximum field of the query",
+  "props.progress.ring": "Ring",
+  "props.progress.showPercent": "Show percentage",
+  "props.progress.trackColor": "Background of the scale",
+  "props.progress.value": "Value (placeholders allowed)",
+  "props.progress.summaryThresholds": "{{count}} thresholds",
+  "props.progress.ringSizeLabel": "Ring size",
+  "props.progress.ringThicknessLabel": "Ring thickness",
+  "props.progress.barHeightLabel": "Bar height"
+}

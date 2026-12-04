@@ -1,0 +1,92 @@
+/* ── Notice (calm callout) ─────────────────────────────────────────────── */
+.cx-notice {
+  display: flex;
+  align-items: flex-start;
+  gap: 8px;
+  padding: 8px 12px;
+  border: 1px solid var(--apb-border);
+  border-left-width: 3px;
+  border-radius: var(--apb-radius-sm, 3px);
+  background: var(--apb-surface);
+  font-size: 12.5px;
+  line-height: 1.45;
+  color: var(--apb-text);
+}
+.cx-notice > svg {
+  flex-shrink: 0;
+  margin-top: 2px;
+}
+.cx-notice__body {
+  flex: 1;
+  min-width: 0;
+}
+.cx-notice__title {
+  display: block;
+  font-weight: 600;
+  color: var(--apb-heading);
+}
+.cx-notice__text {
+  display: block;
+  color: var(--apb-text);
+}
+.cx-notice--info {
+  border-left-color: var(--cs-accent, #2d72d2);
+  background: var(--cs-accent-soft, rgba(45, 114, 210, 0.08));
+}
+.cx-notice--info > svg {
+  color: var(--cs-accent, #2d72d2);
+}
+.cx-notice--warn {
+  border-color: color-mix(in srgb, var(--cs-warn, #c87619) 35%, transparent);
+  border-left-color: var(--cs-warn, #c87619);
+  background: var(--cs-warn-soft, rgba(200, 118, 25, 0.1));
+}
+.cx-notice--warn > svg {
+  color: var(--cs-warn-ink, #8a4f0c);
+}
+.cx-notice--danger {
+  border-color: color-mix(in srgb, var(--cs-danger, #cd4246) 35%, transparent);
+  border-left-color: var(--cs-danger, #cd4246);
+  background: var(--cs-danger-soft, rgba(205, 66, 70, 0.1));
+}
+.cx-notice--danger > svg {
+  color: var(--cs-danger-ink, #9e2b2f);
+}
+.cx-notice--ok {
+  border-left-color: var(--cs-ok, #238551);
+  background: var(--cs-ok-soft, rgba(35, 133, 81, 0.1));
+}
+.cx-notice--ok > svg {
+  color: var(--cs-ok-ink, #165e38);
+}
+.cx-notice__close {
+  flex-shrink: 0;
+  display: inline-flex;
+  padding: 2px;
+  border: 0;
+  background: transparent;
+  color: var(--apb-muted);
+  cursor: pointer;
+}
+.cx-notice__close:hover {
+  color: var(--apb-heading);
+}
+/* A list of rows inside a notice ("these five need an address"). */
+.cx-notice__rows {
+  margin-top: 6px;
+  border: 1px solid var(--apb-border);
+  border-radius: var(--apb-radius-sm, 3px);
+  background: var(--apb-surface);
+}
+.cx-notice__row {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  min-height: 34px;
+  padding: 4px 10px;
+  border-bottom: 1px solid var(--apb-border-row, var(--apb-border));
+  font-size: 12.5px;
+}
+.cx-notice__row:last-child {
+  border-bottom: 0;
+}

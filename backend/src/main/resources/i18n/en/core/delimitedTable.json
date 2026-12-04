@@ -1,0 +1,21 @@
+{
+  "delimitedtable.loadFailed": "The table could not be loaded.",
+  "delimitedtable.columnNavigation": "Column navigation",
+  "delimitedtable.columnPages": "Column groups",
+  "delimitedtable.columnScroll": "Horizontal scrolling",
+  "delimitedtable.columnPresentation": "Column presentation",
+  "delimitedtable.columnBindingHint": "CSV: bind the exact source header or c0, c1, … . Unconfigured columns keep their original values.",
+  "delimitedtable.importColumns": "Read columns from source",
+  "delimitedtable.sourceColumn": "Source column",
+  "delimitedtable.columnLabel": "Display title",
+  "delimitedtable.localFormat": "Local format",
+  "delimitedtable.inheritFormat": "Shared format or source text",
+  "delimitedtable.textFormat": "Text",
+  "delimitedtable.numberFormat": "Number",
+  "delimitedtable.timestampFormat": "Date and time",
+  "delimitedtable.decimals": "Decimal places",
+  "delimitedtable.hideColumn": "Hide column",
+  "delimitedtable.removeColumnRule": "Remove presentation rule",
+  "delimitedtable.addColumnRule": "Add column rule",
+  "delimitedtable.advancedColumns": "Advanced column configuration"
+}

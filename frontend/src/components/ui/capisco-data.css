@@ -1,0 +1,306 @@
+/* Data and monitoring styles extend the shared admin styles with metrics, details, SQL cells and notices. */
+
+/* ── KPI tiles ─────────────────────────────────────────────────────────── */
+.data-management-kpis {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(180px, 1fr));
+  gap: 12px;
+  margin-bottom: 12px;
+}
+.data-management-kpi {
+  display: flex;
+  flex-direction: column;
+  gap: 2px;
+  padding: 10px 14px;
+  background: var(--apb-surface);
+  border: 1px solid var(--apb-border);
+  border-radius: var(--apb-radius, 4px);
+  min-width: 0;
+}
+.data-management-kpi__label {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  font-size: 11px;
+  font-weight: 600;
+  letter-spacing: 0.04em;
+  text-transform: uppercase;
+  color: var(--apb-muted);
+}
+.data-management-kpi__value {
+  font-size: 20px;
+  font-weight: 600;
+  line-height: 1.25;
+  letter-spacing: -0.01em;
+  color: var(--apb-heading);
+  font-variant-numeric: tabular-nums;
+}
+.data-management-kpi__hint {
+  font-size: 11.5px;
+  color: var(--apb-muted);
+}
+.data-management-kpi--warn .data-management-kpi__label > svg { color: var(--cs-warn, #d97706); }
+.data-management-kpi--danger .data-management-kpi__label > svg { color: var(--cs-danger, #c23030); }
+.data-management-kpi--ok .data-management-kpi__label > svg { color: var(--cs-ok, #0f9960); }
+.data-management-kpi--accent .data-management-kpi__label > svg { color: var(--cs-accent, #2d72d2); }
+
+/* ── Compact underline tabs (the Case page tabs) ───────────────────────── */
+.data-management-tabs {
+  display: flex;
+  align-items: flex-end;
+  gap: 18px;
+  border-bottom: 1px solid var(--apb-border);
+  margin-bottom: 12px;
+  overflow-x: auto;
+}
+.data-management-tab {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  height: 32px;
+  padding: 0 2px;
+  margin-bottom: -1px;
+  border: 0;
+  border-bottom: 2px solid transparent;
+  background: transparent;
+  font-size: 12.5px;
+  font-weight: 500;
+  color: var(--apb-muted);
+  cursor: pointer;
+  white-space: nowrap;
+}
+.data-management-tab:hover { color: var(--apb-heading); }
+.data-management-tab[aria-selected="true"] {
+  color: var(--apb-heading);
+  font-weight: 600;
+  border-bottom-color: var(--cs-accent, #2d72d2);
+}
+.data-management-tab:focus-visible {
+  outline: 2px solid var(--cs-accent, #2d72d2);
+  outline-offset: -2px;
+}
+
+/* ── Section bar: the title strip of a table card ──────────────────────── */
+.data-management-sectionbar {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 10px;
+  padding: 8px 12px;
+  border-bottom: 1px solid var(--apb-border);
+  min-height: 40px;
+  box-sizing: border-box;
+}
+.data-management-sectionbar__title {
+  display: inline-flex;
+  align-items: center;
+  gap: 8px;
+  margin: 0;
+  font-size: 13px;
+  font-weight: 600;
+  color: var(--apb-heading);
+}
+.data-management-sectionbar__title > svg { color: var(--apb-muted); }
+.data-management-sectionbar__controls {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+}
+.data-management-sectionbar__help {
+  padding: 8px 12px 0;
+  margin: 0;
+  font-size: 12px;
+  color: var(--apb-muted);
+}
+.data-management-stack {
+  display: flex;
+  flex-direction: column;
+  gap: 12px;
+}
+
+/* ── Inline notice ─────────────────────────────────────────────────────── */
+.data-management-notice {
+  display: flex;
+  align-items: flex-start;
+  gap: 8px;
+  padding: 8px 12px;
+  font-size: 12px;
+  line-height: 1.45;
+  border: 1px solid var(--apb-border);
+  border-radius: var(--apb-radius, 4px);
+  background: var(--apb-surface);
+  color: var(--apb-text);
+}
+.data-management-notice > svg { flex-shrink: 0; margin-top: 1px; }
+.data-management-notice--error {
+  border-color: color-mix(in srgb, var(--cs-danger, #c23030) 35%, transparent);
+  background: color-mix(in srgb, var(--cs-danger, #c23030) 8%, var(--apb-surface));
+}
+.data-management-notice--error > svg { color: var(--cs-danger, #c23030); }
+.data-management-notice--warn {
+  border-color: color-mix(in srgb, var(--cs-warn, #d97706) 35%, transparent);
+  background: color-mix(in srgb, var(--cs-warn, #d97706) 8%, var(--apb-surface));
+}
+.data-management-notice--warn > svg { color: var(--cs-warn, #d97706); }
+
+/* ── More badge tones ──────────────────────────────────────────────────── */
+.cx-badge.data-management-badge--danger {
+  border-color: color-mix(in srgb, var(--cs-danger, #c23030) 35%, transparent);
+  background: color-mix(in srgb, var(--cs-danger, #c23030) 10%, transparent);
+  color: var(--cs-danger-ink, #c23030);
+}
+.cx-badge.data-management-badge--info {
+  border-color: color-mix(in srgb, var(--cs-accent, #2d72d2) 35%, transparent);
+  background: color-mix(in srgb, var(--cs-accent, #2d72d2) 10%, transparent);
+  color: var(--cs-accent, #2d72d2);
+}
+
+/* ── Cells ─────────────────────────────────────────────────────────────── */
+.data-management-muted { color: var(--apb-muted); }
+.data-management-num {
+  text-align: right;
+  font-variant-numeric: tabular-nums;
+  white-space: nowrap;
+}
+.data-management-mono {
+  font-family: ui-monospace, SFMono-Regular, Menlo, monospace;
+  font-size: 11.5px;
+}
+.data-management-truncate {
+  display: block;
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
+}
+.data-management-namecell {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  min-width: 0;
+}
+.data-management-namecell > svg { flex-shrink: 0; color: var(--apb-muted); }
+.data-management-namecell > :last-child { min-width: 0; }
+/* SQL / code in a table cell: one line, monospaced, the whole text on hover. */
+.data-management-sql {
+  display: block;
+  font-family: ui-monospace, SFMono-Regular, Menlo, monospace;
+  font-size: 11.5px;
+  color: var(--apb-text);
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
+}
+/* A block of SQL / JSON shown in full. */
+.data-management-codeblock {
+  margin: 0;
+  padding: 10px 12px;
+  font-family: ui-monospace, SFMono-Regular, Menlo, monospace;
+  font-size: 11.5px;
+  line-height: 1.5;
+  color: var(--apb-text);
+  background: var(--apb-surface-sunken);
+  border: 1px solid var(--apb-border);
+  border-radius: var(--apb-radius-sm, 3px);
+  white-space: pre-wrap;
+  word-break: break-word;
+  max-height: 320px;
+  overflow: auto;
+}
+.data-management-link {
+  padding: 0;
+  border: 0;
+  background: transparent;
+  font-size: 12px;
+  font-weight: 500;
+  color: var(--cs-accent, #2d72d2);
+  cursor: pointer;
+  white-space: nowrap;
+}
+.data-management-link:hover { text-decoration: underline; }
+
+/* Calm empty / loading row inside a table. */
+.data-management-empty {
+  padding: 28px 16px;
+  text-align: center;
+}
+.data-management-empty__title {
+  font-size: 12.5px;
+  font-weight: 600;
+  color: var(--apb-heading);
+}
+.data-management-empty__text {
+  margin-top: 2px;
+  font-size: 12px;
+  color: var(--apb-muted);
+}
+.cx-table tbody tr.data-management-empty-row:hover td { background: transparent; }
+
+/* A select in a table cell or section bar, 28px like the header controls. */
+.data-management-select {
+  height: 28px;
+  padding: 0 8px;
+  font-size: 12px;
+  color: var(--apb-heading);
+  background: var(--apb-surface);
+  border: 1px solid var(--apb-border);
+  border-radius: var(--apb-radius-sm, 3px);
+  max-width: 100%;
+}
+.data-management-select:focus { outline: none; border-color: var(--cs-accent, #2d72d2); }
+
+/* ── Two panes: a list on the left, the selected item on the right ─────── */
+.data-management-split {
+  display: grid;
+  grid-template-columns: 280px minmax(0, 1fr);
+  gap: 12px;
+  align-items: start;
+}
+@media (max-width: 900px) {
+  .data-management-split { grid-template-columns: 1fr; }
+}
+.data-management-list {
+  list-style: none;
+  margin: 0;
+  padding: 4px;
+}
+.data-management-list__item {
+  display: flex;
+  flex-direction: column;
+  gap: 1px;
+  width: 100%;
+  padding: 7px 10px;
+  border: 0;
+  border-radius: var(--apb-radius-sm, 3px);
+  background: transparent;
+  text-align: left;
+  cursor: pointer;
+  color: var(--apb-text);
+}
+.data-management-list__item:hover { background: var(--apb-hover); }
+.data-management-list__item[aria-current="true"] {
+  background: color-mix(in srgb, var(--cs-accent, #2d72d2) 10%, transparent);
+  box-shadow: inset 2px 0 0 var(--cs-accent, #2d72d2);
+}
+.data-management-list__name {
+  font-size: 12.5px;
+  font-weight: 600;
+  color: var(--apb-heading);
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
+}
+.data-management-list__meta {
+  font-size: 11.5px;
+  color: var(--apb-muted);
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
+}
+.data-management-body {
+  padding: 12px;
+  font-size: 12.5px;
+  color: var(--apb-text);
+}
+
+/* In a stacked page the gap spaces the header; its own margin would double it. */
+.data-management-stack > .cx-header { margin-bottom: 0; }

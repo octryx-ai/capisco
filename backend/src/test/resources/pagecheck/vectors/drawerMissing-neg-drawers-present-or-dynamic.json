@@ -1,0 +1,82 @@
+{
+  "name": "drawerMissing-neg-drawers-present-or-dynamic",
+  "layout": {
+    "version": "1.0",
+    "queries": [
+      {
+        "name": "pairs",
+        "datasetId": 7,
+        "sql": "SELECT pair_id, status FROM pairs"
+      }
+    ],
+    "containers": [
+      {
+        "id": "main",
+        "type": "container",
+        "layoutType": "full-width",
+        "components": [
+          {
+            "id": "pairs-grid",
+            "type": "aggrid",
+            "content": "Pairs",
+            "properties": {
+              "queryName": "pairs",
+              "rowActions": "[{\"id\": \"link\", \"label\": \"Link\", \"drawerId\": \"link-drawer\"}, {\"id\": \"plain\", \"label\": \"Select only\"}]"
+            }
+          },
+          {
+            "id": "close-btn",
+            "type": "button",
+            "content": "Close all",
+            "properties": {},
+            "events": {
+              "onClick": [
+                {
+                  "id": "h1",
+                  "eventName": "onClick",
+                  "actionType": "closeDrawer",
+                  "config": {}
+                },
+                {
+                  "id": "h2",
+                  "eventName": "onClick",
+                  "actionType": "showDrawer",
+                  "config": {
+                    "drawerId": "{{vars.drawer}}"
+                  }
+                }
+              ]
+            }
+          }
+        ]
+      },
+      {
+        "id": "link-drawer",
+        "type": "container",
+        "layoutType": "full-width",
+        "presentation": "drawer",
+        "drawerTitle": "Link {{drawer.pair_id}}",
+        "components": [
+          {
+            "id": "link-form",
+            "type": "formbuilder",
+            "content": "Link",
+            "properties": {
+              "schema": "{\"workflowName\": \"record_merge\", \"closeDrawerOnSuccess\": true, \"cancelLabel\": \"Cancel\", \"fields\": [{\"id\": \"note\", \"label\": \"Note\", \"type\": \"text\"}]}"
+            }
+          },
+          {
+            "id": "link-form-2",
+            "type": "formbuilder",
+            "content": "Link by id",
+            "properties": {
+              "schema": "{\"workflowName\": \"record_merge\", \"closeDrawerOnSuccess\": \"link-drawer\", \"fields\": [{\"id\": \"note\", \"label\": \"Note\", \"type\": \"text\"}]}"
+            }
+          }
+        ]
+      }
+    ]
+  },
+  "context": {},
+  "expected": []
+}

@@ -1,0 +1,19 @@
+/* Headings default contrast */
+@layer base {
+  h1 { @apply text-gray-900 dark:text-gray-100; }
+  h2 { @apply text-gray-900 dark:text-gray-100; }
+  h3 { @apply text-gray-900 dark:text-gray-100; }
+}
+
+/* Tables: generic dark styles for common markup */
+@layer components {
+  table { @apply w-full; }
+  thead th { @apply bg-gray-50 text-gray-800; }
+  tbody tr { @apply border-b border-gray-200; }
+  tbody tr:hover { @apply bg-gray-50; }
+
+  .dark thead th { @apply bg-gray-800 text-gray-100 border-gray-700; }
+  .dark tbody tr { @apply border-gray-700; }
+  .dark tbody tr:hover { @apply bg-gray-800; }
+  .dark td { @apply text-gray-200; }
+}

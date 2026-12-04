@@ -1,0 +1,21 @@
+{
+  "props.pivot.avgHint": "Means cannot be added across groups: for \"avg\" the subtotals and totals show the average of the group values, not the weighted overall average.",
+  "props.pivot.columnDimensions": "Column dimensions (comma list)",
+  "props.pivot.heat": "Colour the cells by size (one hue)",
+  "props.pivot.pageQuery": "Data source: page query",
+  "props.pivot.rowDimensions": "Row dimensions (comma list)",
+  "props.pivot.rowDimensionsHint": "Several fields give groups with subtotals.",
+  "props.pivot.rowDimensionsPlaceholder": "region, type",
+  "props.pivot.rowLimit": "Row limit of the aggregation",
+  "props.pivot.showColumnTotals": "Column totals (footer)",
+  "props.pivot.showRowTotals": "Row totals (column \"Total\")",
+  "props.pivot.showSubtotals": "Subtotals per group",
+  "props.pivot.sourceHint": "The source is used as a subquery; the widget puts the aggregation on top of it.",
+  "props.pivot.sourceSql": "Source SQL",
+  "props.pivot.sourceSqlPlaceholder": "SELECT region, type, amount FROM orders",
+  "props.pivot.titlePlaceholder": "e.g. orders per region and type",
+  "props.pivot.measuresList": "Measures",
+  "props.pivot.measuresHint": "Aggregates: {{aggs}}. Formats: {{formats}}.",
+  "props.pivot.colAggregate": "Aggregate",
+  "props.pivot.summaryMeasures": "{{count}} measures"
+}

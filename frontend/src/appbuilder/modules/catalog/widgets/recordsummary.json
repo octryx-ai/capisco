@@ -1,0 +1,162 @@
+{
+  "type": "recordsummary", "label": "Record summary", "category": "Data",
+  "purpose": "Shows ONE record as labelled, formatted values (record header strip, detail panel, side facts). Use it for any 'facts about the selected/loaded record' panel; use keyvalue for an unformatted field dump, aggrid for many rows, signallist for free-text hints.",
+  "data": {
+    "needsQuery": true, "queryProperty": "queryName", "expects": "one row",
+    "fields": [
+      {"property":"fields[].field","meaning":"column shown as one labelled value","required":true},
+      {
+        "property": "fields[].suffixField / secondaryField / currencyField / link.params values",
+        "meaning": "further columns of the same row", "required": false
+      }
+    ],
+    "notes": "Row source: 1) queryName -> first row of that page query; 2) otherwise the selected row (listenTo, default window.capiscoSelectedRow). In edit mode without data a sample row {id, amount, progress_pct, status} is shown."
+  },
+  "properties": [
+    {
+      "name": "content", "in": "component", "type": "string", "default": "Selected record", "setByCreateNew": true, "required": false,
+      "description": "Panel title shown in the header (default 'Selected record'). 't:<key>' is translated. Empty = no header."
+    },
+    {
+      "name": "queryName", "in": "properties", "type": "string", "default": "", "setByCreateNew": true, "required": false,
+      "description": "Name of a named page query (layout.queries[].name). When set, the widget shows that query's FIRST row and ignores the selection. Empty = show the page's selected row (see listenTo). Preferred for detail pages driven by ${param.x}."
+    },
+    {
+      "name": "listenTo", "in": "properties", "type": "string", "default": "capiscoSelectedRow", "setByCreateNew": true, "required": false,
+      "description": "Only used when queryName is empty: the window variable holding the selected row. 'capiscoSelectedRow' = the row last selected in any aggrid/table/list on the page. Another name is looked up in window.appBuilderRecordSelections first, then window[name]."
+    },
+    {
+      "name": "variant", "in": "properties", "type": "enum", "default": "grid", "setByCreateNew": true, "required": false,
+      "description": "grid = labelled values in responsive columns (default); strip = one horizontal header strip (record header, use field.width); rows = label/value rows (narrow side panels); steps = values as a horizontal step sequence.",
+      "values": ["grid","strip","rows","steps"]
+    },
+    {
+      "name": "fields", "in": "properties", "type": "json-array",
+      "default": "[{\"field\":\"id\",\"label\":\"Record\"},{\"field\":\"amount\",\"label\":\"Amount\",\"type\":\"number\",\"emphasis\":true},{\"field\":\"progress_pct\",\"label\":\"Progress %\",\"type\":\"number\",\"scaleMax\":100}]",
+      "setByCreateNew": true, "required": true,
+      "description": "JSON string: the fields to show, in order. Invalid JSON, more than 24 entries, an entry without 'field' or an unknown formatProfileId -> configuration error instead of the record.",
+      "structure": {
+        "itemShape": {
+          "field": "string, REQUIRED - column of the row", "label": "string, 't:key' allowed; empty = humanised field name",
+          "type": "'text' (default) | 'number' | 'timestamp'",
+          "decimals": "number of decimals for type number (DEFAULT 0 - set it for amounts/ratios)",
+          "numberLocale": "e.g. 'fr-CA'; default: the UI language's locale",
+          "numberPrecision": "'fixed' | 'currency' - currency: decimals follow the ISO currency of currencyField/currencyCode",
+          "currencyField": "column with the ISO currency (alpha or numeric) for numberPrecision 'currency'",
+          "currencyCode": "fixed 3-letter currency for numberPrecision 'currency'",
+          "currencyDecimals": "object {\"JPY\":0,...} overriding minor units",
+          "timeZone": "IANA zone for type timestamp; when set the value is printed in the date order of the UI language with HH:mm:ss and the zone",
+          "mappingListId": "id (string) of a server mapping list: code -> display text",
+          "referencePresentation": "'' | 'compact' | 'plain' - render the mapped value as a coloured reference chip (needs mappingListId)",
+          "referenceLabel": "'display' | 'text' | 'source' - which text of the mapping item a reference chip shows",
+          "referenceLookup": "'source' | 'source-or-label' - also match the raw value against display/text values",
+          "template": "string with ${field} placeholders of the same row, e.g. \"${amount} ${currency}\" - replaces formatting",
+          "display": "'text' (default) | 'badge' - badge renders the value as a pill",
+          "badgeTone": "'neutral' (default) | 'blue' | 'teal' | 'amber' (badge only)",
+          "icon": "'' | clock | calendar | card | user | store | pin | info | alert | check | shield | chart | file",
+          "emphasis": "boolean - larger/bold value",
+          "scaleMax": "number - draws a 0..scaleMax bar under numeric values (e.g. 100 for a percentage)",
+          "suffixField": "column appended after the value (e.g. currency code)", "suffixMappingListId": "mapping list for the suffix",
+          "suffixCode": "boolean - with suffixMappingListId: append the 3-letter alpha code of the mapped currency",
+          "suffixReferenceLabel": "'' | 'text' | 'display' - suffix text from the mapping item",
+          "secondaryField": "column shown as small second line", "secondary": "{field, mappingListId} - same as secondaryField but mapped",
+          "width": "number 1-12, relative width in variant 'strip'", "copyable": "boolean - copy-to-clipboard button",
+          "truncate": "boolean - one line cut with an ellipsis, full value as tooltip (long ids); links in variant 'strip' are always cut this way",
+          "hideLabel": "boolean - label only for screen readers",
+          "translate": "boolean - machine-translate the value into the viewer's language (generated texts only)",
+          "formatProfileId": "id of a format profile of the page presentation (theme formatProfiles); local keys override it",
+          "link": "{pageId: number, params: {urlParam: 'column'}, constParams?: {urlParam: 'fixed'}, requiredParams?: ['urlParam'], label?: 't:key', labelField?: 'column'} - value becomes a link to /appbuilder/<pageId>/view?urlParam=<row[column]>; no link when a requiredParam is empty",
+          "hrefTemplate": "external link of the value: 'tel:${value}' (click dials in the viewer's phone app; only digits and a leading + are kept), 'mailto:${value}' or 'https://...${value}' / 'http://...${value}' (new tab, value URL-encoded); other schemes are ignored. Write ${value}, not {{value}}: the page resolves {{...}} before the widget sees it. A page link (link) wins."
+        },
+        "limits": "max 24 entries; every entry needs a string 'field' or the whole widget shows a configuration error",
+        "example": [
+          {"field":"order_ref","label":"Order","emphasis":true}, {"field":"status","label":"Status","display":"badge","badgeTone":"amber"},
+          {"field":"amount","label":"Amount","type":"number","decimals":2,"suffixField":"currency"},
+          {"field":"progress_pct","label":"Progress %","type":"number","scaleMax":100},
+          {"field":"created_at","label":"Created","type":"timestamp"},
+          {
+            "field": "shipment_id", "label": "Shipment",
+            "link": {"pageId":12,"params":{"shipment_id":"shipment_id"},"requiredParams":["shipment_id"]}
+          }
+        ]
+      }
+    },
+    {
+      "name": "requiredQuery", "in": "properties", "type": "string", "default": "", "setByCreateNew": false, "required": false,
+      "description": "Optional named page query that must have returned a row before this widget shows anything (gate for dependent panels)."
+    },
+    {
+      "name": "requireUnique", "in": "properties", "type": "boolean", "default": false, "setByCreateNew": false, "required": false,
+      "description": "With queryName: show an 'ambiguous record' error when the query returns more than one row (or was truncated) instead of silently using the first. Real boolean (=== true)."
+    },
+    {
+      "name": "emptyText", "in": "properties", "type": "string", "default": "", "setByCreateNew": false, "required": false,
+      "description": "Text when there is no row. 't:' allowed. Default: 'Please select a row' (selection mode) or 'No data for the selected filters' (queryName mode)."
+    },
+    {
+      "name": "editorPreview", "in": "properties", "type": "enum", "default": "", "setByCreateNew": false, "required": false,
+      "description": "Editor only (never in the viewer): '' = bound record, 'sample' = synthetic values per configured field, 'long' = long texts, 'missing' = all null. For checking layout.",
+      "values": ["","sample","long","missing"]
+    },
+    {
+      "name": "hideEmpty", "in": "properties", "type": "boolean", "default": false, "setByCreateNew": false, "required": false,
+      "description": "Real boolean (=== true): hide fields whose value is null/empty instead of showing '—'."
+    },
+    {
+      "name": "density", "in": "properties", "type": "enum", "default": "standard", "setByCreateNew": false, "required": false,
+      "description": "compact = tighter panel and gaps.", "values": ["standard","compact"]
+    },
+    {
+      "name": "maxColumns", "in": "properties", "type": "enum", "default": "", "setByCreateNew": false, "required": false,
+      "description": "variant grid only: upper bound of columns ('' = automatic by minFieldWidth).", "values": ["","1","2","3","4","5","6"]
+    },
+    {
+      "name": "minFieldWidth", "in": "properties", "type": "number", "default": "", "setByCreateNew": false, "required": false,
+      "description": "Minimum width of one field in px (100-400, default 120). Controls how many grid columns fit."
+    },
+    {
+      "name": "timeZone", "in": "properties", "type": "string", "default": "", "setByCreateNew": false, "required": false,
+      "description": "IANA zone for ALL timestamp fields (e.g. 'Europe/Paris'); overrides field.timeZone. Empty = browser zone. Values without offset (JDBC local 'YYYY-MM-DD HH:mm:ss') are shown as wall clock, never shifted."
+    },
+    {
+      "name": "sourceNotice", "in": "properties", "type": "string", "default": "", "setByCreateNew": false, "required": false,
+      "description": "Small provenance note under the fields ('t:' allowed)."
+    },
+    {
+      "name": "sourceNoticePresentation", "in": "properties", "type": "enum", "default": "", "setByCreateNew": false, "required": false,
+      "description": "'' = notice visible; 'details' = behind a disclosure.", "values": ["","details"]
+    },
+    {
+      "name": "translateContent", "in": "properties", "type": "boolean", "default": false, "setByCreateNew": false, "required": false,
+      "description": "true/'true': also machine-translate sourceNotice into the viewer's language."
+    }
+  ],
+  "events": {
+    "emits": [],
+    "listensTo": [
+      "row-selected", "appbuilder-record-selected", "appbuilder-filters-changed",
+      "appbuilder-data-changed (selection mode; also polls the variable every 250 ms)", "named query updates (queryName mode)"
+    ],
+    "eventHandlers": []
+  },
+  "minimalExample": {
+    "id": "order-header", "type": "recordsummary", "content": "Order",
+    "properties": {"queryName":"orderDetail","fields":"[{\"field\":\"order_id\",\"label\":\"Order\"},{\"field\":\"status\",\"label\":\"Status\"}]"}
+  },
+  "fullExample": {
+    "id": "order-header", "type": "recordsummary", "content": "",
+    "properties": {
+      "queryName": "orderDetail", "requireUnique": true, "variant": "strip", "density": "compact", "timeZone": "Europe/Paris",
+      "hideEmpty": false,
+      "fields": "[{\"field\":\"order_ref\",\"label\":\"t:order.ref\",\"emphasis\":true,\"copyable\":true},{\"field\":\"status\",\"label\":\"t:order.status\",\"display\":\"badge\",\"badgeTone\":\"amber\",\"mappingListId\":\"7\"},{\"field\":\"amount\",\"label\":\"Amount\",\"type\":\"number\",\"decimals\":2,\"suffixField\":\"currency\"},{\"field\":\"progress_pct\",\"label\":\"Progress %\",\"type\":\"number\",\"scaleMax\":100},{\"field\":\"created_at\",\"label\":\"Created\",\"type\":\"timestamp\"},{\"field\":\"shipment_id\",\"label\":\"Shipment\",\"link\":{\"pageId\":12,\"params\":{\"shipment_id\":\"shipment_id\"},\"requiredParams\":[\"shipment_id\"]}}]"
+    }
+  },
+  "pitfalls": [
+    "fields is a JSON STRING (stringified array), not an array - an array object also parses, but the editor writes strings.",
+    "type 'number' defaults to 0 decimals: 12.5 shows as 13 unless decimals is set.",
+    "hideEmpty and requireUnique must be real booleans (true); the string 'true' is ignored.",
+    "With queryName set, listenTo is ignored entirely - the widget does not follow row clicks unless the query itself uses ${field} placeholders of the selection.",
+    "link only builds INTERNAL page links (/appbuilder/<pageId>/view?...); external URLs are not supported here (use aggrid linkColumns or iframe).",
+    "A formatProfileId that the page presentation does not define turns the whole widget into a configuration error."
+  ]
+}

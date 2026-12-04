@@ -1,0 +1,26 @@
+{
+  "type": "approvalpanel", "label": "Approvals", "category": "Data",
+  "purpose": "Lists pending workflow approvals the logged-in user may decide (GET /api/workflow/approvals/actionable) with Approve/Reject and an optional comment. Use it on work queues/dashboards where approvers act; it does not show dataset rows.",
+  "data": {
+    "needsQuery": false, "queryProperty": null, "expects": "none", "fields": [],
+    "notes": "Data comes from the workflow approval service, not from a query. Editor shows one sample entry."
+  },
+  "properties": [
+    {
+      "name": "content", "in": "component", "type": "string", "default": "Open approvals", "setByCreateNew": true, "required": false,
+      "description": "Panel title (plain text, no 't:'); empty = translated 'Open approvals'."
+    },
+    {
+      "name": "refreshSeconds", "in": "properties", "type": "number", "default": 60, "setByCreateNew": true, "required": false,
+      "description": "Real number: auto refresh interval in seconds; 0 = off; values below 10 are raised to 10."
+    },
+    {
+      "name": "maxItems", "in": "properties", "type": "number", "default": 10, "setByCreateNew": true, "required": false,
+      "description": "Real number: max approvals shown (default 10)."
+    }
+  ],
+  "events": {"emits":[],"listensTo":[],"eventHandlers":[]},
+  "minimalExample": {"id":"approvals","type":"approvalpanel","content":"Open approvals","properties":{"refreshSeconds":60,"maxItems":10}},
+  "fullExample": {"id":"approvals","type":"approvalpanel","content":"Approvals waiting for you","properties":{"refreshSeconds":30,"maxItems":20}},
+  "pitfalls": ["content is not translated ('t:key' is shown literally)."]
+}

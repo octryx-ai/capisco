@@ -1,0 +1,45 @@
+{
+  "name": "linkFieldMissing-pos-field-not-returned",
+  "layout": {
+    "version": "1.0",
+    "containers": [
+      {
+        "id": "c1",
+        "type": "container",
+        "components": [
+          {
+            "id": "main_grid",
+            "type": "aggrid",
+            "content": "All Orders",
+            "dataset": "7",
+            "properties": {
+              "query": "SELECT eventid, status FROM orders"
+            }
+          },
+          {
+            "id": "address",
+            "type": "contentviewtable",
+            "properties": {
+              "rows": "[{\"id\":\"r1\",\"label\":\"Delivery address\",\"variables\":[{\"name\":\"street\"}],\"concatenation\":{\"link\":{\"enabled\":true,\"linkType\":\"page\",\"pageId\":44,\"params\":{\"entity_id\":\"address_key\"}}}}]"
+            }
+          }
+        ]
+      }
+    ]
+  },
+  "context": {},
+  "expected": [
+    {
+      "rule": "linkFieldMissing",
+      "severity": "hint",
+      "key": "linkField:containers[0].components[1]",
+      "textKey": "pageCheck.static.linkFieldMissing",
+      "tileId": "address",
+      "tileType": "contentviewtable",
+      "values": {
+        "tile": "address",
+        "fields": "address_key"
+      }
+    }
+  ]
+}

@@ -1,0 +1,5 @@
+# Test-only: module descriptors loaded by ModuleDescriptorsTest through its own class loader
+# (this folder is deliberately not on the plain test class path, so no other test sees these modules).
+ai.octryx.capisco.application.fixture.SampleModuleDescriptor
+ai.octryx.capisco.application.fixture.NoIdModuleDescriptor
+ai.octryx.capisco.application.fixture.DoesNotExistDescriptor

@@ -1,0 +1,120 @@
+{
+  "type": "formbuilder", "label": "Workflow form", "category": "Input",
+  "purpose": "'Workflow form': renders a field schema and on submit runs the bound workflow with the values as input (validation, result dialog, optional guarded record context with identity/revision and a stable commandId). Use it whenever user input must be processed by a workflow (order decisions, notes, status changes); use form for plain local-table INSERT/UPDATE, parameterform for typed job parameters consumed by a serverAction button, and button for one-click actions without input.",
+  "data": {
+    "needsQuery": false, "queryProperty": null, "expects": "one row",
+    "fields": [
+      {
+        "property": "schema.context.keyFields / revisionField / fields[].contextField", "meaning": "columns of the context query row",
+        "required": false
+      },
+      {"property":"fields[].optionsValueField / optionsLabelField","meaning":"columns of an optionsQuery","required":false}
+    ],
+    "notes": "All configuration is inside properties.schema. Optional data: schema.context.queryName (the record, exactly one row) and fields[].optionsQuery. Prefill priority per field: 1) contextField (context row) 2) prefillVariable (only without context) 3) defaultValue."
+  },
+  "properties": [
+    {
+      "name": "content", "in": "component", "type": "string", "default": "Workflow form", "setByCreateNew": true, "required": false,
+      "description": "Heading when schema.title is empty ('t:key' allowed)."
+    },
+    {
+      "name": "schema", "in": "properties", "type": "json-object", "default": "{\n  \"fields\": []\n}", "setByCreateNew": true,
+      "required": true,
+      "description": "The whole form definition as a JSON STRING. Must parse and have a fields array whose items all have a string id, else the form renders empty. Submit requires a valid schema (1..80 unique fields, valid types/combinations) and a workflow.",
+      "structure": {
+        "shape": {
+          "title": "string ('t:key'); fallback component content", "description": "string ('t:key')",
+          "submitLabel": "string ('t:key'); default 'Submit'",
+          "submitActions": "optional array (max 4) of {label ('t:key'), values: {fieldId: value}, tone?: 'primary'|'secondary'} - several submit buttons instead of the submitLabel one: each submits at once with its values merged over the draft (e.g. a hidden field kind = 'analysis' / 'request'); values may only name fields without contextField/generated. The first is the main button unless tone says otherwise.",
+          "cancelLabel": "string ('t:key') - a footer button that closes the drawer WITHOUT submitting; rendered only together with closeDrawerOnSuccess",
+          "closeDrawerOnSuccess": "string drawer container id, or true = the drawer this form sits in. After a successful (or accepted/paused) submit - and after context.queryName + refreshQueries were reloaded - dispatches appbuilder-close-drawer {target}; the outcome is shown as a toast instead of the result dialog. Failures keep the drawer open with the error dialog.",
+          "columns": "number of grid columns (default 1)", "workflowName": "string - workflow run by NAME (wins over workflowId)",
+          "workflowId": "string - workflow id (POST /api/workflows/{id}/execute)",
+          "workflowPayloadVariable": "string - empty or 'form' = fields are the top-level input; otherwise input = {<name>: {fields}}",
+          "prefillVariable": "string - window variable whose same-named keys prefill fields (ignored when context is set)",
+          "exposeAsVariable": "string - the whole workflow result {success, data, ...} is stored as window[<name>]; appbuilder-data-changed fired on window",
+          "context": "optional guarded record context (see contextShape) - submit only when exactly one current row matches",
+          "refreshQueries": "string[] - extra named queries re-run after a successful context submit",
+          "fields": "array of field definitions (1..80, see fieldShape)"
+        },
+        "contextShape": {
+          "queryName": "named page query that returns the record (must return EXACTLY one row, not loading/error/truncated)",
+          "keyFields": "string[] - identity columns (non-empty scalars)",
+          "revisionField": "column with a safe integer revision (optimistic lock; send it via a hidden contextField)",
+          "minRevision": "optional integer >= 0",
+          "matchParams": "{rowColumn: pageParamName} - row must equal the page params (required unless selection is set)",
+          "selection": "optional {owner: grid component id, matchFields: {contextColumn: selectedRowColumn}} - requires exactly one selected row of that grid on this page"
+        },
+        "fieldShape": {
+          "id": "string, required, unique, [A-Za-z][A-Za-z0-9_]{0,79} - key in the workflow input", "label": "string, 't:key' allowed",
+          "type": "enum hidden|text|textarea|number|date|datetime|select|multiselect|toggle|slider|rating|tags|signature|autocomplete (signature renders as text)",
+          "required": "boolean", "readOnly": "boolean - disabled, still submitted",
+          "contextField": "string - bind to a column of the context row (requires schema.context); immutable, re-read at submit",
+          "generated": "'commandId' - only on type hidden: a stable random UUID per draft (idempotency key); no defaultValue/contextField",
+          "datetimeValue": "'iso-utc' - only type datetime: edit as UTC wall clock, submit canonical ISO ...Z",
+          "timeZone": "IANA zone, only with datetimeValue 'iso-utc' (e.g. Europe/Paris): the user sees and types wall clock of that zone; the submitted value stays canonical ISO ...Z (UTC). Unset = UTC",
+          "maxLength": "integer 1..100000", "placeholder": "string ('t:key'); for toggle it is the text next to the box (fallback 'Aktiv')",
+          "helpText": "string ('t:key')", "columnSpan": "number of grid columns (capped by schema.columns)",
+          "defaultValue": "any - initial value when no prefill/context", "min": "number (number/slider)", "max": "number (number/slider)",
+          "step": "number (number/slider)", "options": "array of {label, value} (select/multiselect/autocomplete)",
+          "optionsQuery": "named page query for options (select/multiselect/autocomplete); fails closed while loading, on error, truncation, >500 rows, duplicate values or blank labels",
+          "optionsValueField": "column for option value (default 'value')", "optionsLabelField": "column for option label (default 'label')",
+          "optionsContextField": "column of the context row holding an option array (requires context; not with optionsQuery)",
+          "optionsContextMatch": "{optionColumn: contextColumn} - every option row must match the context row (requires optionsQuery + context)",
+          "ratingMax": "number of stars (default 5)",
+          "labelContextField": "column of the context row whose value is the field's label (e.g. a question text per order); 'label' is the fallback",
+          "hideWithoutContextLabel": "boolean - with labelContextField: the field is neither shown nor checked while that column is empty (e.g. q1..q6 for up to six questions)",
+          "translateLabel": "boolean - with labelContextField: the label is generated content (e.g. an AI-generated question) shown machine-translated into the viewer's language, like a grid column with translate; the original until the translation arrives; the context value sent by a hidden field stays the original",
+          "display": "'buttons' - select only: the options as a row of buttons (radio group; clicking the active one clears it), e.g. yes / no / unknown"
+        },
+        "example": {
+          "title": "t:page.order.workNote", "submitLabel": "Save note", "columns": 2, "workflowName": "order_add_note",
+          "exposeAsVariable": "lastNoteResult",
+          "context": {"queryName":"orderDetail","keyFields":["order_id","tenant_id"],"revisionField":"revision","matchParams":{"order_id":"orderId"}},
+          "refreshQueries": ["orderHistory"],
+          "fields": [
+            {"id":"order_id","label":"Order","type":"hidden","contextField":"order_id","required":true},
+            {"id":"tenant_id","label":"Tenant","type":"hidden","contextField":"tenant_id","required":true},
+            {"id":"expected_revision","label":"Revision","type":"hidden","contextField":"revision","required":true},
+            {"id":"command_id","label":"Command","type":"hidden","generated":"commandId"},
+            {
+              "id": "outcome", "label": "Outcome", "type": "select", "required": true,
+              "options": [{"label":"Rejected","value":"REJECTED"},{"label":"Approved","value":"APPROVED"}]
+            },
+            {"id":"follow_up_at","label":"Follow-up","type":"datetime","datetimeValue":"iso-utc"},
+            {"id":"note","label":"Note","type":"textarea","required":true,"maxLength":4000,"columnSpan":2}
+          ]
+        }
+      }
+    }
+  ],
+  "events": {
+    "emits": [
+      "appbuilder-data-changed (on WINDOW, detail {variable}) when exposeAsVariable is set",
+      "named queries re-run after a successful context submit (context.queryName + refreshQueries)",
+      "appbuilder-close-drawer (document; detail {target}) after a successful submit when closeDrawerOnSuccess is set, and on the cancel button"
+    ],
+    "listensTo": ["page parameters, grid selection and page query state (re-evaluates the context automatically)"], "eventHandlers": []
+  },
+  "minimalExample": {
+    "id": "formbuilder-1", "type": "formbuilder", "content": "Add order note",
+    "properties": {
+      "schema": "{\"workflowName\": \"order_add_note\", \"submitLabel\": \"Save note\", \"fields\": [{\"id\": \"note\", \"label\": \"Note\", \"type\": \"textarea\", \"required\": true}]}"
+    }
+  },
+  "fullExample": {
+    "id": "formbuilder-2", "type": "formbuilder", "content": "Order handling",
+    "properties": {
+      "schema": "{\"title\": \"t:page.order.workNote\", \"submitLabel\": \"Save note\", \"columns\": 2, \"workflowName\": \"order_add_note\", \"exposeAsVariable\": \"lastNoteResult\", \"context\": {\"queryName\": \"orderDetail\", \"keyFields\": [\"order_id\", \"tenant_id\"], \"revisionField\": \"revision\", \"matchParams\": {\"order_id\": \"orderId\"}}, \"refreshQueries\": [\"orderHistory\"], \"fields\": [{\"id\": \"order_id\", \"label\": \"Order\", \"type\": \"hidden\", \"contextField\": \"order_id\", \"required\": true}, {\"id\": \"tenant_id\", \"label\": \"Tenant\", \"type\": \"hidden\", \"contextField\": \"tenant_id\", \"required\": true}, {\"id\": \"expected_revision\", \"label\": \"Revision\", \"type\": \"hidden\", \"contextField\": \"revision\", \"required\": true}, {\"id\": \"command_id\", \"label\": \"Command\", \"type\": \"hidden\", \"generated\": \"commandId\"}, {\"id\": \"outcome\", \"label\": \"Outcome\", \"type\": \"select\", \"required\": true, \"options\": [{\"label\": \"Rejected\", \"value\": \"REJECTED\"}, {\"label\": \"Approved\", \"value\": \"APPROVED\"}]}, {\"id\": \"follow_up_at\", \"label\": \"Follow-up\", \"type\": \"datetime\", \"datetimeValue\": \"iso-utc\"}, {\"id\": \"note\", \"label\": \"Note\", \"type\": \"textarea\", \"required\": true, \"maxLength\": 4000, \"columnSpan\": 2}]}"
+    }
+  },
+  "pitfalls": [
+    "createNew stores {\"fields\": []}: an empty field list is an INVALID schema - the submit button stays disabled ('The form configuration is incomplete').",
+    "Workflow input: fields are top-level keys unless workflowPayloadVariable is set; the user context is attached by the runtime (name path). A workflow result must contain a boolean 'success' or the form reports an unverified result.",
+    "With context: the form is disabled until the context query returns exactly ONE row whose identity/revision are valid and whose matchParams equal the page params; after a successful submit it stays locked until the context reloads.",
+    "Without context the form resets to its initial values after success; with context it waits for the reloaded record.",
+    "prefillVariable/exposeAsVariable use window globals, not Builder store variables.",
+    "toggle shows field.placeholder next to the box (fallback 'Active') - set placeholder.",
+    "Fields of type select/multiselect reject values not in the current options at submit."
+  ]
+}

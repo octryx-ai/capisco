@@ -1,0 +1,31 @@
+/* A country as a soft pill: round flag, name, grey ISO code (CountryValue.tsx). */
+.apb-country {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  max-width: 100%;
+  padding: 2px 8px 2px 3px;
+  border-radius: 999px;
+  background: var(--apb-surface-alt, #f3f4f6);
+  color: var(--apb-text, #4a5058);
+  font-size: 0.95em;
+  line-height: 1.35;
+  vertical-align: middle;
+  white-space: nowrap;
+}
+.apb-country-flag {
+  width: 16px;
+  height: 16px;
+  flex: none;
+  border-radius: 50%;
+  object-fit: cover;
+  box-shadow: 0 0 0 1px var(--apb-border, #e8e9ec);
+}
+.apb-country-flag.is-empty { background: var(--apb-border, #e8e9ec); }
+.apb-country-name { overflow: hidden; text-overflow: ellipsis; }
+.apb-country-code {
+  font-size: 0.8em;
+  letter-spacing: 0.02em;
+  color: var(--apb-muted, #656c7a);
+  font-variant-numeric: tabular-nums;
+}

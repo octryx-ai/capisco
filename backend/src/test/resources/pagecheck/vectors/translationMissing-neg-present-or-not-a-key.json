@@ -1,0 +1,50 @@
+{
+  "name": "translationMissing-neg-present-or-not-a-key",
+  "layout": {
+    "version": "1.0",
+    "containers": [
+      {
+        "id": "c1",
+        "type": "container",
+        "components": [
+          {
+            "id": "title",
+            "type": "heading",
+            "content": "t:page.title",
+            "properties": {}
+          },
+          {
+            "id": "text",
+            "type": "text",
+            "content": "Grund: t:hell",
+            "properties": {
+              "style": "font-size:18px"
+            }
+          }
+        ]
+      }
+    ]
+  },
+  "context": {
+    "languages": [
+      {
+        "code": "en",
+        "name": "English",
+        "isDefault": true
+      },
+      {
+        "code": "de",
+        "name": "Deutsch"
+      }
+    ],
+    "translations": {
+      "en": [
+        "page.title"
+      ],
+      "de": [
+        "page.title"
+      ]
+    }
+  },
+  "expected": []
+}

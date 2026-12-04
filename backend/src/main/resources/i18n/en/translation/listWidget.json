@@ -1,0 +1,17 @@
+{
+  "list.empty": "No entries",
+  "list.loading": "Loading data...",
+  "list.mappingList": "Mapping list (shows its entries)",
+  "list.mappingListHelp": "Rows come from the list itself - no data source needed. Templates use ${sourceValue}, ${displayValue} and ${textValue}; icon and icon colour of each entry are shown automatically. Set, this wins over the queries below.",
+  "list.mappingListNone": "-- none (use a query) --",
+  "props.list.dividers": "Divider lines between rows",
+  "props.list.maxEntries": "Max. entries",
+  "props.list.subtitleTemplate": "Subtitle template (e.g. ${product} - ${city})",
+  "props.list.titleTemplate": "Title template (e.g. ${customer_name})",
+  "props.list.valueTemplate": "Value template on the right (e.g. ${amount} ${currency})",
+  "props.list.summaryMappingList": "Mapping list {{id}}",
+  "props.list.sectionClick": "Row click",
+  "props.list.summarySelects": "Sets the selection",
+  "props.list.clickNote": "A click on a row sets the selection and fires \"row-selected\"; other widgets can react to it.",
+  "props.list.linkTarget": "Row also opens page (optional)"
+}

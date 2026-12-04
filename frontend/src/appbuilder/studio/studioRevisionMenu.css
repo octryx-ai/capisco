@@ -1,0 +1,36 @@
+/* ── Revision Dropdown Popover ───────────────────────────────────────── */
+.ab-rev-wrap { position: relative; flex-shrink: 0; }
+.ab-rev-menu {
+  position: absolute;
+  top: calc(100% + 4px);
+  left: 0;
+  width: 268px;
+  max-height: 60vh;
+  overflow-y: auto;
+  background: var(--apb-surface);
+  border: 1px solid var(--cs-border-strong);
+  border-radius: var(--apb-radius);
+  box-shadow: var(--apb-shadow-float);
+  z-index: 120;
+  padding: 4px;
+}
+.ab-rev-item {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  width: 100%;
+  padding: 7px 9px;
+  border: 0;
+  border-radius: var(--apb-radius-sm);
+  background: transparent;
+  color: var(--apb-text);
+  font-size: 12.5px;
+  text-align: left;
+  cursor: pointer;
+}
+.ab-rev-item:hover { background: var(--apb-hover); color: var(--apb-heading); }
+.ab-rev-item[data-active='true'] {
+  background: var(--cs-accent-soft);
+  color: var(--cs-accent);
+  font-weight: 500;
+}

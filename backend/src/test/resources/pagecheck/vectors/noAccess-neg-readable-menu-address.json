@@ -1,0 +1,34 @@
+{
+  "name": "noAccess-neg-readable-menu-address",
+  "layout": {
+    "version": "1.0",
+    "containers": [
+      {
+        "id": "c1",
+        "type": "container",
+        "components": [
+          {
+            "id": "main_grid",
+            "type": "aggrid",
+            "content": "All Orders",
+            "dataset": "7",
+            "properties": {
+              "query": "SELECT eventid, status FROM orders"
+            }
+          }
+        ]
+      }
+    ]
+  },
+  "context": {
+    "thisPage": {
+      "id": 58,
+      "name": "Status History"
+    },
+    "menuPaths": [
+      "/order-management/status-history/?x=1"
+    ],
+    "linkedFrom": []
+  },
+  "expected": []
+}

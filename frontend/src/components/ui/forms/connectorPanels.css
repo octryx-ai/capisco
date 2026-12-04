@@ -1,0 +1,119 @@
+/* ── Connector panels (model-control markup) in the compact density ────── */
+.cx-connectors .apb-control-page {
+  padding: 0;
+  background: transparent;
+  font-size: 12.5px;
+}
+.cx-connectors .apb-control-page > header {
+  margin: 0 0 12px;
+  padding: 10px 16px;
+  background: var(--apb-surface);
+  border: 1px solid var(--apb-border);
+  border-radius: var(--apb-radius, 4px);
+}
+.cx-connectors .apb-control-page h2,
+.cx-connectors .apb-control-page h3,
+.cx-connectors .apb-control-page h4 {
+  font-size: 13px;
+  font-weight: 600;
+}
+.cx-connectors .apb-control-title > svg {
+  display: none;
+}
+.cx-connectors .apb-control-page header p {
+  margin: 1px 0 0;
+}
+.cx-connectors .apb-control-actions {
+  margin: 0;
+  gap: 6px;
+}
+.cx-connectors .apb-control-card .apb-control-actions {
+  margin-top: 10px;
+}
+.cx-connectors .apb-control-page :is(button, input, select, textarea) {
+  padding: 0 10px;
+  font-size: 12px;
+}
+.cx-connectors .apb-control-page button {
+  min-height: 28px;
+  height: 28px;
+  gap: 5px;
+  border-color: var(--apb-border);
+}
+.cx-connectors .apb-control-page button > svg {
+  width: 13px;
+  height: 13px;
+}
+.cx-connectors .apb-control-page :is(input:not([type="checkbox"]):not([type="radio"]), select) {
+  height: 28px;
+  padding: 0 8px;
+  font-size: 12.5px;
+}
+.cx-connectors .apb-control-page label :is(input, select) {
+  font-size: 12.5px;
+}
+.cx-connectors .apb-control-page textarea {
+  padding: 6px 8px;
+  font-size: 12px;
+}
+.cx-connectors .apb-control-page label {
+  gap: 4px;
+  font-size: 11.5px;
+}
+.cx-connectors .apb-control-card {
+  padding: 12px 16px;
+  margin: 12px 0;
+}
+.cx-connectors .apb-control-section-head {
+  margin-bottom: 8px;
+}
+.cx-connectors .apb-control-fields {
+  gap: 10px 12px;
+  margin: 10px 0;
+}
+.cx-connectors .apb-control-notice {
+  margin: 0 0 12px;
+  padding: 8px 12px;
+  font-size: 12.5px;
+  border-left: 3px solid var(--cs-accent, #2d72d2);
+  border-radius: var(--apb-radius-sm, 3px);
+}
+.cx-connectors .apb-control-muted {
+  margin: 0 0 8px;
+}
+.cx-connectors .apb-control-page > header .apb-control-muted {
+  margin: 1px 0 0;
+}
+.cx-connectors .apb-control-empty {
+  padding: 24px 16px;
+  gap: 4px;
+  font-size: 12px;
+  background: var(--apb-surface);
+  border: 1px solid var(--apb-border);
+  border-top: 0;
+  border-radius: 0 0 var(--apb-radius, 4px) var(--apb-radius, 4px);
+}
+.cx-connectors .cx-table {
+  table-layout: auto;
+}
+.cx-connectors .apb-control-page .cx-table th {
+  padding: 8px 12px;
+  font-size: 11px;
+  font-weight: 600;
+  letter-spacing: 0.04em;
+  text-transform: uppercase;
+  color: var(--apb-muted);
+  background: var(--apb-surface-sunken);
+}
+.cx-connectors .apb-control-page .cx-table td {
+  padding: 8px 12px;
+  border-bottom-color: var(--apb-border);
+}
+.cx-connectors .apb-control-page .cx-table td .apb-control-actions {
+  flex-wrap: nowrap;
+}
+.cx-connectors .apb-result-secondary {
+  display: block;
+  font-size: 11.5px;
+  color: var(--apb-muted);
+}

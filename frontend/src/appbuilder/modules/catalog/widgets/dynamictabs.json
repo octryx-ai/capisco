@@ -1,0 +1,80 @@
+{
+  "type": "dynamictabs", "label": "Dynamic Tabs Menu", "category": "Navigation",
+  "purpose": "Legacy runtime tab bar: opens a tab per id received via a DOM event or URL parameter, runs a SQL against an external data source for it (queried by the backend directly) and publishes the first result row as the page selection (row-selected). New pages should use page parameters + a detail page (aggrid linkColumns) instead.",
+  "data": {
+    "needsQuery": true, "queryProperty": "query", "expects": "one row", "fields": [],
+    "notes": "component.dataSource (datasource key) + properties.query with the literal token $tabParam (replaced by the tab's id value, quoted unless numeric). The viewer runs it as a registered statement: POST /api/appbuilder/v2/pages/<id>/run with dataSourceKey; the backend queries the source directly."
+  },
+  "properties": [
+    {
+      "name": "content", "in": "component", "type": "string", "default": "Dynamic Tabs Menu", "setByCreateNew": true, "required": false,
+      "description": "Label in the editor."
+    },
+    {
+      "name": "dataSource", "in": "component", "type": "string", "default": "", "setByCreateNew": true, "required": false,
+      "description": "Key (external database name) of the external data source the query runs against. Without it tabs open but load nothing."
+    },
+    {
+      "name": "query", "in": "properties", "type": "string", "default": "SELECT * FROM table WHERE id_field = $tabParam",
+      "setByCreateNew": true, "required": false,
+      "description": "SQL containing $tabParam, e.g. SELECT * FROM orders WHERE order_id = $tabParam."
+    },
+    {
+      "name": "tabPrefix", "in": "properties", "type": "string", "default": "Tab ", "setByCreateNew": true, "required": false,
+      "description": "Prefix for demo tabs in the editor and for tabs added with the + button."
+    },
+    {
+      "name": "maxTabs", "in": "properties", "type": "number", "default": "10", "setByCreateNew": true, "required": false,
+      "description": "Max open tabs (string); the oldest is closed beyond it."
+    },
+    {
+      "name": "defaultTabTitle", "in": "properties", "type": "string", "default": "New Tab", "setByCreateNew": true, "required": false,
+      "description": "Title fallback (the tab title is the id value in practice)."
+    },
+    {
+      "name": "rememberOpenTabs", "in": "properties", "type": "boolean", "default": "true", "setByCreateNew": true, "required": false,
+      "description": "'true' = persist open tabs in localStorage under tabsStorageKey. Only the exact string 'true' counts."
+    },
+    {
+      "name": "allowCloseTabs", "in": "properties", "type": "boolean", "default": "true", "setByCreateNew": true, "required": false,
+      "description": "'true' = close buttons."
+    },
+    {
+      "name": "showAddButton", "in": "properties", "type": "boolean", "default": "true", "setByCreateNew": true, "required": false,
+      "description": "'true' = + button (adds demo tabs)."
+    },
+    {
+      "name": "tabsStorageKey", "in": "properties", "type": "string", "default": "dynamicTabs", "setByCreateNew": true, "required": false,
+      "description": "localStorage key."
+    },
+    {
+      "name": "listenToEvent", "in": "properties", "type": "string", "default": "openNewTab", "setByCreateNew": true, "required": false,
+      "description": "DOM event name that opens a tab; its detail must contain <idParameter> (and optionally <nameParameter>)."
+    },
+    {
+      "name": "idParameter", "in": "properties", "type": "string", "default": "id_key", "setByCreateNew": true, "required": false,
+      "description": "Key of the id in event detail and URL query (URL value opens a tab on load and is removed from the URL)."
+    },
+    {
+      "name": "nameParameter", "in": "properties", "type": "string", "default": "name", "setByCreateNew": true, "required": false,
+      "description": "Key of the display name in event detail/URL."
+    }
+  ],
+  "events": {
+    "emits": ["row-selected (detail.data = first row of the tab's result; also sets window.capiscoSelectedRow)"],
+    "listensTo": ["<listenToEvent> (default 'openNewTab')"], "eventHandlers": []
+  },
+  "minimalExample": {
+    "id": "order-tabs", "type": "dynamictabs", "content": "Open orders", "dataSource": "demo",
+    "properties": {
+      "query": "SELECT * FROM orders WHERE order_id = $tabParam", "listenToEvent": "openNewTab", "idParameter": "order_id",
+      "nameParameter": "order_ref"
+    }
+  },
+  "fullExample": null,
+  "pitfalls": [
+    "Boolean options compare to the exact string 'true'; a real boolean true is treated as off.",
+    "Uses a datasource key, not a dataset id or named page query; placeholders other than $tabParam are not resolved.",
+    "Nothing in the platform fires 'openNewTab' by default - an event handler or custom code must."
+  ]
+}

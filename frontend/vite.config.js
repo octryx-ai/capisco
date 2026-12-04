@@ -36,6 +36,8 @@ export default defineConfig(({ mode }) => {
     // Unit tests (Vitest, jsdom).
     test: {
       environment: 'jsdom',
+      // Date expectations in tests assume one fixed zone, whatever the machine runs in.
+      env: { TZ: 'Europe/Paris' },
       globals: true,
       setupFiles: ['./src/test-setup.js'],
       include: ['src/**/*.{test,spec}.{js,jsx,ts,tsx}'],

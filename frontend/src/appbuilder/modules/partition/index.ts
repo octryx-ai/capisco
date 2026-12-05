@@ -8,7 +8,7 @@ export const PartitionModule: ComponentModule = {
   type: 'partition',
   icon: React.createElement(Columns, { size: 20 }),
   label: 'Partition',
-  category: 'Analytics', sectionedProperties: true,
+  category: 'Analytics', sectionedProperties: true, autoSummary: true,
 
   render: (props) => React.createElement(PartitionComponent, props),
   renderProperties: (props) => React.createElement(HierarchyProperties, { ...props, type: 'partition' }),

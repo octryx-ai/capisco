@@ -10,6 +10,7 @@ import type { TableColumn } from '../../viz';
 import { serverError } from '../../utils/serverError';
 import { sqlFor, datasetFetch } from '../../utils/registeredQuery';
 import { fieldLabel } from '../../utils/fieldLabels';
+import { showSummary } from '../widgetSummary';
 
 /**
  * Chord diagram: directed flows between nodes arranged on a circle. Its own SVG: recharts knows neither arc
@@ -289,7 +290,8 @@ export const ChordComponent: React.FC<ComponentRenderProps> = ({ component, edit
       <ChartFrame
         theme={theme}
         title={resolveI18n(component.content, t) || 'Chord'}
-        subtitle={subtitle}
+        showSummary={showSummary(component.properties)}
+        summary={subtitle}
         loading={loading}
         error={error}
         empty={model.edges.length === 0 && !loading}

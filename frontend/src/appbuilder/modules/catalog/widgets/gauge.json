@@ -21,7 +21,7 @@
     },
     {
       "name": "description", "in": "properties", "type": "string", "default": "", "setByCreateNew": true, "required": false,
-      "description": "Subtitle; t:key allowed."
+      "description": "Optional author caption under the title; empty or blank = no extra line. t:key allowed."
     },
     {
       "name": "queryName", "in": "properties", "type": "string", "default": "", "setByCreateNew": true, "required": false,

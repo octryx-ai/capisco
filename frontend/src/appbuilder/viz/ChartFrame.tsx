@@ -42,7 +42,11 @@ interface Props {
   /** Icon name before the title - the same setting as on tile and table. */
   titleIcon?: string;
   titleIconColor?: string;
+  /** Author-written caption under the title, always shown. */
   subtitle?: string;
+  /** Automatic caption (counts, totals): a line only with showSummary, otherwise the title's tooltip. */
+  summary?: string;
+  showSummary?: boolean;
   legend?: LegendEntry[];
   loading?: boolean;
   error?: string | null;
@@ -69,6 +73,8 @@ export const ChartFrame: React.FC<Props> = ({
   titleIcon,
   titleIconColor,
   subtitle,
+  summary,
+  showSummary = false,
   legend,
   loading,
   error,
@@ -84,6 +90,8 @@ export const ChartFrame: React.FC<Props> = ({
   const { t } = useTranslation();
   const [showTable, setShowTable] = useState(false);
   const hasTable = !!(tableColumns && tableColumns.length > 0 && tableRows);
+  const caption = [subtitle?.trim(), showSummary ? summary : ''].filter(Boolean).join(' · ');
+  const titleTip = !showSummary && summary ? summary : undefined;
 
   // A legend only from two series on - a single series needs no box
   const legendEntries = useMemo(() => (legend && legend.length > 1 ? legend : []), [legend]);
@@ -105,7 +113,7 @@ export const ChartFrame: React.FC<Props> = ({
         fontFamily: MARKS.fontFamily
       }}
     >
-      {(title || subtitle || hasTable || actions) && (
+      {(title || caption || hasTable || actions) && (
         <div style={{ display: 'flex', alignItems: 'flex-start', gap: 8, padding: compactTableToggle ? '0 0 6px' : '2px 2px 8px' }}>
           <div style={{ minWidth: 0, flex: 1 }}>
             {title && (
@@ -121,10 +129,12 @@ export const ChartFrame: React.FC<Props> = ({
                 }}
               >
                 <TitleIcon name={titleIcon} color={titleIconColor || theme.ink.primary} size={13} />
-                <span style={{ minWidth: 0, overflowWrap: 'break-word' }}>{title}</span>
+                <span title={titleTip} style={{ minWidth: 0, overflowWrap: 'break-word' }}>
+                  {title}
+                </span>
               </div>
             )}
-            {subtitle && <div style={{ fontSize: '11px', color: theme.ink.secondary, marginTop: 2 }}>{subtitle}</div>}
+            {caption && <div style={{ fontSize: '11px', lineHeight: 1.35, color: theme.ink.muted, marginTop: 2 }}>{caption}</div>}
           </div>
           {actions && <div style={{ marginLeft: 'auto', flexShrink: 0, display: 'inline-flex', alignItems: 'center', gap: 6 }}>{actions}</div>}
           {hasTable && (

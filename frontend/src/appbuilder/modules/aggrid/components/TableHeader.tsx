@@ -4,6 +4,7 @@ import { RefreshCw, AlertTriangle, Download, Columns } from 'lucide-react';
 import { ContainerComponent } from '../../../types';
 import { readableTextColor } from '../../contentviewtable/contentViewTablePresentation';
 import { TitleIcon } from '../../../components/common/TitleIcon';
+import { showSummary } from '../../widgetSummary';
 
 interface TableHeaderProps {
   title: string;
@@ -109,6 +110,25 @@ export const TableHeader: React.FC<TableHeaderProps> = ({
 
   const isCompactHeader = component?.properties?.compactHeader === true || component?.properties?.compactHeader === 'true' || columnCount === 1;
   const isNarrowHeader = !isCompactHeader && headerWidth > 0 && headerWidth < (pagination ? 680 : 540);
+  // The row/column count is an automatic summary: shown on request, or always when it is a lower bound (a warning).
+  const showCount = !pagination && (showSummary(component?.properties) || truncated);
+  const fullCount = [
+    truncated
+      ? t('table.rowCountAtLeast', { defaultValue: 'at least {{num}} rows', num: rowCount })
+      : t('table.rowCount', { defaultValue: '{{num}} rows', num: rowCount }),
+    !isCompactHeader && columnCount > 0 ? t('table.columnCount', { defaultValue: '{{num}} columns', num: columnCount }) : ''
+  ]
+    .filter(Boolean)
+    .join(' · ');
+  const truncatedHint = !truncated
+    ? undefined
+    : serverMode
+      ? t('table.serverRowCountLowerBoundHint', {
+          defaultValue: 'The displayed count is a lower bound. Filtering, sorting and paging apply to the whole matching set on the server.'
+        })
+      : t('table.rowCountTruncatedHint', {
+          defaultValue: 'Not all matching rows were loaded. Sorting and filters apply to the loaded rows only.'
+        });
   const divider = <span aria-hidden="true" style={{ width: '1px', height: '16px', backgroundColor: 'var(--apb-border)', margin: '0 6px', flexShrink: 0 }} />;
 
   return (
@@ -144,32 +164,15 @@ export const TableHeader: React.FC<TableHeaderProps> = ({
         }}
       >
         <TitleIcon name={component?.properties?.titleIcon} color={component?.properties?.titleIconColor || 'var(--apb-heading)'} />
-        <span style={{ overflow: 'hidden', textOverflow: 'ellipsis', whiteSpace: 'nowrap' }} title={title}>
+        <span style={{ overflow: 'hidden', textOverflow: 'ellipsis', whiteSpace: 'nowrap' }} title={showCount || pagination ? title : `${title} · ${fullCount}`}>
           {title}
         </span>
-        {!pagination && (
+        {showCount && (
           <span
             style={{ fontSize: '12px', fontWeight: 400, color: 'var(--apb-muted, var(--apb-text))', whiteSpace: 'nowrap', fontVariantNumeric: 'tabular-nums' }}
-            title={
-              truncated
-                ? serverMode
-                  ? t('table.serverRowCountLowerBoundHint', {
-                      defaultValue: 'The displayed count is a lower bound. Filtering, sorting and paging apply to the whole matching set on the server.'
-                    })
-                  : t('table.rowCountTruncatedHint', {
-                      defaultValue: 'Not all matching rows were loaded. Sorting and filters apply to the loaded rows only.'
-                    })
-                : undefined
-            }
+            title={truncatedHint}
           >
-            {isCompactHeader || isNarrowHeader
-              ? truncated
-                ? `${rowCount}+`
-                : String(rowCount)
-              : truncated
-                ? t('table.rowCountAtLeast', { defaultValue: 'at least {{num}} rows', num: rowCount })
-                : t('table.rowCount', { defaultValue: '{{num}} rows', num: rowCount })}
-            {!isCompactHeader && !isNarrowHeader && columnCount > 0 && ` · ${t('table.columnCount', { defaultValue: '{{num}} columns', num: columnCount })}`}
+            {isCompactHeader || isNarrowHeader ? (truncated ? `${rowCount}+` : String(rowCount)) : fullCount}
           </span>
         )}
       </div>

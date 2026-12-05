@@ -155,7 +155,7 @@ export const ShapeMap: React.FC<ComponentRenderProps> = ({ component, editMode, 
         : [];
 
   const view: LayerView = {
-    subtitle: [valueLabel, t('widget.geolayer.shapesCount', { defaultValue: '{{n}} shapes', n: formatNumber(model.shapes.length) })],
+    summary: [valueLabel, t('widget.geolayer.shapesCount', { defaultValue: '{{n}} shapes', n: formatNumber(model.shapes.length) })],
     legend,
     notes,
     tableColumns,
@@ -177,6 +177,7 @@ export const ShapeMap: React.FC<ComponentRenderProps> = ({ component, editMode, 
       loading={data.loading}
       error={data.error}
       exportMenu={opts.exportMenu}
+      showSummary={opts.showSummary}
       editMode={editMode}
       basemap={basemap}
       tileUrl={props.tileUrl || DEFAULT_TILE_URL}

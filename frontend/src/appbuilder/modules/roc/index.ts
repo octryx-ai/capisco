@@ -9,7 +9,7 @@ export const RocModule: ComponentModule = {
   type: 'roc',
   icon: React.createElement(Activity, { size: 20 }),
   label: 'ROC curve',
-  category: 'Data', sectionedProperties: true,
+  category: 'Data', sectionedProperties: true, autoSummary: true,
 
   render: (props) => React.createElement(RocComponent, props),
   renderProperties: (props) => React.createElement(RocProperties, props),

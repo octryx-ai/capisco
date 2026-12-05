@@ -22,7 +22,7 @@
     },
     {
       "name": "description", "in": "properties", "type": "string", "default": "", "setByCreateNew": true, "required": false,
-      "description": "Subtitle under the caption, e.g. 'Last 30 days'. 't:key' allowed (no ${} placeholders)."
+      "description": "Optional quiet line under the caption, e.g. 'Last 30 days'. Empty or blank = no extra line. 't:key' allowed (no ${} placeholders)."
     },
     {
       "name": "queryName", "in": "properties", "type": "string", "default": "", "setByCreateNew": true, "required": false,

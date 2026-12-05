@@ -17,6 +17,7 @@ import { SAMPLE_DATA, buildStateModel, parseJson } from './stateModel';
 import { pinnedColor } from '../vizkit/colors';
 import { textMap } from '../vizkit/options';
 import type { EventPoint } from './stateModel';
+import { showSummary } from '../widgetSummary';
 
 /**
  * State timeline (Grafana-style): one entity per track, one state with a period per segment. Its own SVG:
@@ -220,7 +221,8 @@ export const StateTimelineComponent: React.FC<ComponentRenderProps> = ({ compone
       <ChartFrame
         theme={theme}
         title={resolveI18n(component.content, t) || t('widget.statetimeline.title', { defaultValue: 'State timeline' })}
-        subtitle={subtitle}
+        showSummary={showSummary(component.properties)}
+        summary={subtitle}
         legend={legend}
         loading={loading}
         error={error}

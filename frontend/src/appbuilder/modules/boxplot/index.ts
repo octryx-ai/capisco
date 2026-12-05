@@ -8,7 +8,7 @@ export const BoxplotModule: ComponentModule = {
   type: 'boxplot',
   icon: React.createElement(CandlestickChart, { size: 20 }),
   label: 'Boxplot',
-  category: 'Data', sectionedProperties: true,
+  category: 'Data', sectionedProperties: true, autoSummary: true,
 
   render: (props) => React.createElement(BoxplotComponent, props),
   renderProperties: (props) => React.createElement(BoxplotProperties, props),

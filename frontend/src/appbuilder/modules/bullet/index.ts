@@ -8,7 +8,7 @@ export const BulletModule: ComponentModule = {
   type: 'bullet',
   icon: React.createElement(Target, { size: 20 }),
   label: 'Bullet',
-  category: 'Analytics', sectionedProperties: true,
+  category: 'Analytics', sectionedProperties: true, autoSummary: true,
 
   render: (props) => React.createElement(BulletComponent, props),
   renderProperties: (props) => React.createElement(BulletProperties, props),

@@ -23,6 +23,7 @@ import { ShapeMap } from './layers/ShapeMap';
 import { OutlineBasemap } from './layers/LayerFrame';
 import { loadCountryShapes, mapExportSvg } from './layers/mapKit';
 import { uiLocale } from '../../../utils/intlLocale';
+import { showSummary } from '../widgetSummary';
 
 /**
  * Leaflet map with point markers from row data. Deliberately CircleMarker rather than icon markers: the
@@ -341,7 +342,8 @@ const PointMap: React.FC<ComponentRenderProps> = ({ component, editMode, pageId 
       <VizCard
         theme={theme}
         title={resolveI18n(component.content, t) || t('widget.geomap.title', { defaultValue: 'Map' })}
-        subtitle={subtitleParts.join(' · ')}
+        showSummary={showSummary(component.properties)}
+        summary={subtitleParts.join(' · ')}
         legend={legend}
         loading={loading}
         error={error}

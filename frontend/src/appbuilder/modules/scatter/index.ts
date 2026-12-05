@@ -8,7 +8,7 @@ export const ScatterModule: ComponentModule = {
   type: 'scatter',
   icon: React.createElement(ScatterChart, { size: 20 }),
   label: 'Scatter plot',
-  category: 'Data', sectionedProperties: true,
+  category: 'Data', sectionedProperties: true, autoSummary: true,
 
   render: (props) => React.createElement(ScatterComponent, props),
   renderProperties: (props) => React.createElement(ScatterProperties, props),

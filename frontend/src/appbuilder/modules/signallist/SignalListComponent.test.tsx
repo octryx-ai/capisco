@@ -49,3 +49,25 @@ test('structured entries retain source/category/details, malformed objects do no
     { title: 'Detail only', detail: 'Detail only', source: 'entries', category: '', icon: 'info' }
   ]);
 });
+test('rows read like the other tiles: plain title row with a tone marker class, a subtle count, one muted detail line, no chips', () => {
+  state.row = { entries: [{ title: 'Pressure above range', detail: 'Peak at 08:10', category: 'Rule hit', source: 'Monitor' }, 'Plain entry'] };
+  const component = { id: 'entries', type: 'signallist', content: 'Open issues', properties: { tone: 'concern', signals: '[{"field":"entries"}]' } };
+  const r = render(<SignalListComponent component={component} editMode={false} />);
+  expect(r.container.firstElementChild).toHaveClass('apb-signals', 'apb-signals-concern');
+  const title = r.getByRole('heading', { name: 'Open issues' });
+  expect(title.querySelector('svg')).toBeNull();
+  expect(r.getByTitle('2 entries')).toHaveTextContent('2');
+  const [first, second] = r.getAllByRole('listitem');
+  expect(first.querySelector('.apb-signal-detail')).toHaveTextContent('Peak at 08:10 · Rule hit · Monitor');
+  expect(first.querySelector('.apb-signal-meta')).toHaveTextContent('Rule hit · Monitor');
+  expect(first.querySelector('small')).toBeNull();
+  expect(first.querySelector('.apb-signal-icon svg')).toHaveAttribute('width', '14');
+  expect(second.querySelector('.apb-signal-detail')).toHaveTextContent(/^entries$/);
+});
+test('footer placement keeps the rows to title and detail and names the sources once', () => {
+  state.row = { entries: 'Only entry' };
+  const component = { id: 'entries', type: 'signallist', properties: { sourcePlacement: 'footer', signals: '[{"field":"entries","source":"Monitor"}]' } };
+  const r = render(<SignalListComponent component={component} editMode={false} />);
+  expect(r.getByRole('listitem').querySelector('.apb-signal-detail')).toBeNull();
+  expect(r.getByText('Source: Monitor')).toBeVisible();
+});

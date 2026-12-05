@@ -8,7 +8,7 @@ export const StateTimelineModule: ComponentModule = {
   type: 'statetimeline',
   icon: React.createElement(GanttChart, { size: 20 }),
   label: 'Status timeline',
-  category: 'Data', sectionedProperties: true,
+  category: 'Data', sectionedProperties: true, autoSummary: true,
 
   render: (props) => React.createElement(StateTimelineComponent, props),
   renderProperties: (props) => React.createElement(StateTimelineProperties, props),

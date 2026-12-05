@@ -26,6 +26,7 @@ import type { ColumnMeta } from '../vizkit';
 import { buildLong, buildWide, sortRows, toneOf } from './timeSeriesTableModel';
 import type { CompareMode, SortKey, TsRow } from './timeSeriesTableModel';
 import { Spark, sparkPath } from './Spark';
+import { showSummary } from '../widgetSummary';
 
 /**
  * Time-series table: one row per entity with the current value, a sparkline of the range and the change
@@ -224,7 +225,8 @@ export const TimeSeriesTableComponent: React.FC<ComponentRenderProps> = ({ compo
     <VizCard
       theme={theme}
       title={resolveI18n(component.content, t) || t('widget.timeSeriesTable.title', { defaultValue: 'Time series' })}
-      subtitle={[
+      showSummary={showSummary(component.properties)}
+      summary={[
         range ? `${formatDateTime(range[0], 'date')} – ${formatDateTime(range[1], 'date')}` : '',
         entityField ? labelOf(cols, valueField) || fieldLabel(valueField, t) : '',
         compareLabel

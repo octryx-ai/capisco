@@ -70,7 +70,8 @@ export interface HierarchyView {
   exportRows: any[];
   notes: string[];
   title: string;
-  subtitle: string;
+  /** automatic caption: level path and total */
+  summary: string;
   loading: boolean;
   error: string | null;
   empty: boolean;
@@ -255,7 +256,7 @@ export const useHierarchyView = (
     exportRows,
     notes,
     title: resolveI18n(component.content, t) || defaultTitle,
-    subtitle: [
+    summary: [
       levels.map((_, i) => levelLabel(i)).join(' › '),
       `${t('widget.totalOf', { defaultValue: 'Total {{value}}', value: valueText(tree.root.value, format) })}`
     ]

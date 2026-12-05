@@ -13,6 +13,7 @@ import { sqlFor, datasetFetch } from '../../utils/registeredQuery';
 import { fieldLabel } from '../../utils/fieldLabels';
 import { uiLocale } from '../../../utils/intlLocale';
 import { textMap } from '../vizkit/options';
+import { showSummary } from '../widgetSummary';
 
 /**
  * Radar chart comparing a few series across shared attributes: wide data makes every valueFields column an area with
@@ -240,7 +241,8 @@ export const RadarComponent: React.FC<ComponentRenderProps> = ({ component, edit
       <ChartFrame
         theme={theme}
         title={resolveI18n(component.content, t) || 'Radar'}
-        subtitle={subtitleParts.join(' · ')}
+        showSummary={showSummary(component.properties)}
+        summary={subtitleParts.join(' · ')}
         legend={legend}
         loading={loading}
         error={error}

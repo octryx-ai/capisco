@@ -184,7 +184,7 @@ export const FlowMap: React.FC<ComponentRenderProps> = ({ component, editMode, p
   const legend: LegendEntry[] = fields.colorField ? categories.map((c, i) => ({ label: c, color: categoryColor(theme, c, i, opts.stableColors, pageId) })) : [];
 
   const view: LayerView = {
-    subtitle: [
+    summary: [
       valueLabel,
       t('widget.geolayer.flowsCount', { defaultValue: '{{n}} flows', n: model.flows.length + model.domestic.length }),
       t('widget.geolayer.widthNote', { defaultValue: 'line width ≙ value' })
@@ -215,6 +215,7 @@ export const FlowMap: React.FC<ComponentRenderProps> = ({ component, editMode, p
       loading={data.loading}
       error={data.error || (coords ? null : shapeError)}
       exportMenu={opts.exportMenu}
+      showSummary={opts.showSummary}
       editMode={editMode}
       basemap={basemap}
       tileUrl={props.tileUrl || DEFAULT_TILE_URL}

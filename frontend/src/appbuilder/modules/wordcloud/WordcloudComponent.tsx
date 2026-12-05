@@ -10,6 +10,7 @@ import { serverError } from '../../utils/serverError';
 import { sqlFor, datasetFetch } from '../../utils/registeredQuery';
 import { fieldLabel } from '../../utils/fieldLabels';
 import { uiLocale } from '../../../utils/intlLocale';
+import { showSummary } from '../widgetSummary';
 
 /**
  * Word cloud from a text field with an optional weight. Deliberately NO layout library and no spiral
@@ -164,7 +165,8 @@ export const WordcloudComponent: React.FC<ComponentRenderProps> = ({ component, 
       <ChartFrame
         theme={theme}
         title={resolveI18n(component.content, t) || t('widget.wordcloud.title', { defaultValue: 'Word cloud' })}
-        subtitle={subtitle}
+        showSummary={showSummary(component.properties)}
+        summary={subtitle}
         loading={loading}
         error={error}
         empty={model.shown.length === 0 && !loading}

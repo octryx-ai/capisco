@@ -12,6 +12,7 @@ import { MARKS, inkOnFill, sequentialStep } from '../../viz/theme';
 import { formatNumber, formatPercent, tabularNums, toNumber } from '../../viz/format';
 import { serverError } from '../../utils/serverError';
 import { sqlFor, datasetFetch } from '../../utils/registeredQuery';
+import { showSummary } from '../widgetSummary';
 
 /**
  * Confusion matrix at a threshold, either from raw data (labelField with positiveValue, scoreField, threshold: positive
@@ -279,7 +280,8 @@ export const ConfusionComponent: React.FC<ComponentRenderProps> = ({ component, 
       <ChartFrame
         theme={theme}
         title={resolveI18n(component.content, t) || t('widget.confusion.title', { defaultValue: 'Confusion matrix' })}
-        subtitle={subtitle || undefined}
+        showSummary={showSummary(component.properties)}
+        summary={subtitle || undefined}
         loading={loading}
         error={error}
         empty={empty}

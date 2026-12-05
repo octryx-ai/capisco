@@ -142,3 +142,28 @@ it('shows a "t:" title as the page shows it, and names the key under the field',
     Object.assign(component, { content: 'Open tickets' });
   }
 });
+
+it('offers the summary-line switch under the title only for widgets with an automatic summary, off by default', () => {
+  const sectioned = (autoSummary?: boolean) => ({
+    label: 'Heatmap',
+    sectionedProperties: true,
+    autoSummary,
+    renderProperties: () => (
+      <PropSection id="x.content" title="Content" defaultOpen>
+        <PropTitleSlot />
+      </PropSection>
+    )
+  });
+  registry.module = sectioned(true);
+  const { onUpdateComponent } = setup();
+  const toggle = within(screen.getByRole('group', { name: 'Content' })).getByLabelText('Summary line under the title');
+  expect(toggle).not.toBeChecked();
+  fireEvent.click(toggle);
+  expect(onUpdateComponent).toHaveBeenCalledWith('grid-1', 'c', { properties: { showSummary: true } });
+});
+
+it('shows no summary-line switch for widgets without an automatic summary', () => {
+  registry.module = { label: 'Heading', sectionedProperties: true, renderProperties: () => <PropTitleSlot /> };
+  setup();
+  expect(screen.queryByLabelText('Summary line under the title')).toBeNull();
+});

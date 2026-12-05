@@ -65,6 +65,10 @@
     {
       "name": "binWidth", "in": "properties", "type": "number", "default": "", "setByCreateNew": false, "required": false,
       "description": "Fixed bin width (string, comma decimal allowed); takes precedence over bins; capped at 200 bins with a notice."
+    },
+    {
+      "name": "showSummary", "in": "properties", "type": "boolean", "default": false, "setByCreateNew": false, "required": false,
+      "description": "true/'true' prints the automatic summary line under the title (field names, counts, totals, e.g. 'n = 120 · Total 4,500'). Default off: the same text is the tooltip of the title and the values stay reachable in the Table view. Panel: 'Summary line under the title' below the title field."
     }
   ],
   "events": {

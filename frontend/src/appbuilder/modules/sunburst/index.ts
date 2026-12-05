@@ -8,7 +8,7 @@ export const SunburstModule: ComponentModule = {
   type: 'sunburst',
   icon: React.createElement(Sun, { size: 20 }),
   label: 'Sunburst',
-  category: 'Analytics', sectionedProperties: true,
+  category: 'Analytics', sectionedProperties: true, autoSummary: true,
 
   render: (props) => React.createElement(SunburstComponent, props),
   renderProperties: (props) => React.createElement(HierarchyProperties, { ...props, type: 'sunburst' }),

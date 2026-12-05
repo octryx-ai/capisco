@@ -16,6 +16,9 @@ interface Props {
   theme: VizTheme;
   title: string;
   subtitle?: string;
+  /** automatic caption (counts, totals): shown only with showSummary, else the title's tooltip */
+  summary?: string;
+  showSummary?: boolean;
   legend?: LegendEntry[];
   loading?: boolean;
   error?: string | null;
@@ -38,6 +41,8 @@ export const VizCard: React.FC<Props> = ({
   theme,
   title,
   subtitle,
+  summary,
+  showSummary = false,
   legend,
   loading,
   error,
@@ -54,6 +59,7 @@ export const VizCard: React.FC<Props> = ({
 }) => {
   const { t } = useTranslation();
   const plotRef = React.useRef<HTMLDivElement>(null);
+  const caption = [subtitle, showSummary ? summary : ''].filter(Boolean).join(' · ');
   const exportColumns = tableColumns.map(c => ({ key: c.key, label: c.label }));
   const items = exportMenu
     ? [
@@ -65,7 +71,7 @@ export const VizCard: React.FC<Props> = ({
             if (!svg) throw new Error(t('widget.chart.exportNeedsChart', { defaultValue: 'Switch to the chart view to save the image.' }));
             const blob = await svgToPng(svg, {
               title,
-              subtitle,
+              subtitle: caption || undefined,
               legend: legend?.map(l => ({ label: l.label, color: l.color })),
               background: theme.surface,
               ink: theme.ink.primary,
@@ -110,6 +116,8 @@ export const VizCard: React.FC<Props> = ({
         theme={theme}
         title={title}
         subtitle={subtitle}
+        summary={summary}
+        showSummary={showSummary}
         legend={legend}
         loading={loading}
         error={error}

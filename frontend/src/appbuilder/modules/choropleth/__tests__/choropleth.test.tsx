@@ -119,7 +119,7 @@ describe('choropleth widget', () => {
     };
     draw({}, [{ customer_country: 'FRA', returns: 1200 }], chart);
     await waitFor(() => expect(screen.getByLabelText('France: 1,200')).toBeInTheDocument());
-    expect(screen.getByText(/Returns · 1 countries/)).toBeInTheDocument();
+    expect(screen.getByTitle(/Returns · 1 countries/)).toBeInTheDocument();
   });
 
   it('emits the raw code as x on click', async () => {

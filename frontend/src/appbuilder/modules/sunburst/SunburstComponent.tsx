@@ -5,6 +5,7 @@ import { HoverTip, VizCard, useBoxSize, valueText } from '../vizkit';
 import { heightOf, partition } from '../hierarchy/hierarchyModel';
 import type { HNode, Slice } from '../hierarchy/hierarchyModel';
 import { useHierarchyView } from '../hierarchy/useHierarchyView';
+import { showSummary } from '../widgetSummary';
 
 /**
  * Sunburst: the hierarchy as rings around the focused branch - first level
@@ -79,7 +80,8 @@ export const SunburstComponent: React.FC<ComponentRenderProps> = ({ component, e
     <VizCard
       theme={theme}
       title={v.title}
-      subtitle={v.subtitle}
+      showSummary={showSummary(component.properties)}
+      summary={v.summary}
       legend={v.legend}
       loading={v.loading}
       error={v.error}
@@ -101,7 +103,7 @@ export const SunburstComponent: React.FC<ComponentRenderProps> = ({ component, e
               height={size.h}
               role="img"
               style={{ display: 'block', fontFamily: MARKS.fontFamily }}
-              aria-label={t('widget.sunburst.aria', { defaultValue: 'Sunburst of {{name}}', name: v.focus.depth ? v.focus.name : v.subtitle })}
+              aria-label={t('widget.sunburst.aria', { defaultValue: 'Sunburst of {{name}}', name: v.focus.depth ? v.focus.name : v.summary })}
             >
               <g transform={`translate(${cx},${cy})`}>
                 {slices.map(s => {

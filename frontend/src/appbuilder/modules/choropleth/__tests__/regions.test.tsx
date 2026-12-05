@@ -114,7 +114,7 @@ describe('choropleth regions mode', () => {
       }
     );
     await waitFor(() => expect(c.querySelectorAll('svg[data-export="chart"] path').length).toBe(51));
-    expect(screen.getByText(/2 regions of US/)).toBeTruthy();
+    expect(screen.getByTitle(/2 regions of US/)).toBeTruthy();
     expect(document.body.textContent).toContain('No region of US matches these values');
     const ny = c.querySelector('path[aria-label^="New York"]') as SVGPathElement;
     expect(ny.getAttribute('tabindex')).toBe('0');

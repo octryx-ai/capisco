@@ -8,7 +8,7 @@ export const TimeSeriesTableModule: ComponentModule = {
   type: 'timeseriestable',
   icon: React.createElement(TableProperties, { size: 20 }),
   label: 'Time-series table',
-  category: 'Analytics', sectionedProperties: true,
+  category: 'Analytics', sectionedProperties: true, autoSummary: true,
 
   render: (props) => React.createElement(TimeSeriesTableComponent, props),
   renderProperties: (props) => React.createElement(TimeSeriesTableProperties, props),

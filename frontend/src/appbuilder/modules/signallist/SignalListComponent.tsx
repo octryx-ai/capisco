@@ -68,52 +68,61 @@ export function SignalListComponent({ component, editMode }: ComponentRenderProp
     visible.flatMap(e => [e.title, e.detail]),
     translate
   );
+  const sourcePerRow = p.sourcePlacement !== 'footer';
+  const count = signals.entries.length;
   return (
     <div className={`apb-signals apb-signals-${tone}`}>
       <RecordFrame
-        titleIcon={tone === 'concern' ? 'alert' : tone === 'support' ? 'check' : 'info'}
         title={component.content}
-        headerActions={signals.entries.length > 0 ? <span className="apb-signal-count">{signals.entries.length}</span> : undefined}
+        headerActions={
+          count > 0 ? (
+            <span className="apb-signal-count" title={t('workbench.entryCount', { count, defaultValue: '{{count}} entries' })}>
+              {count}
+            </span>
+          ) : undefined
+        }
         loading={data.loading}
         error={data.error || signals.error}
         empty={!data.row}
         emptyText={data.emptyText}
         sample={data.sample}
       >
-        {signals.entries.length ? (
+        {count ? (
           <ul>
-            {visible.map((entry, i) => (
-              <li key={i}>
-                <span className="apb-signal-icon">
-                  <RecordIcon name={entry.icon} size={20} />
-                </span>
-                <div>
-                  <strong title={translate && shown[i * 2] !== entry.title ? entry.title : undefined}>{resolveI18n(shown[i * 2] || entry.title, t)}</strong>
-                  {entry.detail && <p>{resolveI18n(shown[i * 2 + 1] || entry.detail, t)}</p>}
-                  <small>
-                    {entry.category && (
-                      <span>
-                        {resolveI18n(entry.category, t)}
-                        {p.sourcePlacement !== 'footer' && ' · '}
-                      </span>
+            {visible.map((entry, i) => {
+              const detail = entry.detail ? resolveI18n(shown[i * 2 + 1] || entry.detail, t) : '';
+              const meta = [entry.category && resolveI18n(entry.category, t), sourcePerRow && resolveI18n(entry.source, t)].filter(Boolean).join(' · ');
+              return (
+                <li key={i}>
+                  <span className="apb-signal-icon">
+                    <RecordIcon name={entry.icon} size={14} />
+                  </span>
+                  <div className="apb-signal-text">
+                    <span className="apb-signal-title" title={translate && shown[i * 2] !== entry.title ? entry.title : undefined}>
+                      {resolveI18n(shown[i * 2] || entry.title, t)}
+                    </span>
+                    {(detail || meta) && (
+                      <p className="apb-signal-detail">
+                        {detail}
+                        {meta && <span className="apb-signal-meta">{detail ? ` · ${meta}` : meta}</span>}
+                      </p>
                     )}
-                    {p.sourcePlacement !== 'footer' && resolveI18n(entry.source, t)}
-                  </small>
-                </div>
-              </li>
-            ))}
+                  </div>
+                </li>
+              );
+            })}
           </ul>
         ) : (
           <p className="apb-signal-empty">{t('workbench.noSourceHints', { defaultValue: 'No entries provided by this source.' })}</p>
         )}
-        {signals.entries.length > limit && (
+        {count > limit && (
           <button type="button" className="apb-show-hints" aria-expanded={expanded} onClick={() => setExpanded(!expanded)}>
             {expanded
               ? t('workbench.fewerHints', { defaultValue: 'Show fewer entries' })
-              : t('workbench.allHints', { count: signals.entries.length, defaultValue: 'Show all {{count}} entries' })}
+              : t('workbench.allHints', { count, defaultValue: 'Show all {{count}} entries' })}
           </button>
         )}
-        {p.sourcePlacement === 'footer' && !!signals.entries.length && (
+        {!sourcePerRow && count > 0 && (
           <small className="apb-signal-source">
             {t('workbench.hintSource', { defaultValue: 'Source' })}: {[...new Set(signals.entries.map(e => resolveI18n(e.source, t)))].join(' · ')}
           </small>

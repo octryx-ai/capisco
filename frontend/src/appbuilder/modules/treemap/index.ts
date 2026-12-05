@@ -8,7 +8,7 @@ export const TreemapModule: ComponentModule = {
   type: 'treemap',
   icon: React.createElement(LayoutGrid, { size: 20 }),
   label: 'Treemap',
-  category: 'Analytics', sectionedProperties: true,
+  category: 'Analytics', sectionedProperties: true, autoSummary: true,
 
   render: (props) => React.createElement(TreemapComponent, props),
   renderProperties: (props) => React.createElement(TreemapProperties, props),

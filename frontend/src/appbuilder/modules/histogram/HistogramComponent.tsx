@@ -12,6 +12,7 @@ import { ChartFrame, tooltipStyle, useVizTheme, MARKS, seriesColor, axisTick, ni
 import type { LegendEntry, TableColumn } from '../../viz';
 import { fieldLabel } from '../../utils/fieldLabels';
 import { uiLocale } from '../../../utils/intlLocale';
+import { showSummary } from '../widgetSummary';
 
 /**
  * Distribution of a numeric field (bins formed in the browser). Its own SVG rather than recharts: the count
@@ -309,7 +310,8 @@ export const HistogramComponent: React.FC<ComponentRenderProps> = ({ component, 
       <ChartFrame
         theme={theme}
         title={resolveI18n(component.content, t) || t('widget.histogram.title', { defaultValue: 'Distribution' })}
-        subtitle={subtitle}
+        showSummary={showSummary(component.properties)}
+        summary={subtitle}
         legend={legend}
         loading={loading}
         error={error}

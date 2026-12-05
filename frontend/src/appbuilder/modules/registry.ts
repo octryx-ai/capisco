@@ -30,6 +30,8 @@ export interface ComponentModule {
   sectionedProperties?: boolean;
   /** How the frame presents the field that edits component.content for this widget. */
   contentField?: ContentFieldOptions;
+  /** The widget can print an automatic summary line under its title (properties.showSummary, off by default). */
+  autoSummary?: boolean;
 }
 
 /**

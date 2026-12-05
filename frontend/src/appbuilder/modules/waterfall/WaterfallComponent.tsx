@@ -10,6 +10,7 @@ import type { LegendEntry, TableColumn } from '../../viz';
 import { serverError } from '../../utils/serverError';
 import { sqlFor, datasetFetch } from '../../utils/registeredQuery';
 import { fieldLabel } from '../../utils/fieldLabels';
+import { showSummary } from '../widgetSummary';
 
 /**
  * Waterfall for decomposing a total into steps. Implemented as stacked recharts bars with an invisible
@@ -201,7 +202,8 @@ export const WaterfallComponent: React.FC<ComponentRenderProps> = ({ component, 
       <ChartFrame
         theme={theme}
         title={resolveI18n(component.content, t) || t('widget.waterfall.title', { defaultValue: 'Waterfall' })}
-        subtitle={subtitle}
+        showSummary={showSummary(component.properties)}
+        summary={subtitle}
         legend={legend}
         loading={loading}
         error={error}

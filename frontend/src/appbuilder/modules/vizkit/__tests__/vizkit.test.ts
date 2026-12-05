@@ -21,8 +21,8 @@ const COLS = [
 ];
 
 describe('options', () => {
-  it('new family defaults: export on, colour by value, no click', () => {
-    expect(vizOptions({})).toEqual({ pointClick: '', pointParam: '', exportMenu: true, stableColors: true });
+  it('new family defaults: export on, colour by value, no click, no summary line', () => {
+    expect(vizOptions({})).toEqual({ pointClick: '', pointParam: '', exportMenu: true, stableColors: true, showSummary: false });
     expect(vizOptions({ exportMenu: 'false', colorScheme: 'position', pointClick: 'bogus' })).toMatchObject({
       exportMenu: false,
       stableColors: false,

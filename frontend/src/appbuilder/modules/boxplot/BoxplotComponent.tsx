@@ -12,6 +12,7 @@ import type { BoxplotStats } from '../../viz/stats';
 import { serverError } from '../../utils/serverError';
 import { sqlFor, datasetFetch } from '../../utils/registeredQuery';
 import { fieldLabel } from '../../utils/fieldLabels';
+import { showSummary } from '../widgetSummary';
 
 /**
  * Boxplot: distribution of a numeric field, optionally one box per group. Its own SVG: recharts knows no
@@ -210,7 +211,8 @@ export const BoxplotComponent: React.FC<ComponentRenderProps> = ({ component, ed
       <ChartFrame
         theme={theme}
         title={resolveI18n(component.content, t) || 'Boxplot'}
-        subtitle={subtitle}
+        showSummary={showSummary(component.properties)}
+        summary={subtitle}
         loading={loading}
         error={error}
         empty={model.groups.length === 0 && !loading}

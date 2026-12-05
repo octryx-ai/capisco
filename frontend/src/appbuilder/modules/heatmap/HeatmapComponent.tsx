@@ -23,6 +23,7 @@ import {
 import type { TableColumn } from '../../viz';
 import { noteSortKey, orderCategories } from './categoryOrder';
 import { fieldLabel } from '../../utils/fieldLabels';
+import { showSummary } from '../widgetSummary';
 
 /**
  * Grid (heatmap) from two category axes and one aggregated value. Its own SVG: recharts knows no cell grid
@@ -337,7 +338,8 @@ export const HeatmapComponent: React.FC<ComponentRenderProps> = ({ component, ed
       <ChartFrame
         theme={theme}
         title={resolveI18n(component.content, t) || t('widget.heatmap.title', { defaultValue: 'Grid' })}
-        subtitle={subtitle}
+        showSummary={showSummary(component.properties)}
+        summary={subtitle}
         loading={loading}
         error={error}
         empty={model.cells.length === 0 && !loading}

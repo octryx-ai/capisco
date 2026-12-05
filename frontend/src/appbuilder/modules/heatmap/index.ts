@@ -8,7 +8,7 @@ export const HeatmapModule: ComponentModule = {
   type: 'heatmap',
   icon: React.createElement(LayoutGrid, { size: 20 }),
   label: 'Grid (heatmap)',
-  category: 'Data', sectionedProperties: true,
+  category: 'Data', sectionedProperties: true, autoSummary: true,
 
   render: (props) => React.createElement(HeatmapComponent, props),
   renderProperties: (props) => React.createElement(HeatmapProperties, props),

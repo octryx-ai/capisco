@@ -9,7 +9,7 @@ export const PivotModule: ComponentModule = {
   icon: React.createElement(Table, { size: 20 }),
   label: 'Pivot table',
   category: 'Data',
-  sectionedProperties: true,
+  sectionedProperties: true, autoSummary: true,
   contentField: {
     texts: t => ({
       label: t('props.common.title', { defaultValue: 'Title' }),

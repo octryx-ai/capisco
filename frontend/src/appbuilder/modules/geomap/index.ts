@@ -8,7 +8,7 @@ export const GeomapModule: ComponentModule = {
   type: 'geomap',
   icon: React.createElement(MapPin, { size: 20 }),
   label: 'Map (geo)',
-  category: 'Data', sectionedProperties: true,
+  category: 'Data', sectionedProperties: true, autoSummary: true,
 
   render: (props) => React.createElement(GeomapComponent, props),
   renderProperties: (props) => React.createElement(GeomapProperties, props),

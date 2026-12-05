@@ -8,7 +8,7 @@ export const WaterfallModule: ComponentModule = {
   type: 'waterfall',
   icon: React.createElement(BarChart4, { size: 20 }),
   label: 'Waterfall',
-  category: 'Data', sectionedProperties: true,
+  category: 'Data', sectionedProperties: true, autoSummary: true,
 
   render: (props) => React.createElement(WaterfallComponent, props),
   renderProperties: (props) => React.createElement(WaterfallProperties, props),

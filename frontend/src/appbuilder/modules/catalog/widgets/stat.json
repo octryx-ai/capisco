@@ -95,7 +95,7 @@
     },
     {
       "name": "description", "in": "properties", "type": "string", "default": "", "setByCreateNew": false, "required": false,
-      "description": "Subtitle under the caption, e.g. 'Last 30 days' (as in bignumber). 't:key' allowed. In density 'compact' it is part of the hover text."
+      "description": "Optional quiet line under the caption, e.g. 'Last 30 days' (as in bignumber); one line, cut with … (full text on hover). Empty or blank = no extra line. 't:key' allowed. In density 'compact' it is part of the hover text."
     },
     {
       "name": "historyField", "in": "properties", "type": "string", "default": "", "setByCreateNew": false, "required": false,

@@ -28,18 +28,31 @@ vi.mock('react-i18next', () => ({
 }));
 
 describe('the header does not report the load limit as the result', () => {
-  const requestOptions = (truncated: boolean, serverMode = false) =>
+  const requestOptions = (truncated: boolean, serverMode = false, showSummary: boolean | null = true) =>
     render(
       <TableHeader
-        title="Beliebige Kachel"
+        title="Any tile"
         rowCount={200}
         truncated={truncated}
         serverMode={serverMode}
         columnCount={4}
         loading={false}
         onRefresh={() => {}}
+        component={{ id: 'grid', type: 'aggrid', properties: showSummary === null ? {} : { showSummary } }}
       />
     );
+
+  test('the count is off by default and stays reachable as the title tooltip', () => {
+    requestOptions(false, false, null);
+    expect(screen.queryByText(/200 rows/)).not.toBeInTheDocument();
+    expect(screen.getByText('Any tile')).toHaveAttribute('title', 'Any tile · 200 rows · 4 columns');
+  });
+
+  test('a lower bound stays visible without the summary because it is a warning', () => {
+    requestOptions(true, false, false);
+    expect(screen.getByText(/at least 200 rows/)).toHaveAttribute('title',
+      'Not all matching rows were loaded. Sorting and filters apply to the loaded rows only.');
+  });
 
   test('a complete result is printed as a plain number', () => {
     requestOptions(false);

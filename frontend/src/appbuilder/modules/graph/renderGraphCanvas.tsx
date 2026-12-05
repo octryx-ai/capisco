@@ -15,6 +15,7 @@ import { BadgeKind, TooltipRow, ControlSwitch } from './graphVisuals';
 import { GRAPH_FONT } from './graphPresets';
 import { FindableNode, GraphToolbar, GraphViewerState } from './GraphControls';
 import { GraphMinimap } from './GraphMinimap';
+import { showSummary } from '../widgetSummary';
 
 interface RenderGraphCanvasProps {
   fullscreen: boolean;
@@ -63,7 +64,7 @@ interface RenderGraphCanvasProps {
   card: JSX.Element;
   tooltip: { x: number; y: number; title: string; sub?: string; badge?: string; rows: TooltipRow[] };
   preset: GraphStyleName;
-  subtitle: string;
+  summary: string;
   legendFilter: boolean;
   legend: LegendEntry[];
   namedQuery: PageQueryHandle;
@@ -123,7 +124,7 @@ export function renderGraphCanvas({
   card,
   tooltip,
   preset,
-  subtitle,
+  summary,
   legendFilter,
   legend,
   namedQuery,
@@ -382,7 +383,8 @@ export function renderGraphCanvas({
     <ChartFrame
       theme={theme}
       title={title || 'Graph'}
-      subtitle={subtitle}
+      showSummary={showSummary(props)}
+      summary={summary}
       legend={legendFilter ? [] : legend}
       loading={props.queryName ? namedQuery.loading : loading}
       error={(props.queryName ? (!namedQuery.exists ? t('workbench.bindingMissing') : namedQuery.error) : error) || drawError}

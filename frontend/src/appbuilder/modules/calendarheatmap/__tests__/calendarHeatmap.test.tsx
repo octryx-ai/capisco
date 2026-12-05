@@ -115,7 +115,8 @@ describe('calendar heatmap widget', () => {
       ],
       chart
     );
-    expect(screen.getByText(/2026-10-01 – 2026-10-02 · Returns · Total 42/)).toBeInTheDocument();
+    // the automatic summary is off by default and reachable as the title tooltip
+    expect(screen.getByTitle(/2026-10-01 – 2026-10-02 · Returns · Total 42/)).toBeInTheDocument();
   });
 
   it('says what is missing instead of drawing an empty grid', () => {

@@ -9,7 +9,7 @@ export const GraphModule: ComponentModule = {
   icon: React.createElement(Share2, { size: 20 }),
   label: 'Graph',
   category: 'Data',
-  sectionedProperties: true,
+  sectionedProperties: true, autoSummary: true,
   contentField: {
     texts: t => ({
       label: t('props.common.title', { defaultValue: 'Title' }),

@@ -429,6 +429,10 @@
     {
       "name": "_reloadTimestamp", "in": "properties", "type": "string", "default": null, "setByCreateNew": false, "required": false,
       "description": "Internal: the editor's 'Reload the table' button writes Date.now(); any change forces a reload. Do not set by hand."
+    },
+    {
+      "name": "showSummary", "in": "properties", "type": "boolean", "default": false, "setByCreateNew": false, "required": false,
+      "description": "true/'true' shows the row and column count ('30 rows · 20 columns') next to the title. Default off: the count is the tooltip of the title. A lower bound ('at least N rows' when not all rows were loaded) is always shown because it is a warning. Panel: 'Summary line under the title'."
     }
   ],
   "events": {
@@ -479,8 +483,7 @@
     "columnConfigs, columnOrder, linkColumns, filters, defaultSystemFilters, filterableFields, paginationPageSizes and actionButtons are JSON stored as STRINGS; inside actionButtons, workflowInput and requestFields are again JSON strings (double-escaped). Invalid JSON silently drops the whole feature.",
     "createNew sets showCheckbox 'true', which adds a decorative check column that does NOT select rows. For multi-select with checkboxes set showCheckbox 'false' and showRowSelector 'true'.",
     "createNew sets query 'SELECT * FROM table'. With queryName the query is ignored, but with a dataset it would run as-is; clear it or write real SQL.",
-    "actionButtons are invisible unless showActionBar is 'true'.",
-    "actionType 'write' and 'kv' only work with requiresApproval:true (executed by the backend after approval). Approval requests reference componentId+buttonId in the SAVED page layout, so ids must be stable and the page saved/published.",
+    "actionButtons are invisible unless showActionBar is 'true'. actionType 'write' and 'kv' only work with requiresApproval:true (executed by the backend after approval). Approval requests reference componentId+buttonId in the SAVED page layout, so ids must be stable and the page saved/published.",
     "The editor's default new button has bgColor 'transparent' and textColor '#ffffff' - with a transparent background textColor is applied, giving white text on a light surface. Omit textColor unless bgColor is a real color.",
     "With queryName, filter templates, defaultSystemFilters, required-filter gating, dataLimit and serverPagination have no effect on the data (they only act on the own-query dataset path). Put ${filter.x}/${param.x} into the named query instead; AG Grid column filters still filter the loaded rows in the browser.",
     "Filter templates without any required:true are ALL mandatory while enforceRequiredFilters is on: the own-query grid will not load until every template has a value. Mark the optional ones explicitly or set enforceRequiredFilters 'false'.",

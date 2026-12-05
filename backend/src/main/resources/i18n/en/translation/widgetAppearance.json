@@ -175,6 +175,8 @@
   "props.common.valueOn": "Value when on",
   "props.common.vertical": "Vertical",
   "props.common.widgetTitle": "Title (widget header, \"t:key\" for i18n)",
+  "props.common.showSummary": "Summary line under the title",
+  "props.common.showSummaryHint": "Counts and totals as a second line. Off: shown as the tooltip of the title.",
   "props.common.widthPx": "Width (px)",
   "props.common.yes": "Yes",
   "props.common.formatNumber": "Number",

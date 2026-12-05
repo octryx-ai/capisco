@@ -10,6 +10,7 @@ import { HoverTip, VizCard, categoryColor, emitPoint, fieldOr, intProp, labelOf,
 import { timeAxisLabels, timeAxisUnit } from '../statetimeline/timeAxis';
 import { buildGantt, timeTicks } from './ganttModel';
 import type { GanttBar } from './ganttModel';
+import { showSummary } from '../widgetSummary';
 
 /**
  * Gantt: start/end bars per row, rows grouped into lanes, a line for now. For deadlines and runs (ticket
@@ -153,7 +154,8 @@ export const GanttComponent: React.FC<ComponentRenderProps> = ({ component, edit
     <VizCard
       theme={theme}
       title={resolveI18n(component.content, t) || t('widget.gantt.title', { defaultValue: 'Gantt' })}
-      subtitle={
+      showSummary={showSummary(component.properties)}
+      summary={
         model.bars
           ? `${formatDateTime(model.min, 'date')} – ${formatDateTime(model.max, 'date')} · ` +
             t('widget.gantt.bars', { defaultValue: '{{n}} bars', n: model.bars })

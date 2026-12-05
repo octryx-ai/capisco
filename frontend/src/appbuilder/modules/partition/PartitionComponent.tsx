@@ -5,6 +5,7 @@ import { HoverTip, VizCard, useBoxSize, valueText } from '../vizkit';
 import { heightOf, partition } from '../hierarchy/hierarchyModel';
 import type { HNode } from '../hierarchy/hierarchyModel';
 import { useHierarchyView } from '../hierarchy/useHierarchyView';
+import { showSummary } from '../widgetSummary';
 
 /**
  * Partition (icicle): the hierarchy as columns from left (first level) to right (deepest), the height of a
@@ -33,7 +34,8 @@ export const PartitionComponent: React.FC<ComponentRenderProps> = ({ component, 
     <VizCard
       theme={theme}
       title={v.title}
-      subtitle={v.subtitle}
+      showSummary={showSummary(component.properties)}
+      summary={v.summary}
       legend={v.legend}
       loading={v.loading}
       error={v.error}
@@ -55,7 +57,7 @@ export const PartitionComponent: React.FC<ComponentRenderProps> = ({ component, 
               height={size.h}
               role="img"
               style={{ display: 'block', fontFamily: MARKS.fontFamily }}
-              aria-label={t('widget.partition.aria', { defaultValue: 'Partition of {{name}}', name: v.focus.depth ? v.focus.name : v.subtitle })}
+              aria-label={t('widget.partition.aria', { defaultValue: 'Partition of {{name}}', name: v.focus.depth ? v.focus.name : v.summary })}
             >
               {slices.map(s => {
                 const x = (s.level - 1) * colW;

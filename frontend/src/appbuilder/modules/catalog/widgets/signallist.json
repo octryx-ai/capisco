@@ -24,7 +24,7 @@
     },
     {
       "name": "tone", "in": "properties", "type": "enum", "default": "neutral", "setByCreateNew": true, "required": false,
-      "description": "Styling and header icon: concern = warning (alert icon), support = reassuring (check icon), neutral = info.",
+      "description": "A small coloured marker before the title and the colour of the row icons: concern = warning (amber), support = reassuring (green), neutral = no marker, muted icons. The tile itself stays neutral like the chart and grid tiles.",
       "values": ["neutral","concern","support"]
     },
     {
@@ -66,7 +66,8 @@
     },
     {
       "name": "sourcePlacement", "in": "properties", "type": "enum", "default": "row", "setByCreateNew": false, "required": false,
-      "description": "row = source under every entry; footer = one 'Source: a · b' line at the bottom.", "values": ["row","footer"]
+      "description": "row = category and source as muted text at the end of each entry's detail line; footer = one 'Source: a · b' line at the bottom.",
+      "values": ["row","footer"]
     },
     {
       "name": "translateContent", "in": "properties", "type": "boolean", "default": false, "setByCreateNew": false, "required": false,

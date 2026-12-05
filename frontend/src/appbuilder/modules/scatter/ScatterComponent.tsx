@@ -13,6 +13,7 @@ import { SAMPLE_DATA } from './sampleData';
 import { OTHER, Point, pointSizeScale, preparePoints, SERIES_CEILING, SIZE_MAX, SIZE_MIN } from './scatterPoints';
 import { linearTrend } from './linearTrend';
 import { ScatterTooltip } from './ScatterTooltip';
+import { showSummary } from '../widgetSummary';
 
 /**
  * Scatter plot for the relationship between two numeric fields, drawn as own SVG so hit testing can be a nearest-point search.
@@ -202,7 +203,8 @@ export const ScatterComponent: React.FC<ComponentRenderProps> = ({ component, ed
       <ChartFrame
         theme={theme}
         title={resolveI18n(component.content, t) || t('widget.scatter.title', { defaultValue: 'Scatter plot' })}
-        subtitle={subtitleParts.join(' · ')}
+        showSummary={showSummary(component.properties)}
+        summary={subtitleParts.join(' · ')}
         legend={legend}
         loading={loading}
         error={error}

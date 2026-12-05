@@ -6,12 +6,14 @@
 export type Intent = 'drill' | 'select' | 'param' | 'crossfilter';
 
 import { effectivePointClick } from '../../crossfilter/state';
+import { showSummary } from '../widgetSummary';
 
 export interface VizOptions {
   pointClick: '' | Intent;
   pointParam: string;
   exportMenu: boolean;
   stableColors: boolean;
+  showSummary: boolean;
 }
 
 const str = (v: unknown): string => (v === undefined || v === null ? '' : String(v).trim());
@@ -22,7 +24,8 @@ export const vizOptions = (props: Record<string, unknown> = {}): VizOptions => {
     pointClick: effectivePointClick(props),
     pointParam: str(props.pointParam),
     exportMenu: str(props.exportMenu) !== 'false',
-    stableColors: str(props.colorScheme) !== 'position'
+    stableColors: str(props.colorScheme) !== 'position',
+    showSummary: showSummary(props)
   };
 };
 

@@ -10,6 +10,7 @@ import type { LegendEntry, TableColumn } from '../../viz';
 import { serverError } from '../../utils/serverError';
 import { sqlFor, datasetFetch } from '../../utils/registeredQuery';
 import { fieldLabel } from '../../utils/fieldLabels';
+import { showSummary } from '../widgetSummary';
 
 /**
  * Parallel coordinates: several numeric columns as vertical axes, every data row a polyline across all of
@@ -247,7 +248,8 @@ export const ParcoordsComponent: React.FC<ComponentRenderProps> = ({ component, 
       <ChartFrame
         theme={theme}
         title={resolveI18n(component.content, t) || t('widget.parcoords.title', { defaultValue: 'Parallel coordinates' })}
-        subtitle={subtitle}
+        showSummary={showSummary(component.properties)}
+        summary={subtitle}
         legend={legend}
         loading={loading}
         error={error}

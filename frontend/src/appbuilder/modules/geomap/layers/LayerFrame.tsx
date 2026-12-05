@@ -17,7 +17,7 @@ import type { LatLon } from './outline';
  * the fit to the layer's data. The layer draws its marks as children.
  */
 export interface LayerView {
-  subtitle: string[];
+  summary: string[];
   legend: LegendEntry[];
   notes: string[];
   tableColumns: TableColumn[];
@@ -40,6 +40,7 @@ interface Props {
   loading: boolean;
   error: string | null;
   exportMenu: boolean;
+  showSummary: boolean;
   editMode: boolean;
   /** outline (default for the layers) or tiles (tileUrl, else public OSM as the point map) */
   basemap: 'outline' | 'tiles';
@@ -50,7 +51,7 @@ interface Props {
   children: React.ReactNode;
 }
 
-export const LayerFrame: React.FC<Props> = ({ theme, title, view, loading, error, exportMenu, editMode, basemap, tileUrl, shapes, height, children }) => {
+export const LayerFrame: React.FC<Props> = ({ theme, title, view, loading, error, exportMenu, showSummary, editMode, basemap, tileUrl, shapes, height, children }) => {
   const mapRef = useRef<HTMLDivElement | null>(null);
   const outline = basemap === 'outline';
   return (
@@ -58,7 +59,8 @@ export const LayerFrame: React.FC<Props> = ({ theme, title, view, loading, error
       <VizCard
         theme={theme}
         title={title}
-        subtitle={view.subtitle.filter(Boolean).join(' · ')}
+        showSummary={showSummary}
+        summary={view.summary.filter(Boolean).join(' · ')}
         legend={view.legend}
         loading={loading || (outline && !shapes)}
         error={error}

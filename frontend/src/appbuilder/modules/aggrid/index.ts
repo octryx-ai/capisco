@@ -9,7 +9,7 @@ export const AGGridModule: ComponentModule = {
   icon: React.createElement(Table, { size: 20 }),
   label: 'AG Grid Table',
   category: 'Data',
-  sectionedProperties: true,
+  sectionedProperties: true, autoSummary: true,
   contentField: {
     texts: t => ({
       label: t('props.table.title', { defaultValue: 'Table title' }),

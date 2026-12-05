@@ -79,7 +79,7 @@ export function graphEdgeTable(
   return { columns, rows };
 }
 
-/** The frame subtitle: node, edge and type counts. */
+/** The frame summary: node, edge and type counts. */
 export function graphSubtitle(graph: { nodes: GraphNode[]; edges: GraphEdge[] }, groups: string[], t: TFunction): string {
   return [
     t('widget.nodeCount', { defaultValue: '{{n}} nodes', n: formatNumber(graph.nodes.length, 0) }),

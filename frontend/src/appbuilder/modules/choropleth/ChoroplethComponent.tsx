@@ -26,6 +26,7 @@ import type { CountryShape } from '../countrycontext/countryModel';
 import { EUROPE_BOX, WORLD_BOX, aliasIndex, buildChoropleth, fitBox } from './choroplethModel';
 import { inferCountry, loadRegions, regionView } from './regions';
 import type { RegionFile } from './regions';
+import { showSummary } from '../widgetSummary';
 
 /**
  * World map by value (choropleth): every country with a value is filled from
@@ -218,7 +219,8 @@ export const ChoroplethComponent: React.FC<ComponentRenderProps> = ({ component,
     <VizCard
       theme={theme}
       title={resolveI18n(component.content, t) || t('widget.choropleth.title', { defaultValue: 'World map' })}
-      subtitle={[
+      showSummary={showSummary(component.properties)}
+      summary={[
         valueLabel,
         regionsMode
           ? t('widget.choropleth.regions', { defaultValue: '{{n}} regions of {{country}}', n: model.byShape.size, country: regionCountry || '?' })

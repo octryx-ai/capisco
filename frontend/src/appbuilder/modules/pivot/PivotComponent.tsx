@@ -25,6 +25,7 @@ import {
 import { sqlFor, datasetFetch } from '../../utils/registeredQuery';
 
 import { PivotTableView } from './PivotTableView';
+import { showSummary } from '../widgetSummary';
 /**
  * Pivot table with aggregation in the database. How it works: the source SQL (a named page query or the
  * widget's own query) is used as a sub-query, around which the widget puts a GROUP BY over the configured
@@ -289,7 +290,8 @@ export const PivotComponent: React.FC<ComponentRenderProps> = ({ component, edit
     <ChartFrame
       theme={theme}
       title={title || 'Pivot'}
-      subtitle={subtitle}
+      showSummary={showSummary(component.properties)}
+      summary={subtitle}
       loading={loading}
       error={error}
       empty={!editMode && table.rows.length === 0 && !loading && !error}

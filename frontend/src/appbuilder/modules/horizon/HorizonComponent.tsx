@@ -26,6 +26,7 @@ import { timeAxisLabels, timeAxisUnit } from '../statetimeline/timeAxis';
 import { timeTicks } from '../gantt/ganttModel';
 import { buildHorizon, layerPath, meanOf } from './horizonModel';
 import type { HSeries } from './horizonModel';
+import { showSummary } from '../widgetSummary';
 
 /**
  * Horizon chart: many series (tenants, regions, products) as compact bands of one row each - the dense form
@@ -180,7 +181,8 @@ export const HorizonComponent: React.FC<ComponentRenderProps> = ({ component, ed
     <VizCard
       theme={theme}
       title={resolveI18n(component.content, t) || t('widget.horizon.title', { defaultValue: 'Horizon' })}
-      subtitle={[
+      showSummary={showSummary(component.properties)}
+      summary={[
         t('widget.horizon.series', { defaultValue: '{{n}} series', n: model.series.length }),
         t('widget.horizon.layers', {
           defaultValue: '{{n}} layers of {{step}}',

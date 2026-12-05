@@ -8,7 +8,7 @@ export const CalendarHeatmapModule: ComponentModule = {
   type: 'calendarheatmap',
   icon: React.createElement(CalendarDays, { size: 20 }),
   label: 'Calendar heatmap',
-  category: 'Analytics', sectionedProperties: true,
+  category: 'Analytics', sectionedProperties: true, autoSummary: true,
 
   render: (props) => React.createElement(CalendarHeatmapComponent, props),
   renderProperties: (props) => React.createElement(CalendarHeatmapProperties, props),

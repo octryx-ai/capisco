@@ -24,6 +24,7 @@ import {
 } from '../vizkit';
 import { buildBullets, parseRanges, sharedDomain, versusTarget } from './bulletModel';
 import type { Bullet } from './bulletModel';
+import { showSummary } from '../widgetSummary';
 
 /**
  * Bullet: actual against target, horizontal, one row per label. The qualitative ranges lie behind as
@@ -133,7 +134,8 @@ export const BulletComponent: React.FC<ComponentRenderProps> = ({ component, edi
     <VizCard
       theme={theme}
       title={resolveI18n(component.content, t) || t('widget.bullet.title', { defaultValue: 'Actual vs. target' })}
-      subtitle={[valueLabel, targetField ? `${t('widget.bullet.tick', { defaultValue: 'tick' })} = ${targetLabel}` : ''].filter(Boolean).join(' · ')}
+      showSummary={showSummary(component.properties)}
+      summary={[valueLabel, targetField ? `${t('widget.bullet.tick', { defaultValue: 'tick' })} = ${targetLabel}` : ''].filter(Boolean).join(' · ')}
       loading={data.loading}
       error={data.error}
       empty={bullets.length === 0 && !data.loading}

@@ -8,7 +8,7 @@ export const RadarModule: ComponentModule = {
   type: 'radar',
   icon: React.createElement(Radar, { size: 20 }),
   label: 'Radar',
-  category: 'Analytics', sectionedProperties: true,
+  category: 'Analytics', sectionedProperties: true, autoSummary: true,
 
   render: (props) => React.createElement(RadarComponent, props),
   renderProperties: (props) => React.createElement(RadarProperties, props),

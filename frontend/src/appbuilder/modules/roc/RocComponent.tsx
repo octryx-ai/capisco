@@ -15,6 +15,7 @@ import { serverError } from '../../utils/serverError';
 import { ObservedRocChart } from './ObservedRocChart';
 import { YAxisTitle } from './axisTitle';
 import { sqlFor, datasetFetch } from '../../utils/registeredQuery';
+import { showSummary } from '../widgetSummary';
 
 /**
  * ROC curve with AUC, either pre-computed (fprField / tprField, optionally thresholdField; only sorted and drawn) or
@@ -366,7 +367,8 @@ export const RocComponent: React.FC<ComponentRenderProps> = ({ component, editMo
       <ChartFrame
         theme={theme}
         title={resolveI18n(component.content, t) || t('widget.receiverOperatingCurve.title', { defaultValue: 'ROC curve' })}
-        subtitle={subtitleParts.join(' · ') || undefined}
+        showSummary={showSummary(component.properties)}
+        summary={subtitleParts.join(' · ') || undefined}
         legend={legend}
         loading={loading}
         error={error}

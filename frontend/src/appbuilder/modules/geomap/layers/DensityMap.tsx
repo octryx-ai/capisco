@@ -169,7 +169,7 @@ export const DensityMap: React.FC<ComponentRenderProps> = ({ component, editMode
   );
   const scale = summary?.scale;
   const view: LayerView = {
-    subtitle: [
+    summary: [
       valueLabel,
       `n = ${formatNumber(input.points.length)}`,
       t('widget.geolayer.cellsAtZoom', { defaultValue: '{{n}} cells at this zoom', n: formatNumber(summary?.cells.length || 0) })
@@ -193,6 +193,7 @@ export const DensityMap: React.FC<ComponentRenderProps> = ({ component, editMode
       loading={data.loading}
       error={data.error}
       exportMenu={opts.exportMenu}
+      showSummary={opts.showSummary}
       editMode={editMode}
       basemap={basemap}
       tileUrl={props.tileUrl || DEFAULT_TILE_URL}

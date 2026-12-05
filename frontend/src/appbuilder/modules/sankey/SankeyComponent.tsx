@@ -12,6 +12,7 @@ import type { TableColumn } from '../../viz';
 import { serverError } from '../../utils/serverError';
 import { sqlFor, datasetFetch } from '../../utils/registeredQuery';
 import { fieldLabel } from '../../utils/fieldLabels';
+import { showSummary } from '../widgetSummary';
 
 /**
  * Flow diagram (Sankey) for quantities flowing between stations. The input form is an edge list: every row
@@ -309,7 +310,8 @@ export const SankeyComponent: React.FC<ComponentRenderProps> = ({ component, edi
       <ChartFrame
         theme={theme}
         title={resolveI18n(component.content, t) || t('widget.sankey.title', { defaultValue: 'Flow diagram' })}
-        subtitle={subtitle}
+        showSummary={showSummary(component.properties)}
+        summary={subtitle}
         loading={loading}
         error={error || cycleMessage}
         empty={model.links.length === 0 && !loading}

@@ -23,6 +23,7 @@ import {
   useCrossHighlight
 } from '../vizkit';
 import { buildCalendar, cellPos, monthBorder, monthStarts } from './calendarModel';
+import { showSummary } from '../widgetSummary';
 
 /**
  * Calendar heatmap: one value per day over months or a year - week columns, weekday rows (Monday on top),
@@ -145,7 +146,8 @@ export const CalendarHeatmapComponent: React.FC<ComponentRenderProps> = ({ compo
     <VizCard
       theme={theme}
       title={resolveI18n(component.content, t) || t('widget.calendar.title', { defaultValue: 'Calendar' })}
-      subtitle={subtitle}
+      showSummary={showSummary(component.properties)}
+      summary={subtitle}
       loading={data.loading}
       error={data.error}
       empty={model.cells.size === 0 && !data.loading}

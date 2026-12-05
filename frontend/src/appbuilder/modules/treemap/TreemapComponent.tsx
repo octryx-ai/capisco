@@ -12,6 +12,7 @@ import { serverError } from '../../utils/serverError';
 import { sqlFor, datasetFetch } from '../../utils/registeredQuery';
 import { fieldLabel } from '../../utils/fieldLabels';
 import { GROUP_CEILING, OTHER, groupFieldsOf, prepareTreemap } from './treemapModel';
+import { showSummary } from '../widgetSummary';
 
 /**
  * Treemap for shares of a whole (recharts Treemap, up to three group levels). Colour: the top-level groups as fixed
@@ -241,7 +242,8 @@ export const TreemapComponent: React.FC<ComponentRenderProps> = ({ component, ed
       <ChartFrame
         theme={theme}
         title={resolveI18n(component.content, t) || 'Treemap'}
-        subtitle={subtitleParts.join(' · ')}
+        showSummary={showSummary(component.properties)}
+        summary={subtitleParts.join(' · ')}
         legend={legend}
         loading={loading}
         error={error}

@@ -8,7 +8,7 @@ export const ChoroplethModule: ComponentModule = {
   type: 'choropleth',
   icon: React.createElement(Globe2, { size: 20 }),
   label: 'World map by value',
-  category: 'Analytics', sectionedProperties: true,
+  category: 'Analytics', sectionedProperties: true, autoSummary: true,
 
   render: (props) => React.createElement(ChoroplethComponent, props),
   renderProperties: (props) => React.createElement(ChoroplethProperties, props),

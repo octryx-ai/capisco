@@ -1,0 +1,91 @@
+/* Indicator list (signallist): the tile language of the chart and grid widgets - plain title row, neutral surface,
+   thin border, compact rows. The tone (concern/support) is only a small coloured marker; tokens cover light and dark. */
+.apb-signals { height: 100%; }
+.apb-signals .apb-record-panel {
+  height: 100%;
+  padding: 8px 10px;
+  font-size: 13px;
+  background: var(--apb-surface);
+  border: 1px solid var(--apb-border);
+  border-radius: var(--apb-radius, 4px);
+}
+.apb-signals .apb-record-panel .apb-record-head { align-items: center; gap: 8px; margin: 0; padding: 2px 2px 6px; }
+.apb-signals .apb-record-panel .apb-record-title {
+  flex: 1;
+  min-width: 0;
+  gap: 6px;
+  margin: 0;
+  font-size: 13px;
+  font-weight: 600;
+  line-height: 1.3;
+  letter-spacing: 0;
+  color: var(--apb-heading);
+}
+.apb-signals-concern .apb-record-panel .apb-record-title::before,
+.apb-signals-support .apb-record-panel .apb-record-title::before {
+  content: '';
+  flex: none;
+  width: 7px;
+  height: 7px;
+  border-radius: 50%;
+  background: var(--cs-warn);
+}
+.apb-signals-support .apb-record-panel .apb-record-title::before { background: var(--cs-ok); }
+
+.apb-signal-count {
+  flex: none;
+  min-width: 18px;
+  padding: 1px 6px;
+  border-radius: 999px;
+  font-size: 11px;
+  font-weight: 500;
+  line-height: 16px;
+  text-align: center;
+  font-variant-numeric: tabular-nums;
+  color: var(--apb-muted);
+  background: var(--apb-surface-sunken);
+}
+
+.apb-signals ul { list-style: none; margin: 0; padding: 0 2px; }
+.apb-signals li { display: flex; gap: 8px; align-items: flex-start; padding: 6px 0; border-top: 1px solid var(--apb-border); }
+.apb-signals li:first-child { border-top: 0; padding-top: 2px; }
+.apb-signal-icon { flex: none; display: inline-flex; padding-top: 2px; color: var(--apb-muted); }
+.apb-signals-concern .apb-signal-icon { color: var(--cs-warn); }
+.apb-signals-support .apb-signal-icon { color: var(--cs-ok); }
+.apb-signal-text { min-width: 0; flex: 1; }
+.apb-signal-title {
+  display: block;
+  font-size: 13px;
+  font-weight: 500;
+  line-height: 1.35;
+  color: var(--apb-heading);
+  overflow-wrap: anywhere;
+  white-space: pre-wrap;
+}
+.apb-signal-detail {
+  margin: 1px 0 0;
+  font-size: 12px;
+  line-height: 1.35;
+  color: var(--apb-muted);
+  overflow-wrap: anywhere;
+  white-space: pre-wrap;
+}
+.apb-signal-meta { font-size: 11px; color: var(--apb-muted); }
+
+.apb-show-hints {
+  display: block;
+  margin: 2px 2px 0;
+  padding: 4px 0;
+  background: none;
+  border: 0;
+  font-size: 12px;
+  color: var(--apb-muted);
+  cursor: pointer;
+}
+.apb-show-hints:hover { color: var(--apb-heading); text-decoration: underline; }
+.apb-show-hints:focus-visible { outline: 2px solid var(--apb-primary, #315fe8); outline-offset: 2px; border-radius: var(--apb-radius-sm, 3px); }
+.apb-signal-source { display: block; padding: 6px 2px 0; font-size: 11px; line-height: 1.4; color: var(--apb-muted); overflow-wrap: anywhere; }
+.apb-signal-empty,
+.apb-signals .apb-record-empty { margin: 0; padding: 8px 2px; font-size: 12px; color: var(--apb-muted); }
+.apb-signals .apb-record-panel > [role='alert'],
+.apb-signals .apb-record-panel > [role='status'] { margin: 0; padding: 8px 2px; font-size: 12px; }

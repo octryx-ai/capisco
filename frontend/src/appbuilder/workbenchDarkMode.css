@@ -3,7 +3,7 @@
    shows between navigation and the (dark) page canvas. */
 .dark .apb-workbench-shell, .dark .apb-workbench-shell main { background: var(--cs-page)!important; }
 
-/* Workbench polish: dark-mode surfaces for SignalList, SourceNotice and CountryMap, and the RecordSummary hierarchy (lead, full span, tones). */
+/* Workbench polish: dark-mode surfaces for SourceNotice and CountryMap, and the RecordSummary hierarchy (lead, full span, tones). */
 .apb-record-panel {
   border-radius: var(--apb-radius, 4px);
 }
@@ -27,112 +27,6 @@
 .apb-summary .is-tone-warn dd { color: var(--cs-warn, #d97706); }
 .apb-summary .is-tone-ok dd { color: var(--cs-ok, #238551); }
 .apb-summary .is-tone-accent dd { color: var(--cs-accent, #2d72d2); }
-
-/* Signal List — crisp count badge, row rhythm, inline source tags, zero dark bleed */
-.apb-signals .apb-record-head {
-  display: flex;
-  align-items: center;
-  justify-content: space-between;
-  padding: 9px 14px;
-  border-bottom: 1px solid var(--apb-border);
-  background: var(--apb-surface-sunken, #f3f6fa);
-}
-.apb-signals .apb-record-title {
-  padding: 0 !important;
-  background: transparent !important;
-  font-size: 13px !important;
-  font-weight: 600;
-  letter-spacing: -0.01em;
-}
-.apb-signals-concern .apb-record-panel {
-  border-top: 2px solid var(--cs-warn, #d97706);
-}
-.apb-signals-support .apb-record-panel {
-  border-top: 2px solid var(--cs-ok, #238551);
-}
-.apb-signals-concern .apb-record-head {
-  background: var(--apb-concern-bg, #fff6ed);
-}
-.apb-signals-support .apb-record-head {
-  background: var(--apb-support-bg, #edf8f6);
-}
-.apb-signal-count {
-  display: inline-flex;
-  align-items: center;
-  justify-content: center;
-  min-width: 22px;
-  height: 20px;
-  padding: 0 6px;
-  border-radius: var(--apb-radius-sm, 4px);
-  font: 600 11px/1 ui-monospace, SFMono-Regular, Menlo, monospace;
-  background: var(--apb-surface);
-  color: var(--apb-heading);
-  border: 1px solid var(--apb-border);
-  flex: none;
-}
-.apb-signals ul {
-  padding: 4px 14px 8px;
-  gap: 0;
-}
-.apb-signals li {
-  padding: 8px 0;
-  border-bottom: 1px solid var(--apb-border-row, var(--apb-border));
-}
-.apb-signals li:last-child {
-  border-bottom: 0;
-}
-.apb-signals li small {
-  display: inline-flex;
-  align-items: center;
-  gap: 4px;
-  margin-top: 4px;
-  padding: 1px 6px;
-  border-radius: 3px;
-  font-size: 10px;
-  font-family: ui-monospace, SFMono-Regular, Menlo, monospace;
-  background: var(--apb-surface-sunken, rgba(0, 0, 0, 0.04));
-  border: 1px solid var(--apb-border);
-  color: var(--apb-muted);
-}
-
-/* Dark-mode native overrides for workbench surfaces */
-.dark .apb-signals-concern .apb-record-panel {
-  border-color: var(--apb-border);
-  border-top-color: var(--cs-warn, #e2a54a);
-}
-.dark .apb-signals-support .apb-record-panel {
-  border-color: var(--apb-border);
-  border-top-color: var(--cs-ok, #3dcc91);
-}
-.dark .apb-signals-concern .apb-record-head {
-  background: rgba(217, 119, 6, 0.12);
-  border-bottom-color: rgba(217, 119, 6, 0.24);
-}
-.dark .apb-signals-support .apb-record-head {
-  background: rgba(35, 133, 81, 0.12);
-  border-bottom-color: rgba(35, 133, 81, 0.24);
-}
-.dark .apb-signals-concern .apb-record-title,
-.dark .apb-signals-concern .apb-signal-icon {
-  color: var(--cs-warn-ink, #f5b963) !important;
-}
-.dark .apb-signals-support .apb-record-title,
-.dark .apb-signals-support .apb-signal-icon {
-  color: var(--cs-ok-ink, #5eead4) !important;
-}
-.dark .apb-signal-count {
-  background: rgba(255, 255, 255, 0.06);
-  border-color: rgba(255, 255, 255, 0.12);
-  color: var(--apb-heading);
-}
-.dark .apb-signals li {
-  border-bottom-color: rgba(255, 255, 255, 0.06);
-}
-.dark .apb-signals li small {
-  background: rgba(255, 255, 255, 0.04);
-  border-color: rgba(255, 255, 255, 0.09);
-  color: var(--apb-muted);
-}
 
 /* Quiet dark-native SourceNotice (replaces glaring white #edf4ff bar in dark cards) */
 .dark .apb-source-notice {

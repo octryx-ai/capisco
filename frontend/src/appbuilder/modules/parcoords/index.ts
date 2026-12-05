@@ -8,7 +8,7 @@ export const ParcoordsModule: ComponentModule = {
   type: 'parcoords',
   icon: React.createElement(AlignHorizontalDistributeCenter, { size: 20 }),
   label: 'Parallel coordinates',
-  category: 'Data', sectionedProperties: true,
+  category: 'Data', sectionedProperties: true, autoSummary: true,
 
   render: (props) => React.createElement(ParcoordsComponent, props),
   renderProperties: (props) => React.createElement(ParcoordsProperties, props),

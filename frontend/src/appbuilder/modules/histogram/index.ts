@@ -8,7 +8,7 @@ export const HistogramModule: ComponentModule = {
   type: 'histogram',
   icon: React.createElement(BarChart4, { size: 20 }),
   label: 'Distribution (histogram)',
-  category: 'Data', sectionedProperties: true,
+  category: 'Data', sectionedProperties: true, autoSummary: true,
 
   render: (props) => React.createElement(HistogramComponent, props),
   renderProperties: (props) => React.createElement(HistogramProperties, props),

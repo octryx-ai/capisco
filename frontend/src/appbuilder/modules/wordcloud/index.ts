@@ -8,7 +8,7 @@ export const WordcloudModule: ComponentModule = {
   type: 'wordcloud',
   icon: React.createElement(Cloud, { size: 20 }),
   label: 'Word cloud',
-  category: 'Data', sectionedProperties: true,
+  category: 'Data', sectionedProperties: true, autoSummary: true,
 
   render: (props) => React.createElement(WordcloudComponent, props),
   renderProperties: (props) => React.createElement(WordcloudProperties, props),

@@ -113,7 +113,7 @@ describe.each([
       ]
     };
     draw(C, {}, ROWS.slice(0, 5), chart);
-    expect(screen.getByText(/Total 105/)).toBeInTheDocument();
+    expect(screen.getByTitle(/Total 105/)).toBeInTheDocument();
     expect(screen.getAllByRole('button', { name: /^US: 60$/ }).length).toBe(1);
   });
 

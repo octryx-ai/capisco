@@ -11,10 +11,14 @@
       {"property":"colorField","meaning":"category column -> fill colour (max 8 categories, rest 'Other')","required":false},
       {"property":"orderField","meaning":"route order (string sort); turns on lines/arrows between points","required":false},
       {
-        "property": "focusField", "meaning": "truthy (true/1/'1'/'true') marks the focus point (large highlighted marker, centre of the distance rings)",
+        "property": "focusField",
+        "meaning": "truthy (true/1/'1'/'true') marks the focus point (large highlighted marker, centre of the distance rings)",
         "required": false
       },
-      {"property":"speedField","meaning":"speed of the segment ENDING at this point; above speedLimit (when set) -> highlighted dashed segment","required":false},
+      {
+        "property": "speedField",
+        "meaning": "speed of the segment ENDING at this point; above speedLimit (when set) -> highlighted dashed segment", "required": false
+      },
       {
         "property": "segmentLabelField",
         "meaning": "text for the segment ending at this point (hover tooltip on the line, also in the popup)", "required": false
@@ -102,7 +106,7 @@
     },
     {
       "name": "speedField", "in": "properties", "type": "string", "default": "", "setByCreateNew": false, "required": false,
-      "description": "Speed per point (for the segment arriving at it), in any unit. Only used with orderField and speedLimit: segments above the limit are highlighted and dashed, and the subtitle counts them."
+      "description": "Speed per point (for the segment arriving at it), in any unit. Only used with orderField and speedLimit: segments above the limit are highlighted and dashed, and the summary (showSummary) counts them."
     },
     {
       "name": "speedLimit", "in": "properties", "type": "number", "default": "", "setByCreateNew": false, "required": false,
@@ -122,7 +126,7 @@
     },
     {
       "name": "radiusOptions", "in": "properties", "type": "string", "default": "", "setByCreateNew": false, "required": false,
-      "description": "Comma list of km steps, e.g. '5,20,50'. Shows distance-ring buttons + 'no radius' on the map (only when a centre exists: focus point or route). The subtitle counts the other points within the ring."
+      "description": "Comma list of km steps, e.g. '5,20,50'. Shows distance-ring buttons + 'no radius' on the map (only when a centre exists: focus point or route). The summary (showSummary) counts the other points within the ring."
     },
     {
       "name": "radiusDefault", "in": "properties", "type": "number", "default": "", "setByCreateNew": false, "required": false,
@@ -185,6 +189,10 @@
     {
       "name": "colorSteps", "in": "properties", "type": "number", "default": "5", "setByCreateNew": false, "required": false,
       "description": "density/shapes: 3..9 colour classes of the single-hue value scale (legend shows the class edges)."
+    },
+    {
+      "name": "showSummary", "in": "properties", "type": "boolean", "default": false, "setByCreateNew": false, "required": false,
+      "description": "true/'true' prints the automatic summary line under the title (field names, counts, totals, e.g. 'n = 120 · Total 4,500'). Default off: the same text is the tooltip of the title and the values stay reachable in the Table view. Panel: 'Summary line under the title' below the title field."
     }
   ],
   "events": {

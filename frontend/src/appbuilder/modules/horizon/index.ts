@@ -8,7 +8,7 @@ export const HorizonModule: ComponentModule = {
   type: 'horizon',
   icon: React.createElement(Waves, { size: 20 }),
   label: 'Horizon',
-  category: 'Analytics', sectionedProperties: true,
+  category: 'Analytics', sectionedProperties: true, autoSummary: true,
 
   render: (props) => React.createElement(HorizonComponent, props),
   renderProperties: (props) => React.createElement(HorizonProperties, props),

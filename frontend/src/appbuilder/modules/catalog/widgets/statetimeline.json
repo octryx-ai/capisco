@@ -80,6 +80,10 @@
     {
       "name": "link", "in": "properties", "type": "json-object", "default": null, "setByCreateNew": false, "required": false,
       "description": "events only: JSON string {pageId, params:{paramName: column}} - clicking a dot opens that page with values of the dot's row (same format as recordsummary field links)."
+    },
+    {
+      "name": "showSummary", "in": "properties", "type": "boolean", "default": false, "setByCreateNew": false, "required": false,
+      "description": "true/'true' prints the automatic summary line under the title (field names, counts, totals, e.g. 'n = 120 · Total 4,500'). Default off: the same text is the tooltip of the title and the values stay reachable in the Table view. Panel: 'Summary line under the title' below the title field."
     }
   ],
   "events": {
@@ -108,6 +112,6 @@
     "More than 8 distinct states reuse palette colours (no 'Other' bundling).",
     "display 'events' needs one row per EVENT (not per change) - sort is done by the widget; keep the query bounded (e.g. last 200 events) because every row is drawn.",
     "stateColors keys must match the state VALUES exactly (case-sensitive), e.g. {\"failed\":\"critical\",\"ok\":\"good\"}.",
-    "Time axis, subtitle range and segment table use one unit chosen from the span (viewer's local time): < 2 min HH:mm:ss; < 1 day HH:mm, switching to HH:mm:ss when the tick step is under 10 min or two ticks would read the same; 1-3 days date + time; > 3 days date. A tick label equal to its left neighbour is not drawn."
+    "Time axis, summary range and segment table use one unit chosen from the span (viewer's local time): < 2 min HH:mm:ss; < 1 day HH:mm, switching to HH:mm:ss when the tick step is under 10 min or two ticks would read the same; 1-3 days date + time; > 3 days date. A tick label equal to its left neighbour is not drawn."
   ]
 }

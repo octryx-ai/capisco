@@ -64,3 +64,15 @@ test('the builder writes the metric format onto the KPI tile', () => {
   const patch = widgetProps(state, buildSpec(state, fields), fields);
   expect(patch).toMatchObject({ type: 'stat', properties: { valueField: 'conversion_rate', format: 'percent:2' } });
 });
+
+test('the description is an optional quiet line: none when blank, one cut line with the full text on hover when set', () => {
+  const blank = render(tile({ description: '   ' }));
+  const label = screen.getByText('Conversion rate');
+  // the element after the label is the value row, not a whitespace-only description line
+  expect(label.nextElementSibling?.textContent?.trim()).not.toBe('');
+  blank.unmount();
+  render(tile({ description: 'Last 30 days' }));
+  const line = screen.getByText('Last 30 days');
+  expect(line).toHaveAttribute('title', 'Last 30 days');
+  expect(line).toHaveStyle({ whiteSpace: 'nowrap', textOverflow: 'ellipsis' });
+});

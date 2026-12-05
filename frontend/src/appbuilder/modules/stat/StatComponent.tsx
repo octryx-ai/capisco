@@ -12,6 +12,7 @@ import { uiLocale } from '../../../utils/intlLocale';
 import { useVizTheme } from '../../viz';
 import { trendSeries } from '../bignumber/trendSeries';
 import { TrendSparkline } from '../bignumber/TrendSparkline';
+import { optionalCaption } from '../widgetSummary';
 
 /**
  * KPI tile (label, value, unit, optional trend and icon) whose value comes from properties.value or from a named page
@@ -71,7 +72,7 @@ export const StatComponent: React.FC<ComponentRenderProps> = ({ component, editM
   if (!valueText && editMode) valueText = '1 234';
 
   const unit = resolveAll(resolveI18n(props.unit, t), row);
-  const description = resolveI18n(props.description, t);
+  const description = optionalCaption(resolveI18n(props.description, t));
   const historyField = props.historyField ? String(props.historyField) : '';
   const { series } = useMemo(
     () => trendSeries(query.exists ? query.data : [], historyField, String(props.timeField || ''), agg),
@@ -253,7 +254,14 @@ export const StatComponent: React.FC<ComponentRenderProps> = ({ component, editM
         >
           {label}
         </div>
-        {description && <div style={{ fontSize: '11px', color: 'var(--apb-muted, #656c7a)', marginTop: '2px' }}>{description}</div>}
+        {description && (
+          <div
+            title={description}
+            style={{ fontSize: '11px', lineHeight: 1.3, color: 'var(--apb-muted, #656c7a)', marginTop: '1px', overflow: 'hidden', textOverflow: 'ellipsis', whiteSpace: 'nowrap' }}
+          >
+            {description}
+          </div>
+        )}
         <div
           style={{
             display: 'flex',

@@ -8,7 +8,7 @@ export const GanttModule: ComponentModule = {
   type: 'gantt',
   icon: React.createElement(GanttChart, { size: 20 }),
   label: 'Gantt',
-  category: 'Analytics', sectionedProperties: true,
+  category: 'Analytics', sectionedProperties: true, autoSummary: true,
 
   render: (props) => React.createElement(GanttComponent, props),
   renderProperties: (props) => React.createElement(GanttProperties, props),

@@ -10,6 +10,7 @@ import { LayoutVisibilitySection } from './LayoutVisibilitySection';
 import { MultiSelectionBox, AlignmentMode, BatchResizeProps } from './MultiSelectionBox';
 import { PropsHeader, headerName } from './PropsHeader';
 import { TitleField } from './TitleField';
+import { SummaryField } from './SummaryField';
 import { displayText } from '../../props/displayText';
 import { CrossFilterSection } from '../../../crossfilter/CrossFilterSection';
 
@@ -94,7 +95,14 @@ export const WidgetProperties: React.FC<WidgetPropertiesProps> = ({
     </button>
   ) : null;
 
-  const titleField = <TitleField component={component} options={module?.contentField} onChange={content => update({ content })} />;
+  const titleField = (
+    <>
+      <TitleField component={component} options={module?.contentField} onChange={content => update({ content })} />
+      {module?.autoSummary && (
+        <SummaryField component={component} onChange={on => update({ properties: { ...component.properties, showSummary: on } })} />
+      )}
+    </>
+  );
   const moduleProperties = module?.renderProperties({ component, containerId, onUpdateComponent, datasets, dataSources });
 
   return (

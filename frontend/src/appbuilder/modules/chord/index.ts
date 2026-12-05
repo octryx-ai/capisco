@@ -8,7 +8,7 @@ export const ChordModule: ComponentModule = {
   type: 'chord',
   icon: React.createElement(Orbit, { size: 20 }),
   label: 'Chord',
-  category: 'Data', sectionedProperties: true,
+  category: 'Data', sectionedProperties: true, autoSummary: true,
 
   render: (props) => React.createElement(ChordComponent, props),
   renderProperties: (props) => React.createElement(ChordProperties, props),

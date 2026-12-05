@@ -390,7 +390,7 @@ export const GraphComponent: React.FC<ComponentRenderProps> = ({ component, edit
   const { columns: tableColumns, rows: tableRows } = graphEdgeTable(graph, t);
 
   const title = resolveI18n(component.content, t);
-  const subtitle = graphSubtitle(graph, groups, t);
+  const summary = graphSubtitle(graph, groups, t);
 
   const buttonStyle: React.CSSProperties = {
     border: `1px solid ${theme.grid}`,
@@ -470,7 +470,7 @@ export const GraphComponent: React.FC<ComponentRenderProps> = ({ component, edit
     card,
     tooltip,
     preset,
-    subtitle,
+    summary,
     legendFilter,
     legend,
     namedQuery,

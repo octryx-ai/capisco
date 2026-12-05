@@ -8,7 +8,7 @@ export const SankeyModule: ComponentModule = {
   type: 'sankey',
   icon: React.createElement(Workflow, { size: 20 }),
   label: 'Flow diagram',
-  category: 'Data', sectionedProperties: true,
+  category: 'Data', sectionedProperties: true, autoSummary: true,
 
   render: (props) => React.createElement(SankeyComponent, props),
   renderProperties: (props) => React.createElement(SankeyProperties, props),

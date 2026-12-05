@@ -9,7 +9,7 @@ export const ConfusionModule: ComponentModule = {
   type: 'confusion',
   icon: React.createElement(LayoutGrid, { size: 20 }),
   label: 'Confusion matrix',
-  category: 'Data', sectionedProperties: true,
+  category: 'Data', sectionedProperties: true, autoSummary: true,
 
   render: (props) => React.createElement(ConfusionComponent, props),
   renderProperties: (props) => React.createElement(ConfusionProperties, props),

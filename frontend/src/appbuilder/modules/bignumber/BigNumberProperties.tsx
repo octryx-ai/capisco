@@ -142,7 +142,13 @@ export const BigNumberProperties: React.FC<ComponentPropertiesProps> = ({ compon
       ]
     },
     { kind: 'toggle', key: 'showSparkline', defaultOn: true, label: t('props.bignumber.showHistory', { defaultValue: 'Show history' }) },
-    { kind: 'toggle', key: 'invertDelta', label: t('props.bignumber.riseIsBad', { defaultValue: 'A rise is bad' }) }
+    { kind: 'toggle', key: 'invertDelta', label: t('props.bignumber.riseIsBad', { defaultValue: 'A rise is bad' }) },
+    {
+      kind: 'toggle',
+      key: 'showAbsoluteDelta',
+      defaultOn: true,
+      label: t('props.bignumber.showAbsoluteDelta', { defaultValue: 'Show the absolute change next to the %' })
+    }
   ];
 
   const aggLabel = aggs.find(a => a.value === (props.agg || 'first'))?.label;

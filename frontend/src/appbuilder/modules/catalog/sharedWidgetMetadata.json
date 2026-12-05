@@ -17,6 +17,7 @@
   "genericProperties": {
     "visibleRoles": "comma-separated roles; empty = everyone. Hides the widget in the viewer for users without one of the roles (display only - not a security boundary).",
     "visibleGroups": "comma-separated groups, same semantics.",
+    "showNotes": "chart widgets (everything drawn in the shared chart frame, plus the event timeline hint): 'false' moves the notes under the drawing (truncation, skipped rows, self references, 'Drag across the chart to zoom.') into the tooltip of the title instead of their own line; without a title they keep the line. The event timeline drops only its bundling hint and still names skipped or cut-off rows.",
     "visibleWhen": "binding string, e.g. '{{selection && Object.keys(selection).length > 0}}' (= 'only when a record is selected') or '{{queries.orderDetail.data.length > 0}}'. Falsy ('', false, 0, null, 'false') hides the widget in the viewer; the editor always shows it.",
     "sectionTab": "id of a section tab of the parent columns container (container.sectionTabs); the widget is shown only while that tab is active. Empty = always visible.",
     "hideWhenCompact": "real boolean; in a container with collapseOnScroll the widget disappears while the header is compact (e.g. the action buttons, a long fact strip).",

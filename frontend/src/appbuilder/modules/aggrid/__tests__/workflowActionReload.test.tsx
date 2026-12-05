@@ -45,3 +45,37 @@ test('a rejected run does not reload', async () => {
   await waitFor(() => expect(result.current.workflowResult?.success).toBe(false));
   expect(reloads).toEqual([]);
 });
+
+test('fixed values fill page parameters, so a one-record page needs no selected row', async () => {
+  const fetchMock = respond(true);
+  vi.stubGlobal('fetch', fetchMock);
+  (window as any).appBuilderPageParams = { record_id: 'R-"7"' };
+  const { result } = renderHook(() => useTableWorkflowActions({ component: grid, t, resolvedPageId: 1 }));
+
+  result.current.handleActionClick(
+    { id: 'close', label: 'Close', workflow: 'Close order', workflowInput: '{"recordId":"${param.record_id}","action":"close"}' } as any,
+    undefined
+  );
+
+  await waitFor(() => expect(fetchMock).toHaveBeenCalledTimes(2));
+  const body = JSON.parse((fetchMock.mock.calls[1] as any[])[1].body);
+  expect(body).toMatchObject({ recordId: 'R-"7"', action: 'close', rowCount: 0 });
+  (window as any).appBuilderPageParams = undefined;
+});
+
+test('a run paused at an approval says so instead of "Finished"', async () => {
+  vi.stubGlobal(
+    'fetch',
+    vi.fn(async (url: string) =>
+      url.endsWith('/api/workflows')
+        ? new Response(JSON.stringify([{ id: 7, name: 'Close order' }]), { status: 200 })
+        : new Response(JSON.stringify({ success: true, status: 'paused', pauseReason: 'approval', approvalId: 4 }), { status: 200 })
+    )
+  );
+  const { result } = renderHook(() => useTableWorkflowActions({ component: grid, t, resolvedPageId: 1 }));
+
+  result.current.handleActionClick({ id: 'close', label: 'Close', workflow: 'Close order', successMessage: 'Closed' } as any, { id: 1 });
+
+  await waitFor(() => expect(result.current.workflowResult).not.toBeNull());
+  expect(result.current.workflowResult).toMatchObject({ success: true, message: 'The workflow is waiting for an approval.', errorLevel: 'info' });
+});

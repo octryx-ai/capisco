@@ -180,5 +180,7 @@
   "props.graph.styleMaxNodes": "Nodes at most",
   "props.graph.styleByNodeCountHint": "Above the number (nodes as drawn, bundles counted once) the graph switches to the fallback style, e.g. cards up to 25 nodes, outline beyond.",
   "props.graph.styleFallback": "Fallback style",
-  "props.graph.bundlesSection": "Bundles"
+  "props.graph.bundlesSection": "Bundles",
+  "props.graph.nodeColors": "Colour per node type",
+  "props.graph.nodeColorsHint": "Wins over the type reference list. An edge colour value with the same name takes the same colour unless the edge colours name it themselves."
 }

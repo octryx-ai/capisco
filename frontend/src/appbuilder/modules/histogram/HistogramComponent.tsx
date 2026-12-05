@@ -20,7 +20,8 @@ import { showSummary } from '../widgetSummary';
  * with a count of 0), and the bar width has to stay hard-limited to 24px.
  */
 
-const GROUP_CEILING = 4;
+/** Groups drawn separately by default; maxGroups raises it up to the eight categorical colours. */
+const DEFAULT_GROUPS = 4;
 /**
  * Internal sentinel for the bundled rest. The label the user reads comes from
  * the translation, so the token itself must not carry a language.
@@ -51,6 +52,7 @@ export const HistogramComponent: React.FC<ComponentRenderProps> = ({ component, 
   const binsWanted = Math.max(1, Math.min(MAX_BINS, parseInt(props.bins || '20', 10) || 20));
   const binWidthWanted = Math.max(0, Number(String(props.binWidth || '0').replace(',', '.')) || 0);
   const dataLimit = Math.max(1, parseInt(props.dataLimit || '20000', 10) || 20000);
+  const groupCeiling = Math.max(1, Math.min(theme.categorical.length, parseInt(props.maxGroups || '', 10) || DEFAULT_GROUPS));
 
   const { rows, loading, error } = useDatasetWidgetRows(component, editMode, SAMPLE_DATA, 20000);
   const valueField = props.valueField || 'amount';
@@ -88,12 +90,12 @@ export const HistogramComponent: React.FC<ComponentRenderProps> = ({ component, 
       };
     }
 
-    // Groups: the four most frequent stay separate, the rest is bundled.
+    // Groups: the most frequent (maxGroups, default four) stay separate, the rest is bundled.
     // Selection by frequency, colour by name.
     const counts = new Map<string, number>();
     if (groupField) values.forEach(e => counts.set(e.g, (counts.get(e.g) || 0) + 1));
     const ranked = Array.from(counts.entries()).sort((a, b) => b[1] - a[1]);
-    const kept = new Set(ranked.slice(0, GROUP_CEILING).map(([name]) => name));
+    const kept = new Set(ranked.slice(0, groupCeiling).map(([name]) => name));
     const dropped = Math.max(0, ranked.length - kept.size);
     const colorOrder = Array.from(kept).sort((a, b) => a.localeCompare(b, uiLocale()));
     const groups = groupField ? [...colorOrder, ...(dropped > 0 ? [OTHER] : [])] : [''];
@@ -153,7 +155,7 @@ export const HistogramComponent: React.FC<ComponentRenderProps> = ({ component, 
     });
 
     return { bins, groups, colorOrder, dropped, n, mean: sum / n, median, lo: bins[0].lo, hi: bins[bins.length - 1].hi, maxTotal, maxSingle, binCapped };
-  }, [rows, valueField, groupField, binsWanted, binWidthWanted]);
+  }, [rows, valueField, groupField, binsWanted, binWidthWanted, groupCeiling]);
 
   const colorOf = useCallback(
     (group: string): string => {
@@ -257,7 +259,7 @@ export const HistogramComponent: React.FC<ComponentRenderProps> = ({ component, 
         defaultValue: '{{n}} more groups are bundled into "{{other}}" (at most {{max}} groups).',
         n: model.dropped,
         other: otherLabel,
-        max: GROUP_CEILING
+        max: groupCeiling
       })
     );
   }

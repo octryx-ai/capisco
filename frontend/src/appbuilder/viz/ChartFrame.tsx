@@ -1,4 +1,5 @@
-import React, { useMemo, useState } from 'react';
+import React, { useContext, useMemo, useState } from 'react';
+import { ChartNotesContext } from './chartNotes';
 import { useTranslation } from 'react-i18next';
 import { TitleIcon } from '../components/common/TitleIcon';
 import { Table2, BarChart3, AlertTriangle, Info } from 'lucide-react';
@@ -91,7 +92,9 @@ export const ChartFrame: React.FC<Props> = ({
   const [showTable, setShowTable] = useState(false);
   const hasTable = !!(tableColumns && tableColumns.length > 0 && tableRows);
   const caption = [subtitle?.trim(), showSummary ? summary : ''].filter(Boolean).join(' · ');
-  const titleTip = !showSummary && summary ? summary : undefined;
+  // Notes switched off move into the title tooltip; without a title they keep their line.
+  const notesLine = useContext(ChartNotesContext) || !title;
+  const titleTip = [!showSummary && summary ? summary : '', !notesLine && truncatedNote ? truncatedNote : ''].filter(Boolean).join(' · ') || undefined;
 
   // A legend only from two series on - a single series needs no box
   const legendEntries = useMemo(() => (legend && legend.length > 1 ? legend : []), [legend]);
@@ -285,7 +288,7 @@ export const ChartFrame: React.FC<Props> = ({
         </div>
       )}
 
-      {truncatedNote && !showTable && <div style={{ fontSize: '11px', color: theme.ink.muted, padding: '6px 2px 0' }}>{truncatedNote}</div>}
+      {truncatedNote && notesLine && !showTable && <div style={{ fontSize: '11px', color: theme.ink.muted, padding: '6px 2px 0' }}>{truncatedNote}</div>}
     </div>
   );
 };

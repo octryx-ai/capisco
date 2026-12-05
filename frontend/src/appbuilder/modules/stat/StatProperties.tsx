@@ -86,6 +86,11 @@ export const StatProperties: React.FC<ComponentPropertiesProps> = ({ component, 
         >
           <BindingInput value={text('label')} onChange={next => updateProperty('label', next)} />
         </PropField>
+        <ToggleField
+          label={t('props.stat.uppercaseLabel', { defaultValue: 'Label in capitals' })}
+          checked={String(props.uppercaseLabel ?? 'true') !== 'false'}
+          onChange={checked => updateProperty('uppercaseLabel', checked ? 'true' : 'false')}
+        />
         <PropField label={t('props.common.subtitleOptional', { defaultValue: 'Subtitle (optional)' })}>
           <input
             type="text"

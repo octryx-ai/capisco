@@ -72,6 +72,14 @@ class ConditionEvaluatorTest {
     }
 
     @Test
+    @DisplayName("A list position reads as [0] in JavaScript and as .0 inside a placeholder, as in approval texts")
+    void listPositionInBothForms() {
+        assertTrue(conditions.evaluate("load_order.data[0].status === 'approved'", vars()));
+        assertTrue(conditions.evaluate("${load_order.data.0.status} === 'approved'", vars()));
+        assertTrue(conditions.evaluate("'${load_order.data.0.status}' === 'approved'", vars()));
+    }
+
+    @Test
     @DisplayName("An unknown name or a syntax error fails with a clear message")
     void brokenConditionFails() {
         IllegalStateException unknown = assertThrows(IllegalStateException.class,

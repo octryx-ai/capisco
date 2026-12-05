@@ -273,7 +273,7 @@ const WorkspacesAdmin: React.FC = () => {
                   {t('workspaces.startPath', { defaultValue: 'Start path' })}{' '}
                   <small>
                     {t('workspaces.startPathHint', {
-                      defaultValue: 'Page or route the workspace opens at, e.g. /page/12. Empty = the start page with its applications.'
+                      defaultValue: 'Page or route the workspace opens at, e.g. /appbuilder/12/view (it travels with the page in a staging export). Empty = the start page with its applications.'
                     })}
                   </small>
                   <input
@@ -281,7 +281,7 @@ const WorkspacesAdmin: React.FC = () => {
                     className="wsa-input"
                     value={draft.startPath || ''}
                     maxLength={255}
-                    placeholder="/page/12"
+                    placeholder="/appbuilder/12/view"
                     onChange={e => update({ startPath: e.target.value })}
                   />
                 </label>

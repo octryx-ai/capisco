@@ -34,7 +34,7 @@
     },
     {
       "name": "groupField", "in": "properties", "type": "string", "default": "", "setByCreateNew": true, "required": false,
-      "description": "Optional group column, or a comma list of up to three (outermost first, e.g. 'site,line'): the tiles nest per level. The top level gets categorical colours (max 8 by sum, rest 'Other'); without a group one hue, sequential by value. Tooltip and table show every level."
+      "description": "Optional group column, or a comma list of up to three (outermost first, e.g. 'site,line'): the tiles nest per level. The top level gets categorical colours (max 8 by sum, rest 'Other'); without a group one hue, sequential by value. Each top-level group names itself in a bold header line of its top-left tile (when that tile is at least 40px wide) and every group border has a wider gap, also with colorField. Tooltip and table show every level."
     },
     {
       "name": "dataLimit", "in": "properties", "type": "number", "default": "100", "setByCreateNew": true, "required": false,

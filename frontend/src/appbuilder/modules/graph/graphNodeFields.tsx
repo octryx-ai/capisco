@@ -78,6 +78,24 @@ export function graphNodeFields(ctx: GraphFieldContext) {
       )
     },
     {
+      kind: 'custom',
+      render: v => (
+        <KeyValueEditor
+          label={t('props.graph.nodeColors', { defaultValue: 'Colour per node type' })}
+          value={v.nodeColors || ''}
+          onChange={json => set('nodeColors', json)}
+          keyLabel={t('props.graph.nodeType', { defaultValue: 'Node type' })}
+          keyPlaceholder="card"
+          valueLabel={t('props.graph.colour', { defaultValue: 'Colour' })}
+          valuePlaceholder="#2f736d"
+          hint={t('props.graph.nodeColorsHint', {
+            defaultValue:
+              'Wins over the type reference list. An edge colour value with the same name takes the same colour unless the edge colours name it themselves.'
+          })}
+        />
+      )
+    },
+    {
       key: 'defaultIcon',
       when: iconsOn,
       list: 'apb-graph-icon-keys',

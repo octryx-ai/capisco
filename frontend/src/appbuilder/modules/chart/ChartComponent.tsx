@@ -43,8 +43,9 @@ export const ChartComponent: React.FC<ComponentRenderProps> = ({ component, edit
   const [zoomRange, setZoomRange] = useState<[number, number] | null>(null);
   const [drag, setDrag] = useState<{ a: any; b: any } | null>(null);
   const otherLabel: string = t('widget.otherCategory', { defaultValue: 'Other' });
-  /** A series on the second axis says so next to its name. */
-  const rightAxisLabel = (label: string): string => t('widget.chart.rightAxisLabel', { defaultValue: '{{label}} (right)', label });
+  /** A series on the second axis says so next to its name, unless markRightAxis is 'false'. */
+  const markRight = component.properties?.markRightAxis !== 'false' && component.properties?.markRightAxis !== false;
+  const rightAxisLabel = (label: string): string => (markRight ? t('widget.chart.rightAxisLabel', { defaultValue: '{{label}} (right)', label }) : label);
   const theme = useVizTheme();
   const [data, setData] = useState<any[]>([]);
   const [loading, setLoading] = useState(false);

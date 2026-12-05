@@ -36,8 +36,16 @@ export const HistogramProperties: React.FC<ComponentPropertiesProps> = ({ compon
     groupFieldItem(
       t,
       'groupField',
-      t('props.histogram.groupFieldHint', { defaultValue: 'At most 4 groups; the rest are folded into "Other" and named in the capping notice.' })
+      t('props.histogram.groupFieldHint', {
+        defaultValue: 'The most frequent groups (4 unless set below) are drawn; the rest are folded into "Other" and named in the capping notice.'
+      })
     ),
+    {
+      key: 'maxGroups',
+      when: v => !!v.groupField,
+      label: t('props.histogram.maxGroups', { defaultValue: 'Groups drawn separately (1-8)' }),
+      placeholder: '4'
+    },
     colorMapField(t, 'groupField')
   ];
   const display: FieldItem[] = [

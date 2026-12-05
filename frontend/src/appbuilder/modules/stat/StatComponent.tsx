@@ -258,8 +258,8 @@ export const StatComponent: React.FC<ComponentRenderProps> = ({ component, editM
             fontSize: '11px',
             fontWeight: 600,
             color: 'var(--apb-muted, #656c7a)',
-            textTransform: 'uppercase',
-            letterSpacing: '0.06em'
+            // uppercaseLabel 'false' keeps the label as written, like the bignumber tile
+            ...(String(props.uppercaseLabel ?? 'true') !== 'false' ? { textTransform: 'uppercase' as const, letterSpacing: '0.06em' } : {})
           }}
         >
           {label}

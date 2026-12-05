@@ -11,5 +11,6 @@
   "props.bignumber.riseIsBad": "A rise is bad",
   "props.bignumber.showHistory": "Show history",
   "props.bignumber.subtitlePlaceholder": "e.g. current month",
-  "props.bignumber.sectionTrend": "Comparison & history"
+  "props.bignumber.sectionTrend": "Comparison & history",
+  "props.bignumber.showAbsoluteDelta": "Show the absolute change next to the %"
 }

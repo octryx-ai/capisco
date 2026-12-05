@@ -14,6 +14,8 @@ import { sqlForVars, datasetFetch } from '../../utils/registeredQuery';
 import { formatBySpec, parseFormatSpec } from '../../viz/seriesFormat';
 import { trendSeries } from './trendSeries';
 import { TrendSparkline } from './TrendSparkline';
+import { bigNumberSpacing } from './bigNumberSpacing';
+import { useBoxSize } from '../vizkit/useBoxSize';
 
 /**
  * Key-figure tile with a hero number in proportional figures, a comparison delta whose colour is always backed by arrow
@@ -71,6 +73,7 @@ export const BigNumberComponent: React.FC<ComponentRenderProps> = ({ component, 
   const timeField = String(props.timeField || '');
   const invertDelta = asBool(props.invertDelta, false);
   const showSparkline = asBool(props.showSparkline, true);
+  const showAbsoluteDelta = asBool(props.showAbsoluteDelta, true);
 
   // Preferred path: a named page query. Otherwise dataset + own SQL.
   const pageQuery = usePageQuery(props.queryName || null);
@@ -227,6 +230,8 @@ export const BigNumberComponent: React.FC<ComponentRenderProps> = ({ component, 
         ];
 
   const sparkShown = showSparkline && series.length >= 2;
+  const { ref: bodyRef, size: bodySize } = useBoxSize();
+  const spacing = bigNumberSpacing(bodySize.h, sparkShown);
   const valueSize = props.valueSize === 'sm' || props.valueSize === 'md' || props.valueSize === 'lg' || props.valueSize === 'custom' ? props.valueSize : 'md';
   const customFontSizePx = valueSize === 'custom' && Number(props.fontSizePx) > 0 ? Math.max(14, Math.min(96, Math.round(Number(props.fontSizePx)))) : null;
 
@@ -255,9 +260,10 @@ export const BigNumberComponent: React.FC<ComponentRenderProps> = ({ component, 
         truncatedNote={truncatedNote}
         compactTableToggle
       >
-        <div style={{ display: 'flex', flexDirection: 'column', height: '100%', minHeight: 0, justifyContent: sparkShown ? 'flex-start' : 'flex-end' }}>
+        {/* Values sit at the top in every tile, with or without a trend, so tiles in one row line up. */}
+        <div ref={bodyRef} data-testid="bignumber-body" style={{ display: 'flex', flexDirection: 'column', height: '100%', minHeight: 0 }}>
           <div
-            style={{ display: 'flex', alignItems: 'baseline', gap: 8, minHeight: MARKS.hitTarget, cursor: 'default' }}
+            style={{ display: 'flex', alignItems: 'baseline', gap: 8, minHeight: spacing.heroMinHeight, flexShrink: 0, cursor: 'default' }}
             onMouseMove={e =>
               setTip({
                 x: e.clientX,
@@ -311,11 +317,12 @@ export const BigNumberComponent: React.FC<ComponentRenderProps> = ({ component, 
                     alignItems: 'center',
                     columnGap: 5,
                     rowGap: 2,
-                    marginTop: 6,
+                    marginTop: spacing.deltaGap,
                     fontSize: '12px',
                     lineHeight: 1.3,
                     color: deltaColor,
-                    minHeight: 20
+                    minHeight: spacing.deltaMinHeight,
+                    flexShrink: 0
                   }}
                   title={t('widget.bignumber.compareValue', {
                     defaultValue: 'Comparison value {{value}}',
@@ -327,14 +334,16 @@ export const BigNumberComponent: React.FC<ComponentRenderProps> = ({ component, 
                     {relDelta !== null ? formatDelta(relDelta, 1) : absDeltaStr}
                   </span>
                   <span style={{ color: theme.ink.muted, fontSize: '11px' }}>
-                    {relDelta !== null && cleanAbsDelta !== 0 ? `(${absDeltaStr}) ` : ''}
+                    {showAbsoluteDelta && relDelta !== null && cleanAbsDelta !== 0 ? `(${absDeltaStr}) ` : ''}
                     {compareLabel}
                   </span>
                 </div>
               );
             })()}
 
-          {sparkShown && <TrendSparkline series={series} theme={theme} ariaLabel={t('widget.bignumber.history', { defaultValue: 'History' })} />}
+          {sparkShown && (
+            <TrendSparkline series={series} theme={theme} marginTop={spacing.sparkGap} ariaLabel={t('widget.bignumber.history', { defaultValue: 'History' })} />
+          )}
         </div>
       </ChartFrame>
 

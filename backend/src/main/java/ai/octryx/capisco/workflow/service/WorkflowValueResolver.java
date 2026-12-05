@@ -7,7 +7,7 @@ import java.util.regex.Pattern;
 
 /**
  * The one placeholder resolution of all nodes: ${name}, map paths ${step.field}, list positions ${list.0.field}
- * and the reserved ${session.tenant} from the login.
+ * and the reserved ${session.tenant} from the login. {@code ${path|text}} gives text when the value is missing or empty.
  */
 public final class WorkflowValueResolver {
 
@@ -20,7 +20,7 @@ public final class WorkflowValueResolver {
     private WorkflowValueResolver() {
     }
 
-    /** Unknown placeholders become empty text. */
+    /** Unknown placeholders become empty text, or their default ({@code ${path|-}}). */
     public static String interpolate(String template, Map<String, Object> variables) {
         if (template == null || variables == null || variables.isEmpty()) {
             return template;
@@ -28,7 +28,7 @@ public final class WorkflowValueResolver {
         Matcher m = PLACEHOLDER.matcher(template);
         StringBuilder sb = new StringBuilder();
         while (m.find()) {
-            Object value = value(variables, m.group(1));
+            Object value = valueOrDefault(variables, m.group(1));
             m.appendReplacement(sb, Matcher.quoteReplacement(value != null ? String.valueOf(value) : ""));
         }
         m.appendTail(sb);
@@ -74,8 +74,16 @@ public final class WorkflowValueResolver {
         }
         String trimmed = s.trim();
         if (trimmed.startsWith("${") && trimmed.endsWith("}") && trimmed.indexOf("${", 2) < 0) {
-            return value(variables, trimmed.substring(2, trimmed.length() - 1));
+            return valueOrDefault(variables, trimmed.substring(2, trimmed.length() - 1));
         }
         return interpolate(s, variables);
+    }
+
+    /** The value of {@code path} or {@code path|default}; the default stands in for a missing or blank value. */
+    private static Object valueOrDefault(Map<String, Object> variables, String expression) {
+        int bar = expression.indexOf('|');
+        if (bar < 0) return value(variables, expression);
+        Object value = value(variables, expression.substring(0, bar));
+        return value == null || String.valueOf(value).isBlank() ? expression.substring(bar + 1) : value;
     }
 }

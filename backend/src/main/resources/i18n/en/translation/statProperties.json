@@ -14,5 +14,6 @@
   "props.stat.summaryStatic": "Fixed value",
   "props.stat.summaryTrendField": "From field {{field}}",
   "props.stat.valueHint": "Placeholders allowed: {{field}}, {{param}}, {{binding}}",
-  "props.stat.valueLabel": "Value"
+  "props.stat.valueLabel": "Value",
+  "props.stat.uppercaseLabel": "Label in capitals"
 }

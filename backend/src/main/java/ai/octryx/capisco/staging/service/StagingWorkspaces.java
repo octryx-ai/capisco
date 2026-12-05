@@ -47,7 +47,7 @@ public class StagingWorkspaces {
                 object.put("icon", row.get("icon"));
                 object.put("color", row.get("color"));
                 object.put("sortOrder", ((Number) row.get("sort_order")).intValue());
-                object.put("startPath", row.get("start_path"));
+                object.put("startPath", stablePath((String) row.get("start_path")));
                 object.put("applications", applicationNames(((Number) row.get("id")).longValue()));
                 files.put(FOLDER + "/" + fileName(row.get("workspace_key")) + ".json", MAPPER.writeValueAsString(object));
             }
@@ -73,6 +73,10 @@ public class StagingWorkspaces {
         }
         Object[] values = {name, text(content, "description"), textOr(content, "icon", "LayoutGrid"),
                 textOr(content, "color", DEFAULT_COLOR), content.path("sortOrder").asInt(50), startPath(content)};
+        Set<String> unknownPages = LayoutReferences.unknownAppbuilderPages((String) values[5], Map.of());
+        if (!unknownPages.isEmpty()) {
+            hints.add(FOLDER + "/" + key + ".json: start path routes to a page not found here " + unknownPages);
+        }
         if (present.isEmpty()) {
             jdbc.update("INSERT INTO workspaces (workspace_key, name, description, icon, color, sort_order, start_path, "
                     + "built_in) VALUES (?, ?, ?, ?, ?, ?, ?, false)",
@@ -138,9 +142,26 @@ public class StagingWorkspaces {
                 + "ON a.id = wa.application_id WHERE wa.workspace_id = ? ORDER BY wa.position", String.class, workspaceId);
     }
 
-    /** Only an address inside the application is taken over; anything else counts as none. */
-    private static String startPath(JsonNode content) {
-        return AppWorkspaceRules.normalizeStartPath(text(content, "startPath"));
+    /**
+     * Only an address inside the application is taken over; anything else counts as none. A page route comes by
+     * page uuid and is stored with this installation's page id, as menu entries are.
+     */
+    private String startPath(JsonNode content) {
+        String path = AppWorkspaceRules.normalizeStartPath(text(content, "startPath"));
+        if (path == null || !path.contains("/appbuilder/")) return path;
+        Map<String, Long> idByUuid = new TreeMap<>();
+        jdbc.queryForList("SELECT id, uuid FROM appbuilder_page WHERE uuid IS NOT NULL").forEach(row ->
+                idByUuid.put(String.valueOf(row.get("uuid")), ((Number) row.get("id")).longValue()));
+        return LayoutReferences.appbuilderPathsToIds(path, idByUuid);
+    }
+
+    /** A start path that routes to a page by its local id leaves with the page's uuid instead. */
+    private String stablePath(String path) {
+        if (path == null || !LayoutReferences.hasAppbuilderPageId(path)) return path;
+        Map<Long, String> uuidById = new TreeMap<>();
+        jdbc.queryForList("SELECT id, uuid FROM appbuilder_page WHERE uuid IS NOT NULL").forEach(row ->
+                uuidById.put(((Number) row.get("id")).longValue(), String.valueOf(row.get("uuid"))));
+        return LayoutReferences.appbuilderPathsToUuids(path, uuidById);
     }
 
     private static String text(JsonNode content, String field) {

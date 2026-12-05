@@ -36,6 +36,10 @@ export interface WorkflowTriggerConfig {
   showResultDialog?: boolean;
   confirmationMessage?: string;
   payloadTemplate?: string;
+  /** JSON array of input fields asked for before the run, the same shape as a grid action button's requestFields. */
+  requestFields?: string;
+  /** A managed dialog asked for before the run; wins over requestFields. */
+  requestDialogId?: number;
 }
 
 export interface ButtonSubAction extends WorkflowTriggerConfig {

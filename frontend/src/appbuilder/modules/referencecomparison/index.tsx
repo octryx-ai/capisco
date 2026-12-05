@@ -44,7 +44,8 @@ export function ReferenceComparison({ component, editMode }: ComponentRenderProp
       ) : (
         <p role="status">{resolveI18n(p.insufficientText, t) || t('referenceComparison.noComparison')}</p>
       )}
-      <p className="apb-source-notice">{p.sourceNotice && resolveI18n(p.sourceNotice, t)}</p>
+      {/* No notice, no box: an empty sourceNotice drew a blank bar. */}
+      {String(p.sourceNotice || '').trim() && <p className="apb-source-notice">{resolveI18n(p.sourceNotice, t)}</p>}
     </RecordFrame>
   );
 }

@@ -277,6 +277,12 @@ describe('configured timestamp zones use live shared profiles without rewriting 
     expect(params.value).toBe('2026-07-01T12:30:00Z');
     sharedTheme.formatProfiles = {};
   });
+
+  test('showTimeZone false keeps the converted time but drops the zone name, so the column needs only the dateFormat width', () => {
+    const col = buildSingleColumnDef({ field: 'at', format: 'timestamp', dateFormat: 'dd.MM.yyyy HH:mm', timeZone: 'UTC', showTimeZone: false });
+    const params = { value: '2026-07-01T14:30:00+02:00', column: { colId: 'at' }, colDef: { field: 'at' } };
+    expect((col.valueFormatter as any)(params)).toBe('01.07.2026 12:30');
+  });
 });
 
 test('internal link cells remain plain text until their declared tenant context is present', () => {

@@ -1,5 +1,30 @@
 # Changelog
 
+## Unreleased
+
+- Staging: a scoped export follows workflows run by name (grid `actionButtons[].workflow`, a button's or event
+  handler's `workflowName`) with the data sources and variables they use; a workspace start path that routes to a page
+  leaves with the page uuid and arrives with the target's page id (workspaces are now imported after the pages).
+- Staging: an object that no longer exists here (for example after an uninstall) is no longer a conflict in the import
+  preview or the import guard; the import only creates it again.
+- Workflows: placeholders take a default, `${path|-}` shows the text after `|` when the value is missing or empty
+  (approval titles and descriptions, and every other text placeholder); the condition and approval panels explain
+  that conditions write a list position as `[0]` and placeholders as `.0.`.
+- Grid action buttons: `workflowInput` fills `${param.x}`, `${filter.x}`, `${input.x}` and `${field}` before it is
+  read, so a one-record page passes its page parameter without a selected row; request fields take options from a
+  page query (`optionsQuery`, read again whenever the dialog opens); the request, confirmation and result dialogs
+  have `role="dialog"` and are labelled by their title; a run paused at an approval or a timer says what it waits
+  for instead of "Finished". A standalone `button` asks for `requestFields` or a managed `requestDialogId` before
+  its workflow runs.
+- Widgets: treemap groups name themselves in their top-left tile and keep a wider gap, also with `colorField`; grid
+  date columns can drop the zone name after a converted time (`showTimeZone: false`); bignumber keeps its sparkline
+  in short tiles (e.g. 118 px) by tightening the gaps, always aligns its value to the top and can hide the absolute
+  change (`showAbsoluteDelta: "false"`); event timeline band labels stay inside their band; graph node types take an
+  inline colour (`nodeColors`) and an edge value named like a node type shares its colour; histogram groups up to
+  eight (`maxGroups`, default 4); chart right-axis series can keep their plain name (`markRightAxis: "false"`); stat
+  labels can stay as written (`uppercaseLabel: "false"`); reference comparison draws no empty notice box; notes
+  under a chart (truncation, skipped rows, hints) can move into the title tooltip (`showNotes: "false"`).
+
 ## v0.0.2 (2026-12-05)
 
 - Workflows: conditions see the run's variables by name (`amount > 100`, nested paths, `&&`/`||`); a condition that

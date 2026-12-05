@@ -50,11 +50,13 @@
           "additionalPayload": "JSON object as STRING, merged into the input after the selection key; {{...}} bindings inside are resolved at render, ${...} are NOT",
           "confirmationRequired": "boolean - ask before running",
           "confirmationMessage": "string - confirm text (plain text or {{...}}; 't:' NOT resolved). Default 'Run workflow \"<label>\"?'",
+          "requestFields": "JSON array as STRING of inputs asked for before the run (before the confirmation), the same shape as aggrid actionButtons[].requestFields incl. optionsQuery; the values are merged into the input after the selection key and before additionalPayload",
+          "requestDialogId": "number - managed dialog asked for instead of requestFields (wins)",
           "showResultDialog": "boolean, default true - result dialog; false = success toast only",
           "successText": "string - replaces the default success message (dialog or toast) only when result.success === true; 't:key' allowed",
           "resultVariable": "string - identifier; result.data stored as Builder variable ({{vars.<name>}}) unless success === false"
         },
-        "notes": "Workflow input = {<inputVariableName>: window[dataVariable], ...additionalPayload}. A paused workflow (approval/timer) shows an info dialog instead of success. payloadTemplate exists in the type but is not used.",
+        "notes": "Workflow input = {<inputVariableName>: window[dataVariable], ...request dialog values, ...additionalPayload}. A paused workflow (approval/timer) shows an info dialog instead of success. payloadTemplate exists in the type but is not used.",
         "example": {
           "workflowName": "order_set_status", "requiresSelection": true, "allowMultiSelect": false, "dataVariable": "capiscoSelectedRow",
           "inputVariableName": "selectedRow", "additionalPayload": "{\"newStatus\": \"CLOSED\"}", "confirmationRequired": true,
@@ -78,7 +80,9 @@
           "allowMultiSelect": "boolean - send an array (non-array values are wrapped)",
           "additionalPayload": "JSON object as STRING, merged into the input after the selection key; {{...}} bindings inside are resolved at render, ${...} are NOT",
           "confirmationRequired": "boolean - ask before running",
-          "confirmationMessage": "string - confirm text (plain text or {{...}}; 't:' NOT resolved). Default 'Run workflow \"<label>\"?'"
+          "confirmationMessage": "string - confirm text (plain text or {{...}}; 't:' NOT resolved). Default 'Run workflow \"<label>\"?'",
+          "requestFields": "JSON array as STRING of inputs asked for before the run (before the confirmation), the same shape as aggrid actionButtons[].requestFields incl. optionsQuery; the values are merged into the input after the selection key and before additionalPayload",
+          "requestDialogId": "number - managed dialog asked for instead of requestFields (wins)"
         },
         "example": [
           {"id":"sub-escalate","label":"Escalate","workflowName":"order_escalate","requiresSelection":true},

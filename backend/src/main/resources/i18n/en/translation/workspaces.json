@@ -48,5 +48,5 @@
   "workspaces.colorHex": "Hex value",
   "workspaces.colorHexInvalid": "Enter a colour like #1a73e8.",
   "workspaces.startPath": "Start path",
-  "workspaces.startPathHint": "Page or route the workspace opens at, e.g. /page/12. Empty = the start page with its applications."
+  "workspaces.startPathHint": "Page or route the workspace opens at, e.g. /appbuilder/12/view (it travels with the page in a staging export). Empty = the start page with its applications."
 }

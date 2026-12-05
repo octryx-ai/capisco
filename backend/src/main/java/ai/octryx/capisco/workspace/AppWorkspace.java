@@ -20,7 +20,7 @@ public class AppWorkspace {
     @Column(name = "sort_order", nullable = false) private int sortOrder = 50;
     /** The administration workspace: seeded, ADMIN only, cannot be deleted or renamed. */
     @Column(name = "built_in", nullable = false) private boolean builtIn = false;
-    /** Where opening the workspace leads (a page or route such as /page/12); null = the start page. */
+    /** Where opening the workspace leads (a page or route such as /appbuilder/12/view); null = the start page. */
     @Column(name = "start_path", length = 255) private String startPath;
 
     @ElementCollection(fetch = FetchType.EAGER)

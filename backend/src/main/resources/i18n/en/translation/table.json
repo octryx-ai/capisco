@@ -151,5 +151,6 @@
   "table.queryNoResults": "The query returned no results",
   "table.showColon": "Show:",
   "table.showDetails": "Show the details",
-  "table.unexpectedFormat": "Unexpected result format from the server"
+  "table.unexpectedFormat": "Unexpected result format from the server",
+  "table.chooseOption": "Choose..."
 }

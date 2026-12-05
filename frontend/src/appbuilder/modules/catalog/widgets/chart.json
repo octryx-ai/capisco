@@ -245,6 +245,10 @@
       "description": "String 'true': the rich tooltip shows the total of the left-axis series at that x (bands, thresholds and right-axis series are not counted)."
     },
     {
+      "name": "markRightAxis", "in": "properties", "type": "boolean", "default": "true", "setByCreateNew": false, "required": false,
+      "description": "String 'false': right-axis (y2) series keep their plain name in legend, tooltip and table instead of '<name> (right)'."
+    },
+    {
       "name": "yFormat", "in": "properties", "type": "string", "default": "", "setByCreateNew": false, "required": false,
       "description": "Format of the left axis ticks AND default format of its series (tooltip, value labels, table twin where the table knows the format). Vocabulary (= the chart metric format hints plus widget formats): integer | decimal[:N] | percent[:N] (share 0..1) | percent_raw[:N] | compact[:N] | delta[:N] | currency:CCC[:N] | duration:ms | duration:s | date | datetime | time | month | profile:<formatProfileId> (shared format profile of the page theme: currency rules, decimals, locale). Unknown text = ignored (old rendering). Axis ticks stay short: currency/decimal ticks compact, unit belongs in the axis title. Empty = old rendering (tooltip 'decimal' 2, axis compact)."
     },

@@ -10,6 +10,7 @@ export const ChartModule: ComponentModule = {
   label: 'Chart',
   category: 'Data',
   sectionedProperties: true,
+  chartNotes: true,
 
   render: (props) => React.createElement(ChartComponent, props),
   renderProperties: (props) => React.createElement(ChartProperties, props),

@@ -41,6 +41,9 @@ public final class StagingScope {
             QUOTE + "(?:dataset|datasetId|datasetName)" + QUOTE + "\\s*:\\s*" + QUOTE + "([^\"\\\\]+)" + QUOTE);
     private static final Pattern DATASOURCE = Pattern.compile(
             QUOTE + "datasourceName" + QUOTE + "\\s*:\\s*" + QUOTE + "([^\"\\\\]+)" + QUOTE);
+    /** A grid action button names its workflow as "workflow", a button and an event handler as "workflowName". */
+    private static final Pattern WORKFLOW_NAME = Pattern.compile(
+            QUOTE + "(?:workflow|workflowName)" + QUOTE + "\\s*:\\s*" + QUOTE + "([^\"\\\\]+)" + QUOTE);
     private static final Pattern VARIABLE = Pattern.compile("\\$\\{([A-Za-z_][A-Za-z0-9_.]*)}");
     private static final Pattern THEME = Pattern.compile("theme:([^\"\\\\]+)");
 
@@ -107,6 +110,7 @@ public final class StagingScope {
             collect(DATASET, text, name -> named.add(find(parsed, "datasets", "name", name)));
             collect(DATASOURCE, text, name -> named.add(find(parsed, "datasources", "name", name)));
             collect(THEME, text, name -> named.add(find(parsed, "themes", "name", name)));
+            collect(WORKFLOW_NAME, text, name -> named.add(findIgnoringCase(parsed, "workflows", name)));
             if (path.startsWith("datasources/")) {
                 collect(VARIABLE, text, name -> named.add(find(parsed, "environment", "name", name)));
             }
@@ -177,6 +181,17 @@ public final class StagingScope {
         for (var entry : parsed.entrySet()) {
             if (StagingExportService.folderOf(entry.getKey()).equals(folder)
                     && value.equals(entry.getValue().path(field).asText(""))) {
+                return entry.getKey();
+            }
+        }
+        return null;
+    }
+
+    /** Workflows run by name match it regardless of case, as the run does. */
+    private static String findIgnoringCase(Map<String, JsonNode> parsed, String folder, String name) {
+        for (var entry : parsed.entrySet()) {
+            if (StagingExportService.folderOf(entry.getKey()).equals(folder)
+                    && name.equalsIgnoreCase(entry.getValue().path("name").asText(""))) {
                 return entry.getKey();
             }
         }

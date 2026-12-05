@@ -13,8 +13,12 @@ import { pageTarget, refreshPageQueries, setPageParam } from '../../utils/pagePa
 import { followInWindow } from '../../utils/pageWindow';
 import { executePageAction, PageActionError, resolveActionParams } from '../../utils/pageActions';
 import { VARIABLE_NAME } from './ButtonComponent';
+import { pausedRunText } from '../../utils/workflowPause';
+import type { RequestDialogSource } from '../aggrid/components/useActionRequestDialog';
 
 interface UseButtonWorkflowOptions {
+  /** The request dialog: entered values, null when cancelled, undefined when the action asks for nothing. */
+  askForInputs: (source: RequestDialogSource) => Promise<Record<string, string> | null | undefined>;
   workflowServiceRef: React.MutableRefObject<WorkflowService>;
   t: TFunc;
   editMode: boolean;
@@ -38,6 +42,7 @@ interface UseButtonWorkflowOptions {
 }
 
 export function useButtonWorkflow({
+  askForInputs,
   workflowServiceRef,
   t,
   editMode,
@@ -83,6 +88,23 @@ export function useButtonWorkflow({
         }
       }
 
+      let inputs: Record<string, string> | null | undefined;
+      if (!editMode) {
+        try {
+          inputs = await askForInputs({ ...action, label: label || action.workflowLabel || workflowIdentifier });
+        } catch (error: any) {
+          showNotification(
+            t('table.dialogNotLoaded', {
+              defaultValue: 'The dialog for this button could not be loaded: {{reason}}',
+              reason: error?.message || String(error)
+            }),
+            'error'
+          );
+          return;
+        }
+        if (inputs === null) return;
+      }
+
       if (!editMode && action.confirmationRequired) {
         const confirmationText =
           action.confirmationMessage ||
@@ -98,7 +120,7 @@ export function useButtonWorkflow({
         }
       }
 
-      const payload = buildPayload(action, selection);
+      const payload = buildPayload(action, selection, inputs);
 
       try {
         setIsExecuting(true);
@@ -136,17 +158,9 @@ export function useButtonWorkflow({
             workflow: workflowLabel,
             errorLevel: 'error'
           });
-        } else if (result?.status === 'paused') {
+        } else if (pausedRunText(result, t)) {
           // The workflow is paused (approval or timer) - tell the user what is being waited for
-          const reason =
-            result?.pauseReason === 'approval'
-              ? t('widget.button.waitingApproval', { defaultValue: 'The workflow is waiting for an approval.' })
-              : result?.scheduledTime
-                ? t('widget.button.scheduled', {
-                    defaultValue: 'The workflow is scheduled and continues on its own ({{time}}).',
-                    time: result.scheduledTime
-                  })
-                : t('widget.button.paused', { defaultValue: 'The workflow is paused and continues on its own.' });
+          const reason = pausedRunText(result, t);
           setWorkflowResult({
             success: true,
             message: t('widget.button.startedWithReason', {
@@ -188,7 +202,7 @@ export function useButtonWorkflow({
         setIsExecuting(false);
       }
     },
-    [editMode, user, t, component.id, component.properties?.refreshQueries]
+    [editMode, user, t, component.id, component.properties?.refreshQueries, askForInputs]
   );
 
   const handlePrimaryClick = useCallback(

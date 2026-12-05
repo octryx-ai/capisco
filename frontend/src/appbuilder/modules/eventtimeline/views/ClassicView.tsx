@@ -1,5 +1,6 @@
 import React from 'react';
 import { instantLabel, majorLabel, tickLabel } from '../timeScale';
+import { fitBandLabel } from '../look/measure';
 import type { Pin, TimelineEvent } from '../labelLayout';
 import type { HoverTarget, ViewProps } from './types';
 
@@ -82,11 +83,14 @@ export const ClassicView: React.FC<
             {i > 0 || toX(band.start) >= plotLeft ? (
               <line x1={toX(band.start)} x2={toX(band.start)} y1={0} y2={height} stroke={theme.axis} strokeWidth={1} />
             ) : null}
-            {x2 - x > 40 && (
-              <text x={x + 4} y={BAND_Y} fontSize={11} fill={theme.ink.secondary}>
-                {majorLabel(Math.max(band.start, lo), axis.major, timeZone, locale)}
-              </text>
-            )}
+            {(() => {
+              const label = fitBandLabel(majorLabel(Math.max(band.start, lo), axis.major, timeZone, locale), x2 - x - 8, 11, 400);
+              return label ? (
+                <text x={x + 4} y={BAND_Y} fontSize={11} fill={theme.ink.secondary}>
+                  {label}
+                </text>
+              ) : null;
+            })()}
           </g>
         );
       })}

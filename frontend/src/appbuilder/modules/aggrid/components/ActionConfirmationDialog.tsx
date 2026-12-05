@@ -1,5 +1,5 @@
 import type { TFunc } from '../../../../utils/translateFunction';
-import React from 'react';
+import React, { useId } from 'react';
 import { ActionButtonConfig } from '../shared/types';
 import { AlertTriangle, ShieldCheck, X } from 'lucide-react';
 import { resolveI18n } from '../../../utils/textResolve';
@@ -13,6 +13,7 @@ interface ActionConfirmationDialogProps {
 }
 
 export function ActionConfirmationDialog({ confirmationDialog, t, setConfirmationDialog, selectedRows, processAction }: ActionConfirmationDialogProps) {
+  const titleId = useId();
   return (
     <>
       {/* Confirmation Dialog */}
@@ -32,6 +33,9 @@ export function ActionConfirmationDialog({ confirmationDialog, t, setConfirmatio
           }}
         >
           <div
+            role="dialog"
+            aria-modal="true"
+            aria-labelledby={titleId}
             style={{
               backgroundColor: 'var(--apb-surface)',
               borderRadius: 'var(--apb-radius)',
@@ -49,7 +53,7 @@ export function ActionConfirmationDialog({ confirmationDialog, t, setConfirmatio
                 marginBottom: '16px'
               }}
             >
-              <h3 style={{ margin: 0, fontSize: '18px', fontWeight: 600, display: 'flex', alignItems: 'center' }}>
+              <h3 id={titleId} style={{ margin: 0, fontSize: '18px', fontWeight: 600, display: 'flex', alignItems: 'center' }}>
                 <AlertTriangle size={20} style={{ marginRight: '8px', color: 'color-mix(in srgb, var(--cs-warn) 70%, var(--apb-heading))' }} />
                 {t('table.confirmation', { defaultValue: 'Confirmation' })}
               </h3>

@@ -6,24 +6,19 @@ import { ComponentRenderProps } from '../registry';
 import { getBackendUrl, getAuthHeaders } from '../../utils/backend';
 import { usePageQuery } from '../../hooks/usePageData';
 import { resolveI18n } from '../../utils/textResolve';
-import { ChartFrame, tooltipStyle, useVizTheme, MARKS, seriesColor, sequentialStep, inkOnFill, formatNumber, formatPercent, toNumber, tabularNums } from '../../viz';
+import { ChartFrame, tooltipStyle, useVizTheme, seriesColor, sequentialStep, formatNumber, formatPercent, toNumber, tabularNums } from '../../viz';
 import type { LegendEntry, TableColumn } from '../../viz';
 import { serverError } from '../../utils/serverError';
 import { sqlFor, datasetFetch } from '../../utils/registeredQuery';
 import { fieldLabel } from '../../utils/fieldLabels';
 import { GROUP_CEILING, OTHER, groupFieldsOf, prepareTreemap } from './treemapModel';
+import { TreemapTile } from './TreemapTile';
 import { showSummary } from '../widgetSummary';
 
 /**
  * Treemap for shares of a whole (recharts Treemap, up to three group levels). Colour: the top-level groups as fixed
  * categorical slots, a colorField on a sequential scale, otherwise the value itself (see treemapModel.ts).
  */
-
-/** Minimum size of a tile for a direct label. */
-const LABEL_MIN_W = 56;
-const LABEL_MIN_H = 30;
-/** From this height on, the value line fits as well. */
-const VALUE_MIN_H = 46;
 
 /** Sample data in the editor: revenue per product with categories. */
 const SAMPLE_DATA = [
@@ -40,47 +35,6 @@ const SAMPLE_DATA = [
   { name: 'Bags', value: 1500, category: 'Accessories' },
   { name: 'Adapters', value: 300, category: 'Accessories' }
 ];
-
-/**
- * Tile content: recharts injects x/y/width/height/depth and the node's data
- * fields; theme and hasGroups come in as props of our own.
- */
-const TreemapTile: React.FC<any> = props => {
-  const { x, y, width, height, depth, theme, levels } = props;
-  const leafDepth = levels + 1;
-  // Group nodes and the root draw nothing - the leaves fill the area
-  if (depth !== leafDepth || width <= 0 || height <= 0) return null;
-
-  const fill: string = props.fill || theme.deemphasis;
-  const name: string = String(props.name ?? '-');
-  const value = toNumber(props.value);
-  const ink = inkOnFill(fill);
-
-  // Direct label only when it definitely fits (otherwise the tooltip takes
-  // over); names roughly truncated to the tile width (about 6.5px per
-  // character)
-  const showLabel = width >= LABEL_MIN_W && height >= LABEL_MIN_H;
-  const showValue = showLabel && height >= VALUE_MIN_H;
-  const maxChars = Math.max(3, Math.floor((width - 10) / 6.5));
-  const text = name.length > maxChars ? name.slice(0, maxChars - 1) + '…' : name;
-
-  return (
-    <g>
-      {/* A 2px gap between touching tiles - not a border */}
-      <rect x={x} y={y} width={width} height={height} fill={fill} stroke={theme.surface} strokeWidth={MARKS.surfaceGap} />
-      {showLabel && (
-        <text x={x + 6} y={y + 16} fontSize={MARKS.labelFontSize} fill={ink}>
-          {text}
-        </text>
-      )}
-      {showValue && value !== null && (
-        <text x={x + 6} y={y + 30} fontSize={MARKS.labelFontSize} fill={ink} fillOpacity={0.8} style={tabularNums as any}>
-          {formatNumber(value, Number.isInteger(value) ? 0 : 2)}
-        </text>
-      )}
-    </g>
-  );
-};
 
 /** Hover text of a tile: name, group, value and its share of the whole - every word through i18n. */
 export const TreemapTooltip: React.FC<{
@@ -259,7 +213,7 @@ export const TreemapComponent: React.FC<ComponentRenderProps> = ({ component, ed
             dataKey="value"
             nameKey="name"
             isAnimationActive={false}
-            content={<TreemapTile theme={theme} levels={groupFields.length} />}
+            content={<TreemapTile theme={theme} levels={groupFields.length} otherLabel={otherLabel} />}
           >
             <Tooltip
               content={(tp: any) => (

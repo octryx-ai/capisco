@@ -186,5 +186,7 @@
   "props.example": "Example",
   "props.field": "Field",
   "props.renderBodyHtml": "Render the body as HTML (sanitised)",
-  "props.renderHtml": "Render the content as HTML (sanitised)"
+  "props.renderHtml": "Render the content as HTML (sanitised)",
+  "props.common.showNotes": "Notes under the chart",
+  "props.common.showNotesHint": "Truncation, skipped rows and hints as a line under the drawing. Off: shown as the tooltip of the title."
 }

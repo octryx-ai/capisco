@@ -122,6 +122,11 @@
       "description": "Mapping list id (number as string) for type labels (textValue/displayValue, t: allowed) and colours (iconColor/backgroundColor, #rrggbb) of node types."
     },
     {
+      "name": "nodeColors", "in": "properties", "type": "json-object", "default": "", "setByCreateNew": false, "required": false,
+      "description": "Inline colour per node type (group), JSON text, e.g. {\"Supplier\":\"#2f736d\",\"Warehouse\":\"#8a6725\"}; wins over groupReferenceListId and the automatic slot. Keys match case-insensitively.",
+      "structure": {"<node type>":"#rrggbb"}
+    },
+    {
       "name": "selectionName", "in": "properties", "type": "string", "default": "", "setByCreateNew": false, "required": false,
       "description": "Optional separate selection context (^[A-Za-z][A-Za-z0-9_]{0,79}$). When set, clicks do NOT touch capiscoSelectedRow but write window.appBuilderRecordSelections[name] and emit appbuilder-record-selected; also adds an 'inspect' dropdown of nodes/edges."
     },
@@ -215,7 +220,7 @@
     },
     {
       "name": "edgeColors", "in": "properties", "type": "json-object", "default": "", "setByCreateNew": false, "required": false,
-      "description": "Edge colour per value, JSON text, e.g. {\"delivered\":\"#2e7d32\",\"delayed\":\"#e67e22\",\"cancelled\":\"#c62828\"}.",
+      "description": "Edge colour per value, JSON text, e.g. {\"delivered\":\"#2e7d32\",\"delayed\":\"#e67e22\",\"cancelled\":\"#c62828\"}. An edge value without an entry here or in edgeColorListId that equals a node type (or a nodeColors key) is drawn in that node type's colour, so one category keeps one colour.",
       "structure": {"<value>":"#rrggbb"}
     },
     {

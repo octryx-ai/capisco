@@ -1,4 +1,4 @@
-import React from 'react';
+import React, { useId } from 'react';
 import { X, CheckCircle, AlertTriangle, AlertCircle } from 'lucide-react';
 import i18next from 'i18next';
 import { resolveI18n } from '../../../utils/textResolve';
@@ -27,6 +27,7 @@ export const WorkflowResultDialog: React.FC<WorkflowResultDialogProps> = ({
   result,
   onClose
 }) => {
+  const titleId = useId();
   if (!result) return null;
 
   let icon;
@@ -39,6 +40,11 @@ export const WorkflowResultDialog: React.FC<WorkflowResultDialogProps> = ({
     icon = <AlertTriangle size={24} />;
     color = 'color-mix(in srgb, var(--cs-warn) 70%, var(--apb-heading))';
     bgColor = 'color-mix(in srgb, var(--cs-warn) 10%, var(--apb-surface))';
+  } else if (result.success && result.errorLevel === 'info') {
+    // Started but not finished (waiting for an approval or a timer): neither green nor an error.
+    icon = <AlertCircle size={24} />;
+    color = 'color-mix(in srgb, var(--cs-accent) 70%, var(--apb-heading))';
+    bgColor = 'var(--cs-accent-soft)';
   } else if (result.success) {
     icon = <CheckCircle size={24} />;
     color = 'color-mix(in srgb, var(--cs-ok) 70%, var(--apb-heading))';
@@ -75,7 +81,7 @@ export const WorkflowResultDialog: React.FC<WorkflowResultDialogProps> = ({
       alignItems: 'center',
       zIndex: 1000
     }}>
-      <div style={{
+      <div role="dialog" aria-modal="true" aria-labelledby={titleId} style={{
         backgroundColor: 'var(--apb-surface)',
         borderRadius: 'var(--apb-radius)',
         width: '100%',
@@ -89,8 +95,8 @@ export const WorkflowResultDialog: React.FC<WorkflowResultDialogProps> = ({
           alignItems: 'center',
           marginBottom: '16px'
         }}>
-          <h3 style={{ 
-            margin: 0, 
+          <h3 id={titleId} style={{
+            margin: 0,
             fontSize: '18px', 
             fontWeight: 600, 
             display: 'flex', 

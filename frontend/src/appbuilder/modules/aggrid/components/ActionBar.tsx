@@ -1,17 +1,14 @@
 import { ActionConfirmationDialog } from './ActionConfirmationDialog';
 import React, { useState, useEffect } from 'react';
-import MappingListService from '../../../services/MappingListService';
 import { useTranslation } from 'react-i18next';
 import { ActionButtonConfig } from '../shared/types';
 import { ShieldCheck } from 'lucide-react';
 import { getCurrentUserRoles, isVisibleForRoles, resolveI18n } from '../../../utils/textResolve';
 import { AppIcon } from '../../../utils/AppIcon';
-import { getBackendUrl, getAuthHeaders } from '../../../utils/backend';
 import { useDarkMode } from '../../../utils/surface';
 import { readableTextColor } from '../../contentviewtable/contentViewTablePresentation';
-import { serverError } from '../../../utils/serverError';
 
-import { ActionRequestDialog, type ActionRequestState } from './ActionRequestDialog';
+import { useActionRequestDialog } from './useActionRequestDialog';
 interface ActionBarProps {
   actionButtons: ActionButtonConfig[];
   selectedRows: any[];
@@ -74,52 +71,13 @@ export const ActionBar: React.FC<ActionBarProps> = ({ actionButtons, selectedRow
   }>({ show: false, action: null });
   // Notice inside the page instead of window.alert
   const [hint, setHint] = useState<string | null>(null);
-  /** Missing required entries - inside the dialog itself, not beside it. */
-  const [dialogError, setDialogError] = useState<string | null>(null);
-
   useEffect(() => {
     if (!hint) return;
     const t = setTimeout(() => setHint(null), 4000);
     return () => clearTimeout(t);
   }, [hint]);
 
-  const [requestDialog, setRequestDialog] = useState<ActionRequestState>({ show: false, action: null, fields: [], values: {} });
-
-  /**
-   * Selection values that come from a maintained mapping list. The key is the list name, the value its
-   * entries.
-   */
-  const [listValues, setListValues] = useState<Record<string, Array<{ value: string; label: string }>>>({});
-
-  useEffect(() => {
-    const requiredLists = Array.from(
-      new Set((requestDialog?.fields || []).map((f: any) => f?.mappingList).filter((n: any) => typeof n === 'string' && n && !listValues[n]))
-    );
-    if (requiredLists.length === 0) return;
-    let aborted = false;
-    (async () => {
-      try {
-        const allEntries = await MappingListService.getAllMappingLists();
-        if (aborted) return;
-        const fresh: Record<string, Array<{ value: string; label: string }>> = {};
-        for (const name of requiredLists) {
-          const list = allEntries.find((l: any) => l.name === name);
-          fresh[name as string] = (list?.items || [])
-            .filter((i: any) => i.isActive !== false)
-            .map((i: any) => ({
-              value: String(i.sourceValue),
-              label: String(i.displayValue || i.textValue || i.sourceValue)
-            }));
-        }
-        setListValues(prev => ({ ...prev, ...fresh }));
-      } catch (e) {
-        // Without the list the field stays empty - better than an invented choice.
-      }
-    })();
-    return () => {
-      aborted = true;
-    };
-  }, [requestDialog, listValues]);
+  const requestDialog = useActionRequestDialog(t);
 
   // Role-based visibility
   const userRoles = getCurrentUserRoles();
@@ -129,7 +87,7 @@ export const ActionBar: React.FC<ActionBarProps> = ({ actionButtons, selectedRow
     return null;
   }
 
-  const handleActionClick = (action: ActionButtonConfig) => {
+  const handleActionClick = async (action: ActionButtonConfig) => {
     // Verify selection requirements
     const hasSelection = selectedRows.length > 0;
     const isValidSelection = !action.requiresSelection || (hasSelection && (action.multiSelectAllowed || selectedRows.length === 1));
@@ -145,60 +103,10 @@ export const ActionBar: React.FC<ActionBarProps> = ({ actionButtons, selectedRow
       return;
     }
 
-    // Request dialog (input before execution)? A centrally maintained dialog
-    // from the dialog management takes precedence; the field list on the
-    // button only remains for pages that were already built.
-    if (action.requestDialogId) {
-      openManagedDialog(action);
-      return;
-    }
-    if (action.requestFields) {
-      try {
-        const fields = JSON.parse(action.requestFields);
-        if (Array.isArray(fields) && fields.length > 0) {
-          const initial: Record<string, string> = {};
-          // Defaults: otherwise a select without a preselection displays the
-          // first entry but sends an empty value.
-          fields.forEach((f: any) => {
-            initial[f.name] =
-              f.default ?? (f.type === 'select' && Array.isArray(f.options) && f.options.length > 0 ? (f.options[0].value ?? f.options[0]) : '');
-          });
-          setRequestDialog({ show: true, action, fields, values: initial });
-          return;
-        }
-      } catch (e) {
-        // invalid requestFields JSON -> ignore, continue normally
-      }
-    }
-
-    // Confirmation required?
-    if (action.confirmationRequired) {
-      setConfirmationDialog({ show: true, action });
-      return;
-    }
-
-    // Process action directly if no confirmation needed
-    processAction(action);
-  };
-
-  /** Load and open a managed dialog. The fields come from the dialog management, not from the button. */
-  const openManagedDialog = async (action: ActionButtonConfig) => {
+    // Request dialog (input before execution): a managed dialog wins over the button's own field list.
+    let inputs: Record<string, string> | null | undefined;
     try {
-      const resp = await fetch(`${getBackendUrl()}/api/appbuilder/dialogs/${action.requestDialogId}`, {
-        headers: getAuthHeaders(true),
-        credentials: 'include'
-      });
-      if (!resp.ok) throw await serverError(resp);
-      const definition = await resp.json();
-      const fields = definition.fieldsJson ? JSON.parse(definition.fieldsJson) : [];
-      if (!Array.isArray(fields) || fields.length === 0) {
-        throw new Error('the dialog has no fields');
-      }
-      const initial: Record<string, string> = {};
-      fields.forEach((f: any) => {
-        initial[f.name] = f.default ?? (f.type === 'select' && Array.isArray(f.options) && f.options.length > 0 ? (f.options[0].value ?? f.options[0]) : '');
-      });
-      setRequestDialog({ show: true, action, fields, values: initial, title: definition.title });
+      inputs = await requestDialog.ask(action);
     } catch (e) {
       setHint(
         t('table.dialogNotLoaded', {
@@ -206,31 +114,12 @@ export const ActionBar: React.FC<ActionBarProps> = ({ actionButtons, selectedRow
           reason: e instanceof Error ? e.message : String(e)
         })
       );
-    }
-  };
-
-  const submitRequestDialog = () => {
-    const action = requestDialog.action;
-    if (!action) return;
-    // Enforce required fields. A required field that is not checked is not a
-    // requirement but a promise nobody keeps - the workflow would then run
-    // with an empty value.
-    const missingItems = requestDialog.fields
-      .filter(f => f.mandatory && !String(requestDialog.values[f.name] ?? '').trim())
-      .map(f => resolveI18n(f.label, t) || f.name);
-    if (missingItems.length > 0) {
-      setDialogError(
-        t('table.fieldsRequired', {
-          defaultValue: 'Please fill in: {{fields}}',
-          fields: missingItems.join(', ')
-        })
-      );
       return;
     }
-    setDialogError(null);
+    if (inputs === null) return;
     // Expose input values globally (substituteVars ${input.x})
-    (window as any).appBuilderActionInputs = { ...requestDialog.values };
-    setRequestDialog({ show: false, action: null, fields: [], values: {} });
+    if (inputs) (window as any).appBuilderActionInputs = inputs;
+
     if (action.confirmationRequired) {
       setConfirmationDialog({ show: true, action });
       return;
@@ -376,17 +265,7 @@ export const ActionBar: React.FC<ActionBarProps> = ({ actionButtons, selectedRow
         </div>
       )}
 
-      {requestDialog.show && requestDialog.action && (
-        <ActionRequestDialog
-          t={t}
-          requestDialog={requestDialog}
-          setRequestDialog={setRequestDialog}
-          dialogError={dialogError}
-          setDialogError={setDialogError}
-          listValues={listValues}
-          submitRequestDialog={submitRequestDialog}
-        />
-      )}
+      {requestDialog.dialog}
 
       <ActionConfirmationDialog
         confirmationDialog={confirmationDialog}

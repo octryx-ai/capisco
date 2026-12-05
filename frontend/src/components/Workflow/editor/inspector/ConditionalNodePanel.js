@@ -134,6 +134,12 @@ export default function ConditionalNodePanel({ ctx }) {
             <div>input.age &gt;= 18</div>
             <div>input.role === "admin" && input.verified</div>
             <div>input.items.length &gt; 0</div>
+            <div>load_order.data[0].status === "open"</div>
+            <div>{'${load_order.data.0.status}'} === "open"</div>
+          </div>
+          <div className="mt-1" data-testid="condition-path-note">
+            Conditions are JavaScript: a list position is written [0]. A {'${path}'} placeholder, as in approval texts and
+            summary fields, takes the dotted form .0. and becomes the value itself.
           </div>
         </div>
       </div>

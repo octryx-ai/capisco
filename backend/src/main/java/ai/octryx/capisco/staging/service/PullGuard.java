@@ -7,7 +7,7 @@ import java.util.*;
 
 /**
  * Which local changes a pull would overwrite. A file counts as changed here when it differs from the baseline taken
- * after the last pull.
+ * after the last pull; one that no longer exists here is only created again, so it is never a conflict.
  */
 public final class PullGuard {
 
@@ -35,6 +35,7 @@ public final class PullGuard {
             String there = incoming.get(path);
             if (Objects.equals(here, there)) continue;      // the pull changes nothing here
             if (there == null && !mirror) continue;         // without mirror nothing is deleted
+            if (here == null) continue;                     // gone here: the pull only creates it again
             boolean changedHere = baseline == null || !Objects.equals(here, baseline.get(path));
             if (changedHere) out.add(path);
         }

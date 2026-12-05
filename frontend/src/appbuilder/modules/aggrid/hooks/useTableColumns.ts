@@ -155,11 +155,11 @@ export const useTableColumns = ({
             );
       }
       case 'date':
-        return formatGridDatePattern(value, config?.dateFormat || localeDatePattern('date'), config?.timeZone);
+        return formatGridDatePattern(value, config?.dateFormat || localeDatePattern('date'), config?.timeZone, config?.showTimeZone !== false);
       case 'timestamp':
-        return formatGridDatePattern(value, config?.dateFormat || localeDatePattern('timestamp'), config?.timeZone);
+        return formatGridDatePattern(value, config?.dateFormat || localeDatePattern('timestamp'), config?.timeZone, config?.showTimeZone !== false);
       case 'datetime':
-        return formatGridDatePattern(value, config?.dateFormat || localeDatePattern('datetime'), config?.timeZone);
+        return formatGridDatePattern(value, config?.dateFormat || localeDatePattern('datetime'), config?.timeZone, config?.showTimeZone !== false);
       case 'percent':
         return typeof value === 'number'
           ? new Intl.NumberFormat(uiLocale(), { style: 'percent', maximumFractionDigits: 2 }).format(value / 100)

@@ -20,8 +20,8 @@ final class ImportKinds {
             // Languages and namespaces before the texts: a text without a registered language could not be selected
             // in the UI.
             "languages", "translation-namespaces", "translations",
-            // Workspaces right after the applications they list by name.
-            "applications", StagingWorkspaces.FOLDER, "pages", "workflows", "mapping-lists", "themes",
+            // Workspaces after the applications they list by name and the pages their start path routes to.
+            "applications", "pages", StagingWorkspaces.FOLDER, "workflows", "mapping-lists", "themes",
             // After the reference lists and after tenants and groups: a list column names the vocabulary it draws
             // from, and a release names a tenant. Both are matched by name, so both have to be here first.
             "list-definitions",

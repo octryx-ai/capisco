@@ -17,6 +17,7 @@ export const EventTimelineModule: ComponentModule = {
   label: 'Event timeline',
   category: 'Data',
   sectionedProperties: true,
+  chartNotes: true,
 
   render: props => React.createElement(EventTimelineComponent, props),
   renderProperties: props => React.createElement(EventTimelineProperties, props),

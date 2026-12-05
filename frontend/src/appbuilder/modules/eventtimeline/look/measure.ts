@@ -36,3 +36,10 @@ export const fitText = (text: string, width: number, size = 11, weight = 500): s
   }
   return lo > 0 ? text.slice(0, lo).trimEnd() + '…' : '…';
 };
+
+/** A band label inside its band: whole when it fits, otherwise shortened; null when fewer than three letters fit. */
+export const fitBandLabel = (text: string, room: number, size: number, weight: number): string | null => {
+  if (!(room > 0)) return null;
+  const fitted = fitText(text, room, size, weight);
+  return fitted.replace('…', '').trim().length >= 3 ? fitted : null;
+};

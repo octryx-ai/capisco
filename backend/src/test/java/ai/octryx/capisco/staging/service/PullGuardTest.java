@@ -44,10 +44,11 @@ class PullGuardTest {
     }
 
     @Test
-    @DisplayName("Deleted here and still in the repository: the pull would bring it back")
+    @DisplayName("Deleted here (say, an uninstalled pack) and still in the repository: brought back, nothing overwritten")
     void deletedHere() {
         var current = Map.of("pages/b.json", "B");
-        assertEquals(List.of("pages/a.json"), PullGuard.conflicts(BASE, current, BASE, false));
+        assertTrue(PullGuard.conflicts(BASE, current, BASE, false).isEmpty());
+        assertTrue(PullGuard.conflicts(BASE, Map.of(), Map.of("pages/a.json", "A2", "pages/b.json", "B"), true).isEmpty());
     }
 
     @Test

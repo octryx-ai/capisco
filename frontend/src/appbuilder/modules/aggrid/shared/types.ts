@@ -91,6 +91,8 @@ export interface ColumnConfig {
   dateFormat?: string;
   /** Explicit display zone for offset/Z instants; naive source values retain their wall-clock digits. */
   timeZone?: string;
+  /** false: a value converted to timeZone shows only the dateFormat, without the zone name after it. */
+  showTimeZone?: boolean;
   // Decimal places for numbers/currency (e.g. 2 -> "0.00"); empty = as delivered.
   numberLocale?: string;
   decimals?: number;

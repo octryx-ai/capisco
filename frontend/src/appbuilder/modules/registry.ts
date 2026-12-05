@@ -3,6 +3,7 @@ import { ComponentType, ContainerComponent } from '../types';
 import type { EventDefinition } from '../events/types';
 import { WidgetBoundary } from '../components/canvas/WidgetBoundary';
 import { CrossFilterMarker } from '../crossfilter/CrossFilterMarker';
+import { ChartNotesContext, notesShown } from '../viz/chartNotes';
 import type { TFunc } from '../../utils/translateFunction';
 
 // The interface of a component module
@@ -33,6 +34,8 @@ export interface ComponentModule {
   contentField?: ContentFieldOptions;
   /** The widget can print an automatic summary line under its title (properties.showSummary, off by default). */
   autoSummary?: boolean;
+  /** The widget prints notes under its drawing (truncation, skipped rows, hints) that properties.showNotes moves away. */
+  chartNotes?: boolean;
 }
 
 /**
@@ -96,7 +99,11 @@ export function registerModule(module: ComponentModule) {
     render: (props) => React.createElement(
       React.Fragment,
       null,
-      React.createElement(WidgetBoundary, { tileType: module.label || module.type }, original(props)),
+      React.createElement(
+        WidgetBoundary,
+        { tileType: module.label || module.type },
+        React.createElement(ChartNotesContext.Provider, { value: notesShown(props.component.properties) }, original(props))
+      ),
       props.editMode ? null : React.createElement(CrossFilterMarker, {
         componentId: props.component.id,
         queryName: typeof props.component.properties?.queryName === 'string' ? props.component.properties.queryName : undefined

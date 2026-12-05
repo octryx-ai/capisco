@@ -238,13 +238,15 @@ export const resolveSelectionData = (action: WorkflowTriggerConfig) => {
   return globalValue ?? null;
 };
 
-export const buildPayload = (action: WorkflowTriggerConfig, selectionData: any) => {
+/** Workflow input: the selection under its key, the request dialog's values, then the fixed additional payload. */
+export const buildPayload = (action: WorkflowTriggerConfig, selectionData: any, inputs?: Record<string, string>) => {
   const payload: Record<string, any> = {};
   const key = action.inputVariableName || (Array.isArray(selectionData) ? 'selectedRows' : 'selectedRow');
 
   if (key) {
     payload[key] = selectionData;
   }
+  Object.assign(payload, inputs || {});
 
   if (action.additionalPayload) {
     try {

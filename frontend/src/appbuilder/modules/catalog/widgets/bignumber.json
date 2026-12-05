@@ -90,6 +90,10 @@
       "description": "Window variable holding the selected row, only for ${column} placeholders in the own SQL. Empty = 'capiscoSelectedRow'."
     },
     {
+      "name": "showAbsoluteDelta", "in": "properties", "type": "boolean", "default": "true", "setByCreateNew": false, "required": false,
+      "description": "String; 'false' shows only the % change, without the absolute difference in brackets. With a comparison of 0 (no % possible) the absolute difference is still the change shown."
+    },
+    {
       "name": "dataset", "in": "component", "type": "string", "default": null, "setByCreateNew": false, "required": false,
       "description": "Dataset id (as string) for the widget's own SQL in properties.query. Fallback path; prefer queryName."
     },
@@ -141,6 +145,7 @@
     "format 'percent' expects a share 0-1; a value already in percent (4.2) needs 'percent_raw', else it shows 420%.",
     "createNew sets format 'compact' and decimals '1' locally, so a formatProfileId's format/decimals only take effect after those keys are removed (panel 'reset').",
     "A non-numeric properties.value (e.g. 'n/a') is ignored - the tile shows 'No value'.",
-    "History is capped to the last 12 points (a note says so)."
+    "History is capped to the last 12 points (a note says so).",
+    "Value, delta and sparkline sit at the top of the tile. In a short tile (e.g. 118px) the gaps between them shrink to 2px so the sparkline keeps at least 22px; below that it is left out rather than cut."
   ]
 }

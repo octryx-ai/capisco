@@ -1,6 +1,7 @@
 import React from 'react';
 import { dayTint, neutralInk, TL_FONT } from '../look/tokens';
 import { DAY, majorLabel, tickLabel, toWall, clockLabel } from '../timeScale';
+import { fitBandLabel } from '../look/measure';
 import type { AxisModel, MarkerView, ViewProps } from './types';
 
 /**
@@ -35,11 +36,15 @@ export const AxisLayer: React.FC<{
           <g key={`band-${band.start}`}>
             {odd && <rect x={x1} y={top} width={x2 - x1} height={bottom - top} fill={dayTint(theme)} />}
             {toX(band.start) >= plotLeft && <line x1={toX(band.start)} x2={toX(band.start)} y1={top - 18} y2={bottom} stroke={theme.grid} strokeWidth={1} />}
-            {x2 - x1 > 46 && (
-              <text x={x1 + 6} y={bandLabelY} fontSize={11} fontWeight={600} fill={theme.ink.secondary}>
-                {majorLabel(Math.max(band.start, lo), axis.major, timeZone, locale)}
-              </text>
-            )}
+            {(() => {
+              // The label stays inside its band, so a range that starts at a month's end never runs two labels together.
+              const label = fitBandLabel(majorLabel(Math.max(band.start, lo), axis.major, timeZone, locale), x2 - x1 - 10, 11, 600);
+              return label ? (
+                <text x={x1 + 6} y={bandLabelY} fontSize={11} fontWeight={600} fill={theme.ink.secondary}>
+                  {label}
+                </text>
+              ) : null;
+            })()}
           </g>
         );
       })}

@@ -6,6 +6,8 @@ import { internalPageLink } from '../../../utils/pageLink';
 import { ActionButtonConfig } from '../shared/types';
 import { getBackendUrl, getAuthHeaders } from '../../../utils/backend';
 import { substituteVars, resolveI18n } from '../../../utils/textResolve';
+import { pausedRunText } from '../../../utils/workflowPause';
+import { fixedWorkflowValues } from './workflowActionInput';
 
 interface UseTableWorkflowActionsOptions {
   component: ContainerComponent;
@@ -241,31 +243,8 @@ export function useTableWorkflowActions({ component, t, resolvedPageId }: UseTab
           // workflow process a multiple selection - before, everything but the
           // first row was lost.
           const allRows = Array.isArray(selectedData) ? selectedData : row ? [row] : [];
-          // Fixed values of the button: so that several buttons can drive the
-          // same workflow with different arguments.
-          let fixedValues: Record<string, any> = {};
-          if (action.workflowInput) {
-            try {
-              const parsed = JSON.parse(action.workflowInput);
-              if (parsed && typeof parsed === 'object' && !Array.isArray(parsed)) {
-                fixedValues = parsed;
-              } else {
-                throw new Error(
-                  t('table.jsonObjectExpected', {
-                    defaultValue: 'A JSON object is expected, for example {"action":"review"}'
-                  })
-                );
-              }
-            } catch (e) {
-              throw new Error(
-                t('table.fixedValuesInvalidJson', {
-                  defaultValue: 'The fixed values of button "{{label}}" are not a valid JSON object: {{detail}}',
-                  label: action.label,
-                  detail: e instanceof Error ? e.message : String(e)
-                })
-              );
-            }
-          }
+          // Fixed values of the button, so several buttons can drive the same workflow with different arguments.
+          const fixedValues = fixedWorkflowValues(action.workflowInput, action.label, row, t);
           // Field restriction: empty = send everything, otherwise only the
           // named fields. A row easily has 70 columns and the workflow usually
           // needs a handful of them.
@@ -307,19 +286,22 @@ export function useTableWorkflowActions({ component, t, resolvedPageId }: UseTab
           const short = result.summary || {};
           const severity = short.level || (resp.ok && !result.error && result.success !== false ? 'success' : 'error');
           const ok = severity !== 'error';
-          if (ok && action.responseDialogId) {
+          // A run that stopped at an approval or a timer has not finished: say what it waits for.
+          const pausedText = ok ? pausedRunText(result, t) : null;
+          if (ok && !pausedText && action.responseDialogId) {
             const shown = await showResponseDialog(action.responseDialogId, result);
             // If the dialog cannot be loaded, the generic message stays -
             // otherwise the user would see nothing at all after a successful run.
             if (shown) return;
           }
           // The action may say in its own words what happens next, and where to see it (one row only).
-          const linkTarget = ok && action.successLink && allRows.length === 1 ? internalPageLink(action.successLink, row) : null;
+          const linkTarget = ok && !pausedText && action.successLink && allRows.length === 1 ? internalPageLink(action.successLink, row) : null;
           setWorkflowResult({
             success: ok,
             title: action.label,
             link: linkTarget ? { href: linkTarget, label: action.successLink.label || 'Open', config: action.successLink } : undefined,
             message:
+              pausedText ||
               (ok && action.successMessage ? resolveI18n(action.successMessage, t) : '') ||
               short.message ||
               result.error ||
@@ -328,7 +310,7 @@ export function useTableWorkflowActions({ component, t, resolvedPageId }: UseTab
                 : t('table.requestFailedStatus', { defaultValue: 'Request failed (status {{status}})', status: resp.status })),
             data: JSON.stringify(result, null, 2),
             workflow: action.workflow,
-            errorLevel: severity === 'success' ? undefined : severity,
+            errorLevel: pausedText && severity === 'success' ? 'info' : severity === 'success' ? undefined : severity,
             stats: {
               iterations: short.iterations,
               changed: short.changed,

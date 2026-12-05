@@ -10,6 +10,7 @@ import { ButtonModuleProperties, ButtonStyleConfig, ButtonSubAction } from './ty
 import { SIZE_STYLES, normalizeButtonProperties, resolveIcon } from './buttonConfiguration';
 import { useFireEvent } from '../../hooks/useEventManager';
 import { WorkflowResultDialog } from '../aggrid/components/WorkflowResultDialog';
+import { useActionRequestDialog } from '../aggrid/components/useActionRequestDialog';
 import { useConfirm } from '../../../context/ConfirmContext';
 import { useOptionalNavigate } from '../../hooks/useOptionalNavigate';
 import { useRowBinding } from '../../utils/rowContext';
@@ -130,7 +131,9 @@ export const ButtonComponent: React.FC<ComponentRenderProps> = ({ component, edi
     return style;
   }, [baseToggleStyles, toggleHovered, styleConfig, editMode]);
 
+  const requestDialog = useActionRequestDialog(t);
   const { executeAction, handlePrimaryClick } = useButtonWorkflow({
+    askForInputs: requestDialog.ask,
     workflowServiceRef,
     t,
     editMode,
@@ -305,6 +308,7 @@ export const ButtonComponent: React.FC<ComponentRenderProps> = ({ component, edi
           {actionError}
         </div>
       )}
+      {requestDialog.dialog}
       {workflowResult && <WorkflowResultDialog result={workflowResult} onClose={() => setWorkflowResult(null)} />}
     </div>
   );

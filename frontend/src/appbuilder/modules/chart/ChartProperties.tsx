@@ -327,7 +327,8 @@ export const ChartProperties: React.FC<ComponentPropertiesProps> = p => {
             { value: 'asc', label: t('props.chart.tooltipSortAsc', { defaultValue: 'Smallest first' }) }
           ]
         },
-        { kind: 'toggle', key: 'tooltipTotal', label: t('props.chart.tooltipTotal', { defaultValue: 'Total in the tooltip' }) }
+        { kind: 'toggle', key: 'tooltipTotal', label: t('props.chart.tooltipTotal', { defaultValue: 'Total in the tooltip' }) },
+        { kind: 'toggle', key: 'markRightAxis', defaultOn: true, label: t('props.chart.markRightAxis', { defaultValue: 'Name right-axis series "(right)"' }) }
       ]
     },
     { kind: 'toggle', key: 'exportMenu', label: t('props.chart.exportMenu', { defaultValue: 'Export menu (PNG, CSV, Excel)' }) },

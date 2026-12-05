@@ -1,4 +1,4 @@
-import React from 'react';
+import React, { useContext } from 'react';
 import type { TFunc } from '../../../utils/translateFunction';
 import type { VizTheme } from '../../viz/theme';
 import { resolveI18n } from '../../utils/textResolve';
@@ -7,7 +7,7 @@ import { formatLabel, type EventRow, type LabelOptions, type TooltipField } from
 import { instantLabel } from './timeScale';
 import { InlineGlyph } from './look/glyphs';
 import { hairline, TL_FONT } from './look/tokens';
-import { tooltipStyle } from '../../viz';
+import { ChartNotesContext, tooltipStyle } from '../../viz';
 import type { HoverTarget, StyledEvent } from './views/types';
 
 interface EventTimelineTooltipProps {
@@ -161,12 +161,14 @@ export function EventTimelineNotes({
   skipped: number;
   truncated: boolean;
 }) {
-  if (!(skipped > 0 || clustered || truncated || sample)) return null;
+  // With showNotes 'false' the usage hint goes; rows that are missing from the drawing are still named.
+  const hints = useContext(ChartNotesContext);
+  if (!(skipped > 0 || (clustered && hints) || truncated || sample)) return null;
   return (
     <div style={{ fontSize: 11, color: theme.ink.muted, paddingTop: 4 }}>
       {[
         sample ? t('widget.eventtimeline.sampleNote', { defaultValue: 'Sample data (editor preview).' }) : '',
-        clustered ? t('widget.eventtimeline.clusteredNote', { defaultValue: 'Dense stretches are bundled; click a bundle or zoom in to see its events.' }) : '',
+        clustered && hints ? t('widget.eventtimeline.clusteredNote', { defaultValue: 'Dense stretches are bundled; click a bundle or zoom in to see its events.' }) : '',
         skipped > 0 ? t('widget.eventtimeline.skippedNote', { defaultValue: '{{count}} rows without a readable time were skipped.', count: skipped }) : '',
         truncated ? t('widget.eventtimeline.truncatedNote', { defaultValue: 'The query hit its row limit; older or newer events may be missing.' }) : ''
       ]

@@ -164,5 +164,7 @@
   "props.chart.mark": "Mark",
   "props.chart.markDefault": "As the chart type",
   "props.chart.markStep": "Step line",
-  "props.chart.dash": "Dashed"
+  "props.chart.dash": "Dashed",
+  "props.columns.showTimeZone": "Show the zone name after the time",
+  "props.chart.markRightAxis": "Name right-axis series \"(right)\""
 }

@@ -46,7 +46,7 @@ public final class AppWorkspaceRules {
         if (in.sortOrder() != null && (in.sortOrder() < 0 || in.sortOrder() > 10000))
             out.add("Order: 0-10000");
         if (normalizeStartPath(in.startPath()) == null && in.startPath() != null && !in.startPath().isBlank())
-            out.add("Start path: an address inside the application starting with /, e.g. /page/12");
+            out.add("Start path: an address inside the application starting with /, e.g. /appbuilder/12/view");
         if (in.applicationIds() != null) {
             if (in.applicationIds().size() > 200) out.add("At most 200 applications per workspace");
             if (in.applicationIds().stream()

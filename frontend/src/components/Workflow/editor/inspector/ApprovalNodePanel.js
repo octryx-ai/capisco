@@ -21,7 +21,8 @@ export default function ApprovalNodePanel({ ctx }) {
           className="input w-full"
         />
         <div className="text-xs text-gray-500 dark:text-gray-400 mt-1">
-          Title shown to approvers; {'${path}'} placeholders (e.g. {'${order.id}'}) are filled from the run as plain text
+          Title shown to approvers; {'${path}'} placeholders (e.g. {'${order.id}'}, a list position as {'${load_order.data.0.id}'})
+          are filled from the run as plain text; {'${path|-}'} shows the text after | when the value is missing or empty
         </div>
       </div>
 
@@ -60,7 +61,8 @@ export default function ApprovalNodePanel({ ctx }) {
           className="input w-full"
         />
         <div className="text-xs text-gray-500 dark:text-gray-400 mt-1">
-          Variable paths shown with each request so approvers can tell them apart (at most 5); empty shows the first inputs
+          Variable paths shown with each request so approvers can tell them apart (at most 5, list positions as .0.); empty
+          shows the first inputs
         </div>
       </div>
 

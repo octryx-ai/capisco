@@ -53,6 +53,12 @@ const nest = (leaves: Leaf[], depth: number, levels: number, order: string[]): N
   return keys.map(key => ({ name: key, children: nest(byKey.get(key)!, depth + 1, levels, order) }));
 };
 
+/** The first leaf of a top-level group: recharts lays it out in the group's top-left corner, where its name goes. */
+const markOpener = (node: Node, group: string) => {
+  if (node.children && node.children.length > 0) markOpener(node.children[0], group);
+  else node.opensGroup = group;
+};
+
 /**
  * Tiles from the rows (positive values only, the largest dataLimit stay), the eight top-level groups with the highest
  * sums kept and the rest bundled as OTHER. Group colours follow the alphabetical order so a filter does not recolour
@@ -106,5 +112,6 @@ export const prepareTreemap = (rows: any[], f: TreemapFields, theme: VizTheme) =
   };
   const leaves: Leaf[] = grouped.map(e => ({ ...e, fill: fillOf(e) }));
   const data = nest(leaves, 0, f.groupFields.length, [...colorOrder, OTHER]);
+  if (f.groupFields.length > 0) data.forEach(group => markOpener(group, group.name));
   return { leaves, data, total, colorOrder, colorRange, droppedLeaves, droppedGroups, invalid };
 };

@@ -139,6 +139,13 @@ export const ColumnBasics: React.FC<{ ctx: ColumnContext }> = ({ ctx }) => {
               onChange={e => update({ timeZone: e.target.value })}
             />
           </PropField>
+          {cfg.timeZone && (
+            <ToggleField
+              label={t('props.columns.showTimeZone', { defaultValue: 'Show the zone name after the time' })}
+              checked={cfg.showTimeZone !== false}
+              onChange={checked => update({ showTimeZone: checked ? undefined : false })}
+            />
+          )}
           <datalist id={zoneListId}>
             {timeZoneList().map(zone => (
               <option key={zone} value={zone} />

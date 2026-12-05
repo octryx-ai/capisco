@@ -93,9 +93,10 @@ export function dottedWallClock(raw: string, locale: string = uiDateLocale()): D
 const ISO_LIKE = /^[+-]?\d{4,6}-\d{2}-\d{2}(?:$|[T ])/;
 
 /** Numeric values keep UTC decomposition, and a display zone only converts explicit-offset ISO/Date instants (naive dates keep their digits).
- * Dotted text is read in the date order of the UI locale; other non-ISO text is returned unchanged.
+ * Dotted text is read in the date order of the UI locale; other non-ISO text is returned unchanged. A converted value
+ * names its zone after the pattern unless showZone is false.
  */
-export function formatGridDatePattern(rawValue: unknown, pattern: string, configuredZone?: string): string {
+export function formatGridDatePattern(rawValue: unknown, pattern: string, configuredZone?: string, showZone = true): string {
   const raw = String(rawValue);
   const timeZone = typeof configuredZone === 'string' ? configuredZone.trim() : '';
   const isEpoch = typeof rawValue === 'number' || /^\d{12,}$/.test(raw);
@@ -134,7 +135,7 @@ export function formatGridDatePattern(rawValue: unknown, pattern: string, config
         m: Number(values.minute),
         s: Number(values.second)
       };
-      zoneLabel = ' ' + formatter.resolvedOptions().timeZone;
+      zoneLabel = showZone ? ' ' + formatter.resolvedOptions().timeZone : '';
     } else {
       const local = /^(\d{4})-(\d{2})-(\d{2})(?:[T ](\d{2}):(\d{2})(?::(\d{2})(?:\.\d+)?)?)?$/.exec(raw);
       if (!local) return raw;

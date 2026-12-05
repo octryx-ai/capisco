@@ -47,6 +47,7 @@ import {
 import { GraphViewerState } from './GraphControls';
 import { bundleLabelFor, fillBundleLabel, parseBundleLabel } from './graphBundles';
 import { isOn } from './graphViewOptions';
+import { edgeColorsWithCategories } from './graphCategoryColors';
 import { cachedPicture, type ElementLook } from './graphElementLook';
 
 interface UseGraphAppearanceOptions {
@@ -86,15 +87,19 @@ export function useGraphAppearance({
   const maxDegree = useMemo(() => graph.nodes.reduce((m, n) => Math.max(m, n.degree), 0), [graph.nodes]);
   const maxWeight = useMemo(() => graph.edges.reduce((m, e) => Math.max(m, e.weight ?? 1), 0), [graph.edges]);
 
-  /** Colour of a group: fixed slot by alphabetical position. */
+  const nodeColors = useMemo(() => parseMapping(props.nodeColors), [props.nodeColors]);
+
+  /** Colour of a group: the inline nodeColors entry, the reference list, otherwise a fixed slot by alphabetical position. */
   const groupColor = useCallback(
     (group?: string) => {
+      const inline = group ? safeColor(nodeColors[group.trim().toLowerCase()]) : undefined;
+      if (inline) return inline;
       const reference = group ? graphGroupReference(group, groupReferences) : null;
       const slot = group ? (props.edgeMode === 'evidence' ? graphGroupSlot(group, theme.categorical.length) : Math.max(0, groups.indexOf(group))) : 0;
       const color = reference?.color || seriesColor(theme, slot);
       return props.groupReferenceListId ? readableReferenceColor(color, theme.surface, 3) : color;
     },
-    [groups, groupReferences, props.groupReferenceListId, props.edgeMode, theme]
+    [groups, groupReferences, props.groupReferenceListId, props.edgeMode, theme, nodeColors]
   );
 
   // ------------------------------------------------------------------ Looks
@@ -117,7 +122,11 @@ export function useGraphAppearance({
   // The old glow only on request (highlightEffect = 'glow', classic style); otherwise a ring in the status colour
   const glowOn = preset === 'classic' && props.highlightEffect === 'glow';
   const focusColor = safeColor(props.focusColor) || (preset === 'classic' ? theme.categorical[0] : accentColor(theme));
-  const edgeColors = useMemo(() => parseMapping(props.edgeColors), [props.edgeColors]);
+  // The same category is one colour on nodes and on edges (see graphCategoryColors).
+  const edgeColors = useMemo(
+    () => edgeColorsWithCategories(parseMapping(props.edgeColors), edgeColorItems, [...groups, ...Object.keys(nodeColors)], groupColor),
+    [props.edgeColors, edgeColorItems, groups, nodeColors, groupColor]
+  );
   const edgeOrder = useMemo(() => mappingOrder(props.edgeColors), [props.edgeColors]);
 
   /** "+12 other accounts" - the type in the page's words; bundleLabel (text or t:key with {{count}}) for a real plural. */

@@ -118,4 +118,33 @@ class StagingWorkspacesTest {
         assertEquals("changed", importer.apply(outside, hints));
         assertNull(target.queryForObject("SELECT start_path FROM workspaces", String.class));
     }
+
+    @Test
+    @DisplayName("A start path to a page leaves with the page uuid and arrives with the target's page id")
+    void startPageTravelsByUuid() throws Exception {
+        String uuid = "0f0e0d0c-0b0a-4000-8000-000000000001";
+        JdbcTemplate source = database("Plant");
+        source.execute("CREATE TABLE appbuilder_page (id BIGINT PRIMARY KEY, uuid VARCHAR(36))");
+        source.update("INSERT INTO appbuilder_page VALUES (12, ?)", uuid);
+        source.update("INSERT INTO workspaces (workspace_key, name, icon, color, sort_order, built_in, start_path) "
+                + "VALUES ('operations', 'Operations', 'Factory', '#0f766e', 20, false, '/appbuilder/12/view')");
+        JsonNode file = exported(source).get("workspaces/operations.json");
+        assertEquals("/appbuilder/" + uuid + "/view", file.path("startPath").asText());
+
+        JdbcTemplate target = database("Plant");
+        target.execute("CREATE TABLE appbuilder_page (id BIGINT PRIMARY KEY, uuid VARCHAR(36))");
+        target.update("INSERT INTO appbuilder_page VALUES (40, ?)", uuid);
+        StagingWorkspaces importer = new StagingWorkspaces(target);
+        List<String> hints = new ArrayList<>();
+        assertEquals("created", importer.apply(file, hints));
+        assertEquals("/appbuilder/40/view", target.queryForObject("SELECT start_path FROM workspaces", String.class));
+        assertEquals("unchanged", importer.compare(file).verdict());
+        assertTrue(hints.isEmpty(), hints.toString());
+
+        target.update("DELETE FROM appbuilder_page");
+        target.update("DELETE FROM workspaces");
+        assertEquals("created", importer.apply(file, hints));
+        assertEquals(List.of("workspaces/operations.json: start path routes to a page not found here [" + uuid + "]"),
+                hints);
+    }
 }

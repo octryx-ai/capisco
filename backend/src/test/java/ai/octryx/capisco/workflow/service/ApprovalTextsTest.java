@@ -47,6 +47,19 @@ class ApprovalTextsTest {
     }
 
     @Test
+    @DisplayName("${path|text} shows the text when the value is missing or blank, and the value otherwise")
+    void placeholderDefaults() {
+        Map<String, Object> vars = new LinkedHashMap<>(vars());
+        vars.put("assignee", "");
+
+        String description = ApprovalTexts.description(Map.of("description",
+                "Assigned to ${assignee|nobody}, reviewer ${reviewer|-}, order ${order.id|none}, ${load_order.data.0.status|?}"), vars);
+
+        assertEquals("Assigned to nobody, reviewer -, order WO-1042, proposed", description);
+        assertEquals("Reviewer ", ApprovalTexts.title(Map.of("title", "Reviewer ${reviewer|}"), vars));
+    }
+
+    @Test
     @DisplayName("Placeholders stay text: a value with code is not run")
     void valuesAreTextOnly() {
         Map<String, Object> vars = Map.of("note", "${order.id} #{1+1} <b>x</b>");

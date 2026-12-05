@@ -125,6 +125,32 @@ class StagingScopeTest {
     }
 
     @Test
+    @DisplayName("Workflows run by name from grid action buttons and buttons come along with their sources")
+    void workflowsByName() throws Exception {
+        String assign = "aaaaaaaa-0000-0000-0000-000000000001";
+        String escalate = "aaaaaaaa-0000-0000-0000-000000000002";
+        String actionButtons = MAPPER.writeValueAsString(List.of(Map.of("id", "assign", "workflow", "assign RECORD")));
+        String layout = MAPPER.writeValueAsString(Map.of("containers", List.of(Map.of("components", List.of(
+                Map.of("properties", Map.of("actionButtons", actionButtons)),
+                Map.of("properties", Map.of("mainAction", Map.of("workflowName", "Escalate"))))))));
+        Map<String, String> files = fullExport();
+        files.put("pages/layout/" + LINKED_PAGE + ".json", json("pageUuid", LINKED_PAGE, "layout", layout));
+        files.put("workflows/" + assign + ".json", json("uuid", assign, "name", "Assign record"));
+        files.put("workflows/graph/" + assign + ".json", json("workflowUuid", assign, "nodes",
+                "[{\"data\":{\"configuration\":{\"dataSourceId\":\"" + OTHER_SOURCE + "\"}}}]"));
+        files.put("workflows/" + escalate + ".json", json("uuid", escalate, "name", "Escalate"));
+        files.put("workflows/graph/" + escalate + ".json", json("workflowUuid", escalate, "nodes", "[]"));
+
+        Map<String, String> scoped = StagingScope.select(files, new StagingScope.Request(Set.of("Plant"), null));
+
+        Set<String> expected = new TreeSet<>(PLANT_SCOPE);
+        expected.addAll(List.of("workflows/" + assign + ".json", "workflows/graph/" + assign + ".json",
+                "workflows/" + escalate + ".json", "workflows/graph/" + escalate + ".json",
+                "datasources/audit-db.json", "environment/AUDIT_DB_URL.json"));
+        assertEquals(expected, scoped.keySet());
+    }
+
+    @Test
     @DisplayName("Unknown applications or workspaces are refused by name")
     void unknownNamesAreRefused() {
         IllegalArgumentException app = assertThrows(IllegalArgumentException.class,

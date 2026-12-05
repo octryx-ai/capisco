@@ -21,7 +21,7 @@
     },
     {
       "name": "label", "in": "properties", "type": "string", "default": "Big number", "setByCreateNew": true, "required": false,
-      "description": "Caption above the value (shown uppercase). 't:key' allowed; ${column} of the first query row, ${param.x}, {{...}} resolved. Empty in the viewer = no caption."
+      "description": "Caption above the value (shown in capitals unless uppercaseLabel is 'false'). 't:key' allowed; ${column} of the first query row, ${param.x}, {{...}} resolved. Empty in the viewer = no caption."
     },
     {
       "name": "value", "in": "properties", "type": "string", "default": "0", "setByCreateNew": true, "required": false,
@@ -87,6 +87,10 @@
     {
       "name": "clickAction", "in": "properties", "type": "string", "default": "", "setByCreateNew": true, "required": false,
       "description": "Free text passed as detail.action in the click event (lets one listener distinguish tiles)."
+    },
+    {
+      "name": "uppercaseLabel", "in": "properties", "type": "boolean", "default": "true", "setByCreateNew": false, "required": false,
+      "description": "String 'false' shows the label as written (no capitals, no letter spacing), the same as the bignumber tile. Default: capitals in the standard layout."
     },
     {
       "name": "agg", "in": "properties", "type": "enum", "default": "first", "setByCreateNew": false, "required": false,

@@ -1,9 +1,9 @@
 import type { FieldItem, FieldOption } from '../../components/props';
+import type { TFunc } from '../../../utils/translateFunction';
 
-type T = (key: string, options?: Record<string, unknown>) => string;
 
 /** Panel fields the family shares, labelled once. */
-export const aggOptions = (t: T): FieldOption[] => [
+export const aggOptions = (t: TFunc): FieldOption[] => [
   { value: 'sum', label: t('props.visualization.aggSum', { defaultValue: 'Sum' }) },
   { value: 'avg', label: t('props.visualization.aggAvg', { defaultValue: 'Mean' }) },
   { value: 'count', label: t('props.visualization.aggCount', { defaultValue: 'Count of rows' }) },
@@ -11,7 +11,7 @@ export const aggOptions = (t: T): FieldOption[] => [
   { value: 'max', label: t('props.visualization.aggMax', { defaultValue: 'Maximum' }) }
 ];
 
-export const aggField = (t: T): FieldItem => ({
+export const aggField = (t: TFunc): FieldItem => ({
   kind: 'select',
   key: 'agg',
   label: t('props.visualization.agg', { defaultValue: 'Several rows per mark' }),
@@ -19,7 +19,7 @@ export const aggField = (t: T): FieldItem => ({
   fallback: 'sum'
 });
 
-export const formatField = (t: T, key = 'valueFormat'): FieldItem => ({
+export const formatField = (t: TFunc, key = 'valueFormat'): FieldItem => ({
   key,
   label: t('props.visualization.valueFormat', { defaultValue: 'Number format' }),
   placeholder: 'integer',
@@ -28,7 +28,7 @@ export const formatField = (t: T, key = 'valueFormat'): FieldItem => ({
   })
 });
 
-export const chartQueryNote = (t: T): FieldItem => ({
+export const chartQueryNote = (t: TFunc): FieldItem => ({
   kind: 'note',
   tone: 'muted',
   text: t('props.visualization.chartQueryNote', {
@@ -37,7 +37,7 @@ export const chartQueryNote = (t: T): FieldItem => ({
 });
 
 /** Drawing height while the tile grows with its content (see usePlotMinHeight). */
-export const chartHeightField = (t: T): FieldItem => ({
+export const chartHeightField = (t: TFunc): FieldItem => ({
   key: 'chartHeight',
   kind: 'number',
   label: t('props.visualization.chartHeight', { defaultValue: 'Drawing height' }),

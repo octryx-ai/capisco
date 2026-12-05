@@ -26,11 +26,11 @@ export const DividerProperties: React.FC<ComponentPropertiesProps> = ({ componen
         defaultOpen
         icon={<Type />}
         title={t('props.divider.sectionText', { defaultValue: 'Text' })}
-        summary={displayText(props.text, t as any) || t('props.panel.none', { defaultValue: 'None' })}
+        summary={displayText(props.text, t) || t('props.panel.none', { defaultValue: 'None' })}
       >
         <PropField
           label={t('props.divider.text', { defaultValue: 'Text (optional, "t:key" for i18n)' })}
-          hint={translationHint(props.text, t as any) || undefined}
+          hint={translationHint(props.text, t) || undefined}
         >
           <input type="text" value={props.text || ''} onChange={event => updateProperty('text', event.target.value)} />
         </PropField>

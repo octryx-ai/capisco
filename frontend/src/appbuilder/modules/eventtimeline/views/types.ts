@@ -2,6 +2,7 @@ import type { VizTheme } from '../../../viz/theme';
 import type { StatusLevel } from '../look/tokens';
 import type { TickStep } from '../timeScale';
 import type { TimelineEvent } from '../labelLayout';
+import type { TFunc } from '../../../../utils/translateFunction';
 
 /** An event as the styled views draw it. */
 export interface StyledEvent extends TimelineEvent {
@@ -46,5 +47,5 @@ export interface ViewProps {
   hoverId: string | null;
   onHover: (target: HoverTarget | null, clientX?: number, clientY?: number) => void;
   onActivate: (target: HoverTarget) => void;
-  t: (key: string, options?: any) => string;
+  t: TFunc;
 }

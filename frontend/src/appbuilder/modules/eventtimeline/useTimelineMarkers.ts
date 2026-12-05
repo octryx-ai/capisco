@@ -1,5 +1,5 @@
 import { useMemo } from 'react';
-import type { TFunction } from 'i18next';
+import type { TFunc } from '../../../utils/translateFunction';
 import type { VizTheme } from '../../viz/theme';
 import { resolveI18n } from '../../utils/textResolve';
 import { useAppBuilderStore } from '../../store';
@@ -9,7 +9,7 @@ import type { MarkerView } from './views/types';
 interface TimelineMarkersInput {
   markersDef: ReturnType<typeof parseMarkers>;
   theme: VizTheme;
-  t: TFunction;
+  t: TFunc;
   params: Record<string, any>;
   rows: any[];
   lo: number;

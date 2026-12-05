@@ -1,5 +1,5 @@
 import React from 'react';
-import type { TFunction } from 'i18next';
+import type { TFunc } from '../../../utils/translateFunction';
 import type { VizTheme } from '../../viz/theme';
 import { resolveI18n } from '../../utils/textResolve';
 import { followInWindow } from '../../utils/pageWindow';
@@ -13,7 +13,7 @@ import { actionsFor, parseNodeActions } from './graphNodeActions';
 interface GraphNodeCardHostProps {
   node: GraphNode;
   theme: VizTheme;
-  t: TFunction;
+  t: TFunc;
   typeLabel: (group?: string) => string;
   badgeValue: string;
   badgeKind: string;

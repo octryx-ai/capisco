@@ -1,12 +1,12 @@
 import React from 'react';
-import type { TFunction } from 'i18next';
+import type { TFunc } from '../../../utils/translateFunction';
 import type { VizTheme } from '../../viz/theme';
 import { MARKS } from '../../viz';
 import { ChartMenu } from '../../viz/ChartMenu';
 
 interface ChartFrameActionsProps {
   theme: VizTheme;
-  t: TFunction;
+  t: TFunc;
   zoomed: boolean;
   setZoomRange: (range: [number, number] | null) => void;
   menuItems: React.ComponentProps<typeof ChartMenu>['items'];

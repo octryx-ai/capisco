@@ -54,7 +54,7 @@ export const VariableConfigurationSection: React.FC<VariableConfigurationSection
       defaultOpen
       icon={<BarChart3 />}
       title={t('variableConfiguration', { defaultValue: 'Variables' })}
-      summary={variablesSummary(row, t as any)}
+      summary={variablesSummary(row, t)}
     >
       <div className="apb-list-editor">
         {variables.length === 0 && (

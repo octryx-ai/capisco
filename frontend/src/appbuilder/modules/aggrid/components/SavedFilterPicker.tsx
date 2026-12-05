@@ -1,11 +1,11 @@
-import type { TFunction } from 'i18next';
+import type { TFunc } from '../../../../utils/translateFunction';
 import { BookmarkPlus } from 'lucide-react';
 import { SavedFilterSet } from '../shared/types';
 
 interface SavedFilterPickerProps {
   savedFilterSets: SavedFilterSet[];
   showSavedFilters: boolean;
-  t: TFunction<"translation", undefined>;
+  t: TFunc;
   onApplySavedFilter: (filterId: string) => void;
 }
 

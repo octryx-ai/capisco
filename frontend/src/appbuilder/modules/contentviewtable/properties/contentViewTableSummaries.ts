@@ -2,23 +2,23 @@ import type { TableRow, TableStyle } from '../types';
 import { getColumnCount } from '../contentViewTablePresentation';
 import { resolveI18n } from '../../../utils/textResolve';
 import { valueTypeLabel } from './valueTypes';
+import type { TFunc } from '../../../../utils/translateFunction';
 
 /**
  * One-line summaries of the content-view table's sections - what a collapsed
  * card says about itself. Pure functions of the stored settings.
  */
-type T = (key: string, options?: Record<string, unknown>) => string;
 const join = (parts: Array<string | false | undefined | null>) => parts.filter(Boolean).join(' · ');
 
 /** "Order enrichments · Landmark", or "Hidden" when the title is switched off. */
-export function titleSummary(style: TableStyle, t: T): string {
+export function titleSummary(style: TableStyle, t: TFunc): string {
   if (style.showTitle === false) return t('props.contentViewTable.summaryTitleHidden', { defaultValue: 'Title hidden' });
-  const title = resolveI18n((style.tableTitle || '').trim(), t as any);
+  const title = resolveI18n((style.tableTitle || '').trim(), t);
   return join([title || t('props.contentViewTable.summaryNoTitle', { defaultValue: 'No title' }), style.titleIcon]);
 }
 
 /** "12 rows · 2 columns". */
-export function rowsSummary(rows: TableRow[], style: TableStyle, t: T): string {
+export function rowsSummary(rows: TableRow[], style: TableStyle, t: TFunc): string {
   const columns = getColumnCount(style.columns);
   return join([
     t('props.contentViewTable.summaryRows', { defaultValue: '{{count}} rows', count: rows.length }),
@@ -27,7 +27,7 @@ export function rowsSummary(rows: TableRow[], style: TableStyle, t: T): string {
 }
 
 /** "Shared style", else the font size and height cap the table uses. */
-export function appearanceSummary(styleProfile: unknown, style: TableStyle, t: T): string {
+export function appearanceSummary(styleProfile: unknown, style: TableStyle, t: TFunc): string {
   return join([
     styleProfile === 'theme' && t('props.contentViewTable.summarySharedStyle', { defaultValue: 'Shared detail-table style' }),
     style.fontSize,
@@ -36,14 +36,14 @@ export function appearanceSummary(styleProfile: unknown, style: TableStyle, t: T
 }
 
 /** How the label/value header row reads: hidden, default, or the custom titles. */
-export function headerSummary(style: TableStyle, t: T): string {
+export function headerSummary(style: TableStyle, t: TFunc): string {
   if (style.showHeader === false || style.headerFormatMode === 'hide') return t('props.contentViewTable.summaryHeaderHidden', { defaultValue: 'Hidden' });
   if (style.headerFormatMode === 'custom') return `${style.labelHeaderTitle || 'Field'} / ${style.valueHeaderTitle || 'Value'}`;
   return t('props.contentViewTable.summaryHeaderDefault', { defaultValue: 'Field / Value' });
 }
 
 /** "2 columns · label 30 % · 1 group". */
-export function columnLayoutSummary(style: TableStyle, t: T): string {
+export function columnLayoutSummary(style: TableStyle, t: TFunc): string {
   const columns = getColumnCount(style.columns);
   const groups = (style.columnGroups || []).length;
   return join([
@@ -54,7 +54,7 @@ export function columnLayoutSummary(style: TableStyle, t: T): string {
 }
 
 /** Which buttons the tile header shows. */
-export function tileButtonsSummary(properties: Record<string, any> | undefined, t: T): string {
+export function tileButtonsSummary(properties: Record<string, any> | undefined, t: TFunc): string {
   return (
     join([
       properties?.refreshable && t('props.contentViewTable.summaryRefresh', { defaultValue: 'Refresh' }),
@@ -66,7 +66,7 @@ export function tileButtonsSummary(properties: Record<string, any> | undefined, 
 /* ---- Row editor ---------------------------------------------------------- */
 
 /** "Column 2 · tooltip · copy". */
-export function rowBasicsSummary(row: TableRow, t: T): string {
+export function rowBasicsSummary(row: TableRow, t: TFunc): string {
   const column = typeof row.column === 'number' && row.column > 0 ? Math.floor(row.column) : 0;
   return join([
     t('props.contentViewTable.summaryColumnN', { defaultValue: 'Column {{n}}', n: column + 1 }),
@@ -77,7 +77,7 @@ export function rowBasicsSummary(row: TableRow, t: T): string {
 }
 
 /** The variable names in order, with the first one's type: "amount, currency (Number)". */
-export function variablesSummary(row: TableRow, t: T): string {
+export function variablesSummary(row: TableRow, t: TFunc): string {
   const variables = row.variables || [];
   if (!variables.length) return t('props.contentViewTable.noVariables', { defaultValue: 'No variables' });
   const names = variables.map(variable => variable.name || '?').join(', ');
@@ -86,7 +86,7 @@ export function variablesSummary(row: TableRow, t: T): string {
 }
 
 /** Prefix/separator/suffix in one glance: "EUR ‹a›␣‹b›". */
-export function concatenationSummary(row: TableRow, t: T): string {
+export function concatenationSummary(row: TableRow, t: TFunc): string {
   const settings = row.concatenation || {};
   if ((row.variables || []).length < 2 && !settings.prefix && !settings.suffix) {
     return t('props.contentViewTable.summaryOneValue', { defaultValue: 'One value' });
@@ -100,7 +100,7 @@ export function concatenationSummary(row: TableRow, t: T): string {
 }
 
 /** "Off", "URL" or "Page #12 · 2 parameters". */
-export function linkSummary(row: TableRow, t: T): string {
+export function linkSummary(row: TableRow, t: TFunc): string {
   const link = row.concatenation?.link;
   if (!link?.enabled) return t('props.contentViewTable.summaryOff', { defaultValue: 'Off' });
   if (link.linkType === 'page') {
@@ -116,14 +116,14 @@ export function linkSummary(row: TableRow, t: T): string {
 }
 
 /** "Off" or the button text. */
-export function copySummary(row: TableRow, t: T): string {
+export function copySummary(row: TableRow, t: TFunc): string {
   const copy = row.concatenation?.copy;
   if (!copy?.enabled) return t('props.contentViewTable.summaryOff', { defaultValue: 'Off' });
   return copy.buttonText || t('copyButtonDefault', { defaultValue: 'Copy' });
 }
 
 /** The formatting that differs from plain text: "bold · right · #c02f2f". */
-export function formattingSummary(row: TableRow, t: T): string {
+export function formattingSummary(row: TableRow, t: TFunc): string {
   const formatting = row.formatting || {};
   const parts = join([
     formatting.bold && t('props.contentViewTable.bold', { defaultValue: 'Bold' }),

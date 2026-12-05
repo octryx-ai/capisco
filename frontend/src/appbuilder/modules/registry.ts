@@ -3,6 +3,7 @@ import { ComponentType, ContainerComponent } from '../types';
 import type { EventDefinition } from '../events/types';
 import { WidgetBoundary } from '../components/canvas/WidgetBoundary';
 import { CrossFilterMarker } from '../crossfilter/CrossFilterMarker';
+import type { TFunc } from '../../utils/translateFunction';
 
 // The interface of a component module
 export interface ComponentModule {
@@ -43,7 +44,7 @@ export interface ContentFieldOptions {
    * Label, hint and placeholder, translated with the panel's t. A function of
    * t with literal keys, so the i18n seed check can still trace every key.
    */
-  texts?: (t: (key: string, options?: Record<string, unknown>) => string) => { label: string; hint?: string; placeholder?: string };
+  texts?: (t: TFunc) => { label: string; hint?: string; placeholder?: string };
   multiline?: boolean;
   rows?: number;
   /** {{ }} autocomplete and live preview (BindingInput). */

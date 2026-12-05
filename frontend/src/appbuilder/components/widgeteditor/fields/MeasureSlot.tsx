@@ -12,20 +12,20 @@ import { Chip, Slot } from './Slot';
 import { FieldPicker } from './FieldPicker';
 import type { FieldPick } from './FieldPicker';
 import { Popover } from './Popover';
+import type { TFunc } from '../../../../utils/translateFunction';
 
 /** Formats a metric can carry; the number tiles also offer their own choice under Display. */
 export const METRIC_FORMATS = ['', 'integer', 'decimal:2', 'percent', 'percent:2', 'currency:USD', 'currency:EUR', 'duration:ms'];
 
-type T = (key: string, options?: Record<string, unknown>) => string;
 
 /** "Amount EUR · Sum" - the label a field metric gets, so legends and table headers read as words. */
-export const autoLabel = (t: T, fields: DatasetFields | null, column: string | undefined, aggregate: Aggregate | undefined): string => {
+export const autoLabel = (t: TFunc, fields: DatasetFields | null, column: string | undefined, aggregate: Aggregate | undefined): string => {
   if (!column) return t('widgetEditor.metric.count', { defaultValue: 'Count' });
   const field = fields?.fields.find(f => f.name === column)?.label || column;
   return `${field} · ${aggregateLabels(t)[aggregate || 'sum']}`;
 };
 
-export const formatLabel = (t: T, format: string): string => {
+export const formatLabel = (t: TFunc, format: string): string => {
   switch (format) {
     case '':
       return t('widgetEditor.format.auto', { defaultValue: 'as the data' });

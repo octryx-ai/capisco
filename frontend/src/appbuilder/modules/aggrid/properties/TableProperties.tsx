@@ -11,8 +11,7 @@ import {
   filtersSummary,
   generalSummary,
   gridOptionsSummary,
-  paginationSummary,
-  T as SummaryT
+  paginationSummary
 } from './summaries';
 import './aggridProps.css';
 import { detectColumnDataTypes, parseColumnConfigs } from '../shared/gridColumnDefinitions';
@@ -312,7 +311,6 @@ export const TableProperties: React.FC<ComponentPropertiesProps> = ({
   const columnConfigs = parseColumnConfigs(component.properties?.columnConfigs);
   const provisionalColumns = !columns.length && !isLoadingColumns && columnError ? Object.keys(columnConfigs) : [];
 
-  const summaryT = t as unknown as SummaryT;
   const shownColumns = columns.length ? columns : provisionalColumns;
 
   return (
@@ -323,7 +321,7 @@ export const TableProperties: React.FC<ComponentPropertiesProps> = ({
         defaultOpen
         icon={<Type />}
         title={t('props.panel.titleSection', { defaultValue: 'Title' })}
-        summary={[displayText(component.content, t as any), component.properties?.titleIcon].filter(Boolean).join(' · ')}
+        summary={[displayText(component.content, t), component.properties?.titleIcon].filter(Boolean).join(' · ')}
       >
         <PropTitleSlot />
         <IconField
@@ -349,7 +347,7 @@ export const TableProperties: React.FC<ComponentPropertiesProps> = ({
         lazy
         icon={<Database />}
         title={t('editor.sectionGeneral', { defaultValue: 'General' })}
-        summary={generalSummary(component, summaryT, datasets)}
+        summary={generalSummary(component, t, datasets)}
       >
         <GeneralSection
           component={component}
@@ -369,7 +367,7 @@ export const TableProperties: React.FC<ComponentPropertiesProps> = ({
         defaultOpen
         icon={<Columns />}
         title={t('editor.sectionColumns', { defaultValue: 'Columns' })}
-        summary={columnsSummary(shownColumns, columnConfigs, summaryT, isLoadingColumns)}
+        summary={columnsSummary(shownColumns, columnConfigs, t, isLoadingColumns)}
       >
         {provisionalColumns.length > 0 && (
           <div role="status" className="apb-grid-note apb-grid-note--warn">
@@ -395,7 +393,7 @@ export const TableProperties: React.FC<ComponentPropertiesProps> = ({
         id="aggrid.gridOptions"
         icon={<LayoutGrid />}
         title={t('editor.sectionGridOptions', { defaultValue: 'Grid options' })}
-        summary={gridOptionsSummary(component.properties, summaryT)}
+        summary={gridOptionsSummary(component.properties, t)}
       >
         <AgGridOptionsSection component={component} containerId={containerId} onUpdateComponent={onUpdateComponent} />
       </PropSection>
@@ -404,7 +402,7 @@ export const TableProperties: React.FC<ComponentPropertiesProps> = ({
         id="aggrid.actionColumns"
         icon={<Check />}
         title={t('editor.actionColumns', { defaultValue: 'Action columns' })}
-        summary={actionColumnsSummary(component.properties, summaryT)}
+        summary={actionColumnsSummary(component.properties, t)}
       >
         <ActionColumnsSection component={component} containerId={containerId} onUpdateComponent={onUpdateComponent} />
       </PropSection>
@@ -413,7 +411,7 @@ export const TableProperties: React.FC<ComponentPropertiesProps> = ({
         id="aggrid.filters"
         icon={<Filter />}
         title={t('editor.sectionFilters', { defaultValue: 'Filters' })}
-        summary={filtersSummary(component.properties, summaryT)}
+        summary={filtersSummary(component.properties, t)}
       >
         <FiltersSection
           component={component}
@@ -429,7 +427,7 @@ export const TableProperties: React.FC<ComponentPropertiesProps> = ({
         id="aggrid.pagination"
         icon={<ListOrdered />}
         title={t('editor.sectionPagination', { defaultValue: 'Pagination' })}
-        summary={paginationSummary(component.properties, summaryT)}
+        summary={paginationSummary(component.properties, t)}
       >
         <PaginationSection component={component} containerId={containerId} onUpdateComponent={onUpdateComponent} />
       </PropSection>
@@ -439,7 +437,7 @@ export const TableProperties: React.FC<ComponentPropertiesProps> = ({
         lazy
         icon={<Zap />}
         title={t('editor.actionBar', { defaultValue: 'Action bar' })}
-        summary={actionBarSummary(component.properties, summaryT)}
+        summary={actionBarSummary(component.properties, t)}
       >
         <ActionBarSection component={component} containerId={containerId} onUpdateComponent={onUpdateComponent} />
       </PropSection>

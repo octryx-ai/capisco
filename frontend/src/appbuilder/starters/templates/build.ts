@@ -16,6 +16,7 @@ import { followPage } from '../../pagefilters/follow';
 import type { TemplateDef, Text, TileRecipe } from './registry';
 import type { Answers } from './answers';
 import { parseMeasure } from './answers';
+import type { TFunc } from '../../../utils/translateFunction';
 
 /**
  * A template's answers -> tiles, each with its chart query, exactly as the tile editor would write them: the builder
@@ -24,7 +25,6 @@ import { parseMeasure } from './answers';
  * columnSpan, a query is a page query of kind chart - the same JSON a hand-built tile has.
  */
 
-type T = (key: string, options?: Record<string, unknown>) => string;
 
 export interface BuildContext {
   fields: DatasetFields;
@@ -32,7 +32,7 @@ export interface BuildContext {
   header: PageFiltersDef | null;
   /** names already used by page queries */
   taken: string[];
-  t: T;
+  t: TFunc;
   /** the page filters by clicking a value (cross-filter on): new charts filter the page, else they drill */
   crossFilterOn?: boolean;
 }
@@ -45,21 +45,21 @@ export interface BuiltTile {
   built: Built;
 }
 
-const text = (t: T, x: Text, params?: Record<string, unknown>) => t(x.key, { defaultValue: x.text, ...(params || {}) });
+const text = (t: TFunc, x: Text, params?: Record<string, unknown>) => t(x.key, { defaultValue: x.text, ...(params || {}) });
 
 const fieldLabel = (fields: DatasetFields, name?: string) => {
   const f = name ? fields.fields.find(x => x.name === name) : undefined;
   return f?.label || name || '';
 };
 
-export const measureLabel = (t: T, fields: DatasetFields, choice: string): string => {
+export const measureLabel = (t: TFunc, fields: DatasetFields, choice: string): string => {
   const m = parseMeasure(choice);
   if (m.metric) return fields.metrics.find(x => x.name === m.metric)?.label || m.metric;
   if (!m.column) return t('starters.rows', { defaultValue: 'Number of rows' });
   return `${fieldLabel(fields, m.column)} (${aggregateLabels(t)[m.aggregate || 'sum']})`;
 };
 
-const grainLabel = (t: T, grain: string) => t(`starters.grain.${grain}`, { defaultValue: `per ${grain}` });
+const grainLabel = (t: TFunc, grain: string) => t(`starters.grain.${grain}`, { defaultValue: `per ${grain}` });
 
 /** The time range a tile reads: the header's (its default as fallback), else the last 7 days. */
 const timeOf = (header: PageFiltersDef | null, column?: string): BuilderState['time'] => {

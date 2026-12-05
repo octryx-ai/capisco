@@ -1,4 +1,4 @@
-import type { TFunction } from 'i18next';
+import type { TFunc } from '../../../../utils/translateFunction';
 import React from 'react';
 import { ChevronDown, AlertTriangle } from 'lucide-react';
 import { ColumnFilter } from '../shared/types';
@@ -6,7 +6,7 @@ import { ColumnFilter } from '../shared/types';
 interface RequiredFilterTagsProps {
   requiredMissing: boolean;
   satisfiedFilters: ColumnFilter[];
-  t: TFunction<'translation', undefined>;
+  t: TFunc;
   columnDisplay: (col: string) => string;
   requiredMode: 'all' | 'any';
   missingFilters: ColumnFilter[];

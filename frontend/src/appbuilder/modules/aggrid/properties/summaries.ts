@@ -8,8 +8,8 @@ import { dataSourceSummary } from '../../../components/props/data/dataSourceSumm
 import { GRID_THEME_OPTIONS, resolveGridThemeName } from '../shared/gridTheme';
 import { readCountMode, readServerMode, ServerMode, CountMode } from '../utils/serverMode';
 import type { ColumnConfig } from '../shared/types';
+import type { TFunc } from '../../../../utils/translateFunction';
 
-export type T = (key: string, options?: Record<string, unknown>) => string;
 type Props = Record<string, any>;
 
 const parse = <V>(raw: unknown, fallback: V): V => {
@@ -24,11 +24,11 @@ const objectOf = (raw: unknown): Record<string, any> => {
 };
 const join = (parts: Array<string | false | undefined | null>) => parts.filter(Boolean).join(' · ');
 /** "1 column" / "16 columns": an own key for one, so both languages read naturally. `key` is below props.aggrid. */
-export const counted = (t: T, key: string, n: number, one: string, other: string) =>
+export const counted = (t: TFunc, key: string, n: number, one: string, other: string) =>
   t(`props.aggrid.${n === 1 ? `${key}One` : key}`, { defaultValue: n === 1 ? one : other, n });
 
 /** Page query / dataset / own SQL, plus the link columns. */
-export function generalSummary(component: { dataset?: unknown; properties?: Props }, t: T, datasets: Array<{ id: unknown; name?: string }> = []): string {
+export function generalSummary(component: { dataset?: unknown; properties?: Props }, t: TFunc, datasets: Array<{ id: unknown; name?: string }> = []): string {
   const props = component.properties || {};
   const datasetName = datasets.find(ds => String(ds.id) === String(component.dataset ?? ''))?.name;
   // The dataset's name reads better than its id; the shared summary knows only the id.
@@ -41,7 +41,7 @@ export function generalSummary(component: { dataset?: unknown; properties?: Prop
 }
 
 /** "Alpine · rows 40 px · multi select". */
-export function gridOptionsSummary(props: Props = {}, t: T): string {
+export function gridOptionsSummary(props: Props = {}, t: TFunc): string {
   const theme = GRID_THEME_OPTIONS.find(option => option.value === resolveGridThemeName(props.theme));
   const themeName = theme ? theme.en.replace(/\s*\(.*\)$/, '') : '';
   const selection = props.enableRowSelection === 'false'
@@ -53,7 +53,7 @@ export function gridOptionsSummary(props: Props = {}, t: T): string {
 }
 
 /** "Row selector · checkbox · 2 row actions" or "None". */
-export function actionColumnsSummary(props: Props = {}, t: T): string {
+export function actionColumnsSummary(props: Props = {}, t: TFunc): string {
   const actions = listOf(props.rowActions).length;
   return join([
     props.showRowSelector === 'true' && t('props.aggrid.summaryRowSelector', { defaultValue: 'Row selector' }),
@@ -63,7 +63,7 @@ export function actionColumnsSummary(props: Props = {}, t: T): string {
 }
 
 /** "16 columns · 3 hidden · 1 pinned"; the hidden/pinned parts only when there are any. */
-export function columnsSummary(columns: string[], configs: Record<string, Partial<ColumnConfig>>, t: T, loading = false): string {
+export function columnsSummary(columns: string[], configs: Record<string, Partial<ColumnConfig>>, t: TFunc, loading = false): string {
   if (loading) return t('props.common.loading', { defaultValue: 'Loading...' });
   if (!columns.length) return t('props.aggrid.summaryNoColumns', { defaultValue: 'No columns' });
   const hidden = columns.filter(column => configs[column]?.hidden === true).length;
@@ -76,7 +76,7 @@ export function columnsSummary(columns: string[], configs: Record<string, Partia
 }
 
 /** "3 filters · 1 required · 2 defaults" or "None". */
-export function filtersSummary(props: Props = {}, t: T): string {
+export function filtersSummary(props: Props = {}, t: TFunc): string {
   const filters = listOf(props.filters);
   const required = filters.filter(filter => filter?.required === true).length;
   const defaults = listOf(props.defaultSystemFilters).length;
@@ -89,7 +89,7 @@ export function filtersSummary(props: Props = {}, t: T): string {
 }
 
 /** "Server: automatic · 10 per page" / "Browser · no pager". */
-export function paginationSummary(props: Props = {}, t: T): string {
+export function paginationSummary(props: Props = {}, t: TFunc): string {
   const mode = readServerMode(props.serverPagination);
   const where = mode === ServerMode.ALWAYS ? t('props.aggrid.summaryServerAlways', { defaultValue: 'Server' })
     : mode === ServerMode.NEVER ? t('props.aggrid.summaryBrowser', { defaultValue: 'Browser' })
@@ -104,7 +104,7 @@ export function paginationSummary(props: Props = {}, t: T): string {
 }
 
 /** "2 buttons · compact" or "Off". */
-export function actionBarSummary(props: Props = {}, t: T): string {
+export function actionBarSummary(props: Props = {}, t: TFunc): string {
   if (props.showActionBar !== 'true') return t('props.aggrid.summaryOff', { defaultValue: 'Off' });
   const buttons = listOf(props.actionButtons).length;
   return join([

@@ -1,19 +1,19 @@
 import type { PageQueryDef } from '../../../store/slices/pageQuerySlice';
 import type { QueryUsage } from '../model/usage';
+import type { TFunc } from '../../../../utils/translateFunction';
 
 /**
  * The page's query overview in words: what each query delivers, its kind, who uses it and how it is doing.
  * A query's own `description` wins; otherwise it is described from its chart measures or last answer's columns.
  */
 
-type T = (key: string, options?: Record<string, unknown>) => string;
 
 export type QueryKindLabel = 'fields' | 'sql' | 'provider' | 'derived' | 'graph';
 
 export const kindOf = (q: PageQueryDef): QueryKindLabel =>
   q.derive?.from ? 'derived' : q.kind === 'chart' ? 'fields' : q.kind === 'provider' ? 'provider' : q.kind === 'cypher' ? 'graph' : 'sql';
 
-export const kindText = (t: T, kind: QueryKindLabel): string => {
+export const kindText = (t: TFunc, kind: QueryKindLabel): string => {
   switch (kind) {
     case 'fields':
       return t('widgetEditor.overview.kindFields', { defaultValue: 'Fields' });
@@ -30,7 +30,7 @@ export const kindText = (t: T, kind: QueryKindLabel): string => {
 
 const shortList = (items: string[], max = 4): string => (items.length <= max ? items.join(', ') : `${items.slice(0, max).join(', ')} +${items.length - max}`);
 
-export const describeQuery = (t: T, q: PageQueryDef, rows?: unknown): string => {
+export const describeQuery = (t: TFunc, q: PageQueryDef, rows?: unknown): string => {
   if (q.description?.trim()) return q.description.trim();
   const kind = kindOf(q);
   if (kind === 'fields' && q.chart?.metrics?.length) {
@@ -52,7 +52,7 @@ export const describeQuery = (t: T, q: PageQueryDef, rows?: unknown): string => 
 };
 
 /** "Volume by category, 9 tiles, 2 bindings" */
-export const usageText = (t: T, usage: QueryUsage): string => {
+export const usageText = (t: TFunc, usage: QueryUsage): string => {
   const parts: string[] = [];
   const named = usage.readers.filter(r => r.title).map(r => r.title);
   const unnamed = usage.readers.length - named.length;

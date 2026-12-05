@@ -6,6 +6,7 @@ import axios from 'axios';
 import { Palette, Check } from 'lucide-react';
 import { DEFAULT_TOKENS, WORKBENCH_TOKENS, TOKEN_VARIABLES, isHexColor, normalizeHex, ThemeTokens, ThemeScalarKey } from '../../utils/theme';
 import { TEXT_ON_TONE } from '../../utils/surface';
+import type { TFunc } from '../../../utils/translateFunction';
 
 const getBackendUrl = () => process.env.REACT_APP_BACKEND_URL || 'http://localhost:8081';
 const authHeaders = () => ({ headers: { Authorization: localStorage.getItem('auth_token') || '' } });
@@ -15,7 +16,7 @@ const authHeaders = () => ({ headers: { Authorization: localStorage.getItem('aut
  * constant: a constant is evaluated once at import and would keep whatever
  * language loaded first, so the list would not follow a language switch.
  */
-const tokenFields = (t: (key: string, options: Record<string, unknown>) => string): Array<{ key: ThemeScalarKey; label: string; type: 'color' | 'text' }> => [
+const tokenFields = (t: TFunc): Array<{ key: ThemeScalarKey; label: string; type: 'color' | 'text' }> => [
   { key: 'primaryColor', label: t('theme.primaryColor', { defaultValue: 'Primary colour' }), type: 'color' },
   { key: 'pageBackground', label: t('theme.pageBackground', { defaultValue: 'Page background' }), type: 'color' },
   { key: 'surfaceColor', label: t('theme.surfaceColor', { defaultValue: 'Surfaces (cards)' }), type: 'color' },

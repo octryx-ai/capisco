@@ -1,4 +1,4 @@
-import { TFunc } from './textResolve';
+import type { TFunc } from '../../utils/translateFunction';
 
 /**
  * Readable labels for technical field names via the translation "field.<name>", which the backend registers and

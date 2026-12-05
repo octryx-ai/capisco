@@ -1,4 +1,4 @@
-import type { TFunction } from 'i18next';
+import type { TFunc } from '../../../utils/translateFunction';
 import type { ContainerComponent } from '../../types/component';
 import type { EventChainExecutionResult } from '../../events/types';
 import React, { useCallback } from 'react';
@@ -16,7 +16,7 @@ import { VARIABLE_NAME } from './ButtonComponent';
 
 interface UseButtonWorkflowOptions {
   workflowServiceRef: React.MutableRefObject<WorkflowService>;
-  t: TFunction<'translation', undefined>;
+  t: TFunc;
   editMode: boolean;
   confirm: any;
   setIsExecuting: React.Dispatch<React.SetStateAction<boolean>>;

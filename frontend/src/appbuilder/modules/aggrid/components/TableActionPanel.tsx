@@ -1,4 +1,4 @@
-import type { TFunction } from 'i18next';
+import type { TFunc } from '../../../../utils/translateFunction';
 import type { ContainerComponent } from '../../../types/component';
 import type { ActionButtonConfig } from '../shared/types';
 import { ActionBar } from './ActionBar';
@@ -9,7 +9,7 @@ interface TableActionPanelProps {
   selectedRows: any[];
   handleActionClick: (action: ActionButtonConfig, selectedData: any) => void;
   pendingApprovals: Record<string, number>;
-  t: TFunction;
+  t: TFunc;
 }
 
 export function TableActionPanel({

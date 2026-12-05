@@ -1,4 +1,4 @@
-import type { TFunction } from 'i18next';
+import type { TFunc } from '../../../../utils/translateFunction';
 import type { Container, ContainerComponent } from '../../../types';
 import { placementSummary } from '../../props/placement/placementSummary';
 import { visibilityModeOf } from '../LayoutVisibilityFields';
@@ -6,7 +6,7 @@ import { visibilityModeOf } from '../LayoutVisibilityFields';
 const list = (value: unknown) => String(value ?? '').split(',').map(part => part.trim()).filter(Boolean);
 
 /** "Columns 1–6 · Always · non-prod · ADMIN" for the collapsed "Layout & visibility" header. */
-export function layoutVisibilitySummary(component: ContainerComponent, parent: Container | undefined, t: TFunction): string {
+export function layoutVisibilitySummary(component: ContainerComponent, parent: Container | undefined, t: TFunc): string {
   const props = component.properties || {};
   const mode = visibilityModeOf(String(props.visibleWhen ?? ''));
   const parts = [

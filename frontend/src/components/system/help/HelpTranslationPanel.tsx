@@ -5,15 +5,15 @@ import { useTranslation } from 'react-i18next';
 import { Button, Loading, Status } from '../../ui';
 import HelpDocumentView from '../../../help/HelpDocumentView';
 import type { HelpApi, HelpPreview, LanguageState } from '../../../help/api';
+import type { TFunc } from '../../../utils/translateFunction';
 
-type T = (k: string, o?: any) => string;
 export type Tone = 'ok' | 'warning' | 'idle';
 
 /**
  * A language in one word: what readers get there and where it comes from. English is the written source; every
  * other language is translated from the published English page in the language management.
  */
-export function languageWord(state: LanguageState | undefined, isSource: boolean, translating: boolean, t: T): { tone: Tone; word: string } {
+export function languageWord(state: LanguageState | undefined, isSource: boolean, translating: boolean, t: TFunc): { tone: Tone; word: string } {
   if (isSource) {
     if (!state?.draft) return { tone: 'idle', word: t('bannerAdmin.missing', { defaultValue: 'missing' }) };
     if (state.published && !state.unpublishedChanges) return { tone: 'ok', word: t('helpAdmin.state.published', { defaultValue: 'Published' }) };

@@ -1,5 +1,5 @@
 import type { usePagePresentation } from '../../../utils/usePagePresentation';
-import type { TFunction } from 'i18next';
+import type { TFunc } from '../../../../utils/translateFunction';
 import type { ContainerComponent } from '../../../types/component';
 import React, { useCallback } from 'react';
 import { AgGridReact } from 'ag-grid-react';
@@ -15,7 +15,7 @@ interface UseTableCsvExportOptions {
   serverTotal: number;
   rowData: any[];
   loadState: { truncated: boolean; limit: number | null };
-  t: TFunction<'translation', undefined>;
+  t: TFunc;
   component: ContainerComponent;
   getColumnConfigs: () => Record<string, ColumnConfig>;
   columnDefs: ColDef<any, any>[];

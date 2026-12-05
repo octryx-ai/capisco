@@ -3,11 +3,12 @@ import type { Aggregate } from '../../../chartquery/types';
 import type { MetricDraft, SemanticsField, SemanticsMetric } from './semanticsApi';
 import { AGGREGATES, CONDITION_WORDS, OPERATORS } from './expression';
 import type { Example } from './expression';
+import type { TFunc } from '../../../../utils/translateFunction';
 
 const TYPE_MARK: Record<string, string> = { time: '⏱', text: 'Aa', number: '#', boolean: '✓' };
 
 type MetricExpressionHelperProps = {
-  t: (key: string, options?: Record<string, unknown>) => string;
+  t: TFunc;
   fields: SemanticsField[];
   metrics: SemanticsMetric[];
   otherMetrics: SemanticsMetric[];

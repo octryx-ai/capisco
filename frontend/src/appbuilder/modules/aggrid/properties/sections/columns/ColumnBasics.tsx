@@ -27,7 +27,7 @@ export const ColumnBasics: React.FC<{ ctx: ColumnContext }> = ({ ctx }) => {
   const isTime = ['date', 'datetime', 'timestamp'].includes(fmt);
   const isNumber = ['number', 'currency', 'percent'].includes(fmt);
   const zoneListId = `grid-time-zones-${componentId}-${column}`;
-  const titleHint = translationHint(config.title, t as any);
+  const titleHint = translationHint(config.title, t);
 
   return (
     <>

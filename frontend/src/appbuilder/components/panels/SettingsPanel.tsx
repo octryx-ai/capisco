@@ -41,8 +41,8 @@ export const SettingsPanel: React.FC<SettingsPanelProps> = ({ settings, datasets
   const queryNames = Object.values(pageQueries || {}).map(query => query.name);
   const workbench = settings.presentationPreset === 'workbench';
   // A "t:" page title reads like the viewer shows it; the field keeps the key and explains it.
-  const shownTitle = displayText(settings.title || 'Dashboard', t as any) || settings.title;
-  const titleHint = translationHint(settings.title, t as any) || undefined;
+  const shownTitle = displayText(settings.title || 'Dashboard', t) || settings.title;
+  const titleHint = translationHint(settings.title, t) || undefined;
 
   return (
     <PropsFrame

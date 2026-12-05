@@ -1,4 +1,4 @@
-import type { TFunction } from 'i18next';
+import type { TFunc } from '../../../utils/translateFunction';
 import type { PageQueryDef } from '../../store/slices/pageQuerySlice';
 import type { ContainerComponent } from '../../types';
 import type { BuilderState } from '../chartbuilder/state';
@@ -42,7 +42,7 @@ interface WidgetEditInput {
   startDef: PageQueryDef | undefined;
   startLoading: Loading;
   loading: Loading;
-  t: TFunction;
+  t: TFunc;
   language: string | undefined;
   propsPatch: Record<string, string>;
   isAdmin: boolean;

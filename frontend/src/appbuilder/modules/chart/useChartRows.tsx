@@ -1,5 +1,5 @@
 import type { PageQueryHandle } from '../../hooks/usePageData';
-import type { TFunction } from 'i18next';
+import type { TFunc } from '../../../utils/translateFunction';
 import type { ContainerComponent } from '../../types/component';
 import React, { useEffect, useCallback } from 'react';
 import { getBackendUrl, getAuthHeaders } from '../../utils/backend';
@@ -16,7 +16,7 @@ interface UseChartRowsOptions {
   setError: React.Dispatch<React.SetStateAction<string>>;
   editMode: boolean;
   setData: React.Dispatch<React.SetStateAction<any[]>>;
-  t: TFunction<'translation', undefined>;
+  t: TFunc;
   setWaitingForSelection: React.Dispatch<React.SetStateAction<boolean>>;
   lastQueryRef: React.MutableRefObject<string>;
   setLoading: React.Dispatch<React.SetStateAction<boolean>>;

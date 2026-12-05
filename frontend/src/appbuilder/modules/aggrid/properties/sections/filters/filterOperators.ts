@@ -1,7 +1,7 @@
-type T = (key: string, options?: Record<string, unknown>) => string;
+import type { TFunc } from '../../../../../../utils/translateFunction';
 
 /** The operators an author sees for a column type - only used to name a stored operator. */
-export function operatorsForType(columnType: string, t: T): Array<{ value: string; label: string }> {
+export function operatorsForType(columnType: string, t: TFunc): Array<{ value: string; label: string }> {
   switch (columnType) {
     case 'number':
       return [

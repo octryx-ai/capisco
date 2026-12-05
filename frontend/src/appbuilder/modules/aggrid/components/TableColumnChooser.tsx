@@ -1,4 +1,4 @@
-import type { TFunction } from 'i18next';
+import type { TFunc } from '../../../../utils/translateFunction';
 import React from 'react';
 import { AgGridReact } from 'ag-grid-react';
 import { ColDef } from 'ag-grid-community';
@@ -10,7 +10,7 @@ interface TableColumnChooserProps {
   showColumnSettingsDialog: boolean;
   setShowColumnSettingsDialog: React.Dispatch<React.SetStateAction<boolean>>;
   setColumnSearchTerm: React.Dispatch<React.SetStateAction<string>>;
-  t: TFunction<'translation', undefined>;
+  t: TFunc;
   columnDefs: ColDef<any, any>[];
   chooserIds: string[];
   activeTabId: string;

@@ -1,4 +1,4 @@
-import type { TFunction } from 'i18next';
+import type { TFunc } from '../../../utils/translateFunction';
 import type { PageQueryDef } from '../../store/slices/pageQuerySlice';
 import { templateOf } from '../../store/slices/pageQuerySlice';
 import type { BuilderState } from '../chartbuilder/state';
@@ -12,7 +12,7 @@ import type { useFieldsPreview } from './fields/useFieldsPreview';
 import type { Mode } from './widgetEditChanges';
 
 interface WidgetEditSummaryInput {
-  t: TFunction;
+  t: TFunc;
   language: string | undefined;
   mode: Mode;
   preview: ReturnType<typeof useFieldsPreview>;

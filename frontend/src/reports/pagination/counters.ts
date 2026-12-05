@@ -2,6 +2,7 @@ import type { BrandProfile, HeaderFooterBlock, ReportParameter } from '../model/
 import { parameterFor } from '../params/reportParams';
 import { dateLocale } from '../../utils/intlLocale';
 import { browserTimeZone } from '../../utils/timeZones';
+import type { TFunc } from '../../utils/translateFunction';
 
 /**
  * What a header / footer block shows on one page:
@@ -23,7 +24,7 @@ export interface RunningContext {
   /** ISO instant. */
   generatedAt: string;
   /** i18n: the report.block.* texts. */
-  t: (key: string, options?: Record<string, unknown>) => string;
+  t: TFunc;
 }
 
 export type BlockContent = { kind: 'text'; text: string } | { kind: 'logo'; asset: BrandProfile['logo']; height: number; alt: string };

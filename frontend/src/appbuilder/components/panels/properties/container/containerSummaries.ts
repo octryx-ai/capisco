@@ -1,10 +1,10 @@
 import type { Container } from '../../../../types';
 import { columnCount } from '../../../canvas/layoutEditing';
+import type { TFunc } from '../../../../../utils/translateFunction';
 
-type T = (key: string, options?: Record<string, unknown>) => string;
 
 /** "Columns · 3 × 12 px" / "Full width · 2 columns" / "Absolute grid · 4 columns" for the collapsed Layout card. */
-export function layoutSummary(container: Container, t: T): string {
+export function layoutSummary(container: Container, t: TFunc): string {
   const type = container.layoutType || 'absolute-grid';
   if (type === 'columns') {
     return [

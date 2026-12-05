@@ -1,9 +1,10 @@
 import React from 'react';
 import { Filter, Search } from 'lucide-react';
 import type { ColumnFilter } from '../shared/types';
+import type { TFunc } from '../../../../utils/translateFunction';
 
 type FilterBarHeaderProps = {
-  t: (key: string, options?: Record<string, unknown>) => string;
+  t: TFunc;
   mandatoryFilters: ColumnFilter[];
   requiredMode: 'all' | 'any';
   requiredMissing: boolean;

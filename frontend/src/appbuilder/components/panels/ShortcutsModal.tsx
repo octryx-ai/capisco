@@ -3,6 +3,7 @@ import { useFocusTrap } from '../../utils/useFocusTrap';
 import { createPortal } from 'react-dom';
 import { useTranslation } from 'react-i18next';
 import { Keyboard, X } from 'lucide-react';
+import type { TFunc } from '../../../utils/translateFunction';
 
 interface ShortcutsModalProps {
   open: boolean;
@@ -10,7 +11,7 @@ interface ShortcutsModalProps {
 }
 
 // Literal keys on purpose, so the i18n seed check can follow every one of them.
-const shortcutGroups = (t: (key: string, options: { defaultValue: string }) => string) => [
+const shortcutGroups = (t: TFunc) => [
   {
     id: 'insert',
     title: t('studio.keys.groupInsert', { defaultValue: 'Insert & navigation' }),

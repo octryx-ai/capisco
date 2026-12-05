@@ -3,7 +3,7 @@ import type { FilterTag as SettingsFilterTag } from '../../../types/UserSettings
 import type { TableLayoutState } from '../hooks/useTableLayout';
 import type { FilterSet } from '../../../types/UserSettings';
 import type { useGridLocale } from '../hooks/useGridLocale';
-import type { TFunction } from 'i18next';
+import type { TFunc } from '../../../../utils/translateFunction';
 import React, { useState, useEffect, useCallback, useMemo } from 'react';
 import { AgGridReact } from 'ag-grid-react';
 import { ColDef } from 'ag-grid-community';
@@ -19,7 +19,7 @@ interface UseTableSavedViewsOptions {
   getStandardFilters: () => any[];
   getDefaultSystemFilters: () => any[];
   getColumnConfigs: () => Record<string, ColumnConfig>;
-  t: TFunction<'translation', undefined>;
+  t: TFunc;
   filterSets: FilterSet[];
   setSystemFilterTabs: React.Dispatch<React.SetStateAction<FilterTab[]>>;
   columnDefs: ColDef<any, any>[];

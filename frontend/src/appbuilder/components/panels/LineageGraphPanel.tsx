@@ -12,6 +12,7 @@ import {
 } from 'lucide-react';
 import { useAppBuilderStore } from '../../store';
 import { analyzePageLineage, LineageColumn, LineageNode } from '../../utils/lineageAnalyzer';
+import type { TFunc } from '../../../utils/translateFunction';
 
 interface LineageGraphPanelProps {
   onInspectNode: (node: LineageNode) => void;
@@ -26,7 +27,7 @@ const COLUMNS: Array<{ key: LineageColumn; title: string; x: number }> = [
 ];
 
 // Literal keys so the i18n seed check can follow them.
-const columnTitleOf = (t: (key: string, options: { defaultValue: string }) => string, key: LineageColumn) => {
+const columnTitleOf = (t: TFunc, key: LineageColumn) => {
   switch (key) {
     case 'input': return t('lineage.colInputs', { defaultValue: 'Inputs (parameters & filters)' });
     case 'query': return t('lineage.colQueries', { defaultValue: 'Queries & datasets' });
@@ -51,7 +52,7 @@ export const LineageGraphPanel: React.FC<LineageGraphPanelProps> = ({
   initialFocusId = null
 }) => {
   const { t } = useTranslation();
-  const columnTitle = (key: LineageColumn) => columnTitleOf(t as any, key);
+  const columnTitle = (key: LineageColumn) => columnTitleOf(t, key);
   const buildLayoutJson = useAppBuilderStore((s) => s.buildLayoutJson);
   const containers = useAppBuilderStore((s) => s.containers);
   const settings = useAppBuilderStore((s) => s.settings);

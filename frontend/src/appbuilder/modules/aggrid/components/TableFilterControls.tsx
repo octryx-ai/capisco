@@ -1,4 +1,4 @@
-import type { TFunction } from 'i18next';
+import type { TFunc } from '../../../../utils/translateFunction';
 import type { ContainerComponent } from '../../../types/component';
 import { resolveFilterFields } from '../utils/filterFields';
 import React from 'react';
@@ -14,7 +14,7 @@ interface TableFilterControlsProps {
   editMode: boolean;
   FilterPanel: 'details' | 'div';
   compactFilters: boolean;
-  t: TFunction<'translation', undefined>;
+  t: TFunc;
   activeFilters: FilterTag[];
   getStandardFilters: () => any[];
   getColumnConfigs: () => Record<string, ColumnConfig>;

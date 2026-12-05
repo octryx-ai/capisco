@@ -20,6 +20,7 @@ import {
   type Policy,
   type ReviewRow
 } from '../../../privacy/privacyApi';
+import type { TFunc } from '../../../utils/translateFunction';
 
 /** Administrators decide which source columns to mask and who sees masked values. The catalogue proposes candidates and decisions are audited. */
 const PersonalDataPage: React.FC = () => {
@@ -40,7 +41,7 @@ const PersonalDataPage: React.FC = () => {
   );
 };
 
-const typeLabel = (t: (k: string, o?: any) => string, m: string) => t(`privacy.maskType.${m}`, { defaultValue: m });
+const typeLabel = (t: TFunc, m: string) => t(`privacy.maskType.${m}`, { defaultValue: m });
 
 const PolicySection: React.FC = () => {
   const { t } = useTranslation();

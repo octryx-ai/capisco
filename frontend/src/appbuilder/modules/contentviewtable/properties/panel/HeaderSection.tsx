@@ -16,7 +16,7 @@ export const HeaderSection: React.FC<StyleSectionProps> = ({ style, onUpdateStyl
       id="cvt.header"
       icon={<PanelTop />}
       title={t('props.contentViewTable.sectionHeaderRow', { defaultValue: 'Header row' })}
-      summary={headerSummary(style, t as any)}
+      summary={headerSummary(style, t)}
     >
       <ToggleField
         label={t('props.contentViewTable.showTableHeaderRow', { defaultValue: 'Show table header row' })}

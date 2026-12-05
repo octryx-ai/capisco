@@ -1,9 +1,9 @@
-import type { TFunction } from 'i18next';
+import type { TFunc } from '../../../../utils/translateFunction';
 import { Trash2, ArrowUp, ArrowDown } from 'lucide-react';
 import { SavedFilterSet, SavedFilterItem, FilterOperator } from '../shared/types';
 
 interface FilterSetItemsTableProps {
-  t: TFunction<'translation', undefined>;
+  t: TFunc;
   workingFilterSet: SavedFilterSet;
   updateFilterOperator: (index: number, operator: FilterOperator) => void;
   formatFilterValue: (filter: SavedFilterItem) => string;

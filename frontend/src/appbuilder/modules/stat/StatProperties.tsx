@@ -78,11 +78,11 @@ export const StatProperties: React.FC<ComponentPropertiesProps> = ({ component, 
         defaultOpen
         icon={<Type />}
         title={t('props.panel.content', { defaultValue: 'Content' })}
-        summary={[displayText(props.label, t as any), props.value, props.unit].filter(Boolean).join(' · ')}
+        summary={[displayText(props.label, t), props.value, props.unit].filter(Boolean).join(' · ')}
       >
         <PropField
           label={t('props.common.labelWithTKey', { defaultValue: 'Label ("t:key" for i18n)' })}
-          hint={translationHint(props.label, t as any) || undefined}
+          hint={translationHint(props.label, t) || undefined}
         >
           <BindingInput value={text('label')} onChange={next => updateProperty('label', next)} />
         </PropField>

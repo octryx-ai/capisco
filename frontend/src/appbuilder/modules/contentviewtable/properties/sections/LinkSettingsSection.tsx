@@ -71,7 +71,7 @@ export const LinkSettingsSection: React.FC<LinkSettingsSectionProps> = ({ row, o
   const setEntry = (index: number, entry: [string, string]) => updateParams(paramEntries.map((current, i) => (i === index ? entry : current)));
 
   return (
-    <PropSection id="cvt.row.link" icon={<ExternalLink />} title={t('link', { defaultValue: 'Link' })} summary={linkSummary(row, t as any)}>
+    <PropSection id="cvt.row.link" icon={<ExternalLink />} title={t('link', { defaultValue: 'Link' })} summary={linkSummary(row, t)}>
       <ToggleField
         label={t('enableLink', { defaultValue: 'Enable link' })}
         checked={!!link.enabled}

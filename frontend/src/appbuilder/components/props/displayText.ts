@@ -1,5 +1,6 @@
 import i18next from 'i18next';
-import { resolveI18n, TFunc } from '../../utils/textResolve';
+import { resolveI18n } from '../../utils/textResolve';
+import type { TFunc } from '../../../utils/translateFunction';
 
 /**
  * What a stored text reads like on the page: "t:<key>" resolved the way the

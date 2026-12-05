@@ -1,4 +1,4 @@
-import type { TFunc } from '../../utils/textResolve';
+import type { TFunc } from '../../../utils/translateFunction';
 
 // ROC-only copy: kept in the frontend so this change does not alter backend namespaces.
 // Every text is an i18n key with its English default; other languages come from the database.

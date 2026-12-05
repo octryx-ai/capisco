@@ -16,7 +16,7 @@ export const ConcatenationSettingsSection: React.FC<ConcatenationSettingsSection
   const concatenation = row.concatenation || {};
   return (
     <PropSection id="cvt.row.concatenation" icon={<Link2 />} title={t('concatenation', { defaultValue: 'Concatenation' })}
-      summary={concatenationSummary(row, t as any)}>
+      summary={concatenationSummary(row, t)}>
       <PropRow>
         <PropField label={t('prefix', { defaultValue: 'Prefix' })}>
           <input type="text" value={concatenation.prefix || ''} placeholder={t('prefixPlaceholder', { defaultValue: 'e.g. EUR ' })}

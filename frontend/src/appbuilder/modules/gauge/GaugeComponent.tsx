@@ -1,5 +1,5 @@
 import React, { useCallback, useEffect, useMemo, useRef, useState } from 'react';
-import { TFunction } from 'i18next';
+import type { TFunc } from '../../../utils/translateFunction';
 import { useTranslation } from 'react-i18next';
 import { ComponentRenderProps } from '../registry';
 import { usePageQuery } from '../../hooks/usePageData';
@@ -36,7 +36,7 @@ const STATUS_KEYS: StatusKey[] = ['good', 'warning', 'serious', 'critical'];
  * built once at import and would keep whichever language happened to be loaded
  * first.
  */
-const statusWordOf = (status: StatusKey, t: TFunction): string =>
+const statusWordOf = (status: StatusKey, t: TFunc): string =>
   ({
     good: t('widget.gauge.statusGood', { defaultValue: 'Good' }),
     warning: t('widget.gauge.statusWarning', { defaultValue: 'Warning' }),

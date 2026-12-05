@@ -37,7 +37,7 @@ export const ColumnLayoutSection: React.FC<StyleSectionProps> = ({ style, onUpda
       id="cvt.columns"
       icon={<Columns />}
       title={t('props.contentViewTable.columnLayout', { defaultValue: 'Column Layout' })}
-      summary={columnLayoutSummary(style, t as any)}
+      summary={columnLayoutSummary(style, t)}
     >
       <PropRow>
         <PropField

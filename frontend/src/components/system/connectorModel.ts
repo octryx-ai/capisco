@@ -1,3 +1,4 @@
+import type { TFunc } from '../../utils/translateFunction';
 /** Connector administration model: the form drafts, their conversion to and from server JSON, and error texts. */
 export type Kind = 'READ' | 'WRITE';
 export type ParamRow = { name: string; required: boolean; pattern: string; label: string };
@@ -76,10 +77,9 @@ export type ImportPreview = { title: string; version: string; basePath: string; 
 export type ServiceConnection = { id: number; name: string; baseUrl: string; authMode: string; active: boolean };
 export type TestResult = { operation: string; columns: string[]; rows: Record<string, unknown>[]; hasMore: boolean };
 
-export type TFn = (key: string, options?: any) => string;
 
 /** Error codes of the connector administration (backend) -> text; the code is the translation key. */
-export const MESSAGES: Record<string, (t: TFn) => string> = {
+export const MESSAGES: Record<string, (t: TFunc) => string> = {
   'connectorAdmin.policyDenied': t =>
     t('connectorAdmin.policyDenied', { defaultValue: "The service connection's address is not allowed by this installation's policy." }),
   'connectorAdmin.serviceConnectionMissing': t =>
@@ -203,7 +203,7 @@ export const parseResponseChecks = (value: string): Record<string, unknown> => {
   return parsed as Record<string, unknown>;
 };
 
-export const editorError = (error: unknown, t: TFn): string => {
+export const editorError = (error: unknown, t: TFunc): string => {
   const message = (error as Error).message;
   return (
     MESSAGES[message]?.(t) ||
@@ -254,4 +254,4 @@ export const roles = (value: string) =>
 export const LABEL_KEY = /^[a-z][A-Za-z0-9_-]*(\.[A-Za-z0-9_-]+)+$/;
 
 /** A label that is English text or an i18n key, in the reader's language; text and unknown keys as written. */
-export const labelText = (t: TFn, value: string): string => (value && LABEL_KEY.test(value) ? t(value, { defaultValue: value }) : value);
+export const labelText = (t: TFunc, value: string): string => (value && LABEL_KEY.test(value) ? t(value, { defaultValue: value }) : value);

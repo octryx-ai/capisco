@@ -6,6 +6,7 @@ import type { PageFilterOption } from '../../chartbuilder/pageFilters';
 import type { Loading } from './loading';
 import { loadWhenOf } from './loading';
 import { resolveI18n } from '../../../utils/textResolve';
+import type { TFunc } from '../../../../utils/translateFunction';
 
 /**
  * The line on top of the editor: what the tile does, in one sentence a person reads without knowing SQL -
@@ -23,7 +24,6 @@ export interface SummaryPart {
   tone?: 'ok' | 'error' | 'muted';
 }
 
-type T = (key: string, options?: Record<string, unknown>) => string;
 
 const OPEN = '\u0001';
 const CLOSE = '\u0002';
@@ -65,14 +65,14 @@ export interface SummaryContext {
   status?: { rows?: number; ms?: number; error?: string | null; loading?: boolean };
 }
 
-const filterLabel = (name: string, pageFilters: PageFilterOption[], t: T): string => {
+const filterLabel = (name: string, pageFilters: PageFilterOption[], t: TFunc): string => {
   const plain = name.startsWith('filter.') ? name.slice('filter.'.length) : name;
   // filter labels of generated pages are "t:<key>" texts
   return resolveI18n(pageFilters.find(f => f.name === plain)?.label, t) || plain;
 };
 
 /** "loads when the page opens · refreshes every 30 s" */
-export const loadingParts = (t: T, l: Loading, pageFilters: PageFilterOption[]): SummaryPart[] => {
+export const loadingParts = (t: TFunc, l: Loading, pageFilters: PageFilterOption[]): SummaryPart[] => {
   const when = loadWhenOf(l);
   const out: SummaryPart[] = [
     part(
@@ -95,12 +95,12 @@ export const loadingParts = (t: T, l: Loading, pageFilters: PageFilterOption[]):
   return out;
 };
 
-export const intervalText = (t: T, ms: number): string =>
+export const intervalText = (t: TFunc, ms: number): string =>
   ms < 60000
     ? t('widgetEditor.interval.seconds', { defaultValue: '{{n}} s', n: Math.round(ms / 1000) })
     : t('widgetEditor.interval.minutes', { defaultValue: '{{n}} min', n: Math.round(ms / 60000) });
 
-export const statusPart = (t: T, status?: SummaryContext['status']): SummaryPart | null => {
+export const statusPart = (t: TFunc, status?: SummaryContext['status']): SummaryPart | null => {
   if (!status) return null;
   if (status.loading) return part(t('widgetEditor.summary.loading', { defaultValue: 'loading…' }), 'muted');
   if (status.error) return part(t('widgetEditor.summary.failed', { defaultValue: 'the query failed' }), 'error');
@@ -109,7 +109,7 @@ export const statusPart = (t: T, status?: SummaryContext['status']): SummaryPart
   return part(status.ms !== undefined ? `${rows} · ${status.ms} ms` : rows, 'ok');
 };
 
-const metricName = (t: T, state: BuilderState, key: string, fields: DatasetFields | null): string => {
+const metricName = (t: TFunc, state: BuilderState, key: string, fields: DatasetFields | null): string => {
   const m = state.metrics.find(x => x.key === key);
   if (!m) return '';
   if (m.label?.trim()) return m.label.trim();
@@ -122,7 +122,7 @@ const metricName = (t: T, state: BuilderState, key: string, fields: DatasetField
 const fieldName = (fields: DatasetFields | null, name: string): string => fields?.fields.find(f => f.name === name)?.label || name;
 
 /** What the tile shows, values marked strong: "Cancellations per day, split by Zone" ('' while nothing is chosen). */
-export const showsText = (t: T, state: BuilderState, fields: DatasetFields | null, lang?: string): string => {
+export const showsText = (t: TFunc, state: BuilderState, fields: DatasetFields | null, lang?: string): string => {
   const info = typeInfo(state.type);
   const metrics = state.metrics
     .slice(0, info.metricsMax)
@@ -159,7 +159,7 @@ export const showsText = (t: T, state: BuilderState, fields: DatasetFields | nul
 export const plainText = (marked: string): string => marked.split(OPEN).join('').split(CLOSE).join('');
 
 /** The summary of a tile built from fields. */
-export const fieldsSummary = (t: T, state: BuilderState, fields: DatasetFields | null, ctx: SummaryContext): SummaryPart[] => {
+export const fieldsSummary = (t: TFunc, state: BuilderState, fields: DatasetFields | null, ctx: SummaryContext): SummaryPart[] => {
   const out: SummaryPart[] = [];
   const shows = showsText(t, state, fields, ctx.lang);
   out.push(
@@ -198,7 +198,7 @@ export const fieldsSummary = (t: T, state: BuilderState, fields: DatasetFields |
 };
 
 /** The summary of a tile on hand-written SQL: what it returns, what it depends on. */
-export const sqlSummary = (t: T, input: { columns: string[]; filters: string[]; description?: string }, ctx: SummaryContext): SummaryPart[] => {
+export const sqlSummary = (t: TFunc, input: { columns: string[]; filters: string[]; description?: string }, ctx: SummaryContext): SummaryPart[] => {
   const out: SummaryPart[] = [];
   if (input.description?.trim()) {
     out.push(part(t('widgetEditor.summary.delivers', { defaultValue: 'Delivers {{what}}', what: strong(input.description.trim()) })));

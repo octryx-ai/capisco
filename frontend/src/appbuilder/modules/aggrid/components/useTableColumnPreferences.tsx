@@ -1,7 +1,7 @@
 import type { FilterTag as SettingsFilterTag } from '../../../types/UserSettings';
 import type { TableSetting } from '../../../types/UserSettings';
 import type { TableLayoutState } from '../hooks/useTableLayout';
-import type { TFunction } from 'i18next';
+import type { TFunc } from '../../../../utils/translateFunction';
 import type { ContainerComponent } from '../../../types/component';
 import React, { useCallback } from 'react';
 import { AgGridReact } from 'ag-grid-react';
@@ -39,7 +39,7 @@ interface UseTableColumnPreferencesOptions {
   setColumnDialogVersion: React.Dispatch<React.SetStateAction<number>>;
   systemFilterTabs: FilterTab[];
   columnViewName: string;
-  t: TFunction<'translation', undefined>;
+  t: TFunc;
   resolvedPageId: any;
   component: ContainerComponent;
   activeFilters: FilterTag[];

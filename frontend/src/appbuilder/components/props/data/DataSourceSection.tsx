@@ -50,7 +50,7 @@ export const DataSourceSection: React.FC<DataSourceSectionProps> = ({
     onUpdateComponent(component.id, containerId, { properties: { ...component.properties, [key]: value } });
   const dataset = String((component as any).dataset || '');
   const setDataset = (value: string) => onUpdateComponent(component.id, containerId, { dataset: value } as any);
-  const summary = summaryOverride || dataSourceSummary(component, t as any, { pageQuery, ownQuery, selectionSource });
+  const summary = summaryOverride || dataSourceSummary(component, t, { pageQuery, ownQuery, selectionSource });
   const configured = Boolean(props.queryName || props.query || dataset || (!pageQuery && !ownQuery));
   const showOwnQuery = ownQuery && !(ownQueryOnlyWithoutPageQuery && props.queryName);
 

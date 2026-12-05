@@ -1,12 +1,11 @@
-import type { TFunction } from 'i18next';
 import type { Aggregate, FilterOp, Grain } from '../../chartquery/types';
 import type { BuilderTypeId } from './state';
 import type { ProblemCode } from './spec';
+import type { TFunc } from '../../../utils/translateFunction';
 
 /** The builder's readable names - literal keys, so the i18n seed check can trace every one. */
-type T = TFunction | ((key: string, options?: Record<string, unknown>) => string);
 
-export const typeLabels = (t: T): Record<BuilderTypeId, string> => ({
+export const typeLabels = (t: TFunc): Record<BuilderTypeId, string> => ({
   line: t('chartBuilder.type.line', { defaultValue: 'Line' }),
   bar: t('chartBuilder.type.bar', { defaultValue: 'Bars' }),
   barStacked: t('chartBuilder.type.barStacked', { defaultValue: 'Stacked' }),
@@ -34,7 +33,7 @@ export const typeLabels = (t: T): Record<BuilderTypeId, string> => ({
   regionmap: t('chartBuilder.type.regionmap', { defaultValue: 'Region map' })
 });
 
-export const aggregateLabels = (t: T): Record<Aggregate, string> => ({
+export const aggregateLabels = (t: TFunc): Record<Aggregate, string> => ({
   sum: t('chartBuilder.agg.sum', { defaultValue: 'Sum' }),
   avg: t('chartBuilder.agg.avg', { defaultValue: 'Mean' }),
   count: t('chartBuilder.agg.count', { defaultValue: 'Count' }),
@@ -47,7 +46,7 @@ export const aggregateLabels = (t: T): Record<Aggregate, string> => ({
   p99: t('chartBuilder.agg.p99', { defaultValue: '99th percentile' })
 });
 
-export const grainLabels = (t: T): Record<Grain, string> => ({
+export const grainLabels = (t: TFunc): Record<Grain, string> => ({
   minute: t('chartBuilder.grain.minute', { defaultValue: 'per minute' }),
   '5m': t('chartBuilder.grain.5m', { defaultValue: 'per 5 minutes' }),
   '15m': t('chartBuilder.grain.15m', { defaultValue: 'per 15 minutes' }),
@@ -59,7 +58,7 @@ export const grainLabels = (t: T): Record<Grain, string> => ({
   year: t('chartBuilder.grain.year', { defaultValue: 'per year' })
 });
 
-export const opLabels = (t: T): Record<FilterOp, string> => ({
+export const opLabels = (t: TFunc): Record<FilterOp, string> => ({
   '=': '=',
   '!=': '≠',
   '>': '>',
@@ -74,7 +73,7 @@ export const opLabels = (t: T): Record<FilterOp, string> => ({
   'is not null': t('chartBuilder.op.isNotNull', { defaultValue: 'is not empty' })
 });
 
-export const rangeLabel = (t: T, range: string): string => {
+export const rangeLabel = (t: TFunc, range: string): string => {
   const m = /^last (\d+) (minute|hour|day|week|month)s?$/.exec(range);
   if (m) {
     const n = Number(m[1]);
@@ -105,7 +104,7 @@ export const rangeLabel = (t: T, range: string): string => {
   }
 };
 
-export const offsetLabel = (t: T, offset: string): string => {
+export const offsetLabel = (t: TFunc, offset: string): string => {
   switch (offset) {
     case '1 day':
       return t('chartBuilder.offset.day', { defaultValue: 'previous day' });
@@ -122,7 +121,7 @@ export const offsetLabel = (t: T, offset: string): string => {
   }
 };
 
-export const problemText = (t: T, code: ProblemCode, subject?: string): string => {
+export const problemText = (t: TFunc, code: ProblemCode, subject?: string): string => {
   const s = { field: subject || '' };
   switch (code) {
     case 'noDataset':

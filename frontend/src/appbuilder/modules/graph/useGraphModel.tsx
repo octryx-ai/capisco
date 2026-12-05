@@ -1,6 +1,6 @@
 import type { GraphStyleName } from './graphPresets';
 import type { MappingItemDto } from '../../services/MappingListService';
-import type { TFunction } from 'i18next';
+import type { TFunc } from '../../../utils/translateFunction';
 import { graphGroupReference } from './graphGroups';
 import { useCallback, useMemo, useRef } from 'react';
 import { resolveAll, resolveI18n } from '../../utils/textResolve';
@@ -18,7 +18,7 @@ interface UseGraphModelOptions {
   targetField: string;
   paramTick: number;
   groupReferences: MappingItemDto[];
-  t: TFunction<"translation", undefined>;
+  t: TFunc;
   namedRows: any[];
   rows: any[];
   editMode: boolean;

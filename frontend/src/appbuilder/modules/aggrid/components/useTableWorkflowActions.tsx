@@ -1,4 +1,4 @@
-import type { TFunction } from 'i18next';
+import type { TFunc } from '../../../../utils/translateFunction';
 import type { ContainerComponent } from '../../../types/component';
 import React, { useState, useEffect, useCallback, useMemo } from 'react';
 import { WorkflowResultDialog } from './WorkflowResultDialog';
@@ -9,7 +9,7 @@ import { substituteVars, resolveI18n } from '../../../utils/textResolve';
 
 interface UseTableWorkflowActionsOptions {
   component: ContainerComponent;
-  t: TFunction<'translation', undefined>;
+  t: TFunc;
   resolvedPageId: any;
 }
 
@@ -320,7 +320,7 @@ export function useTableWorkflowActions({ component, t, resolvedPageId }: UseTab
             title: action.label,
             link: linkTarget ? { href: linkTarget, label: action.successLink.label || 'Open', config: action.successLink } : undefined,
             message:
-              (ok && action.successMessage ? resolveI18n(action.successMessage, t as any) : '') ||
+              (ok && action.successMessage ? resolveI18n(action.successMessage, t) : '') ||
               short.message ||
               result.error ||
               (ok

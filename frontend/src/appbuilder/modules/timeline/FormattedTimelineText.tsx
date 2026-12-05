@@ -8,8 +8,9 @@ import { formatValue } from '../contentviewtable/contentViewTablePresentation';
 import { loadMappingItems } from '../../services/mappingListCache';
 import { resolveI18n } from '../../utils/textResolve';
 import { useContentTranslation } from '../../utils/contentTranslation';
+import type { TFunc } from '../../../utils/translateFunction';
 
-export async function formatTimelineText(row: Record<string, any>, fields: any[], t: (key: string) => string) {
+export async function formatTimelineText(row: Record<string, any>, fields: any[], t: TFunc) {
   return (
     await Promise.all(
       fields.slice(0, 8).map(async field => {

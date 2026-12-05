@@ -1,6 +1,6 @@
 import type { ValueType } from '../types';
+import type { TFunc } from '../../../../utils/translateFunction';
 
-type T = (key: string, options?: Record<string, unknown>) => string;
 
 /** The value types a variable can have, in the order the pickers offer them. */
 export const VALUE_TYPES: Array<{ value: ValueType; key: string; fallback: string }> = [
@@ -22,11 +22,11 @@ export const VALUE_TYPES: Array<{ value: ValueType; key: string; fallback: strin
 ];
 
 /** Translated value types for a select. */
-export const valueTypeOptions = (t: T) =>
+export const valueTypeOptions = (t: TFunc) =>
   VALUE_TYPES.map(type => ({ value: type.value, label: t(`props.contentViewTable.${type.key}`, { defaultValue: type.fallback }) }));
 
 /** The human name of a value type (unknown types show as stored). */
-export const valueTypeLabel = (value: string | undefined, t: T) => {
+export const valueTypeLabel = (value: string | undefined, t: TFunc) => {
   const type = VALUE_TYPES.find(entry => entry.value === value);
   return type ? t(`props.contentViewTable.${type.key}`, { defaultValue: type.fallback }) : String(value || '');
 };

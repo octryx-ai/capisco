@@ -70,7 +70,7 @@ export const StandardFilters: React.FC<FilterScope & { filterableColumns: string
             const type = typeOf(filter.column);
             const hasValue = filter.value !== undefined && filter.value !== null && filter.value !== '';
             const operator =
-              operatorsForType(type, t as any).find(option => option.value === filter.operator)?.label || String(filter.operator || '').replace(/_/g, ' ');
+              operatorsForType(type, t).find(option => option.value === filter.operator)?.label || String(filter.operator || '').replace(/_/g, ' ');
             return (
               <div key={index} className="apb-grid-col apb-standard-filter">
                 <div className="apb-grid-col__head apb-grid-filter__head">

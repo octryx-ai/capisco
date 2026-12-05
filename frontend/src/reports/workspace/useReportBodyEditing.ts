@@ -1,5 +1,5 @@
 import { useCallback, useEffect } from 'react';
-import type { TFunction } from 'i18next';
+import type { TFunc } from '../../utils/translateFunction';
 import type { Container, ContainerComponent } from '../../appbuilder/types';
 import type { HeaderFooterBlockType } from '../model/types';
 import type { Selection } from '../print/ReportDocument';
@@ -21,7 +21,7 @@ interface ReportBodyEditingInput {
   mode: 'edit' | 'page';
   setMode: (mode: 'edit' | 'page') => void;
   setNotice: (notice: string | null) => void;
-  t: TFunction;
+  t: TFunc;
 }
 
 /** Editing the report body and bands: add, update, move, duplicate and remove blocks, plus the keyboard shortcuts for them. */

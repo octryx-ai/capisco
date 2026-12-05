@@ -2,7 +2,7 @@ import React from 'react';
 import { tooltipStyle, formatNumber, tabularNums } from '../../viz';
 import type { VizTheme } from '../../viz';
 import { fieldLabel } from '../../utils/fieldLabels';
-import type { TFunc } from '../../utils/textResolve';
+import type { TFunc } from '../../../utils/translateFunction';
 import type { Point } from './scatterPoints';
 
 interface ScatterTooltipProps {

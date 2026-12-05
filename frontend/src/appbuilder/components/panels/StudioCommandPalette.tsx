@@ -64,9 +64,9 @@ export const StudioCommandPalette: React.FC<StudioCommandPaletteProps> = ({
     const list: PaletteEntry[] = [];
 
     for (const bp of SECTION_BLUEPRINTS) {
-      const name = blueprintText(t as any, bp, 'name');
-      const description = blueprintText(t as any, bp, 'description');
-      const category = blueprintCategory(t as any, bp.category);
+      const name = blueprintText(t, bp, 'name');
+      const description = blueprintText(t, bp, 'description');
+      const category = blueprintCategory(t, bp.category);
       // Search matches the shown (translated) and the English source text.
       const hay = `${name} ${description} ${category} ${bp.name} ${bp.description} section template blueprint`.toLowerCase();
       if (!q || hay.includes(q)) {

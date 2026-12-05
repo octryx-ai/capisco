@@ -1,9 +1,10 @@
 import React from 'react';
 import { blankOperation, editorError, toDraftOperation, toServerOperation } from './connectorModel';
-import type { Draft, FixedOperation, ImportPreview, Kind, OperationDraft, TFn } from './connectorModel';
+import type { Draft, FixedOperation, ImportPreview, Kind, OperationDraft } from './connectorModel';
+import type { TFunc } from '../../utils/translateFunction';
 
 type ConnectorOperationsEditorProps = {
-  t: TFn;
+  t: TFunc;
   draft: Draft;
   setDraft: React.Dispatch<React.SetStateAction<Draft | null>>;
   busy: boolean;

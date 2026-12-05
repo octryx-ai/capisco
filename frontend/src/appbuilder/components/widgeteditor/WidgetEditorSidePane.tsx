@@ -6,12 +6,12 @@ import { FieldsDisplayPane } from './display/DisplayPane';
 import { SqlDisplayPane } from './display/SqlDisplayPane';
 import { setType } from '../chartbuilder/actions';
 import { suggestTypes } from './suggest/suggestTypes';
-import type { TFunction } from 'i18next';
+import type { TFunc } from '../../../utils/translateFunction';
 import type { Mode } from './widgetEditChanges';
 import type { useFieldsPreview } from './fields/useFieldsPreview';
 
 type WidgetEditorSidePaneProps = {
-  t: TFunction;
+  t: TFunc;
   component: ContainerComponent;
   isNew: boolean;
   mode: Mode;

@@ -1,5 +1,6 @@
 import { Container, ContainerComponent } from '../types';
 import { getComponentModule } from '../modules/registry';
+import type { TFunc } from '../../utils/translateFunction';
 
 export type BlueprintIconKey =
   | 'kpi'
@@ -42,14 +43,14 @@ const uid = (prefix: string) =>
  * template's English text as fallback. Texts inside a template become page content and stay English source text.
  */
 export const blueprintText = (
-  t: (key: string, options: { defaultValue: string }) => string,
+  t: TFunc,
   blueprint: { id: string; translationId?: string; name: string; description: string },
   part: 'name' | 'description'
 ): string => t(`blueprint.${blueprint.translationId ?? blueprint.id}.${part}`, { defaultValue: blueprint[part] });
 
 /** Category badge (Starter / Layout) in the user's language. */
 export const blueprintCategory = (
-  t: (key: string, options: { defaultValue: string }) => string,
+  t: TFunc,
   category: string
 ): string => (category === 'Layout'
   ? t('blueprint.categoryLayout', { defaultValue: 'Layout' })

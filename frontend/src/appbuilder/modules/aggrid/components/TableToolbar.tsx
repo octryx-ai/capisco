@@ -1,4 +1,4 @@
-import type { TFunction } from 'i18next';
+import type { TFunc } from '../../../../utils/translateFunction';
 import type { ContainerComponent } from '../../../types/component';
 import React from 'react';
 import { ColDef } from 'ag-grid-community';
@@ -11,7 +11,7 @@ import { ServerFilterNotice } from './ServerFilterNotice';
 
 interface TableToolbarProps {
   component: ContainerComponent;
-  t: TFunction<'translation', undefined>;
+  t: TFunc;
   serverCount: { value: number; lowerBound: boolean };
   loadState: { truncated: boolean; limit: number | null };
   serverState: import('../hooks/useTableData').ServerState;

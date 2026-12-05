@@ -1,4 +1,4 @@
-import type { TFunction } from 'i18next';
+import type { TFunc } from '../../../utils/translateFunction';
 import type { ContainerComponent } from '../../types/component';
 import React, { useCallback } from 'react';
 import { hasUnresolvedVars } from '../../utils/textResolve';
@@ -9,7 +9,7 @@ interface UseContentViewDataOptions {
   component: ContainerComponent;
   setSelectedData: React.Dispatch<any>;
   setStatusMessage: React.Dispatch<React.SetStateAction<string>>;
-  t: TFunction<"translation", undefined>;
+  t: TFunc;
   lastData: React.MutableRefObject<any>;
   lastDetailQueryRef: React.MutableRefObject<string>;
   getBackendUrl: any;

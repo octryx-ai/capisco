@@ -1,9 +1,9 @@
-import type { TFunction } from 'i18next';
+import type { TFunc } from '../../../../utils/translateFunction';
 import type { Container, ContainerComponent } from '../../../types';
 import { columnBounds, columnCount, regionSplit } from '../../canvas/layoutEditing';
 
 /** One line for the collapsed "Layout & visibility" header, e.g. "Columns 1–6 · 320 px". */
-export function placementSummary(component: ContainerComponent, parent: Container | undefined, t: TFunction): string {
+export function placementSummary(component: ContainerComponent, parent: Container | undefined, t: TFunc): string {
   if (!parent) return '';
   const layout = parent.layoutType || 'absolute-grid';
   const parts: string[] = [];

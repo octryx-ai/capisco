@@ -1,5 +1,5 @@
 import React from 'react';
-import type { TFunction } from 'i18next';
+import type { TFunc } from '../../../utils/translateFunction';
 import type { VizTheme } from '../../viz/theme';
 import { formatNumber } from '../../viz/format';
 import { vizToolbarVars } from '../../viz/VizToolbar';
@@ -14,7 +14,7 @@ export const graphLegendTone = (preset: string, theme: Pick<VizTheme, 'mode'>, r
 
 interface GraphLegendChipsProps {
   theme: VizTheme;
-  t: TFunction;
+  t: TFunc;
   groups: string[];
   hiddenGroups: ReadonlySet<string>;
   toggleGroup: (group: string) => void;

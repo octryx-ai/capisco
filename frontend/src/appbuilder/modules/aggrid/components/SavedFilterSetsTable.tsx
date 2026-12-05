@@ -1,4 +1,4 @@
-import type { TFunction } from 'i18next';
+import type { TFunc } from '../../../../utils/translateFunction';
 import React from 'react';
 import { X, Edit, Trash2, Save, Check, Settings } from 'lucide-react';
 import { SavedFilterSet } from '../shared/types';
@@ -6,7 +6,7 @@ import type { EditingSavedFilterSet } from './SavedFiltersManager';
 
 interface SavedFilterSetsTableProps {
   filterSets: SavedFilterSet[];
-  t: TFunction<"translation", undefined>;
+  t: TFunc;
   editingFilter: EditingSavedFilterSet;
   setEditingFilter: React.Dispatch<React.SetStateAction<EditingSavedFilterSet>>;
   onEditFilters: (filterSet: SavedFilterSet) => void;

@@ -1,10 +1,10 @@
-import type { TFunction } from 'i18next';
+import type { TFunc } from '../../../../utils/translateFunction';
 import React from 'react';
 
 interface RenameFilterTabDialogProps {
   showRenameDialog: boolean;
   setShowRenameDialog: React.Dispatch<React.SetStateAction<boolean>>;
-  t: TFunction<"translation", undefined>;
+  t: TFunc;
   newTabName: string;
   setNewTabName: React.Dispatch<React.SetStateAction<string>>;
   handleRenameTab: () => void;

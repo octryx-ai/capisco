@@ -1,8 +1,8 @@
 import { customOf } from './model';
 import { parseWall } from './zone';
 import { uiDateLocale } from '../../utils/intlLocale';
+import type { TFunc } from '../../utils/translateFunction';
 
-type T = (key: string, options?: Record<string, unknown>) => string;
 
 const FIXED: Record<string, [string, string]> = {
   '15m': ['pageFilters.range.15m', 'Last 15 minutes'],
@@ -30,7 +30,7 @@ const shortWall = (text: string, locale: string): string => {
 };
 
 /** "Last 24 hours", "Previous month", "01.10.2026 – 01.11.2026 08:00". */
-export const rangeText = (t: T, token: string | undefined, locale = uiDateLocale()): string => {
+export const rangeText = (t: TFunc, token: string | undefined, locale = uiDateLocale()): string => {
   if (!token) return '';
   const fixed = FIXED[token];
   if (fixed) return t(fixed[0], { defaultValue: fixed[1] });
@@ -47,7 +47,7 @@ export const rangeText = (t: T, token: string | undefined, locale = uiDateLocale
 };
 
 /** "Off", "every 30 s", "every 1 min". */
-export const liveText = (t: T, value: string | undefined): string => {
+export const liveText = (t: TFunc, value: string | undefined): string => {
   if (!value || value === 'off') return t('pageFilters.live.off', { defaultValue: 'Off' });
   const m = /^\s*(\d+(?:\.\d+)?)\s*(s|m|h)?\s*$/i.exec(value);
   if (!m) return value;

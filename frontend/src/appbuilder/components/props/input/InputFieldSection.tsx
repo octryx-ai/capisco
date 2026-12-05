@@ -62,7 +62,7 @@ export const InputFieldSection: React.FC<InputFieldSectionProps> = ({
     disabled: t('props.common.disabled', { defaultValue: 'Disabled' })
   };
   const summary = [
-    displayText(p.label, t as any),
+    displayText(p.label, t),
     isOn(p.required) ? t('props.panel.summaryRequired', { defaultValue: 'required' }) : '',
     isOn(p.disabled) ? flagLabel.disabled : isOn(p.readOnly) ? flagLabel.readOnly : ''
   ]
@@ -74,7 +74,7 @@ export const InputFieldSection: React.FC<InputFieldSectionProps> = ({
       {text(
         'label',
         t('props.common.labelWithTranslation', { defaultValue: 'Label ("t:key" for translation)' }),
-        translationHint(p.label, t as any) || undefined
+        translationHint(p.label, t) || undefined
       )}
       {placeholder && text('placeholder', typeof placeholder === 'string' ? placeholder : t('props.common.placeholder', { defaultValue: 'Placeholder' }))}
       {help && text('helpText', t('props.common.hintText', { defaultValue: 'Hint text' }))}

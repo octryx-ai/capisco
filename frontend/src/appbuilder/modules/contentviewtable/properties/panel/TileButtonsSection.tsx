@@ -16,7 +16,7 @@ export const TileButtonsSection: React.FC<ComponentPropertiesProps> = ({ compone
   const set = (key: string, value: unknown) => onUpdateComponent(component.id, containerId, { properties: { ...component.properties, [key]: value } });
   return (
     <PropSection id="cvt.toolbar" icon={<Download />} title={t('props.contentViewTable.sectionTileButtons', { defaultValue: 'Tile buttons' })}
-      summary={tileButtonsSummary(p, t as any)}>
+      summary={tileButtonsSummary(p, t)}>
       <ToggleField label={t('editor.refreshable', { defaultValue: 'Show a refresh button on this tile' })}
         checked={!!p.refreshable} onChange={checked => set('refreshable', checked)} />
       <ToggleField label={t('editor.exportable', { defaultValue: 'Show a download button on this tile (CSV)' })}

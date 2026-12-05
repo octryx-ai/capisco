@@ -1,4 +1,4 @@
-import type { TFunction } from 'i18next';
+import type { TFunc } from '../../../utils/translateFunction';
 import { FieldItem } from '../../components/props';
 import { knownIconKeys } from '../../icons/iconLibrary';
 import { graphStyleName } from './graphPresets';
@@ -6,7 +6,7 @@ import { toolbarMode } from './GraphControls';
 import type { ComponentPropertiesProps } from '../registry';
 
 /** Shared helpers of the graph property sections: option lists and predicates over the current property values. */
-export function graphFieldContext(t: TFunction, set: (key: string, value: unknown) => void, component: ComponentPropertiesProps['component']) {
+export function graphFieldContext(t: TFunc, set: (key: string, value: unknown) => void, component: ComponentPropertiesProps['component']) {
   const iconKeys = knownIconKeys();
   const edges = (v: Record<string, any>) => (v.format || 'edges') === 'edges';
   // Unset: icons are on in the styles outline, solid and card (a glyph per node), off in classic

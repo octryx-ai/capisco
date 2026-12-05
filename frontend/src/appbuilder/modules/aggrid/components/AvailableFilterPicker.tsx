@@ -1,11 +1,11 @@
-import type { TFunction } from 'i18next';
+import type { TFunc } from '../../../../utils/translateFunction';
 import React from 'react';
 import { Plus } from 'lucide-react';
 import { SavedFilterSet, FilterTag, FilterOperator } from '../shared/types';
 
 interface AvailableFilterPickerProps {
   availableFilters: FilterTag[];
-  t: TFunction<'translation', undefined>;
+  t: TFunc;
   workingFilterSet: SavedFilterSet;
   newFilterOperator: FilterOperator;
   setNewFilterOperator: React.Dispatch<React.SetStateAction<FilterOperator>>;

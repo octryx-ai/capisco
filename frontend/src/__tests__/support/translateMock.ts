@@ -19,7 +19,7 @@ export const mockT = (texts: Texts = {}) => (key: string, options?: any): string
 export const initI18next = async (language: string, texts: Texts) => {
   const i18next = (await import('i18next')).default;
   if (!i18next.isInitialized) {
-    await i18next.init({ lng: 'en', fallbackLng: 'en', initImmediate: false,
+    await i18next.init({ lng: 'en', fallbackLng: 'en', initAsync: false,
       interpolation: { escapeValue: false }, resources: { en: { translation: {} } } });
   }
   i18next.addResourceBundle(language, 'translation', texts, true, true);

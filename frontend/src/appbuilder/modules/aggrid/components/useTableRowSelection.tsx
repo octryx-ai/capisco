@@ -1,5 +1,5 @@
 import type { useGridLocale } from '../hooks/useGridLocale';
-import type { TFunction } from 'i18next';
+import type { TFunc } from '../../../../utils/translateFunction';
 import type { ContainerComponent } from '../../../types/component';
 import React, { useState, useEffect, useCallback, useRef, useMemo } from 'react';
 import { AgGridReact } from 'ag-grid-react';
@@ -16,7 +16,7 @@ import { openDrawer } from '../../../utils/drawerContext';
 interface UseTableRowSelectionOptions {
   component: ContainerComponent;
   editMode: boolean;
-  t: TFunction<'translation', undefined>;
+  t: TFunc;
   columnDefs: ColDef<any, any>[];
   gridLocale: ReturnType<typeof useGridLocale>;
   gridRef: React.MutableRefObject<AgGridReact<any>>;

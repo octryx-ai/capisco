@@ -3,6 +3,7 @@ import * as referenceResolver from './referenceResolver';
 import { getAppBuilderStore } from '../store/storeRegistry';
 import { tenantDisplay } from './tenants';
 import { escapeHtml } from './safeHtml';
+import type { TFunc } from '../../utils/translateFunction';
 
 const asText = (text: string) => text;
 const sqlText = (text: string) => text.replace(/'/g, "''");
@@ -14,8 +15,6 @@ const sqlText = (text: string) => text.replace(/'/g, "''");
  * - ${var}: placeholders are substituted from row data (the selected row) and
  *           page parameters
  */
-
-export type TFunc = (key: string, options?: any) => string;
 
 /**
  * Resolves "t:<key>" via the given i18next t function and returns other texts unchanged.

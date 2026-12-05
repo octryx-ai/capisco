@@ -1,5 +1,5 @@
 import type { i18n } from 'i18next';
-import type { TFunction } from 'i18next';
+import type { TFunc } from '../../../../utils/translateFunction';
 import React, { useCallback, useRef } from 'react';
 import { ColumnConfig, FilterTag } from '../shared/types';
 import { getColumnType, resolveColumnDisplayName } from '../shared/gridColumnDefinitions';
@@ -12,7 +12,7 @@ interface UseTableSystemFilterMenuOptions {
   setEditingSystemFilter: React.Dispatch<React.SetStateAction<FilterTag>>;
   setActiveFilters: React.Dispatch<React.SetStateAction<FilterTag[]>>;
   i18n: i18n;
-  t: TFunction<"translation", undefined>;
+  t: TFunc;
 }
 
 export function useTableSystemFilterMenu({

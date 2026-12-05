@@ -25,6 +25,7 @@ import { SLUG, targetOptions } from './helpTargets';
 import type { EditorValue } from './editor/RichTextEditor';
 import HelpTranslationPanel, { languageWord, tabMarker } from './HelpTranslationPanel';
 import { Assignments } from './HelpPageAssignments';
+import type { TFunc } from '../../../utils/translateFunction';
 
 // TipTap and ProseMirror only for whoever writes help - not in the bundle every reader loads.
 const RichTextEditor = React.lazy(() => import('./editor/RichTextEditor'));
@@ -40,7 +41,7 @@ const isEmptyHtml = (html: string | undefined) =>
     !/<(img|table|hr)\b/.test(html));
 
 /** What a draft needs before it can be stored; keys are fields. */
-export function validateHelpPage(page: HelpPage, defaultCode: string | undefined, t: (k: string, o?: any) => string) {
+export function validateHelpPage(page: HelpPage, defaultCode: string | undefined, t: TFunc) {
   const errors: Record<string, string> = {};
   if (!defaultCode || !page.contents[defaultCode]?.title?.trim())
     errors.title = t('helpAdmin.titleRequiredDefault', { defaultValue: 'A title in the default language is required' });

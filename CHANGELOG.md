@@ -1,6 +1,6 @@
 # Changelog
 
-## Unreleased
+## v0.0.2 (2026-12-05)
 
 - Workflows: conditions see the run's variables by name (`amount > 100`, nested paths, `&&`/`||`); a condition that
   cannot be evaluated now fails its node instead of guessing a branch. Script input arrives as plain JavaScript objects.

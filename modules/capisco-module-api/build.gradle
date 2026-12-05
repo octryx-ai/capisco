@@ -7,7 +7,7 @@ plugins {
 // Until it is published, a module consumes it through a Gradle composite build
 // or from mavenLocal (./gradlew :capisco-module-api:publishToMavenLocal in backend/).
 group = 'ai.octryx'
-version = '0.0.1'
+version = '0.0.2'
 
 java {
     toolchain { languageVersion = JavaLanguageVersion.of(21) }

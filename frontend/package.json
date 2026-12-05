@@ -12,7 +12,7 @@
     "@ag-grid-community/locale": "34.2.0",
     "@f0rce/lit-ace": "1.11.1",
     "@headlessui/react": "^2.2.2",
-    "@tailwindcss/postcss": "^4.1.14",
+    "@tailwindcss/postcss": "^4.3.5",
     "@tiptap/extension-image": "^3.32.0",
     "@tiptap/extension-table": "^3.32.0",
     "@tiptap/extensions": "^3.32.0",

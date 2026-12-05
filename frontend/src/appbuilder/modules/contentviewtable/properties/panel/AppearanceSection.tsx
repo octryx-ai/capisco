@@ -50,7 +50,7 @@ export const AppearanceSection: React.FC<
       id="cvt.appearance"
       icon={<Palette />}
       title={t('props.panel.appearance', { defaultValue: 'Appearance' })}
-      summary={appearanceSummary(styleProfile, style, t as any)}
+      summary={appearanceSummary(styleProfile, style, t)}
     >
       <ToggleField
         label={t('profiles.detailBinding', { defaultValue: 'Use shared detail-table style (local style overrides remain)' })}

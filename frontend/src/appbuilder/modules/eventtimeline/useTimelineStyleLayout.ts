@@ -1,5 +1,5 @@
 import { useCallback, useMemo } from 'react';
-import type { TFunction } from 'i18next';
+import type { TFunc } from '../../../utils/translateFunction';
 import { layoutPins } from './labelLayout';
 import { asBool } from './eventModel';
 import { assignLanes, markerSizer, topValues } from './styleModel';
@@ -12,7 +12,7 @@ import type { TimelineEvent } from './labelLayout';
 import type { StatusLevel } from '../graph/graphPresets';
 
 interface TimelineStyleLayoutInput {
-  t: TFunction;
+  t: TFunc;
   style: string;
   styled: boolean;
   fullscreen: boolean;

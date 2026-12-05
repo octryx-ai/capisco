@@ -61,7 +61,7 @@ export const JsonListEditor: React.FC<JsonListEditorProps> = ({
   const empty = () => (newRow ? newRow() : Object.fromEntries(columns.filter(c => c.type !== 'checkbox').map(c => [c.key, ''])));
   const isOpen = (index: number) => toggled[index] ?? rowsOpen;
   const titleOf = (row: JsonRow, index: number) =>
-    (rowTitle ? rowTitle(row, index) : displayText(String(row.label || row.title || row.name || row.field || row.value || ''), t as any)) ||
+    (rowTitle ? rowTitle(row, index) : displayText(String(row.label || row.title || row.name || row.field || row.value || ''), t)) ||
     `${t('workbench.entry', { defaultValue: 'Entry' })} ${index + 1}`;
 
   return (

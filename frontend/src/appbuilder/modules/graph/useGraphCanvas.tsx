@@ -2,7 +2,7 @@ import type { FieldSpec } from './graphVisuals';
 import type { MappingItemDto } from '../../services/MappingListService';
 import type { GraphStyleName } from './graphPresets';
 import type { VizTheme } from '../../viz/theme';
-import type { TFunction } from 'i18next';
+import type { TFunc } from '../../../utils/translateFunction';
 import type { ContainerComponent } from '../../types/component';
 import { graphGroupReference } from './graphGroups';
 import React, { useEffect, useRef, useState } from 'react';
@@ -45,7 +45,7 @@ interface UseGraphCanvasOptions {
     large: boolean;
     preset: GraphStyleName;
   }>;
-  t: TFunction<'translation', undefined>;
+  t: TFunc;
   viewerRef: React.MutableRefObject<GraphViewerState>;
   layoutName: string;
   selectionName: string;

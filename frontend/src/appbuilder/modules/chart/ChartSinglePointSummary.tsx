@@ -1,5 +1,5 @@
 import React from 'react';
-import type { TFunction } from 'i18next';
+import type { TFunc } from '../../../utils/translateFunction';
 import type { VizTheme } from '../../viz/theme';
 import { resolveI18n } from '../../utils/textResolve';
 import { ReferenceValue } from '../../components/common/ReferenceValue';
@@ -8,7 +8,7 @@ import type { SeriesDef } from './chartSeries';
 interface ChartSinglePointSummaryProps {
   point: Record<string, any>;
   theme: VizTheme;
-  t: TFunction;
+  t: TFunc;
   title: string;
   effX: string;
   effY: string[];

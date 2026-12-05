@@ -2,18 +2,18 @@ import React from 'react';
 import { BindingInput } from '../../../common/BindingInput';
 import { PropField } from '../../PropField';
 import type { FieldItem, Option, Props } from '../fieldSpec';
+import type { TFunc } from '../../../../../utils/translateFunction';
 
 /**
  * Field groups shared by the chart-like widgets (chart, big number, gauge, funnel, heatmap, ...), defined once so a
  * setting reads, writes and is labelled the same everywhere. Keys and stored formats are those the widgets always used.
  */
 
-type T = (key: string, options?: Record<string, unknown>) => string;
 
 export type NumberFormat = 'number' | 'compact' | 'integer' | 'decimal' | 'percent';
 
 /** Number format choices, labelled once. */
-export const numberFormatOptions = (t: T, formats: NumberFormat[]): Option[] => {
+export const numberFormatOptions = (t: TFunc, formats: NumberFormat[]): Option[] => {
   const label: Record<NumberFormat, string> = {
     number: t('props.common.formatNumber', { defaultValue: 'Number' }),
     compact: t('props.common.formatCompact', { defaultValue: 'Compact (12.9K)' }),
@@ -25,7 +25,7 @@ export const numberFormatOptions = (t: T, formats: NumberFormat[]): Option[] => 
 };
 
 /** "Format" + "Decimal places" side by side (properties.format, properties.decimals - both strings). */
-export const numberFormatRow = (t: T, formats: NumberFormat[], fallback: string, decimalsPlaceholder = '1'): FieldItem => ({
+export const numberFormatRow = (t: TFunc, formats: NumberFormat[], fallback: string, decimalsPlaceholder = '1'): FieldItem => ({
   kind: 'row', items: [
     { kind: 'select', key: 'format', label: t('props.common.format', { defaultValue: 'Format' }), options: numberFormatOptions(t, formats), fallback },
     { key: 'decimals', label: t('props.common.decimals', { defaultValue: 'Decimal places' }), placeholder: decimalsPlaceholder }
@@ -35,7 +35,7 @@ export const numberFormatRow = (t: T, formats: NumberFormat[], fallback: string,
 export type Aggregation = 'first' | 'sum' | 'avg' | 'count' | 'countTrue' | 'countFalse' | 'min' | 'max';
 
 /** Aggregation choices, labelled once. */
-export const aggregationOptions = (t: T, aggs: Aggregation[]): Option[] => {
+export const aggregationOptions = (t: TFunc, aggs: Aggregation[]): Option[] => {
   const label: Record<Aggregation, string> = {
     first: t('props.common.aggFirstRow', { defaultValue: 'First row' }),
     sum: t('props.common.aggSum', { defaultValue: 'Sum' }),
@@ -50,13 +50,13 @@ export const aggregationOptions = (t: T, aggs: Aggregation[]): Option[] => {
 };
 
 /** Title (properties.label) and subtitle (properties.description) printed inside the widget. */
-export const titleSubtitleItems = (t: T, placeholders: { title: string; subtitle: string }): FieldItem[] => [
+export const titleSubtitleItems = (t: TFunc, placeholders: { title: string; subtitle: string }): FieldItem[] => [
   { key: 'label', label: t('props.common.title', { defaultValue: 'Title' }), placeholder: placeholders.title },
   { key: 'description', label: t('props.common.subtitleOptional', { defaultValue: 'Subtitle (optional)' }), placeholder: placeholders.subtitle }
 ];
 
 /** An optional group/series field ("e.g. channel") with the widget's capping hint. */
-export const groupFieldItem = (t: T, key: string, hint: string): FieldItem => ({
+export const groupFieldItem = (t: TFunc, key: string, hint: string): FieldItem => ({
   key, label: t('props.common.groupFieldOptional', { defaultValue: 'Group field (optional)' }),
   placeholder: t('props.common.egChannel', { defaultValue: 'e.g. channel' }), hint
 });

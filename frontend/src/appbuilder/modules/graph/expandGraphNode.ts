@@ -1,4 +1,4 @@
-import type { TFunction } from 'i18next';
+import type { TFunc } from '../../../utils/translateFunction';
 import { getBackendUrl, getAuthHeaders } from '../../utils/backend';
 import { sqlFor, datasetFetch } from '../../utils/registeredQuery';
 import { GraphNode, mergeGraphs } from './graphModel';
@@ -9,7 +9,7 @@ interface GraphExpansionDeps {
   editMode: boolean;
   props: Record<string, any>;
   datasetId: unknown;
-  t: TFunction;
+  t: TFunc;
   setExpandNote: (note: string) => void;
   buildGraph: (rows: any[], primary: boolean) => Graph;
   graphRef: { current: Graph };

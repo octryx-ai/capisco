@@ -1,5 +1,5 @@
 import type { PageQueryHandle } from '../../hooks/usePageData';
-import type { TFunction } from 'i18next';
+import type { TFunc } from '../../../utils/translateFunction';
 import React, { useCallback, useEffect, useMemo, useRef } from 'react';
 import { getBackendUrl, getAuthHeaders } from '../../utils/backend';
 import { useAppBuilderStore } from '../../store';
@@ -12,7 +12,7 @@ interface UseGraphRowsOptions {
   datasetId: any;
   setRows: React.Dispatch<React.SetStateAction<any[]>>;
   setError: React.Dispatch<React.SetStateAction<string>>;
-  t: TFunction<"translation", undefined>;
+  t: TFunc;
   lastStatementRef: React.MutableRefObject<string>;
   setLoading: React.Dispatch<React.SetStateAction<boolean>>;
   namedQuery: PageQueryHandle;

@@ -31,7 +31,7 @@ export const ContainerLayoutSection: React.FC<ContainerSectionProps> = ({ contai
       defaultOpen
       icon={<LayoutGrid />}
       title={t('properties.panel.layout', { defaultValue: 'Layout' })}
-      summary={layoutSummary(container, t as any)}
+      summary={layoutSummary(container, t)}
     >
       <SegmentedControl
         label={t('editor.containerLayoutType', { defaultValue: 'Container layout type' })}

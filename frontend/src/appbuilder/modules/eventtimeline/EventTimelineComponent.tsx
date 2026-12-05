@@ -315,7 +315,7 @@ export const EventTimelineComponent: React.FC<ComponentRenderProps> = ({ compone
     hoverId: hover?.target.id ?? null,
     onHover,
     onActivate: activate,
-    t: t as any
+    t: t
   };
   void iconVersion; // uploaded icons arriving re-render the views
   const minimap =

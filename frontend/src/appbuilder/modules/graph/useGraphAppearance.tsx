@@ -2,7 +2,7 @@ import type { IconSet } from '../../icons/builtinIcons';
 import type { GraphStyleName } from './graphPresets';
 import type { VizTheme } from '../../viz/theme';
 import type { MappingItemDto } from '../../services/MappingListService';
-import type { TFunction } from 'i18next';
+import type { TFunc } from '../../../utils/translateFunction';
 import { readableReferenceColor } from '../../utils/referencePresentation';
 import { graphGroupSlot, graphGroupReference } from './graphGroups';
 import { useCallback, useMemo, useRef } from 'react';
@@ -57,7 +57,7 @@ interface UseGraphAppearanceOptions {
   preset: GraphStyleName;
   iconItems: MappingItemDto[];
   typeLabel: (group?: string) => string;
-  t: TFunction<'translation', undefined>;
+  t: TFunc;
   layoutName: string;
   viewer: GraphViewerState;
   focus: Set<string>;

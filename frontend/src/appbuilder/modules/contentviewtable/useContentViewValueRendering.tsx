@@ -1,4 +1,4 @@
-import type { TFunction } from 'i18next';
+import type { TFunc } from '../../../utils/translateFunction';
 import { ReferenceValue } from '../../components/common/ReferenceValue';
 import { appUrl } from '../../../basePath';
 import React from 'react';
@@ -16,7 +16,7 @@ import { getBulletSymbolForIndex } from './bulletSymbol';
 interface UseContentViewValueRenderingOptions {
   selectedData: any;
   setCopyStatus: React.Dispatch<React.SetStateAction<Record<string, boolean>>>;
-  t: TFunction<'translation', undefined>;
+  t: TFunc;
   copyStatus: Record<string, boolean>;
 }
 

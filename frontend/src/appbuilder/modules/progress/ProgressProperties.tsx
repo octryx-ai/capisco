@@ -42,7 +42,7 @@ export const ProgressProperties: React.FC<ComponentPropertiesProps> = ({ compone
         icon={<Type />}
         title={t('props.panel.content', { defaultValue: 'Content' })}
         summary={[
-          displayText(props.label, t as any),
+          displayText(props.label, t),
           props.queryName ? `${props.queryName} · ${props.valueField || ''}` : `${props.value ?? ''} / ${props.max || 100}`
         ]
           .filter(Boolean)
@@ -50,7 +50,7 @@ export const ProgressProperties: React.FC<ComponentPropertiesProps> = ({ compone
       >
         <PropField
           label={t('props.common.labelOptionalWithTKey', { defaultValue: 'Label (optional, "t:key" for i18n)' })}
-          hint={translationHint(props.label, t as any) || undefined}
+          hint={translationHint(props.label, t) || undefined}
         >
           <BindingInput value={props.label || ''} onChange={next => updateProperty('label', next)} />
         </PropField>

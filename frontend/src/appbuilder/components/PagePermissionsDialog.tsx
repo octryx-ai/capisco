@@ -18,6 +18,7 @@ import {
   errorStyle,
   infoStyle
 } from './pagePermissionsDialogStyles';
+import type { TFunc } from '../../utils/translateFunction';
 
 /**
  * Maintains a page's permissions (VIEW, EDIT, PUBLISH, DELETE) on roles OR groups; either match grants access.
@@ -32,7 +33,7 @@ export type PermissionLevel = (typeof PERMISSION_LEVELS)[number];
  * the labels have to follow a language switch, and a module-level object
  * would freeze whatever language was loaded first.
  */
-const levelLabels = (t: (k: string, o: Record<string, unknown>) => string): Record<PermissionLevel, string> => ({
+const levelLabels = (t: TFunc): Record<PermissionLevel, string> => ({
   VIEW: t('pagePermissions.level.view', { defaultValue: 'View' }),
   EDIT: t('pagePermissions.level.edit', { defaultValue: 'Edit' }),
   PUBLISH: t('pagePermissions.level.publish', { defaultValue: 'Publish' }),

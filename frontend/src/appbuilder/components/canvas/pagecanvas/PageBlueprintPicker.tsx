@@ -41,8 +41,8 @@ export const PageBlueprintPicker: React.FC<PageBlueprintPickerProps> = ({ dropAc
               <span className="ab-bp-icon"><BlueprintIcon icon={bp.icon} /></span>
               <span className="ab-tree-pill">{bp.badge}</span>
             </div>
-            <div className="ab-bp-name">{blueprintText(t as any, bp, 'name')}</div>
-            <div className="ab-bp-desc">{blueprintText(t as any, bp, 'description')}</div>
+            <div className="ab-bp-name">{blueprintText(t, bp, 'name')}</div>
+            <div className="ab-bp-desc">{blueprintText(t, bp, 'description')}</div>
           </button>
         ))}
       </div>

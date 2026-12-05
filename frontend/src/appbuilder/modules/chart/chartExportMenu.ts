@@ -1,11 +1,11 @@
 import type React from 'react';
-import type { TFunction } from 'i18next';
+import type { TFunc } from '../../../utils/translateFunction';
 import type { LegendEntry } from '../../viz/ChartFrame';
 import type { VizTheme } from '../../viz/theme';
 import { downloadBlob, downloadCsv, downloadXlsx, exportFileName, svgToPng } from '../../viz/chartExport';
 
 interface ChartExportInput {
-  t: TFunction;
+  t: TFunc;
   plotRef: React.RefObject<HTMLDivElement>;
   exportTitle: string;
   legend: LegendEntry[] | undefined;

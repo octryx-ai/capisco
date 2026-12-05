@@ -10,8 +10,9 @@ import { emptyBody } from '../blocks/bodyOps';
 import { ReadReportDialog } from './ReadReportDialog';
 import { PageHeader, Status, Loading } from '../../components/ui';
 import '../workspace/workspace.css';
+import type { TFunc } from '../../utils/translateFunction';
 
-const formatLabel = (entry: ReportListEntry, t: (k: string, o?: any) => string) => {
+const formatLabel = (entry: ReportListEntry, t: TFunc) => {
   const size = entry.paper?.size || 'A4';
   const orientation = entry.paper?.orientation === 'landscape'
     ? t('reports.page.landscape', { defaultValue: 'Landscape' })

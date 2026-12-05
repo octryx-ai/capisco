@@ -18,7 +18,7 @@ export const FormSection: React.FC<{ schema: FormSchema; updateSchema: (updates:
       defaultOpen
       icon={<Type />}
       title={t('props.formbuilder.sectionForm', { defaultValue: 'Form' })}
-      summary={[displayText(schema.title, t as any), t('props.formbuilder.summaryColumns', { defaultValue: '{{count}} columns', count: schema.columns ?? 1 })]
+      summary={[displayText(schema.title, t), t('props.formbuilder.summaryColumns', { defaultValue: '{{count}} columns', count: schema.columns ?? 1 })]
         .filter(Boolean)
         .join(' · ')}
     >

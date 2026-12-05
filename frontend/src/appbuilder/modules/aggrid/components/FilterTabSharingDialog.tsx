@@ -1,4 +1,4 @@
-import type { TFunction } from 'i18next';
+import type { TFunc } from '../../../../utils/translateFunction';
 import React from 'react';
 import { FilterTab } from '../../../types/UserSettings';
 
@@ -7,7 +7,7 @@ interface FilterTabSharingDialogProps {
   activeTabId: string;
   showShareDialog: boolean;
   setShowShareDialog: React.Dispatch<React.SetStateAction<boolean>>;
-  t: TFunction<'translation', undefined>;
+  t: TFunc;
   tabs: FilterTab[];
   shareConfigInitNeeded: boolean;
   setShareWithTenant: React.Dispatch<React.SetStateAction<boolean>>;

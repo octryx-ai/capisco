@@ -14,6 +14,8 @@ i18n
       // Start with empty resources, will be loaded dynamically from backend
     },
     fallbackLng: 'en', // English is the fallback language
+    // A text saved empty in the language management stays empty instead of falling back to English (i18next < 27).
+    returnEmptyString: true,
     // Browsers often report "en-US"/"fr-CA" - our database bundles are plain language codes (en/fr).
     // languageOnly normalises to the base code, otherwise /api/translations/en-US is loaded (empty).
     load: 'languageOnly',

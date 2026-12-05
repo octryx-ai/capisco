@@ -45,7 +45,7 @@ export const RowsListModal: React.FC<RowsListModalProps> = ({ rows, onClose, onA
               <tr key={row.id}>
                 <td><span className="apb-cvt-table__label"><RowIcon name={row.icon} />{row.label}</span></td>
                 <td className="apb-cvt-table__vars">{(row.variables || []).map(variable => variable.name).join(', ')}</td>
-                <td>{valueTypeLabel(row.variables?.[0]?.valueType || 'text', t as any)}</td>
+                <td>{valueTypeLabel(row.variables?.[0]?.valueType || 'text', t)}</td>
                 <td>
                   <div className="apb-cvt-table__actions">
                     <button type="button" className="apb-props-iconbutton" onClick={() => onEditRow(row.id)}

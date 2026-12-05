@@ -1,7 +1,7 @@
-import type { TFunction } from 'i18next';
+import type { TFunc } from '../../../../utils/translateFunction';
 
 /** Maps a generator error code to a user-facing message; unknown codes fall back to the server detail. */
-export const generateErrorMessage = (code: string | null, detail: string | null, t: TFunction): string => {
+export const generateErrorMessage = (code: string | null, detail: string | null, t: TFunc): string => {
   if (!code) return '';
   switch (code) {
     case 'generate.invalidPrompt':

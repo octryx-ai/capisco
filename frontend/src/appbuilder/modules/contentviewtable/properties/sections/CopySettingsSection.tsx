@@ -16,7 +16,7 @@ export const CopySettingsSection: React.FC<CopySettingsSectionProps> = ({ row, o
   const concatenation = row.concatenation || {};
   const copy = concatenation.copy || { enabled: false };
   return (
-    <PropSection id="cvt.row.copy" icon={<Copy />} title={t('copy', { defaultValue: 'Copy' })} summary={copySummary(row, t as any)}>
+    <PropSection id="cvt.row.copy" icon={<Copy />} title={t('copy', { defaultValue: 'Copy' })} summary={copySummary(row, t)}>
       <ToggleField label={t('enableCopy', { defaultValue: 'Enable copy button' })} checked={!!copy.enabled}
         onChange={() => onUpdateConcatenation({ ...concatenation, copy: { ...copy, enabled: !copy.enabled } })} />
       {copy.enabled && (

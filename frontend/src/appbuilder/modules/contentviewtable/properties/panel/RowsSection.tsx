@@ -25,10 +25,9 @@ export interface RowsSectionProps {
  */
 export const RowsSection: React.FC<RowsSectionProps> = ({ rows, style, onAddRow, onDeleteRow, onMoveRow, onEditRow, onOpenOverview }) => {
   const { t } = useTranslation();
-  const tr = t as any;
   const columns = getColumnCount(style.columns);
   return (
-    <PropSection id="cvt.content" defaultOpen icon={<Rows />} title={t('tableRows', { defaultValue: 'Table rows' })} summary={rowsSummary(rows, style, tr)}>
+    <PropSection id="cvt.content" defaultOpen icon={<Rows />} title={t('tableRows', { defaultValue: 'Table rows' })} summary={rowsSummary(rows, style, t)}>
       <div className="apb-cvt-rowlist" data-prop-field>
         {rows.length === 0 && (
           <p className="apb-cvt-rowlist__empty">{t('noRowsDefined', { defaultValue: 'No rows defined yet. Use "Add row" to create one.' })}</p>
@@ -50,7 +49,7 @@ export const RowsSection: React.FC<RowsSectionProps> = ({ rows, style, onAddRow,
                   {variables.length ? variables.join(', ') : t('props.contentViewTable.noVariables', { defaultValue: 'No variables' })}
                 </span>
               </button>
-              <span className="apb-cvt-badge">{valueTypeLabel(row.variables?.[0]?.valueType || 'text', tr)}</span>
+              <span className="apb-cvt-badge">{valueTypeLabel(row.variables?.[0]?.valueType || 'text', t)}</span>
               <button
                 type="button"
                 className="apb-props-iconbutton"

@@ -1,8 +1,9 @@
 import { text } from './connectorModel';
-import type { Catalogue, TestResult, TFn } from './connectorModel';
+import type { Catalogue, TestResult } from './connectorModel';
+import type { TFunc } from '../../utils/translateFunction';
 
 type ConnectorTestPanelProps = {
-  t: TFn;
+  t: TFunc;
   busy: boolean;
   savedOps: Catalogue['operations'];
   chosenTest: Catalogue['operations'][number] | undefined;

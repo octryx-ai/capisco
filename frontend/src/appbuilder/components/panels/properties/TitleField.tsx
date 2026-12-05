@@ -20,7 +20,7 @@ export const TitleField: React.FC<{
 }> = ({ component, options = {}, onChange }) => {
   const { t } = useTranslation();
   const { label, hint, placeholder } = options.texts
-    ? options.texts(t as (key: string, options?: Record<string, unknown>) => string)
+    ? options.texts(t)
     : { label: t('properties.titleText', { defaultValue: 'Title/Text' }), hint: undefined, placeholder: undefined };
   const value = component.content || '';
   const style = options.code ? CODE_STYLE : undefined;
@@ -32,7 +32,7 @@ export const TitleField: React.FC<{
         onChange={event => onChange(event.target.value)} />
       : <input type="text" value={value} placeholder={placeholder} onChange={event => onChange(event.target.value)} />;
   // A "t:" title: show which key it is and how it reads, the way the viewer resolves it.
-  const keyHint = translationHint(value, t as any);
+  const keyHint = translationHint(value, t);
   const fullHint = [keyHint, hint].filter(Boolean).join(' — ');
   return <PropField id={`properties-content-${component.id}`} label={label} hint={fullHint || undefined}>{control}</PropField>;
 };

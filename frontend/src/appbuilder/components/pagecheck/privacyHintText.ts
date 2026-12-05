@@ -1,7 +1,8 @@
 import type { PrivacyHint } from '../../../privacy/privacyApi';
+import type { TFunc } from '../../../utils/translateFunction';
 
 /** A personal-data hint in the reader's language - the server's English sentence when no translation exists. */
-export const privacyHintText = (t: (key: string, options?: any) => string, h: PrivacyHint): string => {
+export const privacyHintText = (t: TFunc, h: PrivacyHint): string => {
   const options = { defaultValue: h.message, ...h.values };
   switch (h.rule) {
     case 'personalData.suggest': return t('pageCheck.privacy.suggest', options);

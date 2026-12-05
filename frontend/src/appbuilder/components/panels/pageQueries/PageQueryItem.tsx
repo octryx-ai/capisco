@@ -77,12 +77,12 @@ export const PageQueryItem: React.FC<Props> = ({
         <button type="button" className="apb-list-row__title apb-pq__title" aria-expanded={open} aria-controls={bodyId} onClick={onToggle} title={source}>
           <ChevronRight size={14} aria-hidden="true" className="apb-prop-section__chevron" />
           <span className="apb-pq__lines">
-            <span className="apb-pq__desc" title={describeQuery(t as any, q, state?.data)}>
-              {describeQuery(t as any, q, state?.data)}
+            <span className="apb-pq__desc" title={describeQuery(t, q, state?.data)}>
+              {describeQuery(t, q, state?.data)}
             </span>
             <span className="apb-pq__name">{q.name}</span>
           </span>
-          <span className="apb-pq__kind">{kindText(t as any, kindOf(q))}</span>
+          <span className="apb-pq__kind">{kindText(t, kindOf(q))}</span>
         </button>
         <span className="apb-pq__status">
           {state?.isLoading && <span className="apb-pq__running">{t('pageQueries.running', { defaultValue: 'running…' })}</span>}
@@ -184,7 +184,7 @@ export const PageQueryItem: React.FC<Props> = ({
             <input
               type="text"
               value={q.description || ''}
-              placeholder={describeQuery(t as any, { ...q, description: '' }, state?.data)}
+              placeholder={describeQuery(t, { ...q, description: '' }, state?.data)}
               onChange={e => onChange({ description: e.target.value || undefined })}
             />
           </PropField>

@@ -1,8 +1,8 @@
-import type { TFunction } from 'i18next';
+import type { TFunc } from '../../../../utils/translateFunction';
 
 interface TableFilterErrorProps {
   errorFilterSets: string;
-  t: TFunction<"translation", undefined>;
+  t: TFunc;
 }
 
 export function TableFilterError({

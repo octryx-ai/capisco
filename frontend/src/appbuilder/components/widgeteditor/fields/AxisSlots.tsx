@@ -11,6 +11,7 @@ import { grainLabels } from '../../chartbuilder/texts';
 import { Chip, Slot } from './Slot';
 import { FieldPicker } from './FieldPicker';
 import { Popover } from './Popover';
+import type { TFunc } from '../../../../utils/translateFunction';
 
 interface Props {
   state: BuilderState;
@@ -21,7 +22,7 @@ interface Props {
 const labelOf = (fields: DatasetFields | null, name: string) => fields?.fields.find(f => f.name === name)?.label || name;
 
 /** The Top N of the series (or of a category axis without series), shown where it applies. */
-const topText = (t: (k: string, o?: Record<string, unknown>) => string, state: BuilderState) =>
+const topText = (t: TFunc, state: BuilderState) =>
   state.topN ? t('widgetEditor.slot.topN', { defaultValue: 'top {{n}}', n: state.topN.count }) : '';
 
 /** "Split by": the x axis - a time field per day / hour ..., or a category (a bar per customer category). */

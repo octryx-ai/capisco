@@ -1,4 +1,4 @@
-import type { TFunction } from 'i18next';
+import type { TFunc } from '../../../utils/translateFunction';
 import type { LegendEntry, TableColumn } from '../../viz/ChartFrame';
 import type { VizTheme } from '../../viz/theme';
 import { formatNumber } from '../../viz/format';
@@ -15,7 +15,7 @@ interface GraphLegendInput {
   groups: string[];
   groupColor: (group: string) => string;
   groupReferences: Parameters<typeof graphGroupReference>[1];
-  t: TFunction;
+  t: TFunc;
   edgeColorField: unknown;
   edges: GraphEdge[];
   edgeColors: Parameters<typeof edgeColor>[1];
@@ -67,7 +67,7 @@ export function graphLegendEntries({
 /** The table twin of the graph: one row per edge. */
 export function graphEdgeTable(
   graph: { edges: GraphEdge[] },
-  t: TFunction
+  t: TFunc
 ): { columns: TableColumn[]; rows: { source: string; target: string; label: string; weight: number }[] } {
   const columns: TableColumn[] = [
     { key: 'source', label: t('widget.from', { defaultValue: 'From' }), align: 'left' },
@@ -80,7 +80,7 @@ export function graphEdgeTable(
 }
 
 /** The frame summary: node, edge and type counts. */
-export function graphSubtitle(graph: { nodes: GraphNode[]; edges: GraphEdge[] }, groups: string[], t: TFunction): string {
+export function graphSubtitle(graph: { nodes: GraphNode[]; edges: GraphEdge[] }, groups: string[], t: TFunc): string {
   return [
     t('widget.nodeCount', { defaultValue: '{{n}} nodes', n: formatNumber(graph.nodes.length, 0) }),
     t('widget.edgeCount', { defaultValue: '{{n}} edges', n: formatNumber(graph.edges.length, 0) }),

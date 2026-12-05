@@ -3,7 +3,7 @@ import type { FormatSpec } from '../../viz/seriesFormat';
 import type { AxisScale, EventMark } from './chartData';
 import type { ChartOptions, Mark, Tone } from './chartOptions';
 import type { PlotMargin, VizTheme } from '../../viz/theme';
-import type { TFunction } from 'i18next';
+import type { TFunc } from '../../../utils/translateFunction';
 import type { axisScale } from './chartData';
 import type { parseFormatSpec } from '../../viz/seriesFormat';
 import type { SeriesDef } from './chartSeries';
@@ -24,7 +24,7 @@ export interface GetChartMarksOptions {
   DIMMED: number;
   formatText: (key: string) => string;
   formatValue: (key: string, value: unknown, row?: Record<string, unknown> | null) => string;
-  t: TFunction<'translation', undefined>;
+  t: TFunc;
   richTooltip: boolean;
   tooltipElement: JSX.Element;
   tooltipProps: any;

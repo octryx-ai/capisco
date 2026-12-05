@@ -1,5 +1,6 @@
 import { inheritFormat, type FormatProfiles } from '../../../utils/formatProfiles';
-import { resolveI18n, type TFunc } from '../../../utils/textResolve';
+import { resolveI18n } from '../../../utils/textResolve';
+import type { TFunc } from '../../../../utils/translateFunction';
 import type { ColumnConfig } from '../shared/types';
 
 /** Resolve live shared presentation for choices without persisting inherited values. */

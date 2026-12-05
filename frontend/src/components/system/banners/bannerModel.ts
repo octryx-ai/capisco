@@ -1,6 +1,7 @@
 import { AlertTriangle, Info, Wrench } from 'lucide-react';
 import { utcDateTimeInputProps } from '../../ui/utcDateTime';
 import { type BannerKind, type BannerView } from '../../../help/api';
+import type { TFunc } from '../../../utils/translateFunction';
 
 /** Banner administration model: kinds, status, limits, the empty draft and validation. */
 export const KINDS: { kind: BannerKind; icon: typeof Info }[] = [
@@ -48,7 +49,7 @@ export function bannerStatus(b: Pick<BannerView, 'enabled' | 'startsAt' | 'endsA
 }
 
 /** What a banner needs before it can be saved; keys are field names, values the message. */
-export function validateBanner(b: BannerView, defaultCode: string | undefined, t: (k: string, o?: any) => string) {
+export function validateBanner(b: BannerView, defaultCode: string | undefined, t: TFunc) {
   const errors: Record<string, string> = {};
   const main = defaultCode ? b.texts[defaultCode] : undefined;
   if (!main?.title?.trim()) errors.title = t('bannerAdmin.titleRequired', { defaultValue: 'A title in the default language is required' });

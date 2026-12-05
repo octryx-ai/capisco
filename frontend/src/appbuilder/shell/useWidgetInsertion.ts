@@ -98,7 +98,7 @@ export const useWidgetInsertion = () => {
     }
     toggleRightPanel(true);
     showNotification(
-      t('editor.blueprintInserted', { defaultValue: 'Inserted {{name}}', name: blueprintText(t as any, blueprint, 'name') }),
+      t('editor.blueprintInserted', { defaultValue: 'Inserted {{name}}', name: blueprintText(t, blueprint, 'name') }),
       'success'
     );
   }, [setContainers, selectContainer, selectComponent, toggleRightPanel, t]);

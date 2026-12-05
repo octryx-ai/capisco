@@ -66,8 +66,8 @@ export const CanvasInsertSlot: React.FC<CanvasInsertSlotProps> = ({
               >
                 <span className="ab-insert-card-icon"><BlueprintIcon icon={bp.icon} /></span>
                 <span className="ab-insert-card-copy">
-                  <span className="ab-insert-card-title">{blueprintText(t as any, bp, 'name')}</span>
-                  <span className="ab-insert-card-desc">{blueprintText(t as any, bp, 'description')}</span>
+                  <span className="ab-insert-card-title">{blueprintText(t, bp, 'name')}</span>
+                  <span className="ab-insert-card-desc">{blueprintText(t, bp, 'description')}</span>
                 </span>
               </button>
             ))}

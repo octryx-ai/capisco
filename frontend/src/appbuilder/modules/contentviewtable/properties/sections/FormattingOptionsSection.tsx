@@ -48,9 +48,9 @@ export const FormattingOptionsSection: React.FC<FormattingOptionsSectionProps> =
 
   return (
     <PropSection id="cvt.row.formatting" icon={<Palette />} title={t('formatting', { defaultValue: 'Formatting' })}
-      summary={formattingSummary(row, t as any)}>
+      summary={formattingSummary(row, t)}>
       {typeBlock && (
-        <PropGroup title={`${t('formattingOptions', { defaultValue: 'Formatting for' })} ${valueTypeLabel(currentType, t as any)}`}>
+        <PropGroup title={`${t('formattingOptions', { defaultValue: 'Formatting for' })} ${valueTypeLabel(currentType, t)}`}>
           {typeBlock}
         </PropGroup>
       )}

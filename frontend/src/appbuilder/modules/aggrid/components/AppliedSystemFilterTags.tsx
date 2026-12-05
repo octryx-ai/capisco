@@ -1,4 +1,4 @@
-import type { TFunction } from 'i18next';
+import type { TFunc } from '../../../../utils/translateFunction';
 import { X, Edit, Save } from 'lucide-react';
 import { FilterTag, ColumnFilter } from '../shared/types';
 import { FilterTab } from '../../../types/UserSettings';
@@ -6,7 +6,7 @@ import { resolveI18n } from '../../../utils/textResolve';
 
 interface AppliedSystemFilterTagsProps {
   activeFilters: FilterTag[];
-  t: TFunction<'translation', undefined>;
+  t: TFunc;
   standardFilters: ColumnFilter[];
   columnConfigs: Record<string, any>;
   columnDisplay: (col: string) => string;

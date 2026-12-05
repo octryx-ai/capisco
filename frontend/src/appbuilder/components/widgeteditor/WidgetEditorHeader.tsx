@@ -4,11 +4,11 @@ import type { BuilderState } from '../chartbuilder/state';
 import { widgetProps } from '../chartbuilder/widgetProps';
 import { StartTabs } from '../../starters/StartTabs';
 import { lastAddTarget, openStarters } from '../../starters/events';
-import type { TFunction } from 'i18next';
+import type { TFunc } from '../../../utils/translateFunction';
 import type { Mode, Tab } from './widgetEditChanges';
 
 type WidgetEditorHeaderProps = {
-  t: TFunction;
+  t: TFunc;
   component: ContainerComponent;
   isNew: boolean;
   mode: Mode;

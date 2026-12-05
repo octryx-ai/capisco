@@ -3,6 +3,7 @@ import { BindingInput } from '../../../common/BindingInput';
 import { IconField } from '../../IconField';
 import { PropField } from '../../PropField';
 import type { FieldItem, Props } from '../fieldSpec';
+import type { TFunc } from '../../../../../utils/translateFunction';
 
 /**
  * Field groups the evaluation and record-detail widgets share (roc, confusion,
@@ -11,11 +12,10 @@ import type { FieldItem, Props } from '../fieldSpec';
  * those panels always used - one definition instead of a copy per panel.
  */
 
-type T = (key: string, options?: Record<string, unknown>) => string;
 export type Set = (key: string, value: unknown) => void;
 
 /** Label + score field (and the label value counted as positive) of a classifier evaluation. */
-export const labelScoreFields = (t: T, options: { scoreFirst?: boolean; positiveLabel?: string } = {}): FieldItem[] => {
+export const labelScoreFields = (t: TFunc, options: { scoreFirst?: boolean; positiveLabel?: string } = {}): FieldItem[] => {
   const label: FieldItem = {
     key: 'labelField',
     label: t('props.common.labelField', { defaultValue: 'Label field' }),
@@ -29,14 +29,14 @@ export const labelScoreFields = (t: T, options: { scoreFirst?: boolean; positive
   return [{ kind: 'row', items: options.scoreFirst ? [score, label] : [label, score] }];
 };
 
-export const positiveValueField = (t: T, label?: string): FieldItem => ({
+export const positiveValueField = (t: TFunc, label?: string): FieldItem => ({
   key: 'positiveValue',
   label: label || t('props.common.positiveValue', { defaultValue: 'Positive value' }),
   placeholder: '1'
 });
 
 /** "Empty text" as a plain text field. */
-export const emptyTextField = (t: T, placeholder: string): FieldItem => ({
+export const emptyTextField = (t: TFunc, placeholder: string): FieldItem => ({
   key: 'emptyText',
   label: t('props.common.emptyText', { defaultValue: 'Empty text' }),
   placeholder
@@ -72,7 +72,7 @@ export const iconNameField = (set: Set, key: string, label: string, options: { p
 });
 
 /** A field name that may also be a ${...} template (tree labels, timeline texts). */
-export const fieldOrTemplate = (t: T, key: string, label: string, placeholder: string, withHint = true): FieldItem => ({
+export const fieldOrTemplate = (t: TFunc, key: string, label: string, placeholder: string, withHint = true): FieldItem => ({
   key,
   label,
   placeholder,
@@ -84,7 +84,7 @@ export const fieldOrTemplate = (t: T, key: string, label: string, placeholder: s
 });
 
 /** Optional icon field per record (tree nodes, timeline events). */
-export const iconFieldName = (t: T): FieldItem => ({
+export const iconFieldName = (t: TFunc): FieldItem => ({
   key: 'iconField',
   label: t('props.common.iconField', { defaultValue: 'Icon field (optional)' }),
   placeholder: t('props.common.egIcon', { defaultValue: 'e.g. icon' })

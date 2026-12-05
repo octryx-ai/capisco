@@ -25,7 +25,7 @@ export const ConditionalBadge: React.FC<{ when: string }> = ({ when }) => {
       title={`${t('tiles.condition.onlyIf', { defaultValue: 'Only visible if' })} ${plainCondition(when)}${state}`}
     >
       {shown === false ? <EyeOff size={12} aria-hidden="true" /> : <Eye size={12} aria-hidden="true" />}
-      <span className="apb-tile-condition__label">{conditionWords(when, t as any)}</span>
+      <span className="apb-tile-condition__label">{conditionWords(when, t)}</span>
     </div>
   );
 };

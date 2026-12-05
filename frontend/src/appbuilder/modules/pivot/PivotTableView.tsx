@@ -2,7 +2,7 @@ import React from 'react';
 import { MARKS } from '../../viz/theme';
 import { applyFormat, tabularNums } from '../../viz/format';
 import { Measure, PivotRow, aggLabel, buildPivotTable, measureAlias, rowKeyString } from './pivotModel';
-import type { TFunction } from 'i18next';
+import type { TFunc } from '../../../utils/translateFunction';
 import type { VizTheme } from '../../viz/theme';
 
 type PivotTableViewProps = {
@@ -13,7 +13,7 @@ type PivotTableViewProps = {
   renderValue: (row: PivotRow, colKey: string, m: Measure) => React.ReactNode;
   effective: { rowFields: string[]; colFields: string[] };
   theme: VizTheme;
-  t: TFunction;
+  t: TFunc;
   showRowTotals: boolean;
   showColumnTotals: boolean;
 };

@@ -1,9 +1,9 @@
 import type { ContainerComponent } from '../../../types';
+import type { TFunc } from '../../../../utils/translateFunction';
 
-type T = (key: string, options?: Record<string, unknown>) => string;
 
 /** "Page query: tickets · 500 rows" / "Dataset 3 · own SQL" / "Not configured" for the collapsed header. */
-export function dataSourceSummary(component: ContainerComponent, t: T,
+export function dataSourceSummary(component: ContainerComponent, t: TFunc,
   parts: { pageQuery?: boolean; ownQuery?: boolean; selectionSource?: boolean } = {}): string {
   const props = component.properties || {};
   const dataset = String((component as any).dataset || '');

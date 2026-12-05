@@ -50,7 +50,7 @@ export const FormBuilderProperties: React.FC<ComponentPropertiesProps> = ({ comp
         defaultOpen
         icon={<ListChecks />}
         title={t('props.formbuilder.fieldsCount', { defaultValue: 'Fields ({{count}})', count: schema.fields.length })}
-        summary={schema.fields.map(field => displayText(field.label, t as any) || field.id).join(', ')}
+        summary={schema.fields.map(field => displayText(field.label, t) || field.id).join(', ')}
       >
         <div className="apb-list-editor">
           {schema.fields.map((field, index) => (

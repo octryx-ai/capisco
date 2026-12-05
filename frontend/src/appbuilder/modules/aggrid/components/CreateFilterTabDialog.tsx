@@ -1,10 +1,10 @@
-import type { TFunction } from 'i18next';
+import type { TFunc } from '../../../../utils/translateFunction';
 import React from 'react';
 
 interface CreateFilterTabDialogProps {
   showCreateDialog: boolean;
   setShowCreateDialog: React.Dispatch<React.SetStateAction<boolean>>;
-  t: TFunction<"translation", undefined>;
+  t: TFunc;
   shareWithTenant: boolean;
   setShareWithTenant: React.Dispatch<React.SetStateAction<boolean>>;
   newTabName: string;

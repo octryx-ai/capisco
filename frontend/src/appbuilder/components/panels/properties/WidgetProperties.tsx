@@ -108,7 +108,7 @@ export const WidgetProperties: React.FC<WidgetPropertiesProps> = ({
   return (
     <div className="properties-panel apb-props">
       <div className="apb-props__top">
-        <PropsHeader icon={module?.icon} name={headerName(displayText(component.content, t as any)) || typeLabel} typeLabel={typeLabel}
+        <PropsHeader icon={module?.icon} name={headerName(displayText(component.content, t)) || typeLabel} typeLabel={typeLabel}
           id={component.id} actions={focusButton} onMinimize={onMinimize} />
         <PropsSearchField value={query} onChange={setQuery} />
         <div className="pp-tabs" role="tablist" aria-label={t('properties.sections', { defaultValue: 'Inspector sections' })}
@@ -140,7 +140,7 @@ export const WidgetProperties: React.FC<WidgetPropertiesProps> = ({
             {module?.sectionedProperties ? moduleProperties : (
               <PropSection id={`${component.type}.settings`} defaultOpen icon={<SlidersHorizontal />}
                 title={t('properties.panel.settings', { defaultValue: 'Settings' })}
-                summary={headerName(displayText(component.content, t as any))}>
+                summary={headerName(displayText(component.content, t))}>
                 {titleField}
                 {moduleProperties && <div data-props-legacy className="apb-props-legacy">{moduleProperties}</div>}
               </PropSection>

@@ -1,11 +1,11 @@
 import React from 'react';
 import { KeyValueEditor } from '../../components/props';
 import type { FieldItem } from '../../components/props';
+import type { TFunc } from '../../../utils/translateFunction';
 
-type T = (key: string, options?: Record<string, unknown>) => string;
 
 /** Panel editor of colorMap (series value -> colour), shown once the widget has a group column. */
-export const colorMapField = (t: T, groupKey: string): FieldItem => ({
+export const colorMapField = (t: TFunc, groupKey: string): FieldItem => ({
   kind: 'custom',
   when: props => !!props[groupKey],
   render: (props, set) => (

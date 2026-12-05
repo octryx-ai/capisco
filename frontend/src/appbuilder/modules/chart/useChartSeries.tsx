@@ -2,7 +2,7 @@ import type { VizTheme } from '../../viz/theme';
 import type { CrossFilter } from '../../crossfilter/model';
 import type { ChartOptions } from './chartOptions';
 import type { PageQueryHandle } from '../../hooks/usePageData';
-import type { TFunction } from 'i18next';
+import type { TFunc } from '../../../utils/translateFunction';
 import type { ContainerComponent } from '../../types/component';
 import { useCallback, useMemo } from 'react';
 import { sortRows, LONG_SEP } from './chartData';
@@ -31,7 +31,7 @@ interface UseChartSeriesOptions {
   theme: VizTheme;
   seriesName: (key: string) => string;
   seriesLabels: Record<string, string>;
-  t: TFunction<"translation", undefined>;
+  t: TFunc;
   pageId: number;
   chartType: any;
   otherLabel: string;

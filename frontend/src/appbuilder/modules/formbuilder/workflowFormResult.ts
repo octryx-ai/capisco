@@ -1,4 +1,4 @@
-import type { TFunction } from 'i18next';
+import type { TFunc } from '../../../utils/translateFunction';
 import { refreshPageQueries } from '../../utils/pageParams';
 import { closeDrawer } from '../../utils/drawerContext';
 import { showToast } from '../../utils/toast';
@@ -9,7 +9,7 @@ export const localizeError = (message: unknown) => String(message);
 interface WorkflowFormResultArgs {
   result: any;
   schema: FormSchema;
-  t: TFunction;
+  t: TFunc;
   drawerTarget: string | null;
   setWorkflowResult: (result: any) => void;
   /** Blocks a second submit on the same context until it is reloaded. */

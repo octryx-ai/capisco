@@ -1,4 +1,4 @@
-import type { TFunction } from 'i18next';
+import type { TFunc } from '../../../../utils/translateFunction';
 import React from 'react';
 import { ActionButtonConfig } from '../shared/types';
 import { AlertTriangle, ShieldCheck, X } from 'lucide-react';
@@ -6,7 +6,7 @@ import { resolveI18n } from '../../../utils/textResolve';
 
 interface ActionConfirmationDialogProps {
   confirmationDialog: { show: boolean; action: ActionButtonConfig | null };
-  t: TFunction<'translation', undefined>;
+  t: TFunc;
   setConfirmationDialog: React.Dispatch<React.SetStateAction<{ show: boolean; action: ActionButtonConfig | null }>>;
   selectedRows: any[];
   processAction: (action: ActionButtonConfig) => void;

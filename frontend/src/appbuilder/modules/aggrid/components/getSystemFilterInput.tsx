@@ -1,5 +1,5 @@
 import type { MappingItemDto } from '../../../services/MappingListService';
-import type { TFunction } from 'i18next';
+import type { TFunc } from '../../../../utils/translateFunction';
 import React from 'react';
 import { TimeConfig } from '../utils/timeExpression';
 import { PageTimestampFields } from './PageTimestampFields';
@@ -8,7 +8,7 @@ import { referenceFilterLabel } from '../utils/filterPresentation';
 
 interface GetSystemFilterInputOptions {
   choiceFilter: boolean;
-  t: TFunction<'translation', undefined>;
+  t: TFunc;
   operator: string;
   setOperator: React.Dispatch<React.SetStateAction<string>>;
   columnDisplay: string;

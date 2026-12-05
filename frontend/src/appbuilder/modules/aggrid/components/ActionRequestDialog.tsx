@@ -1,6 +1,7 @@
 import React from 'react';
 import type { ActionButtonConfig } from '../shared/types';
 import { resolveI18n } from '../../../utils/textResolve';
+import type { TFunc } from '../../../../utils/translateFunction';
 
 /** What the input dialog of an action shows and has collected so far. */
 export interface ActionRequestState {
@@ -28,7 +29,7 @@ export interface ActionRequestState {
 }
 
 type ActionRequestDialogProps = {
-  t: (key: string, options?: Record<string, unknown>) => string;
+  t: TFunc;
   requestDialog: ActionRequestState;
   setRequestDialog: React.Dispatch<React.SetStateAction<ActionRequestState>>;
   dialogError: string | null;

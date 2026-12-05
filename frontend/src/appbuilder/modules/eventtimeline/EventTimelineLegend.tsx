@@ -3,12 +3,12 @@ import { instantLabel } from './timeScale';
 import { hairline } from './look/tokens';
 import { StatusMark } from './look/glyphs';
 import type { MarkerView } from './views/types';
-import type { TFunction } from 'i18next';
+import type { TFunc } from '../../../utils/translateFunction';
 import type { VizTheme } from '../../viz/theme';
 import type { StatusLevel } from '../graph/graphPresets';
 
 type EventTimelineLegendProps = {
-  t: TFunction;
+  t: TFunc;
   theme: VizTheme;
   styled: boolean;
   categories: string[];

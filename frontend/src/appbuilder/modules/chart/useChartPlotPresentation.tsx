@@ -1,6 +1,6 @@
 import type { VizTheme } from '../../viz/theme';
 import type { ChartOptions, Tone } from './chartOptions';
-import type { TFunction } from 'i18next';
+import type { TFunc } from '../../../utils/translateFunction';
 import type { ContainerComponent } from '../../types/component';
 import { useMemo } from 'react';
 import { Tooltip, Label } from 'recharts';
@@ -30,7 +30,7 @@ interface UseChartPlotPresentationOptions {
   rightAxisLabel: (label: string) => string;
   bandDefs: { key: string; color: string; name: string; axisId: string; low: string; high: string; label?: string; series?: string }[];
   thresholdDefs: { key: string; name: string; axisId: string; axis: 'y' | 'y2' | 'x'; value?: number | string; field?: string; label?: string; tone: Tone }[];
-  t: TFunction<'translation', undefined>;
+  t: TFunc;
   hasXFormatter: boolean;
   xText: (value: unknown) => string;
 }

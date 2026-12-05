@@ -1,5 +1,6 @@
 import type { ContainerComponent } from '../../types';
 import { conditionOf, plainCondition } from './conditional';
+import type { TFunc } from '../../../utils/translateFunction';
 
 /**
  * A tile's condition (properties.visibleWhen) in words where recognisable ("when there is data" / "no data"), matching
@@ -41,10 +42,9 @@ export const conditionKind = (when: string): ConditionKind => {
   return 'other';
 };
 
-type T = (key: string, options?: Record<string, unknown>) => string;
 
 /** "when there is data" / "when there is no data" / "condition". */
-export const conditionWords = (when: string, t: T): string => {
+export const conditionWords = (when: string, t: TFunc): string => {
   const kind = conditionKind(when);
   if (kind === 'data') return t('tiles.condition.whenData', { defaultValue: 'when there is data' });
   if (kind === 'noData') return t('tiles.condition.whenNoData', { defaultValue: 'when there is no data' });
@@ -55,7 +55,7 @@ export const conditionWords = (when: string, t: T): string => {
  * Names of the alternatives on one place, for the switch "shows now: value ⇄ hint": the tile for data is the
  * "value", the one for no data the "hint", others are numbered variants. Names stay unique.
  */
-export const variantNames = (members: ContainerComponent[], t: T): string[] => {
+export const variantNames = (members: ContainerComponent[], t: TFunc): string[] => {
   const names = members.map((member, index) => {
     const when = conditionOf(member);
     const kind = when ? conditionKind(when) : 'other';

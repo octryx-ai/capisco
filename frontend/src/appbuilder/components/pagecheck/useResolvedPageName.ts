@@ -1,6 +1,7 @@
 import { useEffect, useState } from 'react';
 import { getBackendUrl, getAuthHeaders } from '../../utils/backend';
-import { resolveI18n, type TFunc } from '../../utils/textResolve';
+import { resolveI18n } from '../../utils/textResolve';
+import type { TFunc } from '../../../utils/translateFunction';
 
 /**
  * The readable page name for the report head; a generic "Page 12" is replaced by the stored name or title.

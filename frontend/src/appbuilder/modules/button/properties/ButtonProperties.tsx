@@ -20,7 +20,7 @@ export const ButtonProperties: React.FC<ComponentPropertiesProps> = props => {
   const api = useButtonConfig(props);
   const { workflows, loading, error } = useWorkflowOptions();
   return <>
-    <ContentSection api={api} label={displayText(props.component.content, t as any)} />
+    <ContentSection api={api} label={displayText(props.component.content, t)} />
     <AppearanceSection api={api} />
     <PageActionSection api={api} />
     <ServerActionSection api={api} />

@@ -1,5 +1,5 @@
 import type { parseStyle } from './contentViewTablePresentation';
-import type { TFunction } from 'i18next';
+import type { TFunc } from '../../../utils/translateFunction';
 import type { ContainerComponent } from '../../types/component';
 import { getContentViewRowStyles } from './getContentViewRowStyles';
 import React from 'react';
@@ -16,7 +16,7 @@ interface RenderContentViewTableProps {
   style: ReturnType<typeof parseStyle>;
   rows: TableRow[];
   component: ContainerComponent;
-  t: TFunction<"translation", undefined>;
+  t: TFunc;
   selectedData: any;
   reload: () => void;
   downloadAsFile: () => void;

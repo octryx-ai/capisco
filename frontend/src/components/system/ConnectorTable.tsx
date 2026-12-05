@@ -1,8 +1,9 @@
 import { Trash2 } from 'lucide-react';
-import type { Catalogue, Definition, TFn } from './connectorModel';
+import type { Catalogue, Definition } from './connectorModel';
+import type { TFunc } from '../../utils/translateFunction';
 
 type ConnectorTableProps = {
-  t: TFn;
+  t: TFunc;
   busy: boolean;
   catalogue: Catalogue | null;
   definitions: Definition[];

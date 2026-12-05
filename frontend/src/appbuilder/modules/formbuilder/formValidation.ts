@@ -1,4 +1,4 @@
-import type {TFunction} from 'i18next';
+import type { TFunc } from '../../../utils/translateFunction';
 import {storedISOToUTCInput} from '../../../components/ui/utcDateTime';
 import {fieldZone} from './formFieldZone';
 import type {FormFieldDefinition, FormFieldOption, FormSchema} from './types';
@@ -11,7 +11,7 @@ export function validateFormValues(
   current: Record<string, any>,
   optionStates: FormOptionStates,
   fieldShown: (field: FormFieldDefinition) => boolean,
-  t: TFunction
+  t: TFunc
 ): Record<string, string> {
   const nextErrors: Record<string, string> = {};
   schema.fields.forEach(field => {

@@ -2,7 +2,7 @@ import type { VizTheme } from '../../viz/theme';
 import type { PageQueryHandle } from '../../hooks/usePageData';
 import type { GraphStyleName } from './graphPresets';
 import type { ToolbarMode, ToolbarPosition } from './GraphControls';
-import type { TFunction } from 'i18next';
+import type { TFunc } from '../../../utils/translateFunction';
 import React from 'react';
 import cytoscape from 'cytoscape';
 import { X } from 'lucide-react';
@@ -24,7 +24,7 @@ interface RenderGraphCanvasProps {
   rangeControl: JSX.Element;
   chips: JSX.Element;
   title: string;
-  t: TFunction<'translation', undefined>;
+  t: TFunc;
   selectedValue: string;
   inspect: (value: string) => void;
   buttonStyle: React.CSSProperties;

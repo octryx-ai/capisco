@@ -6,6 +6,7 @@ import type { MappingListDto } from '../../../../../services/MappingListService'
 import type { ColumnConfig, ValueMapping } from '../../../shared/types';
 import type { ColumnContext } from './columnContext';
 import { ValueMappingRow } from './ValueMappingRow';
+import type { TFunc } from '../../../../../../utils/translateFunction';
 
 export interface MappingListsState {
   lists: MappingListDto[];
@@ -14,7 +15,7 @@ export interface MappingListsState {
   onSaveAsList: (column: string) => void;
 }
 
-const listOptions = (state: MappingListsState, t: (key: string, options?: any) => string) => (
+const listOptions = (state: MappingListsState, t: TFunc) => (
   <>
     {state.loading && <option disabled>{t('props.columns.loadingLists', { defaultValue: 'Loading lists...' })}</option>}
     {state.lists.map(list => (

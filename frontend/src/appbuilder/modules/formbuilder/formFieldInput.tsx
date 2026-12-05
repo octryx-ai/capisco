@@ -1,5 +1,5 @@
 import React from 'react';
-import type {TFunction} from 'i18next';
+import type { TFunc } from '../../../utils/translateFunction';
 import {resolveI18n} from '../../utils/textResolve';
 import {DateTimeInput} from '../../../components/ui/DateTimeInput';
 import {storedISOToUTCInput, storedISOToZoneInput, utcInputToISO, zoneInputToISO} from '../../../components/ui/utcDateTime';
@@ -30,7 +30,7 @@ interface FormFieldInputArgs {
   common: FormFieldCommonProps;
   options: FormFieldOption[];
   setValue: (fieldId: string, value: any) => void;
-  t: TFunction;
+  t: TFunc;
 }
 
 /** The input element of one form field, chosen by its type. */

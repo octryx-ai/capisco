@@ -21,9 +21,9 @@ export const CardProperties: React.FC<ComponentPropertiesProps> = ({ component, 
 
   return <>
     <PropSection id="card.content" defaultOpen icon={<Type />} title={t('props.panel.content', { defaultValue: 'Content' })}
-      summary={[displayText(props.title, t as any), displayText(props.subtitle, t as any)].filter(Boolean).join(' · ')}>
+      summary={[displayText(props.title, t), displayText(props.subtitle, t)].filter(Boolean).join(' · ')}>
       <PropField label={t('props.common.titleWithTKeyAndPlaceholders', { defaultValue: 'Title ("t:key" for i18n, placeholders allowed)' })}
-        hint={translationHint(props.title, t as any) || undefined}>
+        hint={translationHint(props.title, t) || undefined}>
         <BindingInput value={props.title || ''} onChange={next => updateProperty('title', next)} />
       </PropField>
       <PropField label={t('props.common.subtitle', { defaultValue: 'Subtitle' })}>

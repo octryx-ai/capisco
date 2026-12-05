@@ -20,11 +20,11 @@ export const ModalProperties: React.FC<ComponentPropertiesProps> = ({ component,
         defaultOpen
         icon={<AppWindow />}
         title={t('props.modal.sectionDialog', { defaultValue: 'Dialog' })}
-        summary={[displayText(props.title, t as any), props.width ? `${props.width} px` : ''].filter(Boolean).join(' · ')}
+        summary={[displayText(props.title, t), props.width ? `${props.width} px` : ''].filter(Boolean).join(' · ')}
       >
         <PropField
           label={t('props.common.titleWithTKeyAndPlaceholders', { defaultValue: 'Title ("t:key" for i18n, placeholders allowed)' })}
-          hint={translationHint(props.title, t as any) || undefined}
+          hint={translationHint(props.title, t) || undefined}
         >
           <input type="text" value={props.title || ''} onChange={event => updateProperty('title', event.target.value)} />
         </PropField>

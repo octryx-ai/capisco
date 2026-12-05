@@ -2,10 +2,10 @@ import React from 'react';
 import { useTranslation } from 'react-i18next';
 import { Code2, Undo2, Wand2 } from 'lucide-react';
 import type { DroppedPart } from '../model/toSql';
+import type { TFunc } from '../../../../utils/translateFunction';
 
-type T = (key: string, options?: Record<string, unknown>) => string;
 
-export const droppedText = (t: T, part: DroppedPart): string => {
+export const droppedText = (t: TFunc, part: DroppedPart): string => {
   switch (part) {
     case 'topN':
       return t('widgetEditor.dropped.topN', { defaultValue: 'only the largest (top N)' });

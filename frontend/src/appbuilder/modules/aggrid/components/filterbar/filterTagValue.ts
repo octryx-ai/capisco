@@ -1,4 +1,4 @@
-import type { TFunction } from 'i18next';
+import type { TFunc } from '../../../../../utils/translateFunction';
 import { toSqlExpression } from '../../utils/timeExpression';
 import { FilterTag } from '../../shared/types';
 import { filterTypeSymbol } from './filterTypeSymbol';
@@ -9,7 +9,7 @@ const DATE_TIME_FORMAT = { ...DATE_FORMAT, hour: "2-digit" as const, minute: "2-
 const isDateType = (type: string) => type === 'date' || type === 'datetime' || type === 'timestamp';
 
 /** Chip text for an active filter: operator symbol plus the value formatted for the locale. */
-export const formatFilterTagValue = (filter: FilterTag, t: TFunction, locale: string | undefined): string => {
+export const formatFilterTagValue = (filter: FilterTag, t: TFunc, locale: string | undefined): string => {
   const { type, value, filterType } = filter;
 
   if (value === null || value === undefined) {

@@ -3,7 +3,8 @@ import { fetchLayout, fetchEnvironment, runPageCheck } from '../../services/page
 import type { QueryResult } from '../../utils/pageCheck';
 import { checkStatic, type Finding } from '../../utils/pageCheckStatic';
 import { checkPagePrivacy, type PrivacyHint } from '../../../privacy/privacyApi';
-import { resolveI18n, type TFunc } from '../../utils/textResolve';
+import { resolveI18n } from '../../utils/textResolve';
+import type { TFunc } from '../../../utils/translateFunction';
 
 export type PageCheckRevision = 'editor' | 'draft' | 'published';
 

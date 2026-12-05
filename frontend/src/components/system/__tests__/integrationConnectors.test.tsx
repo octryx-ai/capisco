@@ -37,7 +37,7 @@ const i18n = createInstance();
 i18n.init({
   lng: 'en',
   fallbackLng: 'en',
-  initImmediate: false,
+  initAsync: false,
   interpolation: { escapeValue: false },
   resources: { fr: { translation: FR }, en: { translation: {} } }
 });

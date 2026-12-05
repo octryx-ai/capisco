@@ -3,12 +3,12 @@ import { Maximize2, Minimize2, RotateCcw, ZoomIn, ZoomOut } from 'lucide-react';
 import { RangePicker } from '../../viz/RangePicker';
 import { TitleIcon } from '../../components/common/TitleIcon';
 import { localDate, startOfLocalDate } from './timeScale';
-import type { TFunction } from 'i18next';
+import type { TFunc } from '../../../utils/translateFunction';
 import type { VizTheme } from '../../viz/theme';
 import type { AxisModel } from './views/types';
 
 type EventTimelineToolbarProps = {
-  t: TFunction;
+  t: TFunc;
   theme: VizTheme;
   styled: boolean;
   title: string;

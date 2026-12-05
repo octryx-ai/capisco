@@ -44,7 +44,6 @@ export const VariableEditor: React.FC<VariableEditorProps> = ({
   onRemove
 }) => {
   const { t } = useTranslation();
-  const tr = t as any;
   const bodyId = useId();
   const overrides = [
     ...(variable.valueType ? ['valueType'] : []),
@@ -65,7 +64,7 @@ export const VariableEditor: React.FC<VariableEditorProps> = ({
             {variable.name || t('props.contentViewTable.variableN', { defaultValue: 'Variable {{n}}', n: index + 1 })}
           </span>
         </button>
-        <span className="apb-cvt-badge">{variable.formatProfileId || valueTypeLabel(variable.valueType, tr) || '—'}</span>
+        <span className="apb-cvt-badge">{variable.formatProfileId || valueTypeLabel(variable.valueType, t) || '—'}</span>
         <button
           type="button"
           className="apb-props-iconbutton"
@@ -105,7 +104,7 @@ export const VariableEditor: React.FC<VariableEditorProps> = ({
         <PropRow>
           <PropField label={t('valueType', { defaultValue: 'Value type' })}>
             <select value={variable.valueType} onChange={event => onChange({ valueType: event.target.value as ValueType })}>
-              {valueTypeOptions(tr).map(type => (
+              {valueTypeOptions(t).map(type => (
                 <option key={type.value} value={type.value}>
                   {type.label}
                 </option>

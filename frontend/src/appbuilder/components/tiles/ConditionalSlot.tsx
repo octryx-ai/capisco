@@ -63,7 +63,7 @@ interface Props {
 export const ConditionalSlot: React.FC<Props> = ({ members, renderMember, className, style, attributes }) => {
   const { t } = useTranslation();
   const shownNow = useShownNow();
-  const names = useMemo(() => variantNames(members, t as any), [members, t]);
+  const names = useMemo(() => variantNames(members, t), [members, t]);
   const liveIndex = Math.max(
     0,
     members.findIndex(m => shownNow(conditionOf(m)) === true)
@@ -73,7 +73,7 @@ export const ConditionalSlot: React.FC<Props> = ({ members, renderMember, classN
   const index = picked !== null && members.some(m => m.id === picked) ? members.findIndex(m => m.id === picked) : liveIndex;
   const active = members[index];
   const when = conditionOf(active);
-  const words = when ? conditionWords(when, t as any) : t('tiles.condition.always', { defaultValue: 'always' });
+  const words = when ? conditionWords(when, t) : t('tiles.condition.always', { defaultValue: 'always' });
   const tooltip = when ? `${t('tiles.condition.onlyIf', { defaultValue: 'Only visible if' })} ${plainCondition(when)}` : undefined;
   return (
     <div className={`apb-cond-slot${className ? ` ${className}` : ''}`} style={style} data-slot={members.map(m => m.id).join(' ')} {...attributes}>
@@ -107,7 +107,7 @@ export const ConditionalSlot: React.FC<Props> = ({ members, renderMember, classN
                 type="button"
                 aria-pressed={i === index}
                 data-variant={member.id}
-                title={conditionOf(member) ? `${conditionWords(conditionOf(member)!, t as any)} - ${plainCondition(conditionOf(member)!)}` : undefined}
+                title={conditionOf(member) ? `${conditionWords(conditionOf(member)!, t)} - ${plainCondition(conditionOf(member)!)}` : undefined}
                 onClick={() => setPicked(member.id)}
               >
                 {names[i]}

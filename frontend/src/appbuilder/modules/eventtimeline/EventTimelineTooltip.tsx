@@ -1,5 +1,5 @@
 import React from 'react';
-import type { TFunction } from 'i18next';
+import type { TFunc } from '../../../utils/translateFunction';
 import type { VizTheme } from '../../viz/theme';
 import { resolveI18n } from '../../utils/textResolve';
 import { CountryValue } from '../../components/country/CountryValue';
@@ -13,7 +13,7 @@ import type { HoverTarget, StyledEvent } from './views/types';
 interface EventTimelineTooltipProps {
   pin: HoverTarget;
   theme: VizTheme;
-  t: TFunction;
+  t: TFunc;
   timeZone: string;
   locale: string;
   styled: boolean;
@@ -154,7 +154,7 @@ export function EventTimelineNotes({
   skipped,
   truncated
 }: {
-  t: TFunction;
+  t: TFunc;
   theme: VizTheme;
   sample: boolean;
   clustered: boolean;

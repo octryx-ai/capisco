@@ -1,4 +1,4 @@
-import type { TFunction } from 'i18next';
+import type { TFunc } from '../../../utils/translateFunction';
 import { parseFormatSpec } from '../../viz/seriesFormat';
 import type { GetChartMarksOptions } from './chartMarksOptions';
 
@@ -6,7 +6,7 @@ type TableTwinInput = Pick<
   GetChartMarksOptions,
   'isPie' | 'pieData' | 'effX' | 'pieValueKey' | 'seriesDefs' | 'y2Defs' | 'bandDefs' | 'thresholdDefs' | 'eventInfo'
 > & {
-  t: TFunction;
+  t: TFunc;
   plotData: Record<string, any>[];
   formatText: (key: string) => string | undefined;
   rightAxisLabel: (label: string) => string;

@@ -25,6 +25,7 @@ import type { VizOptions } from '../vizkit';
 import { OTHER_ID, ancestry, buildTree, findNode, leafRows, pointOf } from './hierarchyModel';
 import type { HNode, Tree } from './hierarchyModel';
 import { usePlotMinHeight } from '../vizkit/plotHeight';
+import type { TFunc } from '../../../utils/translateFunction';
 
 /**
  * Everything sunburst and partition share - data, tree, zoom focus, colours, breadcrumb, tooltip text,
@@ -49,7 +50,7 @@ export const HIERARCHY_SAMPLE = [
 ].map(([region, category, product, revenue]) => ({ region, category, product, revenue }));
 
 export interface HierarchyView {
-  t: (k: string, o?: any) => string;
+  t: TFunc;
   /** minimum height of the drawing in a tile that grows with its content (else 0: the tile decides) */
   plotMinHeight: number;
   opts: VizOptions;

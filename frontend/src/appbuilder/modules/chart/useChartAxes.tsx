@@ -1,7 +1,7 @@
 import type { VizTheme } from '../../viz/theme';
 import type { ChartOptions } from './chartOptions';
 import type { usePagePresentation } from '../../utils/usePagePresentation';
-import type { TFunction } from 'i18next';
+import type { TFunc } from '../../../utils/translateFunction';
 import type { ContainerComponent } from '../../types/component';
 import { useMemo } from 'react';
 import { autoBands, axisScale, bandValue, eventMarks, forLogAxis } from './chartData';
@@ -27,7 +27,7 @@ interface UseChartAxesOptions {
   plotData: Record<string, any>[] | { __other__: number; }[];
   zoomRange: [number, number];
   theme: VizTheme;
-  t: TFunction<"translation", undefined>;
+  t: TFunc;
   hasY2: boolean;
   horizontal: boolean;
   effX: any;

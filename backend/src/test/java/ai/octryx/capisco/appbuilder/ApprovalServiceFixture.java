@@ -83,6 +83,10 @@ abstract class ApprovalServiceFixture {
     }
 
     ActionApprovalService service(User currentUser) {
+        return service(currentUser, stubExecutor());
+    }
+
+    ActionApprovalService service(User currentUser, ApprovalActionExecutor executor) {
         if (page == null) {
             page = new AppBuilderPage();
             page.setId(PAGE_ID);
@@ -94,7 +98,7 @@ abstract class ApprovalServiceFixture {
         AppBuilderPageAccessService access = new AppBuilderPageAccessService(
                 pageRepo(), permRepo(), userRepo(currentUser),
                 new ApplicationAccessService(applicationRepo()));
-        return new ActionApprovalService(approvalRepo(), pageRepo(), verRepo(), access, stubExecutor());
+        return new ActionApprovalService(approvalRepo(), pageRepo(), verRepo(), access, executor);
     }
 
     /** Executor stub: records button and row, throws optionally. */
@@ -102,7 +106,7 @@ abstract class ApprovalServiceFixture {
         return new ApprovalActionExecutor(null, null, null, null, null) {
             @Override
             public Map<String, Object> execute(JsonNode button, Map<String, Object> row,
-                                               Map<String, Object> inputs) {
+                                               Map<String, Object> inputs, Map<String, Object> workflowInput) {
                 if (executorFailure != null) throw executorFailure;
                 executedButton = button;
                 executedRow = row;

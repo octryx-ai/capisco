@@ -78,14 +78,14 @@ class ApprovalActionExecutorTest {
     void metadataAddressIsRefused() throws Exception {
         var e = assertThrows(IllegalStateException.class, () -> executor(true).execute(
                 button("{\"actionType\":\"http\",\"httpUrl\":\"http://169.254.169.254/latest/meta-data/\"}"),
-                Map.of(), Map.of()));
+                Map.of(), Map.of(), null));
         assertTrue(e.getMessage().contains("refused"), e.getMessage());
     }
 
     @Test
     void loopbackIsRefusedOutsideTests() throws Exception {
         assertThrows(IllegalStateException.class, () -> executor(false).execute(
-                button("{\"actionType\":\"http\",\"httpUrl\":\"" + local("/api/users") + "\"}"), Map.of(), Map.of()));
+                button("{\"actionType\":\"http\",\"httpUrl\":\"" + local("/api/users") + "\"}"), Map.of(), Map.of(), null));
         assertTrue(authorizations.isEmpty(), "no request may reach the loopback server");
     }
 
@@ -93,7 +93,7 @@ class ApprovalActionExecutorTest {
     void relativeBackendPathIsRefusedSoNoTokenIsForwarded() throws Exception {
         var e = assertThrows(IllegalArgumentException.class, () -> executor(true).execute(
                 button("{\"actionType\":\"http\",\"httpMethod\":\"POST\",\"httpUrl\":\"/api/users/1/roles\"}"),
-                Map.of(), Map.of()));
+                Map.of(), Map.of(), null));
         assertTrue(e.getMessage().contains("absolute"), e.getMessage());
         assertTrue(authorizations.isEmpty());
     }
@@ -101,7 +101,7 @@ class ApprovalActionExecutorTest {
     @Test
     void allowedCallCarriesNoAuthorizationHeader() throws Exception {
         Map<String, Object> out = executor(true).execute(
-                button("{\"actionType\":\"http\",\"httpUrl\":\"" + local("/ok?id=${id}") + "\"}"), Map.of("id", 7), Map.of());
+                button("{\"actionType\":\"http\",\"httpUrl\":\"" + local("/ok?id=${id}") + "\"}"), Map.of("id", 7), Map.of(), null);
         assertEquals(200, out.get("httpStatus"));
         assertEquals(List.of("null"), authorizations);
     }
@@ -109,7 +109,7 @@ class ApprovalActionExecutorTest {
     @Test
     void failedCallReportsStatusButNotTheAnswerBody() throws Exception {
         var e = assertThrows(IllegalStateException.class, () -> executor(true).execute(
-                button("{\"actionType\":\"http\",\"httpUrl\":\"" + local("/fail") + "\"}"), Map.of(), Map.of()));
+                button("{\"actionType\":\"http\",\"httpUrl\":\"" + local("/fail") + "\"}"), Map.of(), Map.of(), null));
         assertTrue(e.getMessage().contains("500"), e.getMessage());
         assertFalse(e.getMessage().contains("internal-secret-detail"), e.getMessage());
     }
@@ -120,7 +120,7 @@ class ApprovalActionExecutorTest {
                 {"actionType":"write","writeDatasetId":3,"writeTable":"items",
                  "writeValuesTemplate":"{\\"note\\":\\"${input.note}\\",\\"size\\":${input.size}}",
                  "writeWhereTemplate":"{\\"id\\":${id}}"}"""),
-                Map.of("id", 5), Map.of("note", "x\",\"other_col\":\"y", "size", "1, \"owner\": \"me\""));
+                Map.of("id", 5), Map.of("note", "x\",\"other_col\":\"y", "size", "1, \"owner\": \"me\""), null);
         assertEquals(List.of("note", "size"), List.copyOf(writtenValues.keySet()));
         assertEquals("x\",\"other_col\":\"y", writtenValues.get("note"));
         assertEquals("1, \"owner\": \"me\"", writtenValues.get("size"));
@@ -154,7 +154,7 @@ class ApprovalActionExecutorTest {
     @Test
     void unknownActionTypeIsReportedInEnglish() {
         var e = assertThrows(IllegalArgumentException.class,
-                () -> executor(true).execute(button("{\"actionType\":\"ftp\"}"), Map.of(), Map.of()));
+                () -> executor(true).execute(button("{\"actionType\":\"ftp\"}"), Map.of(), Map.of(), null));
         assertEquals("Unknown actionType: ftp", e.getMessage());
     }
 }

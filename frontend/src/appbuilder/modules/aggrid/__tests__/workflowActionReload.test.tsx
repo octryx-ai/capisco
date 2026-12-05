@@ -79,3 +79,30 @@ test('a run paused at an approval says so instead of "Finished"', async () => {
   await waitFor(() => expect(result.current.workflowResult).not.toBeNull());
   expect(result.current.workflowResult).toMatchObject({ success: true, message: 'The workflow is waiting for an approval.', errorLevel: 'info' });
 });
+
+test('an approval request carries the page parameters and filters, so the server can capture the workflow input', async () => {
+  const fetchMock = vi.fn(async () => new Response(JSON.stringify({ id: 12 }), { status: 201 }));
+  vi.stubGlobal('fetch', fetchMock);
+  (window as any).appBuilderPageParams = { record_id: 'R-7' };
+  (window as any).appBuilderPageFilters = { status: 'open' };
+  (window as any).appBuilderActionInputs = { note: 'checked' };
+  const { result } = renderHook(() => useTableWorkflowActions({ component: grid, t, resolvedPageId: 3 }));
+
+  result.current.handleActionClick({ id: 'close', label: 'Close', workflow: 'Close order', requiresApproval: true } as any, undefined);
+
+  await waitFor(() => expect(result.current.workflowResult?.success).toBe(true));
+  const [url, init] = fetchMock.mock.calls[0] as any[];
+  expect(url).toBe('/api/approvals');
+  expect(JSON.parse(init.body)).toEqual({
+    pageId: 3,
+    componentId: 'orders',
+    buttonId: 'close',
+    rows: [],
+    inputs: { note: 'checked' },
+    params: { record_id: 'R-7' },
+    filters: { status: 'open' }
+  });
+  expect((window as any).appBuilderActionInputs).toBeUndefined();
+  (window as any).appBuilderPageParams = undefined;
+  (window as any).appBuilderPageFilters = undefined;
+});

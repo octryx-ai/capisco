@@ -24,7 +24,7 @@ import java.util.Set;
 /**
  * Four-eyes approvals for action buttons, enforced on the execution path: requesters never decide their own request,
  * approvers need the configured role (ADMIN always). On approval the button is read fresh from the published layout
- * and run on the server.
+ * and run on the server; a workflow runs with the input captured when the request was raised.
  */
 @Service
 public class ActionApprovalService {
@@ -83,9 +83,14 @@ public class ActionApprovalService {
                 && mine.get().containsAll(requester.tenantIds());
     }
 
+    /**
+     * Raises a request. For a workflow button the run input is built here from the stored button, the request and
+     * the signed-in user, and stored with the request ({@link ApprovalWorkflowInput}).
+     */
     @Transactional
     public AppBuilderActionApproval create(Long pageId, String componentId, String buttonId,
-                                           List<Map<String, Object>> rows, Map<String, Object> inputs) {
+                                           List<Map<String, Object>> rows, Map<String, Object> inputs,
+                                           Map<String, String> params, Map<String, String> filters) {
         String user = access.currentUsername();
         if (user == null) throw new AccessDeniedException("Not signed in");
         access.require(pageId, Permission.VIEW);
@@ -98,19 +103,38 @@ public class ActionApprovalService {
             throw new IllegalArgumentException("Button '" + buttonId + "' does not require approval");
         }
 
+        String actionType = button.path("actionType").asText("workflow");
+        Map<String, Object> workflowInput = "workflow".equals(actionType)
+                ? ApprovalWorkflowInput.capture(button, new ApprovalWorkflowInput.RequestContext(
+                        rows, inputs, params, filters, user, access.currentRoles()))
+                : null;
+
         AppBuilderActionApproval a = new AppBuilderActionApproval();
         a.setPageId(pageId);
         a.setComponentId(componentId);
         a.setButtonId(buttonId);
         a.setButtonLabel(button.path("label").asText(buttonId));
-        a.setActionType(button.path("actionType").asText("workflow"));
+        a.setActionType(actionType);
         a.setApproverRole(button.path("approverRole").asText(null));
         a.setRequestedBy(user);
-        a.setPayloadJson(ApprovalPayload.write(rows, inputs));
+        a.setPayloadJson(ApprovalPayload.write(rows, inputs, workflowInput));
         AppBuilderActionApproval saved = approvalRepo.save(a);
         log.info("Approval request {} created: page {}, button '{}', by '{}', role '{}'",
                 saved.getId(), pageId, buttonId, user, saved.getApproverRole());
         return saved;
+    }
+
+    /** Page parameters or filters of a request as the browser sent them: plain values under plain names only. */
+    public static Map<String, String> contextValues(Object raw) {
+        Map<String, String> out = new LinkedHashMap<>();
+        if (!(raw instanceof Map<?, ?> map)) return out;
+        map.forEach((key, value) -> {
+            if (key instanceof String name && name.matches("[A-Za-z0-9_.-]{1,100}")
+                    && (value instanceof String || value instanceof Number || value instanceof Boolean)) {
+                out.put(name, String.valueOf(value));
+            }
+        });
+        return out;
     }
 
     /** Own requests (last 100) and those the user may decide; ADMIN sees everything. */
@@ -172,6 +196,7 @@ public class ActionApprovalService {
 
         Map<String, Object> row = ApprovalPayload.firstRow(a);
         Map<String, Object> inputs = ApprovalPayload.inputs(a);
+        Map<String, Object> workflowInput = ApprovalPayload.workflowInput(a);
 
         a.setDecidedBy(user);
         a.setDecidedAt(LocalDateTime.now());
@@ -179,7 +204,7 @@ public class ActionApprovalService {
         try {
             // Only an approved execution lets write and kv actions pass the endpoint-side policies.
             ApprovalExecutionContext.open(a.getId());
-            Map<String, Object> result = executor.execute(button, row, inputs);
+            Map<String, Object> result = executor.execute(button, row, inputs, workflowInput);
             a.setStatus(Status.EXECUTED);
             a.setResultJson(ApprovalPayload.json(result));
             log.info("Approval {} executed by '{}' (requested by '{}')", id, user, a.getRequestedBy());

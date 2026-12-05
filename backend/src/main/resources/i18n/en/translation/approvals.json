@@ -32,6 +32,7 @@
   "approvals.refresh": "Refresh",
   "approvals.reject": "Reject",
   "approvals.requestedByLine": "\"{{label}}\" - requested by {{who}}.",
+  "approvals.runInput": "Workflow input (runs exactly like this once approved)",
   "approvals.running": "Running…",
   "approvals.runsImmediately": "The action runs on the server straight away.",
   "approvals.status.cancelled": "Withdrawn",

@@ -16,11 +16,14 @@ final class ApprovalPayload {
     private ApprovalPayload() {
     }
 
-    static String write(List<Map<String, Object>> rows, Map<String, Object> inputs) {
+    /** {@code workflowInput} is the captured run input of a workflow button, null for other actions. */
+    static String write(List<Map<String, Object>> rows, Map<String, Object> inputs,
+                        Map<String, Object> workflowInput) {
         try {
             Map<String, Object> payload = new LinkedHashMap<>();
             payload.put("rows", rows != null ? rows : List.of());
             payload.put("inputs", inputs != null ? inputs : Map.of());
+            if (workflowInput != null) payload.put("workflowInput", workflowInput);
             return MAPPER.writeValueAsString(payload);
         } catch (Exception e) {
             throw new IllegalArgumentException("Payload not serialisable: " + e.getMessage());
@@ -45,6 +48,17 @@ final class ApprovalPayload {
         } catch (Exception ignored) {
         }
         return Map.of();
+    }
+
+    /** The run input captured with the request, or null for requests raised before inputs were captured. */
+    @SuppressWarnings("unchecked")
+    static Map<String, Object> workflowInput(AppBuilderActionApproval a) {
+        try {
+            JsonNode input = read(a).path("workflowInput");
+            if (input.isObject()) return MAPPER.convertValue(input, Map.class);
+        } catch (Exception ignored) {
+        }
+        return null;
     }
 
     private static JsonNode read(AppBuilderActionApproval a) throws Exception {

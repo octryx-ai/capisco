@@ -5,7 +5,7 @@ import { WorkflowResultDialog } from './WorkflowResultDialog';
 import { internalPageLink } from '../../../utils/pageLink';
 import { ActionButtonConfig } from '../shared/types';
 import { getBackendUrl, getAuthHeaders } from '../../../utils/backend';
-import { substituteVars, resolveI18n } from '../../../utils/textResolve';
+import { substituteVars, resolveI18n, getPageParams } from '../../../utils/textResolve';
 import { pausedRunText } from '../../../utils/workflowPause';
 import { fixedWorkflowValues } from './workflowActionInput';
 
@@ -114,13 +114,13 @@ export function useTableWorkflowActions({ component, t, resolvedPageId }: UseTab
     }
   }, []);
 
-  // Four-eyes approval: submit a request instead of executing. The backend
-  // reads the action configuration from the page layout when the request is
-  // approved - only the data (rows + dialog inputs) travels from here.
+  // Four-eyes approval: only the data travels (rows, dialog inputs, page parameters and filters). The server
+  // builds the workflow input from the stored button when the request is raised and runs exactly that input.
   const submitApprovalRequest = useCallback(
     async (action: ActionButtonConfig, selectedData: any) => {
       const rows = Array.isArray(selectedData) ? selectedData : selectedData ? [selectedData] : [];
       const inputs = (window as any).appBuilderActionInputs || {};
+      (window as any).appBuilderActionInputs = undefined;
       try {
         const resp = await fetch(`${getBackendUrl()}/api/approvals`, {
           method: 'POST',
@@ -131,7 +131,9 @@ export function useTableWorkflowActions({ component, t, resolvedPageId }: UseTab
             componentId: component.id,
             buttonId: action.id,
             rows,
-            inputs
+            inputs,
+            params: getPageParams(),
+            filters: (window as any).appBuilderPageFilters || {}
           })
         });
         const result = await resp.json();

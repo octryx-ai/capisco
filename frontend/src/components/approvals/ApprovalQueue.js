@@ -6,6 +6,7 @@ import { ShieldCheck, CheckCircle, XCircle, Clock, RotateCcw, AlertTriangle, Che
 import { useAuth } from '../../context/AuthContext';
 import { DialogShell } from '../ui';
 import { appUrl } from '../../basePath';
+import ApprovalRunInput, { requestDataText } from './ApprovalRunInput';
 
 const getBackendUrl = () => process.env.REACT_APP_BACKEND_URL || 'http://localhost:8081';
 
@@ -239,11 +240,12 @@ const ApprovalQueue = () => {
                         <td colSpan={7} className="px-4 py-2">
                           <div className="grid grid-cols-1 md:grid-cols-2 gap-4">
                             <div>
+                              <ApprovalRunInput payloadJson={e.payloadJson} className="mb-3" />
                               <div className="text-xs font-semibold text-gray-500 dark:text-gray-400 mb-1">
                                 {t('approvals.payload', { defaultValue: 'Request data (rows + inputs)' })}
                               </div>
                               <pre className="text-xs bg-white border border-gray-200 rounded p-2 overflow-auto max-h-48">
-                                {prettyJson(e.payloadJson || '{}')}
+                                {requestDataText(e.payloadJson)}
                               </pre>
                             </div>
                             <div>
@@ -298,6 +300,7 @@ const ApprovalQueue = () => {
                   defaultValue: 'The action runs on the server straight away.'
                 })}`}
             </p>
+            {decision.approve && <ApprovalRunInput payloadJson={decision.entry.payloadJson} className="mb-3" />}
             <textarea
               value={comment}
               onChange={e => setComment(e.target.value)}

@@ -1,5 +1,15 @@
 # Changelog
 
+## Unreleased
+
+- Grid action buttons with `requiresApproval`: a workflow button no longer loses its page parameters. The grid sends
+  the page parameters and filters with the request; the server builds the run input from the saved button (row cut
+  to `workflowFields`, dialog inputs, `workflowInput` with `${param.x}`, `${filter.x}`, `${input.x}`, `${field}` and
+  `${user.username}` from the sign-in) when the request is raised, and runs exactly that input after the approval.
+  Every placeholder becomes one JSON value, engine control keys are dropped, and fixed values that are not a JSON
+  object refuse the request. The approval queue and the approve dialog show the captured input. Requests raised
+  before this change still run with their row and inputs.
+
 ## v0.0.3 (2026-12-05)
 
 - Dependencies: i18next 27 and react-i18next 18 with one shared translate-function type; vite, vitest, DOMPurify,

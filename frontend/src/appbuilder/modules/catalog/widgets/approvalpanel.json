@@ -1,6 +1,6 @@
 {
   "type": "approvalpanel", "label": "Approvals", "category": "Data",
-  "purpose": "Lists pending workflow approvals the logged-in user may decide (GET /api/workflow/approvals/actionable) with Approve/Reject and an optional comment. Use it on work queues/dashboards where approvers act; it does not show dataset rows.",
+  "purpose": "Lists pending workflow approvals the logged-in user may decide (GET /api/workflow/approvals/actionable) with Approve/Reject and an optional comment; each request shows its title, description and a short input summary (the approval node's summaryFields, otherwise the first scalar inputs). Use it on work queues/dashboards where approvers act; it does not show dataset rows.",
   "data": {
     "needsQuery": false, "queryProperty": null, "expects": "none", "fields": [],
     "notes": "Data comes from the workflow approval service, not from a query. Editor shows one sample entry."
@@ -8,7 +8,7 @@
   "properties": [
     {
       "name": "content", "in": "component", "type": "string", "default": "Open approvals", "setByCreateNew": true, "required": false,
-      "description": "Panel title (plain text, no 't:'); empty = translated 'Open approvals'."
+      "description": "Panel title: plain text or a 't:key'; empty = translated 'Open approvals'."
     },
     {
       "name": "refreshSeconds", "in": "properties", "type": "number", "default": 60, "setByCreateNew": true, "required": false,
@@ -22,5 +22,7 @@
   "events": {"emits":[],"listensTo":[],"eventHandlers":[]},
   "minimalExample": {"id":"approvals","type":"approvalpanel","content":"Open approvals","properties":{"refreshSeconds":60,"maxItems":10}},
   "fullExample": {"id":"approvals","type":"approvalpanel","content":"Approvals waiting for you","properties":{"refreshSeconds":30,"maxItems":20}},
-  "pitfalls": ["content is not translated ('t:key' is shown literally)."]
+  "pitfalls": [
+    "Title, description and summary come from the workflow's approval node (title/description may use ${path} placeholders), not from this widget."
+  ]
 }

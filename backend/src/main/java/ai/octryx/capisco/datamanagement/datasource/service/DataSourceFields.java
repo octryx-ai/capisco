@@ -20,6 +20,13 @@ final class DataSourceFields {
             if (dto.getDriverClass() == null || dto.getDriverClass().trim().isEmpty()) {
                 throw new IllegalArgumentException("Driver class is required for database connections");
             }
+            if (dto.isUseCustomUrl()) {
+                // The custom URL names host, port and database, and may be a ${VAR} reference.
+                if (dto.getConnectionUrl() == null || dto.getConnectionUrl().isBlank()) {
+                    throw new IllegalArgumentException("Connection URL is required when a custom URL is used");
+                }
+                return;
+            }
             if (dto.getHost() == null || dto.getHost().trim().isEmpty()) {
                 throw new IllegalArgumentException("Host is required for database connections");
             }

@@ -19,12 +19,14 @@ to the internet.
 - **App Builder** - pages from widgets: tables, charts, forms, maps, graphs, timelines, KPI tiles and more; page
   queries against your datasets, page parameters, windows over a page, versions with draft and publish.
 - **Workflows** - a visual editor with conditions, decision tables, HTTP calls, data queries, approvals, queues and
-  timers; versions, test runs and schedules.
+  timers; versions, test runs and schedules. Conditions are JavaScript with the run's variables in scope
+  (`amount > 100`, `order.data[0].status === 'open'`); one that cannot be evaluated fails its node.
 - **Data** - data sources (JDBC databases, key-value stores, queues), datasets with columns and metrics, schema
   modelling, a read-only workbench and a query monitor.
 - **Administration** - users, groups, roles, tenants, row-level access, applications and navigation, workspaces,
   languages and translations, banners, help pages, instance design.
-- **Staging** - move a configuration between installations as a reviewed ZIP.
+- **Staging** - move a configuration between installations as a reviewed ZIP, whole or scoped to some applications
+  or a workspace (`GET /api/staging/export?applications=a,b` or `?workspace=key`).
 - **Assistant** - an optional chat assistant through an OpenAI-compatible gateway.
 
 ## Run it locally

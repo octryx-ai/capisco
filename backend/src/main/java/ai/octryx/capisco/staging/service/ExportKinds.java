@@ -123,7 +123,7 @@ final class ExportKinds {
             "tenant-properties", "tenants", "roles", "groups", "scripts", "languages",
             "translation-namespaces", "translations",
             "datasources", "service-connections", "environment", "module-bindings", "pii-fields",
-            "approval-policies");
+            "approval-policies", StagingWorkspaces.FOLDER);
 
     /**
      * A page layout with every local id replaced by its stable reference: datasets by name; reference lists, pages,

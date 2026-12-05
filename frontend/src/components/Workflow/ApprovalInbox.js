@@ -11,6 +11,7 @@ import {
 } from 'lucide-react';
 import useDynamicTranslation from '../../hooks/useDynamicTranslation';
 import approvalService from '../../services/approvalService';
+import { approvalSummary } from '../../services/approvalSummary';
 
 const TABS = {
   ACTIONABLE: 'actionable',
@@ -191,6 +192,15 @@ const ApprovalInbox = () => {
                   </div>
                   {approval.description && (
                     <p className="text-sm text-gray-600 dark:text-gray-300 mt-1">{approval.description}</p>
+                  )}
+                  {approvalSummary(approval).length > 0 && (
+                    <div data-testid="approval-summary" className="flex flex-wrap gap-x-3 gap-y-1 mt-1 text-xs text-gray-700 dark:text-gray-200">
+                      {approvalSummary(approval).map((item) => (
+                        <span key={item.label}>
+                          <span className="text-gray-500 dark:text-gray-400">{item.label}:</span> {item.value}
+                        </span>
+                      ))}
+                    </div>
                   )}
                   <div className="flex flex-wrap gap-x-4 gap-y-1 mt-2 text-xs text-gray-500 dark:text-gray-400">
                     <span>{translate('componentProps.workflow.approvals.requestedBy', 'Requested by')}: {approval.requestedBy}</span>

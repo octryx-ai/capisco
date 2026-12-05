@@ -118,6 +118,12 @@ export function useButtonWorkflow({
         if (result?.success !== false && action.resultVariable && /^[A-Za-z][A-Za-z0-9_]{0,79}$/.test(action.resultVariable)) {
           useAppBuilderStore.getState().setGlobalVariable(action.resultVariable, result?.data);
         }
+        if (result && result.success !== false) {
+          // The run has finished and may have written: grids reload, and page queries when the button asks for it.
+          document.dispatchEvent(new CustomEvent('appbuilder-data-changed', { detail: { source: component.id } }));
+          const refreshQueries = component.properties?.refreshQueries;
+          if (refreshQueries === true || refreshQueries === 'true') await refreshPageQueries();
+        }
         const successText =
           result?.success === true && typeof action.successText === 'string' && action.successText.trim() ? resolveI18n(action.successText.trim(), t) : '';
         const workflowLabel = result?.workflowName || action.workflowName || label || 'Workflow';
@@ -182,7 +188,7 @@ export function useButtonWorkflow({
         setIsExecuting(false);
       }
     },
-    [editMode, user, t]
+    [editMode, user, t, component.id, component.properties?.refreshQueries]
   );
 
   const handlePrimaryClick = useCallback(
@@ -268,7 +274,9 @@ export function useButtonWorkflow({
 
       const refresh = pageProps.refreshQueries === true || pageProps.refreshQueries === 'true';
       const navigateTo = String(pageProps.navigateTo || '').trim();
-      if (refresh) await refreshPageQueries();
+      // With a workflow the queries reload after the run (executeAction), not before it.
+      const runsWorkflow = Boolean(mainAction.workflowName || mainAction.workflowId);
+      if (refresh && (!runsWorkflow || navigateTo)) await refreshPageQueries();
       if (navigateTo) {
         let params: Record<string, unknown> | null = null;
         try {

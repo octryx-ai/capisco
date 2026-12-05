@@ -1,5 +1,6 @@
 package ai.octryx.capisco.workflow.model;
 
+import com.fasterxml.jackson.annotation.JsonRawValue;
 import jakarta.persistence.*;
 import org.hibernate.annotations.JdbcTypeCode;
 import org.hibernate.type.SqlTypes;
@@ -75,6 +76,10 @@ public class WorkflowApproval {
     @JdbcTypeCode(SqlTypes.JSON)
     @Column(name = "input_data", columnDefinition = "JSONB")
     private String inputData; // Input data for continuation
+
+    /** JSON list of {label, value}: the few values that tell this request apart from others. */
+    @Column(name = "input_summary", columnDefinition = "TEXT")
+    private String inputSummary;
     
     public WorkflowApproval() {}
     
@@ -242,6 +247,15 @@ public class WorkflowApproval {
         this.contextData = contextData;
     }
     
+    @JsonRawValue
+    public String getInputSummary() {
+        return inputSummary;
+    }
+
+    public void setInputSummary(String inputSummary) {
+        this.inputSummary = inputSummary;
+    }
+
     public String getInputData() {
         return inputData;
     }

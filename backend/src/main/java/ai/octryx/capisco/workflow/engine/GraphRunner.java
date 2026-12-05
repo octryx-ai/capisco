@@ -229,7 +229,7 @@ final class GraphRunner {
                         pseudoNode(nodeId, entry.get("nodeType"), entry.get("configuration")), graph, state);
                 state.addStep("compensation", nodeId,
                         result.success ? "success" : "error",
-                        (result.success ? "Aufgeraeumt: " : "Cleanup failed: ") + label
+                        (result.success ? "Cleaned up: " : "Cleanup failed: ") + label
                                 + (result.success ? "" : " - " + result.error));
             } catch (Exception e) {
                 logger.error("Cleanup action '{}' failed: {}", label, e.getMessage());

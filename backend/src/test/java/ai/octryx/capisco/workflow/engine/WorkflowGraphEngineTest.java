@@ -87,6 +87,28 @@ class WorkflowGraphEngineTest extends WorkflowExecutionFixture {
     }
 
     @Test
+    @DisplayName("A condition that cannot be evaluated fails the run instead of picking a branch")
+    void conditionalWithBrokenConditionFails() {
+        List<Map<String, Object>> nodes = List.of(
+                node("s1", "startNode", null),
+                nodeWithConfig("c1", "conditionalNode", Map.of("branches",
+                        List.of(Map.of("condition", "unknown_order.status == 'open'")))),
+                node("yes", "noopNode", null),
+                node("no", "noopNode", null));
+        List<Map<String, Object>> edges = List.of(
+                edge("s1", "c1", null),
+                edge("c1", "yes", "branch-0"),
+                edge("c1", "no", "else"));
+
+        Map<String, Object> result = engine.execute(nodes, edges, new HashMap<>(), defaultContext());
+
+        assertNotEquals("completed", result.get("status"));
+        assertFalse(nodeExecuted(result, "yes"));
+        assertFalse(nodeExecuted(result, "no"));
+        assertTrue(String.valueOf(result.get("error")).contains("could not be evaluated"), String.valueOf(result));
+    }
+
+    @Test
     @DisplayName("Authorization: denied follows the denied handle")
     void authorizationDenied() {
         authService.authorized = false;
@@ -310,8 +332,8 @@ class WorkflowGraphEngineTest extends WorkflowExecutionFixture {
     }
 
     @Test
-    @DisplayName("The fallback condition evaluation covers comparisons and booleans")
-    void conditionFallbackEvaluator() {
+    @DisplayName("Condition evaluation covers comparisons and booleans")
+    void conditionEvaluator() {
         Map<String, Object> vars = new HashMap<>(Map.of(
                 "amount", 150, "name", "otto", "flag", true));
 

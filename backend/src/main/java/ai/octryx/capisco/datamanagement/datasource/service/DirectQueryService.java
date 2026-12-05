@@ -37,7 +37,10 @@ public class DirectQueryService {
     }
 
     private final Map<Long, JdbcTemplate> jdbcTemplates = new ConcurrentHashMap<>();
-    private final Map<Long, CqlSession> cqlSessions = new ConcurrentHashMap<>();
+    /** A session with the settings it was opened with, so a changed password opens a new one. */
+    private record CqlEntry(String fingerprint, CqlSession session) { }
+
+    private final Map<Long, CqlEntry> cqlSessions = new ConcurrentHashMap<>();
 
     public boolean isScylla(DataSource ds) {
         String driver = ds.getDriverClass() != null ? ds.getDriverClass().toLowerCase() : "";
@@ -173,14 +176,14 @@ public class DirectQueryService {
         return jdbcTemplate(ds).getDataSource();
     }
 
-    /** One JdbcTemplate per data source, built once and reused. */
+    /**
+     * One JdbcTemplate per pool: the provider replaces (and closes) the pool when the connection settings
+     * change, and a new pool gets a new template.
+     */
     private JdbcTemplate jdbcTemplate(DataSource ds) {
-        return jdbcTemplates.computeIfAbsent(ds.getId(), id -> {
-            String url = jdbcUrl(ds);
-            // Pooled, so not every access opens a new physical connection.
-            logger.info("Direct JDBC pool prepared for datasource {} ({})", id, url);
-            return new JdbcTemplate(pools.forValue(ds, url, ds.getUsername(), ds.getPassword()));
-        });
+        javax.sql.DataSource pool = pools.forValue(ds, jdbcUrl(ds), ds.getUsername(), ds.getPassword());
+        return jdbcTemplates.compute(ds.getId(), (id, present) ->
+                present != null && present.getDataSource() == pool ? present : new JdbcTemplate(pool));
     }
 
     /** The URL from the shared builder, so schema and additional parameters are kept. */
@@ -193,9 +196,14 @@ public class DirectQueryService {
     // ---------------------------------------------------------- Scylla/CQL
 
     private List<Map<String, Object>> cqlQuery(DataSource ds, String cql) {
+        String fingerprint = ds.getHost() + "|" + ds.getPort() + "|" + ds.getDatabase() + "|" + ds.getSchema()
+                + "|" + ds.getUsername() + "|" + (ds.getPassword() == null ? "" : Integer.toHexString(ds.getPassword().hashCode()));
         CqlSession session = cqlSessions.compute(ds.getId(), (id, existing) -> {
-            if (existing != null && !existing.isClosed()) {
+            if (existing != null && !existing.session().isClosed() && existing.fingerprint().equals(fingerprint)) {
                 return existing;
+            }
+            if (existing != null) {
+                existing.session().close();
             }
             var builder = CqlSession.builder()
                     .addContactPoint(new InetSocketAddress(
@@ -212,8 +220,8 @@ public class DirectQueryService {
             }
             logger.info("Direct Scylla/Cassandra session opened for datasource {} ({}:{})",
                     id, ds.getHost(), ds.getPort());
-            return builder.build();
-        });
+            return new CqlEntry(fingerprint, builder.build());
+        }).session();
 
         ResultSet resultSet = session.execute(cql);
         List<Map<String, Object>> rows = new ArrayList<>();
@@ -230,6 +238,6 @@ public class DirectQueryService {
 
     @PreDestroy
     void shutdown() {
-        cqlSessions.values().forEach(CqlSession::close);
+        cqlSessions.values().forEach(entry -> entry.session().close());
     }
 }

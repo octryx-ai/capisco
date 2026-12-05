@@ -47,7 +47,7 @@ export const PartitionComponent: React.FC<ComponentRenderProps> = ({ component, 
     >
       <div style={{ display: 'flex', flexDirection: 'column', height: '100%' }}>
         {v.breadcrumb}
-        <div ref={ref} style={{ position: 'relative', flex: 1, minHeight: 0 }} onMouseLeave={() => setHover(null)}>
+        <div ref={ref} style={{ position: 'relative', flex: 1, minHeight: v.plotMinHeight }} onMouseLeave={() => setHover(null)}>
           {size.w > 0 && size.h > 0 && (
             <svg
               data-export="chart"

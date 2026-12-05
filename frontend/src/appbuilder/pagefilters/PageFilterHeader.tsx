@@ -7,7 +7,7 @@ import { tenantError, tenantOptions, tenantsLoaded, useTenants } from '../utils/
 import { resolveI18n } from '../utils/textResolve';
 import { useDarkMode } from '../utils/surface';
 import type { HeaderFilter, HeaderState, PageFiltersDef } from './model';
-import { defaultLiveOf, defaultTimeOf, isRelative, isSelect, liveOptionsOf, parsePageFilters, staticOptions } from './model';
+import { defaultLiveOf, defaultTimeOf, isRelative, isSelect, liveOptionsOf, parsePageFilters, queryOptions, staticOptions } from './model';
 import { stateFromSearch } from './url';
 import { publishHeader, resetHeader } from './state';
 import { liveText } from './labels';
@@ -139,18 +139,7 @@ const HeaderBar: React.FC<{ def: PageFiltersDef; editMode: boolean }> = ({ def, 
   const queryStates = useAppBuilderStore(s => s.queryStates);
   const optionsOf = (f: HeaderFilter): Array<{ value: string; label: string }> => {
     if (isTenantFilter(f)) return tenantOptions();
-    if (f.optionsQuery) {
-      const rows = queryStates?.[f.optionsQuery]?.data;
-      if (!Array.isArray(rows)) return [];
-      return rows
-        .filter(r => r && typeof r === 'object')
-        .map((r: any) => {
-          const keys = Object.keys(r);
-          const value = r[f.valueField || keys[0]];
-          const label = r[f.labelField || keys[1] || keys[0]];
-          return { value: value === null || value === undefined ? '' : String(value), label: label === null || label === undefined ? '' : String(label) };
-        });
-    }
+    if (f.optionsQuery) return queryOptions(queryStates?.[f.optionsQuery]?.data, f.valueField, f.labelField);
     return staticOptions(f);
   };
 

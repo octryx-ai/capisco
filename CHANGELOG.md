@@ -1,5 +1,21 @@
 # Changelog
 
+## Unreleased
+
+- Workflows: conditions see the run's variables by name (`amount > 100`, nested paths, `&&`/`||`); a condition that
+  cannot be evaluated now fails its node instead of guessing a branch. Script input arrives as plain JavaScript objects.
+- Workflows: approval titles and descriptions fill `${path}` placeholders from the run as plain text; the approval
+  panel and inbox show a short input summary (the node's `summaryFields`, otherwise the first scalar inputs).
+- Data sources: the write path follows changed credentials (the old pool is closed); deleting a source removes its
+  query log and answers 409 with the names of the datasets, workflows, module bindings or housekeeping rules still
+  using it; the port is optional with a custom JDBC URL.
+- Staging: the ZIP export can be scoped to applications or a workspace plus what they reference (its manifest covers
+  no kind, so a mirroring import deletes nothing); workspaces travel by key.
+- Widgets: filter bar options from a page query (`optionsQuery`); grids reload after a workflow action or a workflow
+  button run finished (a button's `refreshQueries` now re-runs after the run); the approval panel title accepts
+  `t:` keys; sunburst and partition keep a drawing height (`chartHeight`, default 280 px) in tiles without a fixed
+  height instead of showing only the legend.
+
 ## v0.0.1
 
 First public release: an empty Capisco - the framework without any pages, data sources or workflows of its own.

@@ -75,8 +75,11 @@ public class ApprovalService {
             WorkflowApproval approval = new WorkflowApproval(
                     approvalId, workflowId, workflowVersion, nodeId, tenantId, requestedBy);
 
-            approval.setTitle((String) configuration.getOrDefault("title", "Workflow Approval Required"));
-            approval.setDescription((String) configuration.get("description"));
+            Map<String, Object> vars = runVariables(contextData, inputData);
+            approval.setTitle(ApprovalTexts.title(configuration, vars));
+            approval.setDescription(ApprovalTexts.description(configuration, vars));
+            approval.setInputSummary(objectMapper.writeValueAsString(
+                    ApprovalTexts.summary(configuration, vars, inputData)));
             String typeStr = (String) configuration.getOrDefault("approvalType", "REVIEW");
             approval.setApprovalType(ApprovalType.valueOf(typeStr.toUpperCase()));
 
@@ -103,6 +106,15 @@ public class ApprovalService {
                     workflowId, nodeId, e.getMessage(), e);
             throw new RuntimeException("Failed to create approval request", e);
         }
+    }
+
+    /** The run's variables from the suspension context; without them the input alone. */
+    @SuppressWarnings("unchecked")
+    private static Map<String, Object> runVariables(Map<String, Object> contextData, Map<String, Object> inputData) {
+        if (contextData != null && contextData.get("vars") instanceof Map<?, ?> vars) {
+            return (Map<String, Object>) vars;
+        }
+        return inputData != null ? inputData : Map.of();
     }
 
     public Optional<WorkflowApproval> getApproval(String approvalId) {

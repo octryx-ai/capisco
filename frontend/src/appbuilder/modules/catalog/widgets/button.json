@@ -150,7 +150,7 @@
     },
     {
       "name": "refreshQueries", "in": "properties", "type": "boolean", "default": false, "setByCreateNew": false, "required": false,
-      "description": "MODE 3 - re-run all page queries (force). true or 'true'. If no navigateTo and no mainAction workflow, the click ends after the refresh."
+      "description": "MODE 3 - re-run all page queries (force). true or 'true'. With a mainAction workflow the queries re-run after the run finished; if no navigateTo and no workflow, the click ends after the refresh."
     },
     {
       "name": "navigateTo", "in": "properties", "type": "string", "default": "", "setByCreateNew": false, "required": false,
@@ -235,7 +235,8 @@
       "events.onClick / events.onDoubleClick handlers (configured on the component)",
       "page-param-changed (setParams, resultParam) - dependent ${param.x} queries re-run",
       "Builder variable set: resultVariable / mainAction.resultVariable",
-      "page queries re-run after every successful serverAction and with refreshQueries"
+      "page queries re-run after every successful serverAction and with refreshQueries",
+      "appbuilder-data-changed (detail {source: component id}) after a workflow run finished - grids on the page reload"
     ],
     "listensTo": [],
     "eventHandlers": [

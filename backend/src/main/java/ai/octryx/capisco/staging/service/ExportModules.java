@@ -2,15 +2,11 @@ package ai.octryx.capisco.staging.service;
 
 import ai.octryx.capisco.moduleapi.ModuleConfiguration;
 import java.util.*;
-import org.slf4j.Logger;
-import org.slf4j.LoggerFactory;
 
 import static ai.octryx.capisco.staging.service.ExportKinds.*;
 
 /** Exports the modules' own configuration and writes the manifest. */
 final class ExportModules {
-
-    private static final Logger logger = LoggerFactory.getLogger(StagingExportService.class);
 
     private final List<ModuleConfiguration> moduleConfigurations;
 
@@ -19,31 +15,25 @@ final class ExportModules {
     }
 
     /**
-     * What the installed modules consider their configuration. The module produces the objects, this writes the files
-     * - so the repository looks the same whoever filled it, and a module cannot invent its own layout, its own key
-     * order, or its own idea of where things go.
+     * What one installed module considers its configuration. The module produces the objects, this writes the files
+     * - so the repository looks the same whoever filled it, and a module cannot invent its own layout or key order.
      */
-    void collectModules(Map<String, String> files, Set<String> failed) {
-        for (ModuleConfiguration module : moduleConfigurations) {
-            String folder = "modules/" + module.configurationFolder();
-            try {
-                for (var e : module.exportConfiguration().entrySet()) {
-                    files.put(folder + "/" + e.getKey(),
-                            MAPPER.writeValueAsString(new TreeMap<>(e.getValue())));
-                }
-            } catch (Exception e) {
-                failed.add(folder);
-                logger.warn("Configuration of module '{}' not exported: {}",
-                        module.configurationFolder(), e.getMessage());
-            }
+    void collectModule(ModuleConfiguration module, Map<String, String> files) throws Exception {
+        String folder = folderOf(module);
+        for (var e : module.exportConfiguration().entrySet()) {
+            files.put(folder + "/" + e.getKey(), MAPPER.writeValueAsString(new TreeMap<>(e.getValue())));
         }
+    }
+
+    static String folderOf(ModuleConfiguration module) {
+        return "modules/" + module.configurationFolder();
     }
 
     /** The folders of the installed modules, for the table of contents. */
     List<String> moduleFolders() {
         List<String> folders = new ArrayList<>();
         for (ModuleConfiguration module : moduleConfigurations) {
-            folders.add("modules/" + module.configurationFolder());
+            folders.add(folderOf(module));
         }
         return folders;
     }

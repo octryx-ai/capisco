@@ -19,10 +19,13 @@ public final class AppWorkspaceRules {
     private static final Pattern KEY = Pattern.compile("^[a-z0-9][a-z0-9-]{1,39}$");
     private static final Pattern HEX = Pattern.compile("^#([0-9a-f]{3}|[0-9a-f]{6})$");
     private static final Pattern ICON = Pattern.compile("^[A-Za-z][A-Za-z0-9]{0,39}$");
+    /** An address inside the application: one leading slash, no scheme, host or whitespace. */
+    private static final Pattern START_PATH = Pattern.compile("^/(?![/\\\\])\\S{0,254}$");
 
     private AppWorkspaceRules() {}
 
-    public record Input(String key, String name, String description, String icon, String color, Integer sortOrder, List<Long> applicationIds) {}
+    public record Input(String key, String name, String description, String icon, String color, Integer sortOrder,
+                        List<Long> applicationIds, String startPath) {}
 
     /** Problems in plain words; empty when the input is fine. */
     public static List<String> problems(Input in, Set<Long> knownApplicationIds) {
@@ -42,6 +45,8 @@ public final class AppWorkspaceRules {
             out.add("Colour: a hex colour such as #43539c or #4a9");
         if (in.sortOrder() != null && (in.sortOrder() < 0 || in.sortOrder() > 10000))
             out.add("Order: 0-10000");
+        if (normalizeStartPath(in.startPath()) == null && in.startPath() != null && !in.startPath().isBlank())
+            out.add("Start path: an address inside the application starting with /, e.g. /page/12");
         if (in.applicationIds() != null) {
             if (in.applicationIds().size() > 200) out.add("At most 200 applications per workspace");
             if (in.applicationIds().stream()
@@ -51,6 +56,13 @@ public final class AppWorkspaceRules {
                 out.add("An application is listed twice");
         }
         return out;
+    }
+
+    /** The trimmed start path when it is a valid address inside the application, otherwise null (also for blank). */
+    public static String normalizeStartPath(String path) {
+        if (path == null) return null;
+        String p = path.trim();
+        return START_PATH.matcher(p).matches() ? p : null;
     }
 
     /** Lower-case {@code #rrggbb} for a valid {@code #rgb} or {@code #rrggbb} colour, otherwise null. */

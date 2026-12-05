@@ -1,3 +1,4 @@
+import { charsThatFit, shortenLabel } from '../vizkit/labelFit';
 import React, { useEffect, useMemo, useRef, useState, useCallback } from 'react';
 import { useTranslation } from 'react-i18next';
 import { ComponentRenderProps } from '../registry';
@@ -18,9 +19,6 @@ import { fieldLabel } from '../../utils/fieldLabels';
  */
 
 const OUTLIER_RADIUS = 3;
-
-/** Truncate the label to the available width (the rest is in the table). */
-const shorten = (text: string, maxChars: number): string => (text.length <= maxChars ? text : text.slice(0, Math.max(1, maxChars - 1)) + '…');
 
 /**
  * Sample data in the editor: three groups with different spread and one clear
@@ -126,7 +124,7 @@ export const BoxplotComponent: React.FC<ComponentRenderProps> = ({ component, ed
   // A box never fills the whole band width; narrower with many groups
   const boxW = Math.max(6, Math.min(48, band * 0.5));
   const charW = MARKS.axisFontSize * 0.6;
-  const labelMaxChars = Math.max(3, Math.floor(Math.max(0, band - 6) / charW));
+  const labelMaxChars = Math.max(3, charsThatFit(band - 6, charW));
   // Thin out the group labels rather than letting them overlap
   const labelStride = band > 0 ? Math.max(1, Math.ceil((4 * charW + 8) / band)) : 1;
 
@@ -294,7 +292,7 @@ export const BoxplotComponent: React.FC<ComponentRenderProps> = ({ component, ed
                     fontSize={MARKS.axisFontSize}
                     fill={theme.ink.secondary}
                   >
-                    {shorten(g.label, labelMaxChars)}
+                    {shortenLabel(g.label, labelMaxChars)}
                   </text>
                 ) : null
               )}

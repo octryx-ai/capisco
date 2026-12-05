@@ -5,5 +5,7 @@
   "props.funnel.subtitlePlaceholder": "e.g. May 2026",
   "props.funnel.titlePlaceholder": "e.g. checkout path",
   "props.funnel.valueField": "Value field (row mode)",
-  "props.funnel.summaryStages": "{{count}} stages (columns)"
+  "props.funnel.summaryStages": "{{count}} stages (columns)",
+  "props.funnel.labelWidth": "Label column width",
+  "props.funnel.labelWidthHint": "Empty = as wide as the longest stage name, at most 40 % of the widget; longer names wrap onto two lines."
 }

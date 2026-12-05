@@ -195,6 +195,9 @@ export function useTableColumnDefinitions({
               if (!Number.isNaN(scaleMax)) {
                 userParams.colorScaleMax = scaleMax;
               }
+              const decimals = config.decimals != null && String(config.decimals) !== '' ? Number(config.decimals) : NaN;
+              if (Number.isInteger(decimals) && decimals >= 0) userParams.decimals = Math.min(decimals, 10);
+              if (config.numberLocale) userParams.numberLocale = config.numberLocale;
             }
             break;
           case 'badge':

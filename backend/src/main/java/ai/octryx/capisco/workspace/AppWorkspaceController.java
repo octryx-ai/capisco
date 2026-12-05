@@ -80,7 +80,8 @@ public class AppWorkspaceController {
                                 input.icon(),
                                 input.color(),
                                 input.sortOrder(),
-                                input.applicationIds())
+                                input.applicationIds(),
+                                input.startPath())
                         : input;
         List<String> problems = service.problems(checked, id);
         if (!problems.isEmpty())

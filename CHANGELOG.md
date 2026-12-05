@@ -15,6 +15,21 @@
   button run finished (a button's `refreshQueries` now re-runs after the run); the approval panel title accepts
   `t:` keys; sunburst and partition keep a drawing height (`chartHeight`, default 280 px) in tiles without a fixed
   height instead of showing only the legend.
+- Start-up: the API answers 503 "still starting" until the application reports ready, which it does only after the
+  initial administrator, the module tables and the module registration exist; a sign-in in that window no longer counts
+  toward the lockout. Each part of the staging export reads in its own transaction, so a missing module table fails
+  only its part instead of the whole import preview ("Transaction silently rolled back").
+- Workspaces: an optional start path (page or route, e.g. `/page/12`) that opening the workspace leads to; set in
+  Administration > Workspaces and carried by the staging export and import.
+- Widgets: bignumber sparklines draw again (the width was measured before the box existed); `stat` takes a
+  `description` and a history column (`historyField`, `timeField`) with the same sparkline; six-character axis labels
+  in heatmap, state timeline, box plot and parallel coordinates are no longer cut one character early; chord, treemap,
+  sankey, state timeline, heatmap and radar keep a drawing height (`chartHeight`) in tiles without a fixed height.
+- Widgets: the funnel puts stage names in their own wrapping column (`labelWidth`); treemap groups up to three levels
+  (`groupField: "site,line"`) and colours by a value (`colorField`), as does the state timeline; scatter and histogram
+  pin colours per group value (`colorMap`); radar series labels (`seriesLabels`, columns default to their field label);
+  the grid's colour-scale cells use the column's decimals; a filter bar made only of dropdowns shows no
+  Apply/Reset (`actionButtons: "always"` keeps them).
 
 ## v0.0.1
 

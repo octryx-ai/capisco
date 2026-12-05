@@ -1,3 +1,5 @@
+import { pinnedColor } from '../vizkit/colors';
+import { textMap } from '../vizkit/options';
 import { useChartBoxSize } from '../vizkit/useChartBoxSize';
 import React, { useCallback, useMemo, useRef, useState } from 'react';
 import { useTranslation } from 'react-i18next';
@@ -24,6 +26,7 @@ export const ScatterComponent: React.FC<ComponentRenderProps> = ({ component, ed
   const props = component.properties || {};
 
   const seriesField = props.seriesField || '';
+  const colorMap = useMemo(() => textMap(props.colorMap), [props.colorMap]);
   const sizeField = props.sizeField || '';
   const showTrend = props.showTrend === 'true';
   const dataLimit = Math.max(1, parseInt(props.dataLimit || '2000', 10) || 2000);
@@ -38,15 +41,16 @@ export const ScatterComponent: React.FC<ComponentRenderProps> = ({ component, ed
     [rows, xField, yField, seriesField, sizeField, dataLimit]
   );
 
-  // Groups are nominal: fixed slots from the alphabetical group list; the bundled "other" takes the context colour.
+  // Groups are nominal: a colorMap pins a value's colour, else fixed slots from the alphabetical group list; the
+  // bundled "other" takes the context colour.
   const colorOf = useCallback(
     (name: string): string => {
       if (!seriesField) return seriesColor(theme, 0);
       if (name === OTHER) return theme.deemphasis;
       const idx = prepared.colorOrder.indexOf(name);
-      return seriesColor(theme, idx < 0 ? 0 : idx);
+      return pinnedColor(theme, colorMap, name) ?? seriesColor(theme, idx < 0 ? 0 : idx);
     },
-    [seriesField, prepared.colorOrder, theme]
+    [seriesField, prepared.colorOrder, theme, colorMap]
   );
 
   // Size mapping: radius linearly between 4 and 12px

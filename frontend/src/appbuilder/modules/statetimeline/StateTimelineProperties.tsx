@@ -112,6 +112,19 @@ export const StateTimelineProperties: React.FC<ComponentPropertiesProps> = ({ co
             onChange={event => updateProperty('maxTracks', event.target.value)}
           />
         </PropField>
+        <PropField
+          label={t('props.visualization.chartHeight', { defaultValue: 'Drawing height' })}
+          unit="px"
+          hint={t('props.visualization.chartHeightHint', { defaultValue: 'Used when the tile has no fixed height; a tile with a fixed height is filled.' })}
+        >
+          <input
+            type="number"
+            min={80}
+            value={props.chartHeight || ''}
+            placeholder="280"
+            onChange={event => updateProperty('chartHeight', event.target.value)}
+          />
+        </PropField>
       </PropSection>
       <PropSection
         id="statetimeline.colours"
@@ -120,11 +133,26 @@ export const StateTimelineProperties: React.FC<ComponentPropertiesProps> = ({ co
         summary={
           colours.invalid
             ? t('props.common.jsonUnreadable', { defaultValue: 'JSON cannot be read' })
+            : props.colorField
+            ? t('props.statetimeline.summaryByValue', { defaultValue: 'By value of {{field}}', field: props.colorField })
             : colours.entries.length
               ? colours.entries.map(entry => entry.key).join(', ')
               : t('props.statetimeline.summaryPalette', { defaultValue: 'Palette' })
         }
       >
+        <PropField
+          label={t('props.statetimeline.colorField', { defaultValue: 'Colour by value (numeric field, optional)' })}
+          hint={t('props.statetimeline.colorFieldHint', {
+            defaultValue: 'Colours segments and dots on a sequential scale from the smallest to the largest value; the state colours below then do not apply.'
+          })}
+        >
+          <input
+            type="text"
+            value={props.colorField || ''}
+            placeholder={t('props.statetimeline.colorFieldPlaceholder', { defaultValue: 'e.g. utilisation' })}
+            onChange={event => updateProperty('colorField', event.target.value)}
+          />
+        </PropField>
         <KeyValueEditor
           label={t('props.statetimeline.stateColorsList', { defaultValue: 'State → colour' })}
           hint={t('props.statetimeline.stateColorsHint', {

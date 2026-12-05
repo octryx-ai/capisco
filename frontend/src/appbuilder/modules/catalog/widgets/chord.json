@@ -36,6 +36,10 @@
       "description": "Stored as string (e.g. '20000'), parsed with parseInt; unparsable -> 20000. Also applied to named-query rows: only the first N rows are evaluated, with a notice."
     },
     {
+      "name": "chartHeight", "in": "properties", "type": "number", "default": "280", "setByCreateNew": false, "required": false,
+      "description": "Drawing height in px (min 80) while the tile has no fixed height (height 'auto' grows with its content); a tile with a fixed height is filled instead."
+    },
+    {
       "name": "queryName", "in": "properties", "type": "string", "default": null, "setByCreateNew": false, "required": false,
       "description": "Name of a named page query (layout.queries[].name). Takes precedence over dataset+query. Not set by createNew; empty = use own query."
     },

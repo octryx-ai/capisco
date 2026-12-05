@@ -3,6 +3,7 @@ import { useTranslation } from 'react-i18next';
 import { Radar } from 'lucide-react';
 import { ComponentPropertiesProps } from '../registry';
 import { FieldItem, FieldMappingPanel, specSummary } from '../../components/props';
+import { chartHeightField } from '../vizkit/fields';
 
 /** Radar: one axis per value of the axis field, one area per value column or series. */
 export const RadarProperties: React.FC<ComponentPropertiesProps> = panel => {
@@ -29,7 +30,18 @@ export const RadarProperties: React.FC<ComponentPropertiesProps> = panel => {
       hint: t('props.radar.seriesFieldHint', {
         defaultValue: 'Alternative to the comma list: each group becomes one area (max. 8, chosen by frequency); several rows per axis are averaged.'
       })
-    }
+    },
+    {
+      key: 'seriesLabels',
+      kind: 'textarea',
+      rows: 3,
+      label: t('props.radar.seriesLabels', { defaultValue: 'Series labels (JSON, optional)' }),
+      placeholder: '{"product_a": "Product A", "product_b": "t:labels.productB"}',
+      hint: t('props.radar.seriesLabelsHint', {
+        defaultValue: 'Value column or series value -> label in legend, tooltip and table; t:key allowed. Without an entry a column shows its field label.'
+      })
+    },
+    chartHeightField(t)
   ];
   return (
     <FieldMappingPanel

@@ -67,4 +67,17 @@ describe('ColorScaleRenderer', () => {
     expect(backgroundOf(container)).toBe('rgb(217, 119, 6)');
     expect(container.textContent).toBe('50');
   });
+
+  // The shown number ignored the column's decimals: 0.8567 printed as 0.857 next to a column of 0.86.
+  test('the shown value follows the column decimals and number locale', () => {
+    expect(renderScale(0.8567, { colorStops, decimals: 2 }).container.textContent).toBe('0.86');
+    expect(renderScale(12, { colorStops, decimals: 1, numberLocale: 'fr-FR' }).container.textContent).toBe('12,0');
+  });
+
+  test('without decimals the grid formatted value is shown', () => {
+    const { container } = render(
+      <ColorScaleRenderer {...({ value: 7, valueFormatted: '7.000', colDef: { field: 'value', userProvidedParams: { colorStops } } } as any)} />
+    );
+    expect(container.textContent).toBe('7.000');
+  });
 });

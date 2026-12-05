@@ -205,6 +205,9 @@ export interface ExtendedColDef extends ColDef {
     colorStops?: ColorStop[];
     colorScaleMin?: number;
     colorScaleMax?: number;
+    /** colour scale: the column's decimals and number locale for the shown value */
+    decimals?: number;
+    numberLocale?: string;
     // Explicit reference presentation; absent preserves legacy renderers.
   referencePresentation?: 'compact' | 'plain';
   referenceLabel?: 'display' | 'text' | 'source';

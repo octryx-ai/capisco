@@ -66,7 +66,8 @@
           "multiValueSeparator": "string; cell holds several values separated by it: with wrapText each on its own line, otherwise one line + list in tooltip",
           "referencePresentation": "'compact'|'plain' - explicit reference rendering via mapping list; with referenceLabel 'display'|'text'|'source', referenceLookup 'source'|'source-or-label', mappingPrecedence 'reference'|'local'",
           "colorStops": "array of {value: string number, color: '#hex', label?} for colorScale",
-          "colorScaleMin": "string number, stretch stops onto this lower bound", "colorScaleMax": "string number, upper bound",
+          "colorScaleMin": "string number, stretch stops onto this lower bound",
+          "colorScaleMax": "string number, upper bound (the colorScale cell shows its number with the column's decimals and numberLocale)",
           "colorRange": "{min, max, startColor, endColor} legacy for progress/colorScale", "badgeBgColor": "string color",
           "badgeTextColor": "string color", "progressStartColor": "string color", "progressEndColor": "string color",
           "formatProfileId": "string, id of a shared page format profile whose settings are inherited (local keys win)"

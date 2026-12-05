@@ -16,7 +16,7 @@ import { readRecent, RECENT_EVENT } from '../Layout/recent';
 import { detectEnvironment } from '../Layout/environment';
 import { WorkspaceTile } from '../Layout/WorkspaceSwitcher';
 import { menuLabel } from '../Layout/menuText';
-import { workspaceText } from '../../hooks/useWorkspaces';
+import { workspaceStartPath, workspaceText } from '../../hooks/useWorkspaces';
 
 const flattenSectionItems = (nodes, out = []) => {
   (nodes || []).forEach(node => {
@@ -129,6 +129,12 @@ const StartPage = () => {
 
   const switchTo = ws => {
     workspace?.setActive(ws.key);
+    const start = workspaceStartPath(ws);
+    if (start !== '/') {
+      sessionStorage.removeItem('currentAppId');
+      navigate(start);
+      return;
+    }
     window.scrollTo?.(0, 0);
   };
 

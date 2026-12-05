@@ -1,3 +1,4 @@
+import { usePlotMinHeight } from '../vizkit/plotHeight';
 import React, { useCallback, useEffect, useMemo, useRef, useState } from 'react';
 import { useTranslation } from 'react-i18next';
 import { Treemap, ResponsiveContainer, Tooltip } from 'recharts';
@@ -5,46 +6,23 @@ import { ComponentRenderProps } from '../registry';
 import { getBackendUrl, getAuthHeaders } from '../../utils/backend';
 import { usePageQuery } from '../../hooks/usePageData';
 import { resolveI18n } from '../../utils/textResolve';
-import {
-  ChartFrame,
-  tooltipStyle,
-  useVizTheme,
-  MARKS,
-  seriesColor,
-  sequentialStep,
-  inkOnFill,
-  formatNumber,
-  formatPercent,
-  toNumber,
-  tabularNums
-} from '../../viz';
+import { ChartFrame, tooltipStyle, useVizTheme, MARKS, seriesColor, sequentialStep, inkOnFill, formatNumber, formatPercent, toNumber, tabularNums } from '../../viz';
 import type { LegendEntry, TableColumn } from '../../viz';
 import { serverError } from '../../utils/serverError';
 import { sqlFor, datasetFetch } from '../../utils/registeredQuery';
 import { fieldLabel } from '../../utils/fieldLabels';
-import { uiLocale } from '../../../utils/intlLocale';
+import { GROUP_CEILING, OTHER, groupFieldsOf, prepareTreemap } from './treemapModel';
 
 /**
- * Treemap for shares of a whole (recharts Treemap, one hierarchy level). Colour: - With groupField the
- * groups are nominal categories - fixed categorical slots, colour index from the alphabetically sorted
- * group list, so that a filter does not recolour the surviving groups.
+ * Treemap for shares of a whole (recharts Treemap, up to three group levels). Colour: the top-level groups as fixed
+ * categorical slots, a colorField on a sequential scale, otherwise the value itself (see treemapModel.ts).
  */
 
-const GROUP_CEILING = 8;
-/** Opaque token for the bundled rest; the word comes from the translation. */
-const OTHER = '__other__';
 /** Minimum size of a tile for a direct label. */
 const LABEL_MIN_W = 56;
 const LABEL_MIN_H = 30;
 /** From this height on, the value line fits as well. */
 const VALUE_MIN_H = 46;
-
-interface Leaf {
-  label: string;
-  value: number;
-  group: string;
-  fill: string;
-}
 
 /** Sample data in the editor: revenue per product with categories. */
 const SAMPLE_DATA = [
@@ -67,8 +45,8 @@ const SAMPLE_DATA = [
  * fields; theme and hasGroups come in as props of our own.
  */
 const TreemapTile: React.FC<any> = props => {
-  const { x, y, width, height, depth, theme, hasGroups } = props;
-  const leafDepth = hasGroups ? 2 : 1;
+  const { x, y, width, height, depth, theme, levels } = props;
+  const leafDepth = levels + 1;
   // Group nodes and the root draw nothing - the leaves fill the area
   if (depth !== leafDepth || width <= 0 || height <= 0) return null;
 
@@ -110,25 +88,36 @@ export const TreemapTooltip: React.FC<{
   theme: ReturnType<typeof useVizTheme>;
   groupField: string;
   valueField: string;
+  colorField?: string;
   total: number;
-}> = ({ active, node, theme, groupField, valueField, total }) => {
+}> = ({ active, node, theme, groupField, valueField, colorField, total }) => {
   const { t } = useTranslation();
   if (!active || !node) return null;
   const v = toNumber(node.value);
+  const groups = groupFieldsOf(groupField);
+  const path: string[] = Array.isArray(node.path) ? node.path : [node.group];
+  const shown = (value: unknown) => (value === OTHER ? t('widget.otherCategory', { defaultValue: 'Other' }) : String(value ?? '-'));
   return (
     <div style={tooltipStyle(theme)}>
       <div style={{ display: 'flex', alignItems: 'center', gap: 6, marginBottom: 3 }}>
         <span style={{ width: 8, height: 8, borderRadius: 'var(--apb-radius-sm)', background: node.fill || theme.deemphasis }} />
         <span style={{ color: theme.ink.secondary }}>{String(node.name ?? '-')}</span>
       </div>
-      {groupField && node.group && (
-        <div style={{ color: theme.ink.secondary }}>
-          {fieldLabel(groupField, t)}: {node.group === OTHER ? t('widget.otherCategory', { defaultValue: 'Other' }) : node.group}
-        </div>
+      {groups.map((g, i) =>
+        path[i] ? (
+          <div key={g} style={{ color: theme.ink.secondary }}>
+            {fieldLabel(g, t)}: {shown(path[i])}
+          </div>
+        ) : null
       )}
       <div style={tabularNums}>
         {fieldLabel(valueField, t)}: {v === null ? '-' : formatNumber(v, Number.isInteger(v) ? 0 : 2)}
       </div>
+      {colorField && colorField !== valueField && (
+        <div style={tabularNums}>
+          {fieldLabel(colorField, t)}: {node.colorValue === null || node.colorValue === undefined ? '-' : formatNumber(node.colorValue, Number.isInteger(node.colorValue) ? 0 : 2)}
+        </div>
+      )}
       {v !== null && total > 0 && (
         <div style={{ ...tabularNums, color: theme.ink.secondary }}>
           {t('widget.share', { defaultValue: 'Share' })}: {formatPercent(v / total, 1)}
@@ -143,94 +132,41 @@ export const TreemapComponent: React.FC<ComponentRenderProps> = ({ component, ed
   const otherLabel: string = t('widget.otherCategory', { defaultValue: 'Other' });
   const theme = useVizTheme();
   const props = component.properties || {};
+  const plotMinHeight = usePlotMinHeight(component);
 
   const labelField = props.labelField || 'name';
   const groupField = props.groupField || '';
+  const groupFields = useMemo(() => groupFieldsOf(groupField), [groupField]);
+  const colorField = props.colorField || '';
   const dataLimit = Math.max(1, parseInt(props.dataLimit || '100', 10) || 100);
 
   const { rows, loading, error } = useWidgetRows(component, editMode, SAMPLE_DATA);
   const valueField = props.valueField || 'value';
 
-  // ---------------------------------------------------------------- Preparation
-  const prepared = useMemo(() => {
-    // Only positive values can be drawn as an area
-    const valid: Array<{ label: string; value: number; group: string }> = [];
-    let invalid = 0;
-    rows.forEach(r => {
-      const v = toNumber(r?.[valueField]);
-      if (v === null || v <= 0) {
-        if (r !== null && r !== undefined) invalid += 1;
-        return;
-      }
-      valid.push({
-        label: String(r?.[labelField] ?? '-'),
-        value: v,
-        group: groupField ? String(r?.[groupField] ?? '-') : ''
-      });
-    });
-    const total = valid.reduce((s, e) => s + e.value, 0);
-
-    // Truncation: the largest tiles remain - small remainders would only
-    // become unreadable slivers
-    const sorted = [...valid].sort((a, b) => b.value - a.value);
-    const shownRaw = sorted.slice(0, dataLimit);
-    const droppedLeaves = sorted.length - shownRaw.length;
-
-    // Groups: the eight with the highest values stay separate, the rest is
-    // bundled as "other". Selection by sum, but the COLOUR by alphabetical
-    // order - rank must not shift a colour.
-    let colorOrder: string[] = [];
-    let droppedGroups = 0;
-    let leaves: Leaf[];
-    if (groupField) {
-      const sums = new Map<string, number>();
-      shownRaw.forEach(e => sums.set(e.group, (sums.get(e.group) || 0) + e.value));
-      const ranked = Array.from(sums.entries()).sort((a, b) => b[1] - a[1]);
-      const kept = new Set(ranked.slice(0, GROUP_CEILING).map(([name]) => name));
-      droppedGroups = ranked.length - kept.size;
-      colorOrder = Array.from(kept).sort((a, b) => a.localeCompare(b, uiLocale()));
-      leaves = shownRaw.map(e => {
-        const group = kept.has(e.group) ? e.group : OTHER;
-        const idx = colorOrder.indexOf(group);
-        return { ...e, group, fill: group === OTHER ? theme.deemphasis : seriesColor(theme, idx < 0 ? 0 : idx) };
-      });
-    } else {
-      const max = shownRaw.length > 0 ? shownRaw[0].value : 1;
-      leaves = shownRaw.map(e => ({ ...e, fill: sequentialStep(theme, e.value / (max || 1)) }));
-    }
-
-    // Data shape for recharts: with a group, one hierarchy level (children per
-    // group), otherwise flat
-    let data: any[];
-    if (groupField) {
-      const byGroup = new Map<string, Leaf[]>();
-      leaves.forEach(l => {
-        const arr = byGroup.get(l.group) || [];
-        arr.push(l);
-        byGroup.set(l.group, arr);
-      });
-      const groupNames = [...colorOrder.filter(g => byGroup.has(g)), ...(byGroup.has(OTHER) ? [OTHER] : [])];
-      data = groupNames.map(g => ({
-        name: g,
-        children: (byGroup.get(g) || []).map(l => ({ name: l.label, value: l.value, group: l.group, fill: l.fill }))
-      }));
-    } else {
-      data = leaves.map(l => ({ name: l.label, value: l.value, fill: l.fill }));
-    }
-
-    return { leaves, data, total, colorOrder, droppedLeaves, droppedGroups, invalid };
-  }, [rows, labelField, valueField, groupField, dataLimit, theme]);
+  const prepared = useMemo(
+    () => prepareTreemap(rows, { labelField, valueField, groupFields, colorField, dataLimit }, theme),
+    [rows, labelField, valueField, groupFields, colorField, dataLimit, theme]
+  );
 
   // ---------------------------------------------------------------- Frame details
   const legend: LegendEntry[] = useMemo(() => {
-    if (!groupField) return [];
+    if (colorField) {
+      if (!prepared.colorRange) return [];
+      const { lo, hi } = prepared.colorRange;
+      const width = hi - lo;
+      return [lo, (lo + hi) / 2, hi].map(v => ({
+        label: formatNumber(v, Number.isInteger(v) ? 0 : 2),
+        color: sequentialStep(theme, width === 0 ? 0.5 : (v - lo) / width)
+      }));
+    }
+    if (groupFields.length === 0) return [];
     const names = [...prepared.colorOrder];
     if (prepared.leaves.some(l => l.group === OTHER)) names.push(OTHER);
     return names.map(name => {
       const idx = prepared.colorOrder.indexOf(name);
       return { label: name === OTHER ? otherLabel : name, color: name === OTHER ? theme.deemphasis : seriesColor(theme, idx < 0 ? 0 : idx) };
     });
-  }, [groupField, prepared.colorOrder, prepared.leaves, theme, otherLabel]);
+  }, [colorField, groupFields, prepared.colorOrder, prepared.colorRange, prepared.leaves, theme, otherLabel]);
 
   const subtitleParts: string[] = [
     `${fieldLabel(labelField, t)} / ${fieldLabel(valueField, t)}`,
@@ -273,16 +209,18 @@ export const TreemapComponent: React.FC<ComponentRenderProps> = ({ component, ed
 
   const tableColumns: TableColumn[] = [
     { key: 'label', label: fieldLabel(labelField, t), align: 'left' },
-    ...(groupField ? [{ key: 'group', label: fieldLabel(groupField, t), align: 'left' as const }] : []),
+    ...groupFields.map((g, i) => ({ key: `group${i}`, label: fieldLabel(g, t), align: 'left' as const })),
     { key: 'value', label: fieldLabel(valueField, t), align: 'right' },
+    ...(colorField && colorField !== valueField ? [{ key: 'colorValue', label: fieldLabel(colorField, t), align: 'right' as const }] : []),
     { key: 'share', label: t('widget.share', { defaultValue: 'Share' }), align: 'right', format: 'percent' }
   ];
   const tableRows = useMemo(
     () =>
       prepared.leaves.map(l => ({
         label: l.label,
-        group: l.group === OTHER ? otherLabel : l.group,
+        ...Object.fromEntries(l.path.map((g, i) => [`group${i}`, g === OTHER ? otherLabel : g])),
         value: l.value,
+        colorValue: l.colorValue,
         share: prepared.total > 0 ? l.value / prepared.total : 0
       })),
     [prepared.leaves, prepared.total, otherLabel]
@@ -313,13 +251,13 @@ export const TreemapComponent: React.FC<ComponentRenderProps> = ({ component, ed
         tableRows={tableRows}
         truncatedNote={notes.length > 0 ? notes.join(' ') : undefined}
       >
-        <ResponsiveContainer width="100%" height="100%">
+        <ResponsiveContainer width="100%" height="100%" minHeight={plotMinHeight}>
           <Treemap
             data={prepared.data}
             dataKey="value"
             nameKey="name"
             isAnimationActive={false}
-            content={<TreemapTile theme={theme} hasGroups={!!groupField} />}
+            content={<TreemapTile theme={theme} levels={groupFields.length} />}
           >
             <Tooltip
               content={(tp: any) => (
@@ -329,6 +267,7 @@ export const TreemapComponent: React.FC<ComponentRenderProps> = ({ component, ed
                   theme={theme}
                   groupField={groupField}
                   valueField={valueField}
+                  colorField={colorField}
                   total={prepared.total}
                 />
               )}

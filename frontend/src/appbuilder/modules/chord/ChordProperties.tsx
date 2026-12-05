@@ -3,6 +3,7 @@ import { useTranslation } from 'react-i18next';
 import { Orbit } from 'lucide-react';
 import { ComponentPropertiesProps } from '../registry';
 import { FieldItem, FieldMappingPanel, flowSummary } from '../../components/props';
+import { chartHeightField } from '../vizkit/fields';
 
 /** Chord diagram: one edge per row (source, target, value). */
 export const ChordProperties: React.FC<ComponentPropertiesProps> = panel => {
@@ -28,7 +29,8 @@ export const ChordProperties: React.FC<ComponentPropertiesProps> = panel => {
       label: t('props.common.valueField', { defaultValue: 'Value field' }),
       placeholder: t('props.common.egAmount', { defaultValue: 'e.g. amount' }),
       hint: t('props.chord.valueFieldHint', { defaultValue: 'Numeric edge value; it carries the width of the ribbons and the arc length of the segments.' })
-    }
+    },
+    chartHeightField(t)
   ];
   return (
     <FieldMappingPanel

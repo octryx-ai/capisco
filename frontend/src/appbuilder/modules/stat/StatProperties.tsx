@@ -86,6 +86,14 @@ export const StatProperties: React.FC<ComponentPropertiesProps> = ({ component, 
         >
           <BindingInput value={text('label')} onChange={next => updateProperty('label', next)} />
         </PropField>
+        <PropField label={t('props.common.subtitleOptional', { defaultValue: 'Subtitle (optional)' })}>
+          <input
+            type="text"
+            value={text('description')}
+            placeholder={t('props.bignumber.subtitlePlaceholder', { defaultValue: 'e.g. current month' })}
+            onChange={event => updateProperty('description', event.target.value)}
+          />
+        </PropField>
         <PropField
           label={t('props.stat.valueLabel', { defaultValue: 'Value' })}
           hint={t('props.stat.valueHint', {
@@ -167,6 +175,29 @@ export const StatProperties: React.FC<ComponentPropertiesProps> = ({ component, 
           label={t('props.stat.invertTrendColor', { defaultValue: 'Invert trend colour (rising = red)' })}
           checked={String(props.invertTrendColor ?? 'false') === 'true'}
           onChange={checked => updateProperty('invertTrendColor', checked ? 'true' : 'false')}
+        />
+        <PropRow cols={2}>
+          <PropField label={t('props.bignumber.historyField', { defaultValue: 'History field (sparkline)' })}>
+            <input
+              type="text"
+              value={text('historyField')}
+              placeholder={t('props.common.egTotal', { defaultValue: 'e.g. total' })}
+              onChange={event => updateProperty('historyField', event.target.value)}
+            />
+          </PropField>
+          <PropField label={t('props.common.timeField', { defaultValue: 'Time field' })}>
+            <input
+              type="text"
+              value={text('timeField')}
+              placeholder={t('props.common.egDay', { defaultValue: 'e.g. day' })}
+              onChange={event => updateProperty('timeField', event.target.value)}
+            />
+          </PropField>
+        </PropRow>
+        <ToggleField
+          label={t('props.bignumber.showHistory', { defaultValue: 'Show history' })}
+          checked={String(props.showSparkline ?? 'true') !== 'false'}
+          onChange={checked => updateProperty('showSparkline', checked ? 'true' : 'false')}
         />
       </PropSection>
 

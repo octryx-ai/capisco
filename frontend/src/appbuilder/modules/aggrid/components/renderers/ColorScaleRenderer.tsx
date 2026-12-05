@@ -3,6 +3,7 @@ import { ICellRendererParams } from 'ag-grid-community';
 import { ExtendedColDef, ColorStop } from '../../shared/types';
 import { clamp, interpolateColor, getReadableTextColor } from './utils/cellColorScale';
 import { chipColors, useThemeColorMode } from '../../../../utils/themeDark';
+import { uiLocale } from '../../../../../utils/intlLocale';
 
 export interface ParsedStop {
   value: number;
@@ -54,6 +55,18 @@ export const rescaleStops = (
   }));
 };
 
+/** The shown number: the column's decimals and locale, else the grid's formatted value, else the UI locale. */
+export const scaleValueText = (value: number, formatted: unknown, decimals?: number, numberLocale?: string): string => {
+  if (decimals !== undefined) {
+    try {
+      return new Intl.NumberFormat(numberLocale || uiLocale(), { minimumFractionDigits: decimals, maximumFractionDigits: decimals }).format(value);
+    } catch {
+      return value.toFixed(decimals);
+    }
+  }
+  return typeof formatted === 'string' && formatted !== '' ? formatted : value.toLocaleString(uiLocale());
+};
+
 const getColorForValue = (value: number, stops: ParsedStop[]): string => {
   if (stops.length === 0) {
     return interpolateColor('#1c7a52', '#c02f2f', 0.5);
@@ -86,7 +99,7 @@ const getColorForValue = (value: number, stops: ParsedStop[]): string => {
 };
 
 export const ColorScaleRenderer: React.FC<ICellRendererParams> = (props) => {
-  const { value, colDef } = props;
+  const { value, colDef, valueFormatted } = props;
   // Stops are authored light; in dark mode the cell becomes a dark tint of the same colour.
   const mode = useThemeColorMode();
 
@@ -126,7 +139,7 @@ export const ColorScaleRenderer: React.FC<ICellRendererParams> = (props) => {
         minHeight: '24px'
       }}
     >
-      <span>{numericValue.toLocaleString()}</span>
+      <span>{scaleValueText(numericValue, valueFormatted, userParams?.decimals, userParams?.numberLocale)}</span>
     </div>
   );
 };

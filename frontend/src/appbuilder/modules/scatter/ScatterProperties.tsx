@@ -4,6 +4,7 @@ import { ScatterChart, SlidersHorizontal } from 'lucide-react';
 import { ComponentPropertiesProps } from '../registry';
 import { DataSourceSection, FieldItem, SpecSection } from '../../components/props';
 import { groupFieldItem } from '../../components/props/fields/specs/analyticsA';
+import { colorMapField } from '../vizkit/colorMapField';
 
 /** Scatter plot: X/Y, optional group and size, and the trend line. */
 export const ScatterProperties: React.FC<ComponentPropertiesProps> = ({ component, containerId, onUpdateComponent, datasets = [] }) => {
@@ -31,6 +32,7 @@ export const ScatterProperties: React.FC<ComponentPropertiesProps> = ({ componen
       'seriesField',
       t('props.scatter.groupFieldHint', { defaultValue: 'At most 8 groups; the rest are folded into "Other" and named in the capping notice.' })
     ),
+    colorMapField(t, 'seriesField'),
     {
       key: 'sizeField',
       label: t('props.scatter.sizeField', { defaultValue: 'Size field (optional)' }),

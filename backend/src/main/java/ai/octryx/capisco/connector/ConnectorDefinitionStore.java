@@ -5,6 +5,9 @@ import com.fasterxml.jackson.core.type.TypeReference;
 import com.fasterxml.jackson.databind.JsonNode;
 import com.fasterxml.jackson.databind.ObjectMapper;
 import ai.octryx.capisco.connector.ConnectorContract.Definition;
+import org.slf4j.LoggerFactory;
+import org.springframework.boot.context.event.ApplicationReadyEvent;
+import org.springframework.context.event.EventListener;
 import org.springframework.jdbc.core.JdbcTemplate;
 import org.springframework.stereotype.Component;
 
@@ -29,6 +32,21 @@ public class ConnectorDefinitionStore {
 
     public ConnectorDefinitionStore(JdbcTemplate jdbc) {
         this.jdbc = jdbc;
+    }
+
+    /**
+     * Creates the table while the application starts, so it exists before readiness is reported (see StartupGate) and
+     * no read inside another transaction creates it. A failure leaves it to the first use.
+     */
+    @EventListener(ApplicationReadyEvent.class)
+    public void createTable() {
+        try {
+            ensure();
+        } catch (RuntimeException e) {
+            LoggerFactory.getLogger(ConnectorDefinitionStore.class)
+                    .warn("The connector table could not be created at startup;"
+                            + " it will be retried on first use: {}", e.getMessage());
+        }
     }
 
     void ensure() {

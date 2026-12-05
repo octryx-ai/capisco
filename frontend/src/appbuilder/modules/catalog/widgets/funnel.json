@@ -69,6 +69,10 @@
       "description": "Selection window variable for own-query ${field} (createNew ''; empty -> 'capiscoSelectedRow')."
     },
     {
+      "name": "labelWidth", "in": "properties", "type": "number", "default": "", "setByCreateNew": false, "required": false,
+      "description": "Width of the stage-name column in px (min 40, at most 60 % of the widget). Empty = as wide as the longest name, at most 40 %; longer names wrap onto two lines (full name on hover). The bars use the room between the names and the figures."
+    },
+    {
       "name": "dataset", "in": "component", "type": "string", "default": null, "setByCreateNew": false, "required": false,
       "description": "Dataset id (as string, e.g. '5') for the widget's own query. Only used when queryName is empty or unknown. Not set by createNew."
     }

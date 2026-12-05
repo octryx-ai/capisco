@@ -1,3 +1,4 @@
+import { charsThatFit, shortenLabel } from '../vizkit/labelFit';
 import React, { useCallback, useEffect, useMemo, useRef, useState } from 'react';
 import { useTranslation } from 'react-i18next';
 import { ComponentRenderProps } from '../registry';
@@ -18,9 +19,6 @@ import { fieldLabel } from '../../utils/fieldLabels';
 /** Opacity of the lines: lower when single-coloured, because it is all one tone. */
 const OPACITY_MONO = 0.35;
 const OPACITY_GROUPED = 0.55;
-
-/** Truncate the label to the available width (the rest is in the table). */
-const shorten = (text: string, maxChars: number): string => (text.length <= maxChars ? text : text.slice(0, Math.max(1, maxChars - 1)) + '…');
 
 interface Line {
   values: number[];
@@ -150,7 +148,7 @@ export const ParcoordsComponent: React.FC<ComponentRenderProps> = ({ component, 
     const xOf = (i: number) => (n > 1 ? sideMargin + (i * plotW) / (n - 1) : sideMargin + plotW / 2);
     // Derive the character budget for field names from the axis spacing
     const gapW = n > 1 ? plotW / (n - 1) : plotW;
-    const maxChars = Math.max(4, Math.floor((gapW - 6) / (MARKS.axisFontSize * 0.6)));
+    const maxChars = Math.max(4, charsThatFit(gapW - 6, MARKS.axisFontSize * 0.6));
     return { sideMargin, top, bottom, plotW, plotH, xOf, maxChars };
   }, [size, model.fields.length]);
 
@@ -275,7 +273,7 @@ export const ParcoordsComponent: React.FC<ComponentRenderProps> = ({ component, 
                   <g key={`a-${axis.field}`}>
                     <line x1={x} x2={x} y1={layout.top} y2={layout.top + layout.plotH} stroke={theme.axis} strokeWidth={MARKS.gridWidth} />
                     <text x={tx} y={12} textAnchor={anchor} fontSize={MARKS.axisFontSize} fill={theme.ink.secondary}>
-                      {shorten(axis.field, layout.maxChars)}
+                      {shortenLabel(axis.field, layout.maxChars)}
                     </text>
                     <text x={tx} y={layout.top - 4} textAnchor={anchor} fontSize={9} fill={theme.ink.muted}>
                       {axisTick(axis.hi)}

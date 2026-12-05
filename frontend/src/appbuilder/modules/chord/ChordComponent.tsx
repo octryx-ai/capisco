@@ -1,3 +1,4 @@
+import { usePlotMinHeight } from '../vizkit/plotHeight';
 import React, { useCallback, useEffect, useMemo, useRef, useState } from 'react';
 import { useTranslation } from 'react-i18next';
 import { ComponentRenderProps } from '../registry';
@@ -59,6 +60,7 @@ export const ChordComponent: React.FC<ComponentRenderProps> = ({ component, edit
   const { t } = useTranslation();
   const theme = useVizTheme();
   const props = component.properties || {};
+  const plotMinHeight = usePlotMinHeight(component);
 
   const dataLimit = Math.max(1, parseInt(props.dataLimit || '20000', 10) || 20000);
 
@@ -296,7 +298,7 @@ export const ChordComponent: React.FC<ComponentRenderProps> = ({ component, edit
         tableRows={tableRows}
         truncatedNote={notes.length > 0 ? notes.join(' ') : undefined}
       >
-        <div ref={boxRef} style={{ position: 'relative', width: '100%', height: '100%', minHeight: 0 }}>
+        <div ref={boxRef} style={{ position: 'relative', width: '100%', height: '100%', minHeight: plotMinHeight }}>
           {size.w > 0 && size.h > 0 && geo.rIn > 8 && (
             <svg width={size.w} height={size.h} style={{ display: 'block' }}>
               {/* Ribbons first, so that the segments cover their edges cleanly */}

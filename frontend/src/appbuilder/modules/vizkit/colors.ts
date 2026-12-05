@@ -11,6 +11,12 @@ export const categoryColor = (theme: VizTheme, value: string, index: number, sta
   return stable ? palette[stableSlot(`page:${pageId ?? 'current'}`, value, palette.length)] : palette[index % palette.length];
 };
 
+/** The colour a colorMap fixes for a value, status tokens resolved through the theme; undefined = not pinned. */
+export const pinnedColor = (theme: VizTheme, map: Record<string, string>, value: string): string | undefined => {
+  const pinned = map[value];
+  return pinned ? (theme.status as Record<string, string>)[pinned] || pinned : undefined;
+};
+
 /** #rrggbb + alpha -> rgba(); anything else is returned unchanged. */
 export const withAlpha = (hex: string, alpha: number): string => {
   const m = /^#([0-9a-f]{2})([0-9a-f]{2})([0-9a-f]{2})$/i.exec(hex.trim());

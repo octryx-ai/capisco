@@ -45,7 +45,9 @@ class AppWorkspaceTest {
     private static AppWorkspaceService service(List<AppWorkspace> stored, List<Long> visibleAppIds, List<Long> allAppIds) {
         AppWorkspaceRepository repo = proxy(AppWorkspaceRepository.class, Map.of(
             "findAllByOrderBySortOrderAscNameAsc", a -> stored,
-            "findByKey", a -> stored.stream().filter(w -> w.getKey().equals(a[0])).findFirst()));
+            "findByKey", a -> stored.stream().filter(w -> w.getKey().equals(a[0])).findFirst(),
+            "findById", a -> stored.stream().filter(w -> w.getId().equals(a[0])).findFirst(),
+            "save", a -> a[0]));
         ApplicationRepository apps =
                 proxy(
                         ApplicationRepository.class,
@@ -127,7 +129,7 @@ class AppWorkspaceTest {
                         "ShieldAlert",
                         "#43539C",
                         10,
-                        List.of(1L, 2L));
+                        List.of(1L, 2L), null);
         assertTrue(AppWorkspaceRules.problems(ok, known).isEmpty());
         assertFalse(
                 AppWorkspaceRules.problems(
@@ -138,7 +140,7 @@ class AppWorkspaceTest {
                                         "ShieldAlert",
                                         "#43539c",
                                         null,
-                                        List.of()),
+                                        List.of(), null),
                                 known)
                         .isEmpty());
         assertFalse(
@@ -150,33 +152,59 @@ class AppWorkspaceTest {
                                         "<svg onload=x>",
                                         "#43539c",
                                         null,
-                                        List.of()),
+                                        List.of(), null),
                                 known)
                         .isEmpty());
         assertFalse(
                 AppWorkspaceRules.problems(
                                 new AppWorkspaceRules.Input(
-                                        "ok", "x", null, "Box", "red", null, List.of()),
+                                        "ok", "x", null, "Box", "red", null, List.of(), null),
                                 known)
                         .isEmpty());
         assertFalse(
                 AppWorkspaceRules.problems(
                                 new AppWorkspaceRules.Input(
-                                        "ok", "x", null, "Box", "#43539c", null, List.of(7L)),
+                                        "ok", "x", null, "Box", "#43539c", null, List.of(7L), null),
                                 known)
                         .isEmpty());
         assertFalse(
                 AppWorkspaceRules.problems(
                                 new AppWorkspaceRules.Input(
-                                        "ok", "x", null, "Box", "#43539c", null, List.of(1L, 1L)),
+                                        "ok", "x", null, "Box", "#43539c", null, List.of(1L, 1L), null),
                                 known)
                         .isEmpty());
         assertFalse(
                 AppWorkspaceRules.problems(
                                 new AppWorkspaceRules.Input(
-                                        "ok", " ", null, "Box", "#43539c", null, List.of()),
+                                        "ok", " ", null, "Box", "#43539c", null, List.of(), null),
                                 known)
                         .isEmpty());
+    }
+
+    /** A workspace opens its own start path; only an address inside the application is accepted. */
+    @Test void startPathMustStayInsideTheApplication() {
+        Set<Long> known = Set.of();
+        for (String path : Arrays.asList(null, "", " /page/12 ", "/apps/plant/cockpit?tab=2")) {
+            assertTrue(AppWorkspaceRules.problems(
+                    new AppWorkspaceRules.Input("ok", "x", null, "Box", "#43539c", null, List.of(), path), known).isEmpty(),
+                    String.valueOf(path));
+        }
+        for (String path : List.of("//elsewhere.example", "/\\elsewhere.example", "https://elsewhere.example",
+                "javascript:alert(1)", "/page/1 2", "page/12")) {
+            assertFalse(AppWorkspaceRules.problems(
+                    new AppWorkspaceRules.Input("ok", "x", null, "Box", "#43539c", null, List.of(), path), known).isEmpty(),
+                    path);
+        }
+        assertEquals("/page/12", AppWorkspaceRules.normalizeStartPath(" /page/12 "));
+        assertNull(AppWorkspaceRules.normalizeStartPath("  "));
+    }
+
+    @Test void theStartPathIsStoredAndHandedToTheWorkspaceList() {
+        AppWorkspace stored = ws(1, "sales-ops", false, 1L);
+        var svc = service(List.of(stored), List.of(1L), List.of(1L));
+        svc.update(1L, new AppWorkspaceRules.Input("sales-ops", "Sales", null, "Box", "#43539c", null, List.of(1L), " /page/7 "));
+        assertEquals("/page/7", stored.getStartPath());
+        assertEquals("/page/7", svc.mine(Set.of("USER")).get(0).get("startPath"));
     }
 
     @Test void anyHexColourIsAcceptedAndNormalised() {
@@ -185,7 +213,7 @@ class AppWorkspaceTest {
             assertTrue(
                     AppWorkspaceRules.problems(
                                     new AppWorkspaceRules.Input(
-                                            "ok", "x", null, "Box", c, null, List.of()),
+                                            "ok", "x", null, "Box", c, null, List.of(), null),
                                     known)
                             .isEmpty(),
                     c);
@@ -203,7 +231,7 @@ class AppWorkspaceTest {
             assertFalse(
                     AppWorkspaceRules.problems(
                                     new AppWorkspaceRules.Input(
-                                            "ok", "x", null, "Box", c, null, List.of()),
+                                            "ok", "x", null, "Box", c, null, List.of(), null),
                                     known)
                             .isEmpty(),
                     String.valueOf(c));
@@ -225,7 +253,7 @@ class AppWorkspaceTest {
                                         "Box",
                                         "#43539c",
                                         null,
-                                        List.of()),
+                                        List.of(), null),
                                 2L)
                         .isEmpty());
         assertTrue(
@@ -237,7 +265,7 @@ class AppWorkspaceTest {
                                         "Box",
                                         "#43539c",
                                         null,
-                                        List.of()),
+                                        List.of(), null),
                                 1L)
                         .isEmpty());
         assertFalse(
@@ -249,7 +277,7 @@ class AppWorkspaceTest {
                                         "Box",
                                         "#43539c",
                                         null,
-                                        List.of()),
+                                        List.of(), null),
                                 null)
                         .isEmpty());
     }
@@ -386,7 +414,7 @@ class AppWorkspaceTest {
                                         "Box",
                                         "#43539c",
                                         10,
-                                        List.of(1L)))
+                                        List.of(1L), null))
                         .orElseThrow();
         assertEquals("sales-ops", updated.getKey());
         assertEquals("Sales", updated.getName());

@@ -29,5 +29,9 @@
   "props.filterbar.optionsQueryHint": "Value and label come from the first and second column, or from the named fields.",
   "props.filterbar.noOptionsQuery": "None (fixed options)",
   "props.filterbar.valueField": "Value field",
-  "props.filterbar.labelField": "Label field"
+  "props.filterbar.labelField": "Label field",
+  "props.filterbar.actionButtons": "Apply and Reset buttons",
+  "props.filterbar.actionButtonsHint": "Automatic: hidden when every field is a dropdown, because dropdowns apply at once.",
+  "props.filterbar.actionButtonsAuto": "Automatic",
+  "props.filterbar.actionButtonsAlways": "Always shown"
 }

@@ -53,7 +53,7 @@ test('an unavailable URL option stays visible instead of appearing as All', () =
 test('required select starts at Select with no tenant silently chosen, then publishes explicit choice', () => {
   const properties = { filters: JSON.stringify([{ name: 'tenant', label: 'Tenant', type: 'select', allowAll: false, required: true,
     options: [{ value: 'nord', label: 'North' }, { value: 'sued', label: 'South' }] }]) };
-  render(<FilterBarComponent {...widget} component={{ ...widget.component, properties }} />);
+  render(<FilterBarComponent {...widget} component={{ ...widget.component, properties: { ...properties, actionButtons: 'always' } }} />);
   const select = screen.getByRole('combobox');
   expect(select).toHaveValue('');
   expect(select).toBeRequired();

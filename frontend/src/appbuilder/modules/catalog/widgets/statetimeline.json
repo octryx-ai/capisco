@@ -6,7 +6,8 @@
     "fields": [
       {"property":"entityField","meaning":"track (entity) column; empty -> 'ticket_id'","required":true},
       {"property":"stateField","meaning":"status column; empty -> 'status'","required":true},
-      {"property":"timeField","meaning":"start time of the status (ISO/parsable date); empty -> 'timestamp'","required":true}
+      {"property":"timeField","meaning":"start time of the status (ISO/parsable date); empty -> 'timestamp'","required":true},
+      {"property":"colorField","meaning":"optional numeric column that colours segments by value","required":false}
     ],
     "notes": "One row per status CHANGE. A segment ends at the next different status of the same track; the last segment of every track runs to the latest time across all rows. Rows with unparsable time are skipped (counted). Data paths in priority order: 1) queryName = named page query (layout.queries[].name); if the name is set but not defined on the page the widget silently falls back to path 2. 2) component.dataset (dataset id, top level) + properties.query (own SQL, POST /api/datasets/{id}/query with limit=dataLimit). Own SQL resolves {{...}} bindings first, then ${field} from the row in window[listenTo || 'capiscoSelectedRow'], ${param.x}, ${filter.x}, ${input.x}, ${user.language}, ${user.username}, ${t:key}; substituted values are SQL-quoted automatically (numbers bare) unless the placeholder is already inside quotes. Unresolved placeholders become empty and the SQL is still sent (no waiting for a selection). The own query reloads on row-selected (only if the resolved SQL changed) and is forced on appbuilder-filters-changed / appbuilder-data-changed; it does NOT react to appbuilder-input-changed. In view mode with neither path configured the widget shows 'No data source configured'. In the builder (edit mode) with no rows it draws built-in sample data. With a named page query, dataLimit is NOT sent (the page query has its own limit). Rendered inside the shared ChartFrame: title from content (t:key allowed), an automatic subtitle, a legend only from 2 series on, a Table/Chart toggle button (table twin with the drawn values), a truncation note below the chart, and while reloading the previous drawing stays dimmed."
   },
@@ -38,6 +39,14 @@
     {
       "name": "dataLimit", "in": "properties", "type": "number", "default": "20000", "setByCreateNew": true, "required": false,
       "description": "Stored as string (e.g. '20000'), parsed with parseInt; unparsable -> 20000. Own query row limit only."
+    },
+    {
+      "name": "colorField", "in": "properties", "type": "string", "default": "", "setByCreateNew": false, "required": false,
+      "description": "Optional numeric column: colours segments and event dots on a sequential scale from the smallest to the largest value (no value = grey); the legend shows min/mid/max and stateColors no longer applies. A value change within one state starts a new segment; the table gets a value column."
+    },
+    {
+      "name": "chartHeight", "in": "properties", "type": "number", "default": "280", "setByCreateNew": false, "required": false,
+      "description": "Drawing height in px (min 80) while the tile has no fixed height (height 'auto' grows with its content); a tile with a fixed height is filled instead."
     },
     {
       "name": "queryName", "in": "properties", "type": "string", "default": null, "setByCreateNew": false, "required": false,

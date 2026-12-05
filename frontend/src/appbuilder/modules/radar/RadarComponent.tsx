@@ -1,3 +1,4 @@
+import { usePlotMinHeight } from '../vizkit/plotHeight';
 import React, { useCallback, useEffect, useMemo, useRef, useState } from 'react';
 import { useTranslation } from 'react-i18next';
 import { Radar, RadarChart, PolarGrid, PolarAngleAxis, PolarRadiusAxis, ResponsiveContainer, Tooltip } from 'recharts';
@@ -11,6 +12,7 @@ import { serverError } from '../../utils/serverError';
 import { sqlFor, datasetFetch } from '../../utils/registeredQuery';
 import { fieldLabel } from '../../utils/fieldLabels';
 import { uiLocale } from '../../../utils/intlLocale';
+import { textMap } from '../vizkit/options';
 
 /**
  * Radar chart comparing a few series across shared attributes: wide data makes every valueFields column an area with
@@ -42,6 +44,7 @@ export const RadarComponent: React.FC<ComponentRenderProps> = ({ component, edit
   const { t } = useTranslation();
   const theme = useVizTheme();
   const props = component.properties || {};
+  const plotMinHeight = usePlotMinHeight(component);
 
   const axisField = props.axisField || 'feature';
   const valueFields = props.valueFields || 'product_a,product_b';
@@ -167,19 +170,30 @@ export const RadarComponent: React.FC<ComponentRenderProps> = ({ component, edit
     return { chartData, series, droppedSeries, droppedAxes, valueLabel: valueField };
   }, [rows, axisField, valueFields, seriesField, theme]);
 
+  // A value column's name reads as its field label, a seriesLabels entry (column or series value -> text, t:key) wins
+  const seriesLabels = useMemo(() => textMap(props.seriesLabels), [props.seriesLabels]);
+  const series = useMemo(
+    () =>
+      prepared.series.map(s => ({
+        ...s,
+        label: seriesLabels[s.label] ? resolveI18n(seriesLabels[s.label], t) : seriesField ? s.label : fieldLabel(s.label, t)
+      })),
+    [prepared.series, seriesLabels, seriesField, t]
+  );
+
   // ---------------------------------------------------------------- Frame details
-  const legend: LegendEntry[] = useMemo(() => prepared.series.map(s => ({ label: s.label, color: s.color })), [prepared.series]);
+  const legend: LegendEntry[] = useMemo(() => series.map(s => ({ label: s.label, color: s.color })), [series]);
 
   const subtitleParts: string[] = [
     axisField,
-    t('widget.seriesCount', { defaultValue: '{{n}} series', n: prepared.series.length }),
+    t('widget.seriesCount', { defaultValue: '{{n}} series', n: series.length }),
     t('widget.axisCount', { defaultValue: '{{n}} axes', n: prepared.chartData.length })
   ];
   if (prepared.valueLabel) {
     subtitleParts.push(
       t('widget.radar.valueAverage', {
         defaultValue: 'Value: {{label}} (average)',
-        label: prepared.valueLabel
+        label: fieldLabel(prepared.valueLabel, t)
       })
     );
   }
@@ -206,10 +220,10 @@ export const RadarComponent: React.FC<ComponentRenderProps> = ({ component, edit
 
   const tableColumns: TableColumn[] = [
     { key: 'axis', label: fieldLabel(axisField, t), align: 'left' },
-    ...prepared.series.map(s => ({ key: s.key, label: s.label, align: 'right' as const }))
+    ...series.map(s => ({ key: s.key, label: s.label, align: 'right' as const }))
   ];
 
-  const hasSeries = prepared.series.length > 0;
+  const hasSeries = series.length > 0;
 
   return (
     <div
@@ -243,7 +257,7 @@ export const RadarComponent: React.FC<ComponentRenderProps> = ({ component, edit
         tableRows={prepared.chartData}
         truncatedNote={notes.length > 0 ? notes.join(' ') : undefined}
       >
-        <ResponsiveContainer width="100%" height="100%">
+        <ResponsiveContainer width="100%" height="100%" minHeight={plotMinHeight}>
           <RadarChart data={prepared.chartData} cx="50%" cy="50%" outerRadius="64%" margin={{ top: 18, right: 38, bottom: 18, left: 38 }}>
             <PolarGrid stroke={theme.grid} />
             <PolarAngleAxis dataKey="axis" tick={{ fontSize: MARKS.axisFontSize, fill: theme.ink.secondary }} />
@@ -261,7 +275,7 @@ export const RadarComponent: React.FC<ComponentRenderProps> = ({ component, edit
                 return (
                   <div style={tooltipStyle(theme)}>
                     <div style={{ color: theme.ink.secondary, marginBottom: 3 }}>{tp.label}</div>
-                    {prepared.series.map(s => {
+                    {series.map(s => {
                       const entry = tp.payload.find((p: any) => p.dataKey === s.key);
                       if (!entry) return null;
                       const v = toNumber(entry.value);
@@ -277,7 +291,7 @@ export const RadarComponent: React.FC<ComponentRenderProps> = ({ component, edit
                 );
               }}
             />
-            {prepared.series.map(s => (
+            {series.map(s => (
               <Radar
                 key={s.key}
                 name={s.label}

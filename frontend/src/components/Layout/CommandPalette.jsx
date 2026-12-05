@@ -10,7 +10,7 @@ import { AppIcon } from '../../appbuilder/utils/AppIcon';
 import { readRecent, relativeTime } from './recent';
 import { WorkspaceTile } from './WorkspaceSwitcher';
 import { menuLabel } from './menuText';
-import { workspaceText } from '../../hooks/useWorkspaces';
+import { workspaceStartPath, workspaceText } from '../../hooks/useWorkspaces';
 
 /* Search opens applications and pages in the active workspace, using the server's role-filtered menu. Workspace matches switch context. */
 const flatten = (nodes, out = []) => {
@@ -156,7 +156,7 @@ const CommandPalette = ({ onClose, workspace }) => {
       sessionStorage.removeItem('currentAppId');
       workspace?.setActive(entry.workspace.key);
       onClose();
-      navigate('/');
+      navigate(workspaceStartPath(entry.workspace));
       return;
     }
     const appId = entry.app?.id ?? entry.appId;

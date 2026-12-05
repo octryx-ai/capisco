@@ -35,3 +35,16 @@ export const chartQueryNote = (t: T): FieldItem => ({
     defaultValue: 'With a chart query (Build chart) empty fields take the answer columns: x, then the splits, then the metrics.'
   })
 });
+
+/** Drawing height while the tile grows with its content (see usePlotMinHeight). */
+export const chartHeightField = (t: T): FieldItem => ({
+  key: 'chartHeight',
+  kind: 'number',
+  label: t('props.visualization.chartHeight', { defaultValue: 'Drawing height' }),
+  unit: 'px',
+  min: 80,
+  placeholder: '280',
+  hint: t('props.visualization.chartHeightHint', {
+    defaultValue: 'Used when the tile has no fixed height; a tile with a fixed height is filled.'
+  })
+});

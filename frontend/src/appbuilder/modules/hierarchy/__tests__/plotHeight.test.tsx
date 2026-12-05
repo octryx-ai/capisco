@@ -7,7 +7,7 @@ import { render } from '@testing-library/react';
 import { SunburstComponent } from '../../sunburst/SunburstComponent';
 import { PartitionComponent } from '../../partition/PartitionComponent';
 import { FlowHeightProvider } from '../../../components/canvas/flowSizing';
-import { DEFAULT_PLOT_HEIGHT, plotHeightOf } from '../useHierarchyView';
+import { DEFAULT_PLOT_HEIGHT, plotHeightOf } from '../../vizkit/plotHeight';
 
 vi.mock('react-i18next', () => ({
   useTranslation: () => ({

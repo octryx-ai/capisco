@@ -45,6 +45,10 @@
       "description": "String 'true' draws a least-squares line (needs >= 3 points) and R² in the subtitle. createNew 'false'."
     },
     {
+      "name": "colorMap", "in": "properties", "type": "json-object", "default": null, "setByCreateNew": false, "required": false,
+      "description": "Optional JSON object: seriesField value -> fixed colour, a status token (good, warning, serious, critical) or a CSS colour, e.g. {\"Scrap\":\"critical\",\"Good\":\"good\"}. Values without an entry keep their palette slot; the bundled 'Other' stays grey."
+    },
+    {
       "name": "queryName", "in": "properties", "type": "string", "default": null, "setByCreateNew": false, "required": false,
       "description": "Name of a named page query (layout.queries[].name). Takes precedence over dataset+query. Not set by createNew; empty = use own query."
     },

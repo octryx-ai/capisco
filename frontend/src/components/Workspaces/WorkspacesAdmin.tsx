@@ -2,11 +2,12 @@ import React, { useCallback, useEffect, useMemo, useRef, useState } from 'react'
 import axios from 'axios';
 import { useSearchParams } from 'react-router-dom';
 import { useTranslation } from 'react-i18next';
-import * as Lucide from 'lucide-react';
 import { ArrowDown, ArrowUp, Plus, X } from 'lucide-react';
 import { useAuth } from '../../context/AuthContext';
 import { AppIcon } from '../../appbuilder/utils/AppIcon';
-import { WORKSPACE_COLORS, WORKSPACES_CHANGED, workspaceIconColor } from '../../hooks/useWorkspaces';
+import { WORKSPACES_CHANGED, workspaceIconColor } from '../../hooks/useWorkspaces';
+import { ALL_ICONS, SUGGESTED_ICONS, emptyDraft, slug } from './workspaceDraft';
+import type { Application, Draft, StoredWorkspace } from './workspaceDraft';
 import WorkspaceColorPicker from './WorkspaceColorPicker';
 import { radioKeys } from './radioKeys';
 import './Workspaces.css';
@@ -15,66 +16,6 @@ import './Workspaces.css';
  * Administration > Workspaces: the built-in administration workspace can be renamed and recoloured, not deleted.
  * Deep links: /workspaces?edit=<key> opens a workspace, ?new=1 a new one.
  */
-
-interface StoredWorkspace {
-  id: number;
-  key: string;
-  name: string;
-  description?: string | null;
-  icon: string;
-  color: string;
-  sortOrder: number;
-  builtIn: boolean;
-  applicationIds: number[];
-}
-interface Application {
-  id: number;
-  name: string;
-  active?: boolean;
-  type?: string;
-}
-type Draft = Omit<StoredWorkspace, 'id' | 'builtIn'> & { id?: number; builtIn?: boolean };
-
-/** A starting set that fits the work Capisco is used for; search reaches every Lucide icon. */
-const SUGGESTED_ICONS = [
-  'ShieldAlert',
-  'Scale',
-  'Cpu',
-  'Settings',
-  'CreditCard',
-  'Landmark',
-  'Search',
-  'Briefcase',
-  'Users',
-  'FileText',
-  'ChartColumn',
-  'Globe',
-  'Database',
-  'GitBranch',
-  'Bell',
-  'Lock',
-  'Server',
-  'Workflow',
-  'Radar',
-  'Fingerprint',
-  'Receipt',
-  'Gavel',
-  'FlaskConical',
-  'LayoutGrid'
-];
-
-const ALL_ICONS = Object.keys(Lucide).filter(name => /^[A-Z][A-Za-z0-9]*$/.test(name) && !name.endsWith('Icon') && !name.startsWith('Lucide'));
-
-const slug = (value: string) =>
-  value
-    .toLowerCase()
-    .normalize('NFKD')
-    .replace(/[̀-ͯ]/g, '')
-    .replace(/[^a-z0-9]+/g, '-')
-    .replace(/^-+|-+$/g, '')
-    .slice(0, 40);
-
-const emptyDraft = (): Draft => ({ key: '', name: '', description: '', icon: 'LayoutGrid', color: WORKSPACE_COLORS[0], sortOrder: 50, applicationIds: [] });
 
 export const WorkspaceTileIcon: React.FC<{ icon: string; color: string; size: number }> = ({ icon, color, size }) => (
   <span className="wsa-tile" style={{ width: size, height: size, background: color, color: workspaceIconColor(color) }} aria-hidden="true">
@@ -178,7 +119,8 @@ const WorkspacesAdmin: React.FC = () => {
       icon: draft.icon,
       color: draft.color,
       sortOrder: draft.sortOrder,
-      applicationIds: draft.applicationIds
+      applicationIds: draft.applicationIds,
+      startPath: draft.startPath?.trim() || null
     };
     try {
       const headers = getApiHeaders();
@@ -325,6 +267,22 @@ const WorkspacesAdmin: React.FC = () => {
                     value={draft.description || ''}
                     maxLength={500}
                     onChange={e => update({ description: e.target.value })}
+                  />
+                </label>
+                <label className="wsa-field is-wide" htmlFor="wsa-start">
+                  {t('workspaces.startPath', { defaultValue: 'Start path' })}{' '}
+                  <small>
+                    {t('workspaces.startPathHint', {
+                      defaultValue: 'Page or route the workspace opens at, e.g. /page/12. Empty = the start page with its applications.'
+                    })}
+                  </small>
+                  <input
+                    id="wsa-start"
+                    className="wsa-input"
+                    value={draft.startPath || ''}
+                    maxLength={255}
+                    placeholder="/page/12"
+                    onChange={e => update({ startPath: e.target.value })}
                   />
                 </label>
                 <label className="wsa-field" htmlFor="wsa-order">

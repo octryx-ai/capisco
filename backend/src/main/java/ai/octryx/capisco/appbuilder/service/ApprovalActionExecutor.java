@@ -51,9 +51,10 @@ public class ApprovalActionExecutor {
      * @param button button configuration from the page layout
      * @param row    first row selected by the requester (for ${field})
      * @param inputs dialog inputs of the requester (for ${input.x})
+     * @param workflowInput run input captured with the request; a workflow runs with exactly this when present
      */
-    public Map<String, Object> execute(JsonNode button, Map<String, Object> row,
-                                       Map<String, Object> inputs) throws Exception {
+    public Map<String, Object> execute(JsonNode button, Map<String, Object> row, Map<String, Object> inputs,
+                                       Map<String, Object> workflowInput) throws Exception {
         String actionType = text(button, "actionType", "workflow");
         switch (actionType) {
             case "http":
@@ -63,7 +64,7 @@ public class ApprovalActionExecutor {
             case "kv":
                 return executeKv(button, row, inputs);
             case "workflow":
-                return executeWorkflow(button, row, inputs);
+                return executeWorkflow(button, row, inputs, workflowInput);
             default:
                 throw new IllegalArgumentException("Unknown actionType: " + actionType);
         }
@@ -126,7 +127,7 @@ public class ApprovalActionExecutor {
     // ------------------------------------------------------------------ workflow
 
     private Map<String, Object> executeWorkflow(JsonNode button, Map<String, Object> row,
-                                                Map<String, Object> inputs) {
+                                                Map<String, Object> inputs, Map<String, Object> workflowInput) {
         String name = text(button, "workflow", null);
         if (name == null || name.isBlank()) {
             throw new IllegalArgumentException("The button has no workflow name");
@@ -137,8 +138,12 @@ public class ApprovalActionExecutor {
                         .findFirst())
                 .orElseThrow(() -> new IllegalArgumentException("Workflow not found: " + name));
 
-        Map<String, Object> input = new HashMap<>(row != null ? row : Map.of());
-        if (inputs != null) input.putAll(inputs);
+        Map<String, Object> input = workflowInput;
+        if (input == null) {
+            // Requests raised before inputs were captured carry only the row and the dialog inputs.
+            input = new HashMap<>(row != null ? row : Map.of());
+            if (inputs != null) input.putAll(inputs);
+        }
         return workflowService.testWorkflow(workflow.getId(), ClientRunInput.withoutControlKeys(input));
     }
 

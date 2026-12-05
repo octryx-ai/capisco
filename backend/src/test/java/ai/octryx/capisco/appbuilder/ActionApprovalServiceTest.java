@@ -32,7 +32,7 @@ class ActionApprovalServiceTest extends ApprovalServiceFixture {
     void createStoresPending() {
         ActionApprovalService svc = service(login("requester", Set.of("USER")));
         var a = svc.create(PAGE_ID, "comp1", "btn-escalate",
-                List.of(Map.of("orderid", 7)), Map.of("reason", "follow_up"));
+                List.of(Map.of("orderid", 7)), Map.of("reason", "follow_up"), Map.of(), Map.of());
 
         assertEquals(Status.PENDING, a.getStatus());
         assertEquals("requester", a.getRequestedBy());
@@ -46,16 +46,16 @@ class ActionApprovalServiceTest extends ApprovalServiceFixture {
     void createRejectsDirectButton() {
         ActionApprovalService svc = service(login("requester", Set.of("USER")));
         assertThrows(IllegalArgumentException.class,
-                () -> svc.create(PAGE_ID, "comp1", "btn-direct", List.of(), Map.of()));
+                () -> svc.create(PAGE_ID, "comp1", "btn-direct", List.of(), Map.of(), Map.of(), Map.of()));
         assertThrows(IllegalArgumentException.class,
-                () -> svc.create(PAGE_ID, "comp1", "does-not-exist", List.of(), Map.of()));
+                () -> svc.create(PAGE_ID, "comp1", "does-not-exist", List.of(), Map.of(), Map.of(), Map.of()));
     }
 
     @Test
     @DisplayName("Four eyes: the requester cannot approve their own request - not even as ADMIN")
     void requesterCannotSelfApprove() {
         ActionApprovalService svc = service(login("requester", Set.of("USER", "APPROVER", "ADMIN")));
-        var a = svc.create(PAGE_ID, "comp1", "btn-escalate", List.of(), Map.of());
+        var a = svc.create(PAGE_ID, "comp1", "btn-escalate", List.of(), Map.of(), Map.of(), Map.of());
 
         assertThrows(AccessDeniedException.class, () -> svc.approve(a.getId(), null));
         assertThrows(AccessDeniedException.class, () -> svc.reject(a.getId(), null));
@@ -66,7 +66,7 @@ class ActionApprovalServiceTest extends ApprovalServiceFixture {
     @DisplayName("A second user without the required role may not decide")
     void secondUserNeedsRole() {
         ActionApprovalService svc = service(login("requester", Set.of("USER")));
-        var a = svc.create(PAGE_ID, "comp1", "btn-escalate", List.of(), Map.of());
+        var a = svc.create(PAGE_ID, "comp1", "btn-escalate", List.of(), Map.of(), Map.of(), Map.of());
 
         ActionApprovalService other = service(login("colleague", Set.of("USER")));
         assertThrows(AccessDeniedException.class, () -> other.approve(a.getId(), null));
@@ -77,7 +77,7 @@ class ActionApprovalServiceTest extends ApprovalServiceFixture {
     @DisplayName("A second user WITH the role executes the action on approval (config read fresh from the layout)")
     void approverExecutes() {
         ActionApprovalService svc = service(login("requester", Set.of("USER")));
-        var a = svc.create(PAGE_ID, "comp1", "btn-escalate", List.of(Map.of("orderid", 9)), Map.of());
+        var a = svc.create(PAGE_ID, "comp1", "btn-escalate", List.of(Map.of("orderid", 9)), Map.of(), Map.of(), Map.of());
 
         ActionApprovalService approver = service(login("reviewer_user", Set.of("USER", "APPROVER")));
         Map<String, Object> out = approver.approve(a.getId(), "ok");
@@ -93,7 +93,7 @@ class ActionApprovalServiceTest extends ApprovalServiceFixture {
     @DisplayName("Without a configured approverRole any second user may decide")
     void noRoleMeansAnySecondUser() {
         ActionApprovalService svc = service(login("requester", Set.of("USER")));
-        var a = svc.create(PAGE_ID, "comp1", "btn-no-role", List.of(), Map.of());
+        var a = svc.create(PAGE_ID, "comp1", "btn-no-role", List.of(), Map.of(), Map.of(), Map.of());
 
         ActionApprovalService other = service(login("colleague", Set.of("USER")));
         assertEquals("EXECUTED", other.approve(a.getId(), null).get("status"));
@@ -103,7 +103,7 @@ class ActionApprovalServiceTest extends ApprovalServiceFixture {
     @DisplayName("An ADMIN (a different user) may always decide")
     void adminMayDecide() {
         ActionApprovalService svc = service(login("requester", Set.of("USER")));
-        var a = svc.create(PAGE_ID, "comp1", "btn-escalate", List.of(), Map.of());
+        var a = svc.create(PAGE_ID, "comp1", "btn-escalate", List.of(), Map.of(), Map.of(), Map.of());
 
         ActionApprovalService admin = service(login("boss", Set.of("ADMIN")));
         assertEquals("EXECUTED", admin.approve(a.getId(), null).get("status"));
@@ -113,7 +113,7 @@ class ActionApprovalServiceTest extends ApprovalServiceFixture {
     @DisplayName("Requests that have already been decided cannot be decided again")
     void decidedIsFinal() {
         ActionApprovalService svc = service(login("requester", Set.of("USER")));
-        var a = svc.create(PAGE_ID, "comp1", "btn-escalate", List.of(), Map.of());
+        var a = svc.create(PAGE_ID, "comp1", "btn-escalate", List.of(), Map.of(), Map.of(), Map.of());
 
         ActionApprovalService approver = service(login("reviewer_user", Set.of("APPROVER")));
         approver.reject(a.getId(), "no");
@@ -124,7 +124,7 @@ class ActionApprovalServiceTest extends ApprovalServiceFixture {
     @DisplayName("An error during execution leads to status FAILED with the error text")
     void executionFailureIsRecorded() {
         ActionApprovalService svc = service(login("requester", Set.of("USER")));
-        var a = svc.create(PAGE_ID, "comp1", "btn-escalate", List.of(), Map.of());
+        var a = svc.create(PAGE_ID, "comp1", "btn-escalate", List.of(), Map.of(), Map.of(), Map.of());
 
         executorFailure = new RuntimeException("Target not reachable");
         ActionApprovalService approver = service(login("reviewer_user", Set.of("APPROVER")));
@@ -138,7 +138,7 @@ class ActionApprovalServiceTest extends ApprovalServiceFixture {
     @DisplayName("A rejection sets REJECTED and executes nothing")
     void rejectDoesNotExecute() {
         ActionApprovalService svc = service(login("requester", Set.of("USER")));
-        var a = svc.create(PAGE_ID, "comp1", "btn-escalate", List.of(), Map.of());
+        var a = svc.create(PAGE_ID, "comp1", "btn-escalate", List.of(), Map.of(), Map.of(), Map.of());
 
         ActionApprovalService approver = service(login("reviewer_user", Set.of("APPROVER")));
         Map<String, Object> out = approver.reject(a.getId(), "implausible");
@@ -152,7 +152,7 @@ class ActionApprovalServiceTest extends ApprovalServiceFixture {
     @DisplayName("Withdrawal: only the requester, and only while the request is open")
     void cancelRules() {
         ActionApprovalService svc = service(login("requester", Set.of("USER")));
-        var a = svc.create(PAGE_ID, "comp1", "btn-escalate", List.of(), Map.of());
+        var a = svc.create(PAGE_ID, "comp1", "btn-escalate", List.of(), Map.of(), Map.of(), Map.of());
 
         ActionApprovalService other = service(login("colleague", Set.of("USER")));
         assertThrows(AccessDeniedException.class, () -> other.cancel(a.getId()));
@@ -166,7 +166,7 @@ class ActionApprovalServiceTest extends ApprovalServiceFixture {
     @DisplayName("When the role changes in the layout, the CURRENT role counts, not the snapshot taken at request time")
     void freshConfigWins() {
         ActionApprovalService svc = service(login("requester", Set.of("USER")));
-        var a = svc.create(PAGE_ID, "comp1", "btn-escalate", List.of(), Map.of());
+        var a = svc.create(PAGE_ID, "comp1", "btn-escalate", List.of(), Map.of(), Map.of(), Map.of());
         assertEquals("APPROVER", a.getApproverRole());
 
         // The layout changes the role to SUPERVISOR
@@ -183,7 +183,7 @@ class ActionApprovalServiceTest extends ApprovalServiceFixture {
     @DisplayName("Queue: the approver sees what they can decide, the requester their own, uninvolved users nothing")
     void queueVisibility() {
         ActionApprovalService svc = service(login("requester", Set.of("USER")));
-        svc.create(PAGE_ID, "comp1", "btn-escalate", List.of(), Map.of());
+        svc.create(PAGE_ID, "comp1", "btn-escalate", List.of(), Map.of(), Map.of(), Map.of());
 
         assertEquals(1, service(login("reviewer_user", Set.of("APPROVER"))).queue(null).size());
         assertEquals(1, service(login("requester", Set.of("USER"))).queue(null).size());
@@ -198,9 +198,9 @@ class ActionApprovalServiceTest extends ApprovalServiceFixture {
     @DisplayName("pendingCounts counts the open requests per button")
     void pendingCounts() {
         ActionApprovalService svc = service(login("requester", Set.of("USER")));
-        svc.create(PAGE_ID, "comp1", "btn-escalate", List.of(), Map.of());
-        svc.create(PAGE_ID, "comp1", "btn-escalate", List.of(), Map.of());
-        svc.create(PAGE_ID, "comp1", "btn-no-role", List.of(), Map.of());
+        svc.create(PAGE_ID, "comp1", "btn-escalate", List.of(), Map.of(), Map.of(), Map.of());
+        svc.create(PAGE_ID, "comp1", "btn-escalate", List.of(), Map.of(), Map.of(), Map.of());
+        svc.create(PAGE_ID, "comp1", "btn-no-role", List.of(), Map.of(), Map.of(), Map.of());
 
         Map<String, Long> counts = svc.pendingCounts(PAGE_ID);
         assertEquals(2L, counts.get("btn-escalate"));
@@ -211,7 +211,7 @@ class ActionApprovalServiceTest extends ApprovalServiceFixture {
     @DisplayName("pendingCounts needs VIEW on the page: a user without it gets 403, not the counts")
     void pendingCountsNeedView() {
         ActionApprovalService svc = service(login("requester", Set.of("USER")));
-        svc.create(PAGE_ID, "comp1", "btn-escalate", List.of(), Map.of());
+        svc.create(PAGE_ID, "comp1", "btn-escalate", List.of(), Map.of(), Map.of(), Map.of());
         pagePermissions.add(AppBuilderPagePermission.forRole(PAGE_ID, "AUDITOR", Permission.VIEW));
 
         ActionApprovalService outsider = service(login("outsider", Set.of("USER")));
@@ -223,7 +223,7 @@ class ActionApprovalServiceTest extends ApprovalServiceFixture {
     @DisplayName("pendingCounts of a tenant user count only requests of people within that user's tenants")
     void pendingCountsKeepTenantScope() throws Exception {
         ActionApprovalService svc = service(login("requester", Set.of("USER")));
-        svc.create(PAGE_ID, "comp1", "btn-escalate", List.of(), Map.of());
+        svc.create(PAGE_ID, "comp1", "btn-escalate", List.of(), Map.of(), Map.of(), Map.of());
 
         ActionApprovalService other = service(login("tenant_viewer", Set.of("USER")));
         Map<String, Long> requesterTenant = Map.of("requester", 2L);

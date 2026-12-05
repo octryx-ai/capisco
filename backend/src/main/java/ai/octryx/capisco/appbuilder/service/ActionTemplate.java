@@ -7,6 +7,7 @@ import com.fasterxml.jackson.databind.ObjectMapper;
 import java.net.URLEncoder;
 import java.nio.charset.StandardCharsets;
 import java.util.Map;
+import java.util.function.Function;
 import java.util.regex.Matcher;
 import java.util.regex.Pattern;
 
@@ -58,6 +59,11 @@ final class ActionTemplate {
      * (number, boolean, null, object, array or quoted string).
      */
     static String json(String template, Map<String, Object> row, Map<String, Object> inputs) {
+        return json(template, key -> lookup(key, row, inputs));
+    }
+
+    /** Like {@link #json(String, Map, Map)}, with the value of each placeholder name taken from {@code values}. */
+    static String json(String template, Function<String, Object> values) {
         StringBuilder out = new StringBuilder(template.length() + 32);
         boolean inString = false;
         int i = 0;
@@ -66,7 +72,7 @@ final class ActionTemplate {
             if (c == '$') {
                 Matcher m = PLACEHOLDER.matcher(template).region(i, template.length());
                 if (m.lookingAt()) {
-                    Object value = lookup(m.group(1), row, inputs);
+                    Object value = values.apply(m.group(1));
                     out.append(inString ? escape(asText(value)) : literal(value));
                     i = m.end();
                     continue;

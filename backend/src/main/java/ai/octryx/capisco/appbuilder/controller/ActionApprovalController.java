@@ -11,7 +11,7 @@ import java.util.Map;
 /**
  * Four-eyes approvals for action buttons.
  *
- * POST   /api/approvals            raise a request (button with requiresApproval)
+ * POST   /api/approvals            raise a request (button with requiresApproval; rows, inputs, params, filters)
  * GET    /api/approvals            queue: own requests plus decidable ones
  * GET    /api/approvals/{id}       single view
  * GET    /api/approvals/pending-counts?pageId=  open requests per button
@@ -42,7 +42,9 @@ public class ActionApprovalController {
                 ? (List<Map<String, Object>>) (List<?>) l : List.of();
         Map<String, Object> inputs = body.get("inputs") instanceof Map<?, ?> m
                 ? (Map<String, Object>) m : Map.of();
-        var saved = service.create(pageId, str(body.get("componentId")), buttonId, rows, inputs);
+        var saved = service.create(pageId, str(body.get("componentId")), buttonId, rows, inputs,
+                ActionApprovalService.contextValues(body.get("params")),
+                ActionApprovalService.contextValues(body.get("filters")));
         return ResponseEntity.status(201).body(service.view(saved.getId()));
     }
 

@@ -41,13 +41,24 @@ type Alias = { id: number; tenantId: number; aliasKey: string; propertyValues: R
  * by. Answering both with the same body would be a fiction that hides real
  * breakage, so the double answers per URL.
  */
-const show = (tenants: Tenant[], aliases: Alias[] = []) => {
-  vi.stubGlobal('fetch', (url: string) =>
-    Promise.resolve({
-      ok: true,
-      json: () => Promise.resolve(String(url).includes('/api/tenant-aliases') ? aliases : tenants),
-    } as Response));
+const show = (tenants: Tenant[], aliases: Alias[] = [], aliasDelayMs = 0) => {
+  vi.stubGlobal('fetch', (url: string) => {
+    const isAlias = String(url).includes('/api/tenant-aliases');
+    const answer = { ok: true, json: () => Promise.resolve(isAlias ? aliases : tenants) } as Response;
+    return isAlias && aliasDelayMs ? new Promise(resolve => setTimeout(() => resolve(answer), aliasDelayMs)) : Promise.resolve(answer);
+  });
   return render(<TenantList />);
+};
+
+/**
+ * Waits until the list has finished loading: the refresh button is usable again and the tree is drawn. Reading the
+ * rows as soon as the first name shows up raced the rest of the load.
+ */
+const loaded = async () => {
+  await waitFor(() => {
+    expect(screen.getByTitle('Refresh List')).toBeEnabled();
+    expect(screen.getByText('Host')).toBeInTheDocument();
+  });
 };
 
 /** The names in the order the table lists them. */
@@ -69,7 +80,7 @@ describe('the tenant tree', () => {
 
   it('lists a child under its parent, not somewhere by name', async () => {
     show(TREE);
-    await screen.findByText('Host');
+    await loaded();
 
     fireEvent.click(expandButton('Fabrikam'));
     await screen.findByText('Fabrikam (FAB_DK)');
@@ -84,7 +95,7 @@ describe('the tenant tree', () => {
 
   it('indents each level, so depth is visible and not merely stated', async () => {
     show(TREE);
-    await screen.findByText('Host');
+    await loaded();
     fireEvent.click(expandButton('Fabrikam'));
     await screen.findByText('Fabrikam (FAB_DK)');
 
@@ -99,7 +110,7 @@ describe('the tenant tree', () => {
 
   it('hides a subtree when collapsed, and says how many it hides', async () => {
     show(TREE);
-    await screen.findByText('Fabrikam');
+    await loaded();
 
     expect(screen.queryByText('Fabrikam (FAB_DK)')).toBeNull();
     expect(rowOf('Fabrikam').textContent).toContain('1 below');
@@ -112,7 +123,7 @@ describe('the tenant tree', () => {
   /* A match three levels down is useless if its parents are collapsed. */
   it('a search shows what matches together with the tenants above it', async () => {
     show(TREE);
-    await screen.findByText('Host');
+    await loaded();
 
     fireEvent.change(screen.getByRole('searchbox'), { target: { value: 'FAB_DK' } });
 
@@ -124,7 +135,7 @@ describe('the tenant tree', () => {
 
   it('finds a tenant by its identifier as well as by its name', async () => {
     show(TREE);
-    await screen.findByText('Host');
+    await loaded();
 
     fireEvent.change(screen.getByRole('searchbox'), { target: { value: '94' } });
 
@@ -136,7 +147,7 @@ describe('the tenant tree', () => {
     show([...TREE, {
       id: 200, name: 'Orphan Ltd', parentId: 999, externalKey: '140',
     }]);
-    await screen.findByText('Orphan Ltd');
+    await loaded();
 
     expect(rowOf('Orphan Ltd').textContent).toContain('parent missing');
   });
@@ -152,7 +163,7 @@ describe('the tenant tree', () => {
       { id: 7, tenantId: 48, aliasKey: 'FAB_DK', propertyValues: { '4': '208' } },
       { id: 8, tenantId: 48, aliasKey: 'DAK', propertyValues: {} },
     ]);
-    await screen.findByText('Fabrikam');
+    await loaded();
 
     fireEvent.click(expandButton('Fabrikam'));
     await screen.findByText('Fabrikam (FAB_DK)');
@@ -168,7 +179,7 @@ describe('the tenant tree', () => {
 
   it('a search finds a tenant by a name it is addressed by', async () => {
     show(TREE, [{ id: 7, tenantId: 48, aliasKey: 'DAK_SE', propertyValues: {} }]);
-    await screen.findByText('Fabrikam');
+    await loaded();
 
     fireEvent.change(screen.getByRole('searchbox'), { target: { value: 'DAK_SE' } });
 
@@ -176,9 +187,20 @@ describe('the tenant tree', () => {
     expect(names().some(n => n.includes('Adatum'))).toBe(false);
   });
 
+  /* The aliases used to arrive in a second request after the tenants were drawn, with the root still collapsed. */
+  it('draws the tree only complete: roots open and aliases there, even when the aliases answer later', async () => {
+    show(TREE, [{ id: 7, tenantId: 48, aliasKey: 'DAK_SE', propertyValues: {} }], 30);
+    await screen.findByText('Host');
+
+    expect(rowOf('Fabrikam')).toBeTruthy();
+    expect(rowOf('Adatum')).toBeTruthy();
+    fireEvent.change(screen.getByRole('searchbox'), { target: { value: 'DAK_SE' } });
+    expect(names()).toContain('Fabrikam');
+  });
+
   it('expand all and collapse all reach every level', async () => {
     show(TREE);
-    await screen.findByText('Host');
+    await loaded();
 
     fireEvent.click(screen.getByText('Expand all'));
     await waitFor(() => expect(screen.getByText('Fabrikam (FAB_DK)')).toBeTruthy());

@@ -5,6 +5,7 @@
 import React from 'react';
 import { render, screen, waitFor } from '@testing-library/react';
 import { ListComponent } from '../ListComponent';
+import { settleResponses } from '../../../../testing/settleResponses';
 import { forgetMappingLists } from '../../../services/mappingListCache';
 
 // The tile binds i18next directly (not via the hook). The replacement returns
@@ -167,6 +168,7 @@ describe('list widget from a mapping list', () => {
     render(<ListComponent component={tile(WITH_LIST)} editMode={false} />);
 
     await waitFor(() => expect(fetchList).toHaveBeenCalled());
+    await settleResponses();
     expect(screen.queryByText('No entries')).toBeNull();
     expect(screen.queryByText('Passed')).toBeNull();
   });

@@ -32,6 +32,17 @@ export const HierarchyProperties: React.FC<ComponentPropertiesProps & { type: 's
         formatField(t)
       ]
     },
+    {
+      key: 'chartHeight',
+      kind: 'number',
+      label: t('props.hierarchy.chartHeight', { defaultValue: 'Drawing height' }),
+      unit: 'px',
+      min: 80,
+      placeholder: '280',
+      hint: t('props.hierarchy.chartHeightHint', {
+        defaultValue: 'Used when the tile has no fixed height; a tile with a fixed height is filled.'
+      })
+    },
     chartQueryNote(t)
   ];
   return (

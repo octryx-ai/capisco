@@ -1,0 +1,147 @@
+package ai.octryx.capisco.staging.service;
+
+import ai.octryx.capisco.workspace.AppWorkspaceRules;
+import com.fasterxml.jackson.databind.JsonNode;
+import org.slf4j.Logger;
+import org.slf4j.LoggerFactory;
+import org.springframework.jdbc.core.JdbcTemplate;
+import org.springframework.stereotype.Service;
+
+import java.util.ArrayList;
+import java.util.LinkedHashMap;
+import java.util.List;
+import java.util.Map;
+import java.util.Objects;
+import java.util.Set;
+import java.util.TreeMap;
+
+import static ai.octryx.capisco.staging.service.ExportKinds.MAPPER;
+import static ai.octryx.capisco.staging.service.ExportKinds.fileName;
+
+/**
+ * Workspaces travel by key with their applications by name, in their order. The built-in administration workspace
+ * is seeded by every installation and never travels.
+ */
+@Service
+public class StagingWorkspaces {
+
+    static final String FOLDER = "workspaces";
+    private static final String DEFAULT_COLOR = AppWorkspaceRules.COLORS.get(0);
+    private static final Logger logger = LoggerFactory.getLogger(StagingWorkspaces.class);
+
+    private final JdbcTemplate jdbc;
+
+    public StagingWorkspaces(JdbcTemplate jdbc) {
+        this.jdbc = jdbc;
+    }
+
+    /** One file per workspace: workspaces/&lt;key&gt;.json. */
+    void collect(Map<String, String> files, Set<String> failed) {
+        try {
+            for (Map<String, Object> row : jdbc.queryForList("SELECT id, workspace_key, name, description, icon, color, "
+                    + "sort_order FROM workspaces WHERE NOT built_in ORDER BY workspace_key")) {
+                Map<String, Object> object = new TreeMap<>();
+                object.put("key", row.get("workspace_key"));
+                object.put("name", row.get("name"));
+                object.put("description", row.get("description"));
+                object.put("icon", row.get("icon"));
+                object.put("color", row.get("color"));
+                object.put("sortOrder", ((Number) row.get("sort_order")).intValue());
+                object.put("applications", applicationNames(((Number) row.get("id")).longValue()));
+                files.put(FOLDER + "/" + fileName(row.get("workspace_key")) + ".json", MAPPER.writeValueAsString(object));
+            }
+        } catch (Exception e) {
+            failed.add(FOLDER);
+            logger.warn("Workspaces not exported: {}", e.getMessage());
+        }
+    }
+
+    /** Creates or updates the workspace of the same key; applications missing here are named in the hints. */
+    String apply(JsonNode content, List<String> hints) {
+        String key = text(content, "key");
+        String name = text(content, "name");
+        if (key == null || name == null) return "skipped";
+        List<Map<String, Object>> present = jdbc.queryForList(
+                "SELECT id, built_in FROM workspaces WHERE workspace_key = ?", key);
+        if (!present.isEmpty() && Boolean.TRUE.equals(present.get(0).get("built_in"))) return "skipped";
+        List<Long> applicationIds = new ArrayList<>();
+        for (JsonNode app : content.path("applications")) {
+            List<Long> ids = jdbc.queryForList("SELECT id FROM applications WHERE name = ?", Long.class, app.asText());
+            if (ids.isEmpty()) hints.add(FOLDER + "/" + key + ".json: application '" + app.asText() + "' is not here");
+            else applicationIds.add(ids.get(0));
+        }
+        Object[] values = {name, text(content, "description"), textOr(content, "icon", "LayoutGrid"),
+                textOr(content, "color", DEFAULT_COLOR), content.path("sortOrder").asInt(50)};
+        if (present.isEmpty()) {
+            jdbc.update("INSERT INTO workspaces (workspace_key, name, description, icon, color, sort_order, built_in) "
+                    + "VALUES (?, ?, ?, ?, ?, ?, false)", key, values[0], values[1], values[2], values[3], values[4]);
+            Long id = jdbc.queryForObject("SELECT id FROM workspaces WHERE workspace_key = ?", Long.class, key);
+            writeApplications(id, applicationIds);
+            return "created";
+        }
+        long id = ((Number) present.get(0).get("id")).longValue();
+        if (differences(id, content, applicationIds).isEmpty()) return "unchanged";
+        jdbc.update("UPDATE workspaces SET name = ?, description = ?, icon = ?, color = ?, sort_order = ? WHERE id = ?",
+                values[0], values[1], values[2], values[3], values[4], id);
+        writeApplications(id, applicationIds);
+        return "changed";
+    }
+
+    /** What an import of this file would change here, for the preview. */
+    StagingImportService.Difference compare(JsonNode content) {
+        String key = text(content, "key");
+        String name = text(content, "name");
+        List<Long> ids = jdbc.queryForList("SELECT id FROM workspaces WHERE workspace_key = ?", Long.class, key);
+        if (ids.isEmpty()) return new StagingImportService.Difference(FOLDER, key, name, "new", List.of(), "willCreate");
+        List<Long> applicationIds = new ArrayList<>();
+        for (JsonNode app : content.path("applications")) {
+            applicationIds.addAll(jdbc.queryForList("SELECT id FROM applications WHERE name = ?", Long.class, app.asText()));
+        }
+        List<String> differing = differences(ids.get(0), content, applicationIds);
+        return new StagingImportService.Difference(FOLDER, key, name,
+                differing.isEmpty() ? "unchanged" : "changed", differing, "");
+    }
+
+    private List<String> differences(long id, JsonNode content, List<Long> applicationIds) {
+        Map<String, Object> here = jdbc.queryForMap(
+                "SELECT name, description, icon, color, sort_order FROM workspaces WHERE id = ?", id);
+        Map<String, Object> wanted = new LinkedHashMap<>();
+        wanted.put("name", text(content, "name"));
+        wanted.put("description", text(content, "description"));
+        wanted.put("icon", textOr(content, "icon", "LayoutGrid"));
+        wanted.put("color", textOr(content, "color", DEFAULT_COLOR));
+        wanted.put("sort_order", content.path("sortOrder").asInt(50));
+        List<String> differing = new ArrayList<>();
+        wanted.forEach((column, value) -> {
+            Object current = here.get(column) instanceof Number n ? (Object) n.intValue() : here.get(column);
+            if (!Objects.equals(current, value)) differing.add(column + ": " + current + " -> " + value);
+        });
+        List<Long> currentApps = jdbc.queryForList(
+                "SELECT application_id FROM workspace_applications WHERE workspace_id = ? ORDER BY position", Long.class, id);
+        if (!currentApps.equals(applicationIds)) differing.add("applications");
+        return differing;
+    }
+
+    private void writeApplications(long id, List<Long> applicationIds) {
+        jdbc.update("DELETE FROM workspace_applications WHERE workspace_id = ?", id);
+        for (int i = 0; i < applicationIds.size(); i++) {
+            jdbc.update("INSERT INTO workspace_applications (workspace_id, application_id, position) VALUES (?, ?, ?)",
+                    id, applicationIds.get(i), i);
+        }
+    }
+
+    private List<String> applicationNames(long workspaceId) {
+        return jdbc.queryForList("SELECT a.name FROM workspace_applications wa JOIN applications a "
+                + "ON a.id = wa.application_id WHERE wa.workspace_id = ? ORDER BY wa.position", String.class, workspaceId);
+    }
+
+    private static String text(JsonNode content, String field) {
+        JsonNode node = content.get(field);
+        return node == null || node.isNull() ? null : node.asText();
+    }
+
+    private static String textOr(JsonNode content, String field, String fallback) {
+        String value = text(content, field);
+        return value == null || value.isBlank() ? fallback : value;
+    }
+}

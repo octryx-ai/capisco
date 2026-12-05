@@ -21,7 +21,7 @@ export default function ApprovalNodePanel({ ctx }) {
           className="input w-full"
         />
         <div className="text-xs text-gray-500 dark:text-gray-400 mt-1">
-          Title shown to users when requesting approval
+          Title shown to approvers; {'${path}'} placeholders (e.g. {'${order.id}'}) are filled from the run as plain text
         </div>
       </div>
 
@@ -41,6 +41,27 @@ export default function ApprovalNodePanel({ ctx }) {
           placeholder="Provide context for the approval request..."
           className="input w-full"
         />
+      </div>
+
+      <div>
+        <label className="block text-sm font-medium text-gray-700 mb-1">
+          Summary fields
+        </label>
+        <input
+          type="text"
+          value={(selectedNode.data.configuration?.summaryFields || []).map(field => (typeof field === 'string' ? field : field?.path || '')).join(', ')}
+          onChange={(e) => handleNodeChange(selectedNode.id, {
+            configuration: {
+              ...selectedNode.data.configuration,
+              summaryFields: e.target.value.split(',').map(field => field.trim()).filter(Boolean)
+            }
+          })}
+          placeholder="order.id, order.site"
+          className="input w-full"
+        />
+        <div className="text-xs text-gray-500 dark:text-gray-400 mt-1">
+          Variable paths shown with each request so approvers can tell them apart (at most 5); empty shows the first inputs
+        </div>
       </div>
 
       <div>

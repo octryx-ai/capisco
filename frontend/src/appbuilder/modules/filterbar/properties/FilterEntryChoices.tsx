@@ -4,6 +4,7 @@ import { OWN_TENANT } from '../../../utils/filterDefaults';
 import { PropField } from '../../../components/props/PropField';
 import { ToggleField } from '../../../components/props/ToggleField';
 import type { JsonRow } from '../../../components/props/list/jsonList';
+import { usePageQueryNames } from '../../../hooks/usePageData';
 
 type Option = string | { value: string; label: string };
 
@@ -19,7 +20,7 @@ export const optionsFromText = (text: string): Option[] =>
 
 /**
  * The settings of one filter that do not fit a plain column: "Allow All"
- * (on unless switched off), the option list in its short notation, and the
+ * (on unless switched off), options from a page query or as a list in short notation, and the
  * default - for the tenant source a choice, otherwise a value. Emptied keys
  * are removed, as the filter bar always did.
  */
@@ -35,6 +36,7 @@ export const FilterEntryChoices: React.FC<{ row: JsonRow; update: (next: JsonRow
   };
   const isSelect = row.type === 'select';
   const isTenant = row.optionsSource === 'tenants';
+  const queryNames = usePageQueryNames();
 
   return (
     <>
@@ -46,6 +48,33 @@ export const FilterEntryChoices: React.FC<{ row: JsonRow; update: (next: JsonRow
             onChange={checked => change({ allowAll: checked })}
           />
           {!row.optionsSource && (
+            <PropField
+              label={t('props.filterbar.optionsQuery', { defaultValue: 'Options from page query' })}
+              hint={t('props.filterbar.optionsQueryHint', {
+                defaultValue: 'Value and label come from the first and second column, or from the named fields.'
+              })}
+            >
+              <select value={row.optionsQuery || ''} onChange={event => change({ optionsQuery: event.target.value })}>
+                <option value="">{t('props.filterbar.noOptionsQuery', { defaultValue: 'None (fixed options)' })}</option>
+                {queryNames.map(name => (
+                  <option key={name} value={name}>
+                    {name}
+                  </option>
+                ))}
+              </select>
+            </PropField>
+          )}
+          {!row.optionsSource && row.optionsQuery && (
+            <>
+              <PropField label={t('props.filterbar.valueField', { defaultValue: 'Value field' })}>
+                <input type="text" value={row.valueField || ''} placeholder="id" onChange={event => change({ valueField: event.target.value })} />
+              </PropField>
+              <PropField label={t('props.filterbar.labelField', { defaultValue: 'Label field' })}>
+                <input type="text" value={row.labelField || ''} placeholder="name" onChange={event => change({ labelField: event.target.value })} />
+              </PropField>
+            </>
+          )}
+          {!row.optionsSource && !row.optionsQuery && (
             <PropField
               label={t('props.filterbar.optionsLabel', { defaultValue: 'Options' })}
               hint={t('props.filterbar.optionsPlaceholder', { defaultValue: 'Options, comma separated (value=Label)' })}

@@ -185,7 +185,6 @@ public class PooledDataSourceProvider {
         return new HikariDataSource(k);
     }
 
-    /** Call after a data source has been changed or deleted. */
     /**
      * How busy every pool is right now; the pools are deliberately small because they hold
      * connections to somebody else's database.
@@ -237,6 +236,7 @@ public class PooledDataSourceProvider {
         }
     }
 
+    /** Call after a data source has been changed or deleted. */
     public void forget(Long dataSourceId) {
         Entry path = pools.remove(dataSourceId);
         if (path != null) {

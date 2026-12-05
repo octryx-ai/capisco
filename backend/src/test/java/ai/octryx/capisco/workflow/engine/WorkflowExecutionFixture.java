@@ -4,6 +4,8 @@ import ai.octryx.capisco.audit.model.AuditLogEntry;
 import ai.octryx.capisco.audit.repository.AuditLogEntryRepository;
 import ai.octryx.capisco.audit.service.AuditHashChain;
 import ai.octryx.capisco.audit.service.AuditTrailService;
+import ai.octryx.capisco.script.config.ScriptSecurityConfig;
+import ai.octryx.capisco.script.processor.JavaScriptProcessor;
 import ai.octryx.capisco.script.service.ScriptExecutionService;
 import ai.octryx.capisco.workflow.model.TimerMode;
 import ai.octryx.capisco.workflow.model.Workflow;
@@ -15,6 +17,7 @@ import ai.octryx.capisco.workflow.repository.WorkflowVersionRepository;
 import ai.octryx.capisco.workflow.service.*;
 import com.fasterxml.jackson.databind.ObjectMapper;
 import org.junit.jupiter.api.BeforeEach;
+import org.springframework.test.util.ReflectionTestUtils;
 
 import java.lang.reflect.Proxy;
 import java.time.LocalDateTime;
@@ -45,12 +48,23 @@ abstract class WorkflowExecutionFixture {
         }
     }
 
-    /** Forces the fallback evaluator for conditions (no GraalVM in a unit test). */
-    static class FakeScriptExecutionService extends ScriptExecutionService {
+    /** Runs conditions on the real sandboxed JavaScript processor. */
+    static class SandboxedScriptExecutionService extends ScriptExecutionService {
+        private final JavaScriptProcessor javascript = new JavaScriptProcessor();
+
+        SandboxedScriptExecutionService() {
+            ScriptSecurityConfig config = new ScriptSecurityConfig();
+            ScriptSecurityConfig.LanguageConfig language = new ScriptSecurityConfig.LanguageConfig();
+            language.setEnabled(true);
+            language.setTimeoutSeconds(5);
+            config.getLanguages().put("javascript", language);
+            ReflectionTestUtils.setField(javascript, "securityConfig", config);
+        }
+
         @Override
         public Map<String, Object> executeScript(String content, Map<String, Object> input,
                                                  String language, boolean cleanOutput) {
-            return Map.of("success", false, "error", "no js in unit test");
+            return javascript.executeScript(content, input, cleanOutput);
         }
     }
 
@@ -209,7 +223,7 @@ abstract class WorkflowExecutionFixture {
 
         engine = new WorkflowGraphEngine(
                 scriptRunner,
-                new FakeScriptExecutionService(),
+                new SandboxedScriptExecutionService(),
                 new ExpressionNodeService(),
                 new DecisionTableNodeService(),
                 new AggregatorNodeService(),

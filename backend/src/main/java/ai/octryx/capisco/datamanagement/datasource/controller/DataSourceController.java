@@ -2,6 +2,7 @@ package ai.octryx.capisco.datamanagement.datasource.controller;
 
 import ai.octryx.capisco.audit.service.AuditTrailService;
 import ai.octryx.capisco.datamanagement.datasource.dto.DataSourceDTO;
+import ai.octryx.capisco.datamanagement.datasource.service.DataSourceReferences;
 import ai.octryx.capisco.datamanagement.datasource.service.DataSourceService;
 import jakarta.validation.Valid;
 import org.springframework.beans.factory.annotation.Autowired;
@@ -81,7 +82,7 @@ public class DataSourceController {
     }
     
     @DeleteMapping("/{id}")
-    public ResponseEntity<Void> deleteDataSource(@PathVariable Long id) {
+    public ResponseEntity<?> deleteDataSource(@PathVariable Long id) {
         try {
             dataSourceService.deleteDataSource(id);
             auditTrailService.record("DELETE", "DATASOURCE", String.valueOf(id),
@@ -89,9 +90,9 @@ public class DataSourceController {
             return ResponseEntity.noContent().build();
         } catch (jakarta.persistence.EntityNotFoundException e) {
             return ResponseEntity.notFound().build();
-        } catch (Exception e) {
-            // Log exception e
-            return ResponseEntity.status(HttpStatus.INTERNAL_SERVER_ERROR).build();
+        } catch (DataSourceReferences.DataSourceInUseException e) {
+            return ResponseEntity.status(HttpStatus.CONFLICT)
+                    .body(Map.of("message", e.getMessage(), "usedBy", e.getUsedBy()));
         }
     }
     

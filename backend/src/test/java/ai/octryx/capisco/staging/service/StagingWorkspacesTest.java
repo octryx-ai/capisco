@@ -1,0 +1,94 @@
+package ai.octryx.capisco.staging.service;
+
+import com.fasterxml.jackson.databind.JsonNode;
+import org.junit.jupiter.api.DisplayName;
+import org.junit.jupiter.api.Test;
+import org.springframework.jdbc.core.JdbcTemplate;
+import org.springframework.jdbc.datasource.DriverManagerDataSource;
+
+import java.util.ArrayList;
+import java.util.HashSet;
+import java.util.List;
+import java.util.Map;
+import java.util.TreeMap;
+
+import static ai.octryx.capisco.staging.service.ExportKinds.MAPPER;
+import static org.junit.jupiter.api.Assertions.assertEquals;
+import static org.junit.jupiter.api.Assertions.assertTrue;
+
+/** Workspaces travel by key with their applications by name; importing twice changes nothing. */
+class StagingWorkspacesTest {
+
+    private static JdbcTemplate database(String... applications) {
+        JdbcTemplate jdbc = new JdbcTemplate(new DriverManagerDataSource("jdbc:h2:mem:ws_" + System.nanoTime() + ";DB_CLOSE_DELAY=-1"));
+        jdbc.execute("CREATE TABLE applications (id BIGINT PRIMARY KEY, name VARCHAR(100))");
+        jdbc.execute("CREATE TABLE workspaces (id BIGINT AUTO_INCREMENT PRIMARY KEY, workspace_key VARCHAR(40) UNIQUE, "
+                + "name VARCHAR(80), description VARCHAR(1000), icon VARCHAR(40), color VARCHAR(7), sort_order INT, built_in BOOLEAN)");
+        jdbc.execute("CREATE TABLE workspace_applications (workspace_id BIGINT, application_id BIGINT, position INT)");
+        for (int i = 0; i < applications.length; i++) {
+            jdbc.update("INSERT INTO applications VALUES (?, ?)", 100 + i * 7, applications[i]);
+        }
+        return jdbc;
+    }
+
+    private static Map<String, JsonNode> exported(JdbcTemplate source) throws Exception {
+        Map<String, String> files = new TreeMap<>();
+        new StagingWorkspaces(source).collect(files, new HashSet<>());
+        Map<String, JsonNode> out = new TreeMap<>();
+        for (var e : files.entrySet()) out.put(e.getKey(), MAPPER.readTree(e.getValue()));
+        return out;
+    }
+
+    @Test
+    @DisplayName("Export and import keep key, texts and the application order; a second import is unchanged")
+    void roundTrip() throws Exception {
+        JdbcTemplate source = database("Plant", "Quality");
+        source.update("INSERT INTO workspaces (workspace_key, name, description, icon, color, sort_order, built_in) "
+                + "VALUES ('operations', 'Operations', 'Daily work', 'Factory', '#0f766e', 20, false), "
+                + "('administration', 'Administration', null, 'Settings', '#475569', 10000, true)");
+        long operations = source.queryForObject("SELECT id FROM workspaces WHERE workspace_key = 'operations'", Long.class);
+        source.update("INSERT INTO workspace_applications VALUES (?, 107, 0), (?, 100, 1)", operations, operations);
+
+        Map<String, JsonNode> files = exported(source);
+        assertEquals(List.of("workspaces/operations.json"), new ArrayList<>(files.keySet()), "the built-in one stays home");
+        JsonNode file = files.get("workspaces/operations.json");
+        assertEquals("[\"Quality\",\"Plant\"]", file.path("applications").toString());
+
+        JdbcTemplate target = database("Quality", "Plant", "Spare");
+        StagingWorkspaces importer = new StagingWorkspaces(target);
+        List<String> hints = new ArrayList<>();
+        assertEquals("new", importer.compare(file).verdict());
+        assertEquals("created", importer.apply(file, hints));
+        assertEquals(Map.of("NAME", "Operations", "ICON", "Factory", "COLOR", "#0f766e", "SORT_ORDER", 20),
+                Map.copyOf(target.queryForMap("SELECT name, icon, color, sort_order FROM workspaces WHERE workspace_key = 'operations'")));
+        assertEquals(List.of("Quality", "Plant"), target.queryForList("SELECT a.name FROM workspace_applications wa "
+                + "JOIN applications a ON a.id = wa.application_id ORDER BY wa.position", String.class));
+
+        assertEquals("unchanged", importer.apply(file, hints));
+        assertEquals("unchanged", importer.compare(file).verdict());
+        assertTrue(hints.isEmpty(), hints.toString());
+    }
+
+    @Test
+    @DisplayName("A changed workspace is updated in place; missing applications are named; built-in ones are left alone")
+    void updateAndGuards() throws Exception {
+        JdbcTemplate target = database("Plant");
+        StagingWorkspaces importer = new StagingWorkspaces(target);
+        List<String> hints = new ArrayList<>();
+        JsonNode first = MAPPER.readTree("{\"key\":\"operations\",\"name\":\"Operations\",\"applications\":[\"Plant\"]}");
+        JsonNode renamed = MAPPER.readTree("{\"key\":\"operations\",\"name\":\"Shop floor\",\"applications\":[\"Plant\",\"Missing\"]}");
+
+        importer.apply(first, hints);
+        assertEquals("changed", importer.apply(renamed, hints));
+        assertEquals(1, target.queryForObject("SELECT count(*) FROM workspaces", Integer.class));
+        assertEquals("Shop floor", target.queryForObject("SELECT name FROM workspaces", String.class));
+        assertEquals(List.of("workspaces/operations.json: application 'Missing' is not here"), hints);
+
+        target.update("INSERT INTO workspaces (workspace_key, name, icon, color, sort_order, built_in) "
+                + "VALUES ('administration', 'Administration', 'Settings', '#475569', 10000, true)");
+        JsonNode admin = MAPPER.readTree("{\"key\":\"administration\",\"name\":\"Taken over\",\"applications\":[]}");
+        assertEquals("skipped", importer.apply(admin, hints));
+        assertEquals("Administration", target.queryForObject(
+                "SELECT name FROM workspaces WHERE workspace_key = 'administration'", String.class));
+    }
+}

@@ -13,6 +13,7 @@ import ai.octryx.capisco.staging.service.SqlChanges;
 import ai.octryx.capisco.staging.service.StagingZip;
 import ai.octryx.capisco.staging.service.StagingExportService;
 import ai.octryx.capisco.staging.service.StagingImportService;
+import ai.octryx.capisco.staging.service.StagingScope;
 import org.springframework.http.HttpHeaders;
 import org.springframework.http.HttpStatus;
 import org.springframework.http.MediaType;
@@ -28,6 +29,7 @@ import java.nio.file.Path;
 import java.time.LocalDateTime;
 import java.time.format.DateTimeFormatter;
 import java.util.*;
+import java.util.stream.Collectors;
 
 /**
  * Synchronisation between environments over a repository. The procedure this supports: develop on the test
@@ -83,15 +85,28 @@ public class StagingController {
      * The snapshot a push would write, as a ZIP - for an environment that has no target it may write to (production
      * reads its configuration, it holds no credentials to write it back). Paths as in the repository: below {@code
      * subdir} (default: the subdir of the environment's own target), manifest included, "local only" left out and no
-     * secrets - exactly what a push writes.
+     * secrets - exactly what a push writes. With applications (names or slugs) or a workspace key only those and
+     * what they reference travel, and the manifest covers no kind, so a mirroring import deletes nothing.
      */
     @GetMapping("/export")
     @PreAuthorize("hasRole('ADMIN')")
     public ResponseEntity<?> exportZip(@RequestParam(required = false) String subdir,
                                        @RequestParam(defaultValue = "false") boolean allowIdLeaks,
+                                       @RequestParam(required = false) List<String> applications,
+                                       @RequestParam(required = false) String workspace,
                                        Authentication auth) throws IOException {
         String prefix = GitService.normalizeSubdir(subdir != null ? subdir : environmentSubdir());
         var snapshot = export.collect();
+        StagingScope.Request scope = new StagingScope.Request(applications == null ? Set.of()
+                : applications.stream().map(String::trim).filter(a -> !a.isEmpty())
+                        .collect(Collectors.toCollection(TreeSet::new)), workspace);
+        if (!scope.isEmpty()) {
+            try {
+                snapshot = new StagingExportService.Export(StagingScope.select(snapshot.files(), scope), snapshot.failed());
+            } catch (IllegalArgumentException unknown) {
+                return ResponseEntity.badRequest().body(Map.of("error", unknown.getMessage()));
+            }
+        }
         if (!snapshot.idLeaks().isEmpty() && !allowIdLeaks) return idLeakRefusal(snapshot.idLeaks());
         LocalDateTime now = LocalDateTime.now();
         Map<String, Object> report = new LinkedHashMap<>();
@@ -101,6 +116,8 @@ public class StagingController {
         report.put("prefix", prefix);
         report.put("files", snapshot.files().size());
         report.put("failed", new ArrayList<>(snapshot.failed()));
+        if (!scope.isEmpty()) report.put("scope", Map.of("applications", scope.applications(),
+                "workspace", workspace == null ? "" : workspace));
         byte[] zip = StagingZip.write(snapshot.files(), prefix, mapper.writeValueAsString(report));
         String failed = String.join(",", snapshot.failed());
         String name = "capisco-" + environment().replaceAll("[^A-Za-z0-9._-]", "_") + "-"

@@ -55,6 +55,12 @@ export function useFlowSizing(component: ContainerComponent, enabled: boolean, c
 
 export const FlowHeightProvider = FlowHeightContext.Provider;
 
+/** True inside a page tile without a fixed height: the tile is as high as its content. */
+export function useGrowsWithContent(): boolean {
+  const boundary = useContext(FlowHeightContext);
+  return boundary !== null && !boundary.fixed;
+}
+
 /** A table fills an explicitly sized content area, including its own header and filters. */
 export function useFlowGridHeight(gridRef: RefObject<HTMLDivElement>, layoutKey: string) {
   const boundary = useContext(FlowHeightContext);

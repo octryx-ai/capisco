@@ -2,6 +2,8 @@ import React, { useCallback, useEffect, useState } from 'react';
 import { useTranslation } from 'react-i18next';
 import { CheckCircle2, XCircle, RefreshCw, Clock } from 'lucide-react';
 import approvalService from '../../../services/approvalService';
+import { approvalSummary } from '../../../services/approvalSummary';
+import { resolveI18n } from '../../utils/textResolve';
 import { showNotification } from '../../utils/notification';
 import { ComponentRenderProps } from '../registry';
 
@@ -15,6 +17,8 @@ interface ApprovalItem {
   workflowVersion: number;
   createdAt?: string;
   expiresAt?: string;
+  inputSummary?: unknown;
+  inputData?: unknown;
 }
 
 /**
@@ -31,7 +35,7 @@ export const ApprovalPanelComponent: React.FC<ComponentRenderProps> = ({ compone
 
   const refreshSeconds = Number(component.properties?.refreshSeconds ?? 60);
   const maxItems = Number(component.properties?.maxItems ?? 10);
-  const title = component.content || t('widget.approval.title', { defaultValue: 'Open approvals' });
+  const title = resolveI18n(component.content, t) || t('widget.approval.title', { defaultValue: 'Open approvals' });
 
   const load = useCallback(async () => {
     if (editMode) return;
@@ -92,7 +96,8 @@ export const ApprovalPanelComponent: React.FC<ComponentRenderProps> = ({ compone
           workflowVersion: 1,
           description: t('widget.approval.sampleDescription', {
             defaultValue: 'This is how open approvals look in the viewer.'
-          })
+          }),
+          inputSummary: [{ label: 'orderId', value: '1042' }]
         }
       ]
     : approvals;
@@ -157,6 +162,15 @@ export const ApprovalPanelComponent: React.FC<ComponentRenderProps> = ({ compone
             >
               <div style={{ fontSize: '12px', fontWeight: 600, color: 'var(--apb-heading)' }}>{approval.title}</div>
               {approval.description && <div style={{ fontSize: '12px', color: 'var(--apb-text)', marginTop: '2px' }}>{approval.description}</div>}
+              {approvalSummary(approval).length > 0 && (
+                <div data-testid="approval-summary" style={{ display: 'flex', flexWrap: 'wrap', gap: '4px 10px', marginTop: '4px', fontSize: '11px' }}>
+                  {approvalSummary(approval).map(item => (
+                    <span key={item.label} style={{ color: 'var(--apb-text)' }}>
+                      <span style={{ color: 'var(--apb-muted)' }}>{item.label}:</span> {item.value}
+                    </span>
+                  ))}
+                </div>
+              )}
               <div style={{ fontSize: '11px', color: 'var(--apb-muted)', marginTop: '4px' }}>
                 {t('widget.approval.requestedBy', {
                   defaultValue: 'From {{user}} · workflow #{{workflow}}',

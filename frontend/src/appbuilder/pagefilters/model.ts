@@ -266,6 +266,19 @@ export const staticOptions = (f: HeaderFilter): Array<{ value: string; label: st
     ? { value: o, label: o }
     : { value: String(o?.value ?? ''), label: String(o?.label ?? o?.value ?? '') });
 
+/** Options from a page query's rows: valueField / labelField, by default the first and second column. */
+export const queryOptions = (rows: unknown, valueField?: string, labelField?: string): Array<{ value: string; label: string }> => {
+  if (!Array.isArray(rows)) return [];
+  return rows
+    .filter(r => r && typeof r === 'object')
+    .map((r: any) => {
+      const keys = Object.keys(r);
+      const value = r[valueField || keys[0]];
+      const label = r[labelField || keys[1] || keys[0]];
+      return { value: value === null || value === undefined ? '' : String(value), label: label === null || label === undefined ? '' : String(label) };
+    });
+};
+
 export const isSelect = (f: HeaderFilter): boolean =>
   f.type === 'select' || (!f.type && (!!f.options?.length || !!f.optionsSource || !!f.optionsQuery));
 

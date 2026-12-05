@@ -3,7 +3,7 @@
   "purpose": "Global page filter bar (Grafana pattern): publishes values as ${filter.<name>} in window.appBuilderPageFilters and fires appbuilder-filters-changed so every query using ${filter.x} re-runs. Use it for list/dashboard filters shared by several widgets; use select/input for values consumed by actions; displayMode 'table' only re-hosts one aggrid's built-in filters.",
   "data": {
     "needsQuery": false, "queryProperty": null, "expects": "none", "fields": [],
-    "notes": "Output: ${filter.<name>} (window.appBuilderPageFilters). Options: static or optionsSource 'tenants'; no page query."
+    "notes": "Output: ${filter.<name>} (window.appBuilderPageFilters). Options: static, optionsSource 'tenants', or optionsQuery = a named page query (rows -> options)."
   },
   "properties": [
     {
@@ -19,6 +19,9 @@
           "type": "enum text|number|date|select (default text)",
           "options": "select only: array of strings or {value, label} objects (value goes into queries; label 't:key' allowed)",
           "optionsSource": "select only: 'tenants' = the tenants the user may see (instead of options)",
+          "optionsQuery": "select only: name of a page query whose rows become the options (instead of options); the query must load on page open",
+          "valueField": "optionsQuery only: column for the value (default: first column)",
+          "labelField": "optionsQuery only: column for the shown text (default: second column, else the value)",
           "defaultValue": "string applied on every page open/reset; '${tenant.own}' = the user's own tenant; missing = empty ('All')",
           "urlParam": "optional URL query parameter name that prefills the filter before defaultValue",
           "allowAll": "select: false removes the empty 'All' entry (a value is then required)",
@@ -31,6 +34,7 @@
             "options": [{"value":"OPEN","label":"Open"},{"value":"CLOSED","label":"Closed"}], "defaultValue": "OPEN"
           },
           {"name":"tenant","label":"Tenant","type":"select","optionsSource":"tenants","defaultValue":"${tenant.own}","allowAll":false},
+          {"name":"site","label":"Site","type":"select","optionsQuery":"sites","valueField":"site_id","labelField":"site_name"},
           {"name":"minAmount","label":"Min amount","type":"number"}, {"name":"from","label":"Created from","type":"date","urlParam":"from"}
         ]
       }

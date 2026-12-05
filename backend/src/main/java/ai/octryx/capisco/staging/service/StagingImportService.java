@@ -80,6 +80,14 @@ public class StagingImportService {
         openValues = new StagingConfigurationGaps(connections, db, modules, this.moduleConfigurations);
     }
 
+    /** Workspaces by key; absent in tests that build the service by hand. */
+    private StagingWorkspaces workspaces;
+
+    @Autowired(required = false)
+    public void setWorkspaces(StagingWorkspaces workspaces) {
+        this.workspaces = workspaces;
+    }
+
     public StagingImportService(PlatformTransactionManager transactions) {
         this(transactions, List.of());
     }
@@ -90,7 +98,9 @@ public class StagingImportService {
         run.renamedDatasets.set(surplus.renamedDatasets(files));
         run.adoptedMenus.set(surplus.menuAdoptions(files));
         try {
-            return comparison.compareAll(files, mirror);
+            List<Difference> differences = new ArrayList<>(comparison.compareAll(files, mirror));
+            if (workspaces != null) differences.addAll(workspaceDifferences(files));
+            return differences;
         } finally {
             run.renamedSources.remove();
             run.renamedDatasets.remove();
@@ -248,8 +258,25 @@ public class StagingImportService {
         return result;
     }
 
+    private List<Difference> workspaceDifferences(Map<String, String> files) {
+        List<Difference> out = new ArrayList<>();
+        for (var e : files.entrySet()) {
+            if (!e.getKey().startsWith(StagingWorkspaces.FOLDER + "/")) continue;
+            try {
+                out.add(workspaces.compare(MAPPER.readTree(e.getValue())));
+            } catch (Exception ex) {
+                out.add(new Difference(StagingWorkspaces.FOLDER, e.getKey(), e.getKey(), "unreadable", List.of(),
+                        "unreadable", ex.getMessage()));
+            }
+        }
+        return out;
+    }
+
     private String applyOne(String path, JsonNode content, String user, List<String> hints,
                               boolean publish) {
+        if (path.startsWith(StagingWorkspaces.FOLDER + "/")) {
+            return workspaces == null ? "skipped" : workspaces.apply(content, hints);
+        }
         if (path.startsWith("environment/")) {
             return connections.variable(content);
         }

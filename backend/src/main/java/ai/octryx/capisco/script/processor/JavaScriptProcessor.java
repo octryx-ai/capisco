@@ -18,9 +18,7 @@ import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.stereotype.Component;
 
 import java.io.OutputStream;
-import java.util.ArrayList;
 import java.util.HashMap;
-import java.util.List;
 import java.util.Map;
 import java.util.concurrent.ExecutionException;
 import java.util.concurrent.Future;
@@ -161,7 +159,7 @@ public class JavaScriptProcessor implements ScriptProcessor {
     private Map<String, Object> executeInContext(Context context, String scriptContent,
                                                  Map<String, Object> inputData, boolean cleanOutput) {
         Value bindings = context.getBindings("js");
-        bindings.putMember("input", inputData != null ? new HashMap<>(inputData) : new HashMap<>());
+        bindings.putMember("input", new JsValueConverter(context).toJs(inputData != null ? inputData : Map.of()));
         bindings.putMember("output", new HashMap<String, Object>());
 
         // A proxy is callable without opening host method access.
@@ -180,7 +178,7 @@ public class JavaScriptProcessor implements ScriptProcessor {
         Value result = context.eval(Source.create("js", "var output = {};\n" + scriptContent + "\n;output;"));
 
         Map<String, Object> converted = new HashMap<>();
-        if (result.hasMembers() && toJava(result) instanceof Map<?, ?> map) {
+        if (result.hasMembers() && JsValueConverter.toJava(result) instanceof Map<?, ?> map) {
             @SuppressWarnings("unchecked")
             Map<String, Object> resultMap = (Map<String, Object>) map;
             converted = resultMap;
@@ -188,7 +186,7 @@ public class JavaScriptProcessor implements ScriptProcessor {
         if (converted.isEmpty()) {
             Value output = bindings.getMember("output");
             for (String key : output.getMemberKeys()) {
-                converted.put(key, toJava(output.getMember(key)));
+                converted.put(key, JsValueConverter.toJava(output.getMember(key)));
             }
         }
         if (!cleanOutput) {
@@ -196,45 +194,5 @@ public class JavaScriptProcessor implements ScriptProcessor {
             converted.put("_executionTime", System.currentTimeMillis());
         }
         return ScriptResults.success(converted);
-    }
-
-    /** Converts a GraalVM value into plain Java objects so it outlives the context. */
-    private Object toJava(Value value) {
-        if (value == null || value.isNull()) {
-            return null;
-        }
-        if (value.isString()) {
-            return value.asString();
-        }
-        if (value.isNumber()) {
-            if (value.fitsInInt()) return value.asInt();
-            if (value.fitsInLong()) return value.asLong();
-            if (value.fitsInFloat()) return value.asFloat();
-            return value.asDouble();
-        }
-        if (value.isBoolean()) {
-            return value.asBoolean();
-        }
-        if (value.hasArrayElements()) {
-            List<Object> list = new ArrayList<>();
-            int size = (int) value.getArraySize();
-            for (int i = 0; i < size; i++) {
-                list.add(toJava(value.getArrayElement(i)));
-            }
-            return list;
-        }
-        if (value.hasMembers()) {
-            Map<String, Object> map = new HashMap<>();
-            for (String key : value.getMemberKeys()) {
-                map.put(key, toJava(value.getMember(key)));
-            }
-            return map;
-        }
-        try {
-            return value.isHostObject() ? value.asHostObject() : value.toString();
-        } catch (Exception e) {
-            logger.warn("Failed to convert value to Java: {}", e.getMessage());
-            return "[Conversion error: " + e.getMessage() + "]";
-        }
     }
 }

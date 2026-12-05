@@ -46,6 +46,14 @@ public class StagingExportService {
         modules = new ExportModules(this.moduleConfigurations);
     }
 
+    /** Workspaces by key; absent in tests that build the service by hand. */
+    private StagingWorkspaces workspaces;
+
+    @Autowired(required = false)
+    public void setWorkspaces(StagingWorkspaces workspaces) {
+        this.workspaces = workspaces;
+    }
+
     /** The result of an export. Not only the files, but also the kinds whose export FAILED. */
     public record Export(Map<String, String> files, Set<String> failed, List<IdLeakCheck.Leak> idLeaks) {
         public Export(Map<String, String> files, Set<String> failed) {
@@ -88,6 +96,7 @@ public class StagingExportService {
         access.collectApprovalPolicies(files, failed);
         connections.collectVariables(files, failed);
         connections.collectSchemaModels(files, failed);
+        if (workspaces != null) workspaces.collect(files, failed);
         modules.collectModules(files, failed);
         modules.writeTableOfContents(files, failed);
         return new Export(files, failed);

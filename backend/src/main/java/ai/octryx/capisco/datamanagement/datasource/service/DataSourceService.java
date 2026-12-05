@@ -26,6 +26,8 @@ public class DataSourceService {
     private final SecretEncryption encryptionUtil;
     private final ExternalDataSourceConfigService externalConfigService;
     private final DataSourceConnectionTester tester;
+    private final DataSourceReferences references;
+    private final PooledDataSourceProvider pools;
 
     @Autowired
     public DataSourceService(DataSourceRepository dataSourceRepository,
@@ -33,8 +35,12 @@ public class DataSourceService {
                            ExternalDataSourceConfigService externalConfigService,
                            KeyValueService keyValueService,
                            QueueService queueService,
-                           ai.octryx.capisco.environment.EnvironmentVariableService variables) {
+                           ai.octryx.capisco.environment.EnvironmentVariableService variables,
+                           DataSourceReferences references,
+                           PooledDataSourceProvider pools) {
         this.dataSourceRepository = dataSourceRepository;
+        this.references = references;
+        this.pools = pools;
         this.encryptionUtil = encryptionUtil;
         this.externalConfigService = externalConfigService;
         this.tester = new DataSourceConnectionTester(dataSourceRepository, keyValueService, queueService,
@@ -125,12 +131,15 @@ public class DataSourceService {
         return new DataSourceDTO(dataSourceRepository.save(existingDataSource));
     }
 
+    /** Refuses while datasets, workflows or module bindings use the source; its query log goes with it. */
     @Transactional
     public void deleteDataSource(Long id) {
         if (!dataSourceRepository.existsById(id)) {
             throw new EntityNotFoundException("DataSource not found with id: " + id);
         }
+        references.prepareDeletion(id);
         dataSourceRepository.deleteById(id);
+        pools.forget(id);
     }
 
     /** Tests the connection described by the DTO, before it is saved. */

@@ -24,5 +24,10 @@
   "props.filterbar.visibleChips": "Visible filter chips",
   "props.filterbar.optionsLabel": "Options",
   "props.filterbar.optionsSource": "Options from",
-  "props.filterbar.sectionApply": "Apply"
+  "props.filterbar.sectionApply": "Apply",
+  "props.filterbar.optionsQuery": "Options from page query",
+  "props.filterbar.optionsQueryHint": "Value and label come from the first and second column, or from the named fields.",
+  "props.filterbar.noOptionsQuery": "None (fixed options)",
+  "props.filterbar.valueField": "Value field",
+  "props.filterbar.labelField": "Label field"
 }

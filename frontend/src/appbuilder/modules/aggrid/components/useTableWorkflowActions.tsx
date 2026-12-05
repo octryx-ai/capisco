@@ -299,6 +299,8 @@ export function useTableWorkflowActions({ component, t, resolvedPageId }: UseTab
             credentials: 'include'
           });
           const result = await resp.json();
+          // The run has finished and may have written: this grid and the other widgets reload.
+          if (resp.ok) document.dispatchEvent(new CustomEvent('appbuilder-data-changed', { detail: { source: action.id } }));
           // The level comes from the workflow itself (summary.level), not from a
           // guess made here. Only that makes a WARNING distinguishable at all -
           // for instance a run that completes cleanly but changes nothing.

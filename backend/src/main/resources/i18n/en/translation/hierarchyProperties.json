@@ -3,5 +3,7 @@
   "props.hierarchy.levelFields": "Level columns (comma list, 2–4)",
   "props.hierarchy.levelFieldsHint": "From the top level down, e.g. country, region, category. Each value of a level becomes one segment; at most 24 per branch, the rest is \"Other\".",
   "props.hierarchy.rowLimitHint": "One row per path is enough (GROUP BY the level columns).",
-  "props.hierarchy.valueFieldHint": "Summed per path; empty = count of rows."
+  "props.hierarchy.valueFieldHint": "Summed per path; empty = count of rows.",
+  "props.hierarchy.chartHeight": "Drawing height",
+  "props.hierarchy.chartHeightHint": "Used when the tile has no fixed height; a tile with a fixed height is filled."
 }

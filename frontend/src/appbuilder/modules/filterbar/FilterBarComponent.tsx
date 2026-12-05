@@ -9,6 +9,8 @@ import { cssColor, surfaceStyle, textColor, useDarkMode } from '../../utils/surf
 import { TableFilterHost } from './TableFilterHost';
 import { onlyCrossFilters, withoutCrossFilters } from '../../crossfilter/model';
 import { headerValues, withoutHeader } from '../../pagefilters/state';
+import { queryOptions } from '../../pagefilters/model';
+import { useAppBuilderStore } from '../../store';
 
 /** An option of a select filter: the value goes into the query, the text on screen. */
 interface FilterOption {
@@ -27,6 +29,10 @@ interface FilterDef {
    * 'tenants' = the tenants the logged-in user is allowed to see.
    */
   optionsSource?: string;
+  /** Options from a named page query: valueField / labelField, by default the first and second column. */
+  optionsQuery?: string;
+  valueField?: string;
+  labelField?: string;
   /**
    * Default: the value that sits in the field without anyone doing anything. Either literal or symbolic
    * ("${tenant.own}" = the user's own tenant), see utils/filterDefaults.
@@ -73,12 +79,14 @@ const GlobalFilterBarComponent: React.FC<ComponentRenderProps> = ({ component, e
   const needsTenantList = filters.some(f => f.optionsSource === 'tenants');
   const tenantsLoaded = useTenants(needsTenantList);
 
+  const queryStates = useAppBuilderStore(s => s.queryStates);
   const optionsFor = useCallback(
     (f: FilterDef): FilterOption[] => {
       if (f.optionsSource === 'tenants') return tenantOptions();
+      if (f.optionsQuery) return queryOptions(queryStates?.[f.optionsQuery]?.data, f.valueField, f.labelField);
       return parseOptions(f.options);
     },
-    [tenantsLoaded]
+    [tenantsLoaded, queryStates]
   );
 
   const requiredNames = filters.filter(f => f.type === 'select' && (f.required || f.allowAll === false)).map(f => f.name);

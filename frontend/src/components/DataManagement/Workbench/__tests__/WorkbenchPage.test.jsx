@@ -2,6 +2,7 @@ import React from 'react';
 import { MemoryRouter } from 'react-router-dom';
 import { render, screen, fireEvent, waitFor } from '@testing-library/react';
 import { beforeEach, describe, expect, it, vi } from 'vitest';
+import { settleResponses } from '../../../../testing/settleResponses';
 
 const get = vi.fn();
 const post = vi.fn();
@@ -99,6 +100,7 @@ describe('plans follow the engine of the picked source', () => {
     withEngine({ engine: 'PostgreSQL', plannable: true, measurable: true });
     await pickAndType();
     await waitFor(() => expect(get).toHaveBeenCalledWith('/api/workbench/1/engine'));
+    await settleResponses();
     expect(screen.getByRole('button', { name: 'Plan, measured' })).toBeEnabled();
     expect(screen.getByRole('button', { name: /^Plan$/ })).toBeEnabled();
   });

@@ -5,6 +5,7 @@ import { ContextLinksComponent, ContextLinksProperties } from '../index';
 import { LinkDefinitionEditor } from '../LinkDefinitionEditor';
 import { PageIdentityContext } from '../../../hooks/PageIdentityContext';
 import { announceSelection, clearSelection } from '../../../utils/selection';
+import { settleResponses } from '../../../../testing/settleResponses';
 vi.mock('react-i18next', () => ({ useTranslation: () => ({ i18n: { language: 'en' }, t: (key: string) => key }) }));
 vi.mock('../../../utils/backend', () => ({ getBackendUrl: () => '', getAuthHeaders: () => ({}) }));
 const selected = { tenant: 7, customer: 'M1', time: '2026-10-01T12:00:00Z' };
@@ -58,6 +59,7 @@ test('selection from another owner or resolved page cannot supply links', async 
   announceSelection([selected], 'another-grid');
   const view = renderLinks();
   await waitFor(() => expect(fetch).toHaveBeenCalled());
+  await settleResponses();
   expect(screen.queryByRole('link')).not.toBeInTheDocument();
   act(() => announceSelection([selected], 'grid-1'));
   await screen.findByRole('link', { name: 'Customer comparison' });
@@ -75,6 +77,7 @@ test('denied and failed destination permission checks hide links', async () => {
   announceSelection([selected], 'grid-1');
   renderLinks();
   await waitFor(() => expect(fetch).toHaveBeenCalledTimes(2));
+  await settleResponses();
   expect(screen.queryByRole('link')).not.toBeInTheDocument();
 });
 test('custom selection variable uses its own membership list', async () => {

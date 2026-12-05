@@ -1,6 +1,7 @@
 /** Verify the unread count, literal user-written content and safe notification navigation. */
 import React from 'react';
 import { act, fireEvent, render, screen, waitFor } from '@testing-library/react';
+import { settleResponses } from '../../../testing/settleResponses';
 
 const service = vi.hoisted(() => ({
   getUnreadCount: vi.fn(),
@@ -88,6 +89,7 @@ describe('NotificationBell', () => {
   it('keeps the bell accessible without an empty count badge at zero', async () => {
     render(<NotificationBell />);
     await waitFor(() => expect(service.getUnreadCount).toHaveBeenCalled());
+    await settleResponses();
     expect(screen.queryByTestId('notification-badge')).toBeNull();
     expect(screen.getByRole('button', {name:'Notifications'})).toBeEnabled();
   });

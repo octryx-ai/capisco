@@ -9,9 +9,11 @@ import { PageQueryOverrideContext } from '../../../hooks/usePageData';
 
 vi.mock('react-i18next', () => ({ useTranslation: () => ({ t: (k: string, o?: any) => o?.defaultValue ?? k }) }));
 
-const width = Object.getOwnPropertyDescriptor(HTMLElement.prototype, 'clientWidth');
-beforeAll(() => Object.defineProperty(HTMLElement.prototype, 'clientWidth', { configurable: true, get: () => 160 }));
-afterAll(() => width && Object.defineProperty(HTMLElement.prototype, 'clientWidth', width));
+// jsdom has no layout: the sparkline box reports a laid-out size
+const size: Record<string, number> = { clientWidth: 160, clientHeight: 48 };
+const descriptors = Object.keys(size).map(key => [key, Object.getOwnPropertyDescriptor(HTMLElement.prototype, key)] as const);
+beforeAll(() => Object.keys(size).forEach(key => Object.defineProperty(HTMLElement.prototype, key, { configurable: true, get: () => size[key] })));
+afterAll(() => descriptors.forEach(([key, d]) => d && Object.defineProperty(HTMLElement.prototype, key, d)));
 afterEach(cleanup);
 
 const DAYS = [

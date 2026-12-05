@@ -228,6 +228,8 @@ export const StatComponent: React.FC<ComponentRenderProps> = ({ component, editM
       onClick={handleClick}
       style={{
         width: '100%',
+        // with a sparkline the tile fills a fixed-height cell, so the line can shrink to the room that is left
+        height: sparkShown ? '100%' : undefined,
         boxSizing: 'border-box',
         display: 'flex',
         alignItems: 'center',
@@ -242,7 +244,15 @@ export const StatComponent: React.FC<ComponentRenderProps> = ({ component, editM
         transition: 'border-color 0.12s ease'
       }}
     >
-      <div style={{ minWidth: 0, flex: sparkShown ? 1 : undefined, textAlign: align === 'right' ? 'right' : align === 'center' ? 'center' : 'left' }}>
+      <div
+        style={{
+          minWidth: 0,
+          textAlign: align === 'right' ? 'right' : align === 'center' ? 'center' : 'left',
+          ...(sparkShown
+            ? { flex: 1, alignSelf: 'stretch', minHeight: 0, display: 'flex', flexDirection: 'column' as const, justifyContent: 'center' }
+            : {})
+        }}
+      >
         <div
           style={{
             fontSize: '11px',
@@ -291,6 +301,7 @@ export const StatComponent: React.FC<ComponentRenderProps> = ({ component, editM
           <div
             style={{
               display: 'inline-flex',
+              alignSelf: align === 'right' ? 'flex-end' : align === 'center' ? 'center' : 'flex-start',
               alignItems: 'center',
               gap: '3px',
               marginTop: '6px',

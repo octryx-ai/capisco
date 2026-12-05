@@ -1,12 +1,17 @@
 {
   "type": "treemap", "label": "Treemap", "category": "Analytics",
-  "purpose": "Treemap of shares of a whole: one tile per row sized by a positive value, optionally grouped one level (e.g. order volume by customer within country). Use treemap for part-to-whole with many items; chart (pie/bar) for few categories, sankey for flows.",
+  "purpose": "Treemap of shares of a whole: one tile per row sized by a positive value, optionally nested in up to three group levels (e.g. order volume by customer within region within country) and coloured by a second value. Use treemap for part-to-whole with many items; chart (pie/bar) for few categories, sankey for flows.",
   "data": {
     "needsQuery": true, "queryProperty": "queryName", "expects": "many rows",
     "fields": [
       {"property":"labelField","meaning":"tile caption; empty -> 'name'","required":true},
       {"property":"valueField","meaning":"numeric value > 0 (area); empty -> 'value'","required":true},
-      {"property":"groupField","meaning":"optional one-level group (colour); max 8 groups by sum, rest 'Other'","required":false}
+      {
+        "property": "groupField",
+        "meaning": "optional group column or comma list of up to 3 nested levels; top level coloured, max 8 groups by sum, rest 'Other'",
+        "required": false
+      },
+      {"property":"colorField","meaning":"optional numeric column for a colour-by-value scale","required":false}
     ],
     "notes": "One row per tile (aggregate in SQL; duplicate labels are separate tiles). Rows with value <= 0 or non-numeric are skipped with a notice. Data paths in priority order: 1) queryName = named page query (layout.queries[].name); if the name is set but not defined on the page the widget silently falls back to path 2. 2) component.dataset (dataset id, top level) + properties.query (own SQL, POST /api/datasets/{id}/query with limit=dataLimit). Own SQL resolves {{...}} bindings first, then ${field} from the row in window[listenTo || 'capiscoSelectedRow'], ${param.x}, ${filter.x}, ${input.x}, ${user.language}, ${user.username}, ${t:key}; substituted values are SQL-quoted automatically (numbers bare) unless the placeholder is already inside quotes. Unresolved placeholders become empty and the SQL is still sent (no waiting for a selection). The own query reloads on row-selected (only if the resolved SQL changed) and is forced on appbuilder-filters-changed / appbuilder-data-changed; it does NOT react to appbuilder-input-changed. In view mode with neither path configured the widget shows 'No data source configured'. In the builder (edit mode) with no rows it draws built-in sample data. With a named page query, dataLimit is NOT sent (the page query has its own limit). Rendered inside the shared ChartFrame: title from content (t:key allowed), an automatic subtitle, a legend only from 2 series on, a Table/Chart toggle button (table twin with the drawn values), a truncation note below the chart, and while reloading the previous drawing stays dimmed."
   },
@@ -29,11 +34,19 @@
     },
     {
       "name": "groupField", "in": "properties", "type": "string", "default": "", "setByCreateNew": true, "required": false,
-      "description": "Optional group column. With it: categorical colours per group; without: one hue, sequential by value."
+      "description": "Optional group column, or a comma list of up to three (outermost first, e.g. 'site,line'): the tiles nest per level. The top level gets categorical colours (max 8 by sum, rest 'Other'); without a group one hue, sequential by value. Tooltip and table show every level."
     },
     {
       "name": "dataLimit", "in": "properties", "type": "number", "default": "100", "setByCreateNew": true, "required": false,
       "description": "Stored as string (e.g. '100'), parsed with parseInt; unparsable -> 100. Also the tile limit (named queries too): the largest tiles by value are kept, with a notice."
+    },
+    {
+      "name": "colorField", "in": "properties", "type": "string", "default": "", "setByCreateNew": false, "required": false,
+      "description": "Optional numeric column: colours the tiles on a sequential scale (min..max, no value = grey) instead of by group; the area stays valueField. Set it to valueField to colour by size with groups. Legend shows min/mid/max."
+    },
+    {
+      "name": "chartHeight", "in": "properties", "type": "number", "default": "280", "setByCreateNew": false, "required": false,
+      "description": "Drawing height in px (min 80) while the tile has no fixed height (height 'auto' grows with its content); a tile with a fixed height is filled instead."
     },
     {
       "name": "queryName", "in": "properties", "type": "string", "default": null, "setByCreateNew": false, "required": false,

@@ -120,6 +120,17 @@ export const FilterBarProperties: React.FC<ComponentPropertiesProps> = ({ compon
                 onChange={event => update('applyLabel', event.target.value)}
               />
             </PropField>
+            <PropField
+              label={t('props.filterbar.actionButtons', { defaultValue: 'Apply and Reset buttons' })}
+              hint={t('props.filterbar.actionButtonsHint', {
+                defaultValue: 'Automatic: hidden when every field is a dropdown, because dropdowns apply at once.'
+              })}
+            >
+              <select value={p.actionButtons || 'auto'} onChange={event => update('actionButtons', event.target.value)}>
+                <option value="auto">{t('props.filterbar.actionButtonsAuto', { defaultValue: 'Automatic' })}</option>
+                <option value="always">{t('props.filterbar.actionButtonsAlways', { defaultValue: 'Always shown' })}</option>
+              </select>
+            </PropField>
             <p className="apb-prop-note">
               {t('props.filterbar.usageHint', {
                 defaultValue:

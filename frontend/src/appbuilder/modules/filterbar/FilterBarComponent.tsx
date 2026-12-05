@@ -189,6 +189,11 @@ const GlobalFilterBarComponent: React.FC<ComponentRenderProps> = ({ component, e
     boxSizing: 'border-box'
   };
   const hasActiveValues = Object.values(values).some(v => typeof v === 'string' && v.trim() !== '');
+  // Selects apply on change, so a bar of selects only needs no Apply/Reset; actionButtons 'always' keeps them.
+  const immediate = filters.length > 0 && filters.every(f => f.type === 'select');
+  const keepButtons = component.properties?.actionButtons === 'always';
+  const showApply = !immediate || (keepButtons && !isPills);
+  const showReset = hasActiveValues && !editMode && (!immediate || keepButtons);
   const handleResetFilters = () => {
     const empty: Record<string, string> = {};
     setValues(empty);
@@ -339,7 +344,7 @@ const GlobalFilterBarComponent: React.FC<ComponentRenderProps> = ({ component, e
           {t('filterbar.tenantsFailed', { defaultValue: 'Tenants could not be loaded' })}: {tenantError()}
         </span>
       )}
-      {(!isPills || filters.some(f => f.type !== 'select')) && (
+      {showApply && (
         <button
           type="button"
           onClick={apply}
@@ -361,7 +366,7 @@ const GlobalFilterBarComponent: React.FC<ComponentRenderProps> = ({ component, e
           {resolveI18n(component.properties?.applyLabel, t) || t('filterbar.apply', { defaultValue: 'Apply' })}
         </button>
       )}
-      {hasActiveValues && !editMode && (
+      {showReset && (
         <button
           type="button"
           onClick={handleResetFilters}

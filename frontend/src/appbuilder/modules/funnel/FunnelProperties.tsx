@@ -51,7 +51,18 @@ export const FunnelProperties: React.FC<ComponentPropertiesProps> = ({ component
       title: t('props.funnel.titlePlaceholder', { defaultValue: 'e.g. checkout path' }),
       subtitle: t('props.funnel.subtitlePlaceholder', { defaultValue: 'e.g. May 2026' })
     }),
-    numberFormatRow(t, ['compact', 'integer', 'decimal'], 'compact', '1')
+    numberFormatRow(t, ['compact', 'integer', 'decimal'], 'compact', '1'),
+    {
+      key: 'labelWidth',
+      kind: 'number',
+      unit: 'px',
+      min: 40,
+      label: t('props.funnel.labelWidth', { defaultValue: 'Label column width' }),
+      placeholder: t('props.common.auto', { defaultValue: 'Auto' }),
+      hint: t('props.funnel.labelWidthHint', {
+        defaultValue: 'Empty = as wide as the longest stage name, at most 40 % of the widget; longer names wrap onto two lines.'
+      })
+    }
   ];
 
   return (

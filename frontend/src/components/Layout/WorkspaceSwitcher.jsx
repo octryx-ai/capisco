@@ -5,7 +5,7 @@ import { ChevronDown, Search, Check } from 'lucide-react';
 import { useAuth } from '../../context/AuthContext';
 import useDynamicTranslation from '../../hooks/useDynamicTranslation';
 import { AppIcon } from '../../appbuilder/utils/AppIcon';
-import { workspaceIconColor, workspaceText } from '../../hooks/useWorkspaces';
+import { workspaceIconColor, workspaceStartPath, workspaceText } from '../../hooks/useWorkspaces';
 
 /*
  * Top-bar workspace switcher: names the active workspace and lists the others, Administration grouped apart.
@@ -80,7 +80,7 @@ const WorkspaceSwitcher = ({ workspaces, active, onSelect }) => {
     setOpen(false);
     sessionStorage.removeItem('currentAppId');
     onSelect(ws.key);
-    navigate('/');
+    navigate(workspaceStartPath(ws));
   };
 
   const summary = ws => {

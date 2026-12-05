@@ -39,7 +39,7 @@ public class StagingWorkspaces {
     void collect(Map<String, String> files, Set<String> failed) {
         try {
             for (Map<String, Object> row : jdbc.queryForList("SELECT id, workspace_key, name, description, icon, color, "
-                    + "sort_order FROM workspaces WHERE NOT built_in ORDER BY workspace_key")) {
+                    + "sort_order, start_path FROM workspaces WHERE NOT built_in ORDER BY workspace_key")) {
                 Map<String, Object> object = new TreeMap<>();
                 object.put("key", row.get("workspace_key"));
                 object.put("name", row.get("name"));
@@ -47,6 +47,7 @@ public class StagingWorkspaces {
                 object.put("icon", row.get("icon"));
                 object.put("color", row.get("color"));
                 object.put("sortOrder", ((Number) row.get("sort_order")).intValue());
+                object.put("startPath", row.get("start_path"));
                 object.put("applications", applicationNames(((Number) row.get("id")).longValue()));
                 files.put(FOLDER + "/" + fileName(row.get("workspace_key")) + ".json", MAPPER.writeValueAsString(object));
             }
@@ -71,18 +72,19 @@ public class StagingWorkspaces {
             else applicationIds.add(ids.get(0));
         }
         Object[] values = {name, text(content, "description"), textOr(content, "icon", "LayoutGrid"),
-                textOr(content, "color", DEFAULT_COLOR), content.path("sortOrder").asInt(50)};
+                textOr(content, "color", DEFAULT_COLOR), content.path("sortOrder").asInt(50), startPath(content)};
         if (present.isEmpty()) {
-            jdbc.update("INSERT INTO workspaces (workspace_key, name, description, icon, color, sort_order, built_in) "
-                    + "VALUES (?, ?, ?, ?, ?, ?, false)", key, values[0], values[1], values[2], values[3], values[4]);
+            jdbc.update("INSERT INTO workspaces (workspace_key, name, description, icon, color, sort_order, start_path, "
+                    + "built_in) VALUES (?, ?, ?, ?, ?, ?, ?, false)",
+                    key, values[0], values[1], values[2], values[3], values[4], values[5]);
             Long id = jdbc.queryForObject("SELECT id FROM workspaces WHERE workspace_key = ?", Long.class, key);
             writeApplications(id, applicationIds);
             return "created";
         }
         long id = ((Number) present.get(0).get("id")).longValue();
         if (differences(id, content, applicationIds).isEmpty()) return "unchanged";
-        jdbc.update("UPDATE workspaces SET name = ?, description = ?, icon = ?, color = ?, sort_order = ? WHERE id = ?",
-                values[0], values[1], values[2], values[3], values[4], id);
+        jdbc.update("UPDATE workspaces SET name = ?, description = ?, icon = ?, color = ?, sort_order = ?, start_path = ? "
+                + "WHERE id = ?", values[0], values[1], values[2], values[3], values[4], values[5], id);
         writeApplications(id, applicationIds);
         return "changed";
     }
@@ -104,13 +106,14 @@ public class StagingWorkspaces {
 
     private List<String> differences(long id, JsonNode content, List<Long> applicationIds) {
         Map<String, Object> here = jdbc.queryForMap(
-                "SELECT name, description, icon, color, sort_order FROM workspaces WHERE id = ?", id);
+                "SELECT name, description, icon, color, sort_order, start_path FROM workspaces WHERE id = ?", id);
         Map<String, Object> wanted = new LinkedHashMap<>();
         wanted.put("name", text(content, "name"));
         wanted.put("description", text(content, "description"));
         wanted.put("icon", textOr(content, "icon", "LayoutGrid"));
         wanted.put("color", textOr(content, "color", DEFAULT_COLOR));
         wanted.put("sort_order", content.path("sortOrder").asInt(50));
+        wanted.put("start_path", startPath(content));
         List<String> differing = new ArrayList<>();
         wanted.forEach((column, value) -> {
             Object current = here.get(column) instanceof Number n ? (Object) n.intValue() : here.get(column);
@@ -133,6 +136,11 @@ public class StagingWorkspaces {
     private List<String> applicationNames(long workspaceId) {
         return jdbc.queryForList("SELECT a.name FROM workspace_applications wa JOIN applications a "
                 + "ON a.id = wa.application_id WHERE wa.workspace_id = ? ORDER BY wa.position", String.class, workspaceId);
+    }
+
+    /** Only an address inside the application is taken over; anything else counts as none. */
+    private static String startPath(JsonNode content) {
+        return AppWorkspaceRules.normalizeStartPath(text(content, "startPath"));
     }
 
     private static String text(JsonNode content, String field) {

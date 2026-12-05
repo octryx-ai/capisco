@@ -1,3 +1,5 @@
+import { pinnedColor } from '../vizkit/colors';
+import { textMap } from '../vizkit/options';
 import { useChartBoxSize } from '../vizkit/useChartBoxSize';
 import { useDatasetWidgetRows } from '../vizkit/useDatasetWidgetRows';
 import { SAMPLE_DATA } from './histogramSampleData';
@@ -41,6 +43,7 @@ export const HistogramComponent: React.FC<ComponentRenderProps> = ({ component, 
   const props = component.properties || {};
 
   const groupField = props.groupField || '';
+  const colorMap = useMemo(() => textMap(props.colorMap), [props.colorMap]);
   const groupMode = (props.groupMode || 'stacked') as 'stacked' | 'overlay';
   const logScale = props.logScale === 'true';
   const showMarkers = props.showMarkers !== 'false';
@@ -156,9 +159,9 @@ export const HistogramComponent: React.FC<ComponentRenderProps> = ({ component, 
       if (!groupField) return seriesColor(theme, 0);
       if (group === OTHER) return theme.deemphasis;
       const idx = model.colorOrder.indexOf(group);
-      return seriesColor(theme, idx < 0 ? 0 : idx);
+      return pinnedColor(theme, colorMap, group) ?? seriesColor(theme, idx < 0 ? 0 : idx);
     },
-    [groupField, model.colorOrder, theme]
+    [groupField, model.colorOrder, theme, colorMap]
   );
 
   // ---------------------------------------------------------------- Geometry

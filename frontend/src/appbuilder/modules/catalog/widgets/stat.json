@@ -1,6 +1,6 @@
 {
   "type": "stat", "label": "KPI tile", "category": "Layout",
-  "purpose": "Compact KPI tile: label, one value with unit, optional +/- trend arrow and an icon; optionally clickable. Use it for rows of simple counters on detail pages (open orders, overdue count, sum of amounts). Use bignumber when the value needs number formatting (compact/percent), a comparison delta or a history sparkline; gauge for one value against a limit/target; sparkline for the trend line itself; progress for a share of a maximum (bar/ring).",
+  "purpose": "Compact KPI tile: label, one value with unit, optional +/- trend arrow and an icon; optionally clickable. Use it for rows of simple counters on detail pages (open orders, overdue count, sum of amounts). A history column (historyField) draws the same sparkline as bignumber. Use bignumber when the value needs compact formatting or a comparison delta; gauge for one value against a limit/target; sparkline for the trend line itself; progress for a share of a maximum (bar/ring).",
   "data": {
     "needsQuery": true, "queryProperty": "queryName", "expects": "many rows",
     "fields": [
@@ -8,7 +8,9 @@
         "property": "valueField", "meaning": "column holding the value (first row with agg 'first', otherwise aggregated over all rows)",
         "required": false
       },
-      {"property":"trendField","meaning":"column of the FIRST row holding the trend number (e.g. -4.2)","required":false}
+      {"property":"trendField","meaning":"column of the FIRST row holding the trend number (e.g. -4.2)","required":false},
+      {"property":"historyField","meaning":"column with the history values for the sparkline (one per row)","required":false},
+      {"property":"timeField","meaning":"column used to sort the history rows (dates or sortable strings)","required":false}
     ],
     "notes": "Value precedence: 1) queryName + agg != 'first' (+ valueField, or agg 'count' without field) -> aggregate over all rows; 2) queryName + valueField -> row[0][valueField]; 3) properties.value (placeholders resolved against the FIRST row of queryName, or nothing). No own SQL/dataset path and no listenTo: ${column} only works with queryName. With agg 'first' one row is enough."
   },
@@ -90,6 +92,22 @@
       "name": "agg", "in": "properties", "type": "enum", "default": "first", "setByCreateNew": false, "required": false,
       "description": "Aggregation over ALL rows of the query (utils/aggregate.ts): 'first' = value of the first row (default); 'sum' / 'avg' / 'min' / 'max' = over the numeric values of valueField (non-numeric/null values are skipped; \"1'234\", \"12,5\" are parsed); 'count' = rows where valueField is not null/undefined (without valueField: all rows - stat only); 'countTrue' / 'countFalse' = rows whose valueField is true/'true' resp. false/'false' (case-insensitive; 1/0, 'Y'/'N' do NOT count). No numeric value at all -> no value ('-'). Requires queryName; while the query loads, '...' is shown.",
       "values": ["first","sum","avg","count","countTrue","countFalse","min","max"]
+    },
+    {
+      "name": "description", "in": "properties", "type": "string", "default": "", "setByCreateNew": false, "required": false,
+      "description": "Subtitle under the caption, e.g. 'Last 30 days' (as in bignumber). 't:key' allowed. In density 'compact' it is part of the hover text."
+    },
+    {
+      "name": "historyField", "in": "properties", "type": "string", "default": "", "setByCreateNew": false, "required": false,
+      "description": "Column of the page query with the history values: the sparkline of the last 12 points, drawn like bignumber's (standard density only). With agg other than 'first' and a timeField the rows of one point in time are aggregated first. Empty = no sparkline."
+    },
+    {
+      "name": "timeField", "in": "properties", "type": "string", "default": "", "setByCreateNew": false, "required": false,
+      "description": "Column to sort the history by (ascending); dates or strings. Empty = row order."
+    },
+    {
+      "name": "showSparkline", "in": "properties", "type": "boolean", "default": "true", "setByCreateNew": false, "required": false,
+      "description": "String; only 'false' hides the sparkline (needs historyField and >= 2 points)."
     },
     {
       "name": "density", "in": "properties", "type": "enum", "default": "standard", "setByCreateNew": false, "required": false,

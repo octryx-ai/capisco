@@ -4,6 +4,7 @@ import { BarChartHorizontal, SlidersHorizontal } from 'lucide-react';
 import { ComponentPropertiesProps } from '../registry';
 import { DataSourceSection, FieldItem, SpecSection } from '../../components/props';
 import { groupFieldItem } from '../../components/props/fields/specs/analyticsA';
+import { colorMapField } from '../vizkit/colorMapField';
 
 /** Histogram: the value and its bins, an optional group, and the display options. */
 export const HistogramProperties: React.FC<ComponentPropertiesProps> = ({ component, containerId, onUpdateComponent, datasets = [] }) => {
@@ -36,7 +37,8 @@ export const HistogramProperties: React.FC<ComponentPropertiesProps> = ({ compon
       t,
       'groupField',
       t('props.histogram.groupFieldHint', { defaultValue: 'At most 4 groups; the rest are folded into "Other" and named in the capping notice.' })
-    )
+    ),
+    colorMapField(t, 'groupField')
   ];
   const display: FieldItem[] = [
     { kind: 'segmented', key: 'groupMode', label: t('props.histogram.groupMode', { defaultValue: 'Group display' }), options: groupModes, fallback: 'stacked' },

@@ -5,22 +5,21 @@ import { ComponentRenderProps } from '../registry';
 import { usePageQuery } from '../../hooks/usePageData';
 import { getAuthHeaders, getBackendUrl } from '../../utils/backend';
 import { resolveAll, resolveI18n } from '../../utils/textResolve';
-import { ChartFrame, MARKS, applyFormat, formatDateTime, formatDelta, formatNumber, seriesColor, toDate, toNumber, tooltipStyle, useVizTheme } from '../../viz';
+import { ChartFrame, MARKS, applyFormat, formatDelta, formatNumber, toNumber, tooltipStyle, useVizTheme } from '../../viz';
 import { serverError } from '../../utils/serverError';
 import { aggregate } from '../../utils/aggregate';
 import { usePagePresentation } from '../../utils/usePagePresentation';
 import { inheritFormat } from '../../utils/formatProfiles';
 import { sqlForVars, datasetFetch } from '../../utils/registeredQuery';
 import { formatBySpec, parseFormatSpec } from '../../viz/seriesFormat';
+import { trendSeries } from './trendSeries';
+import { TrendSparkline } from './TrendSparkline';
 
 /**
  * Key-figure tile with a hero number in proportional figures, a comparison delta whose colour is always backed by arrow
  * and text, and an optional sparkline trend without a legend. There is only one scale; a second value would be a second
  * chart.
  */
-
-const SPARK_POINTS = 12;
-const SPARK_HEIGHT = 48;
 
 const SAMPLE_ROWS = [
   { timestamp: '2026-01-01', value: 8120 },
@@ -35,23 +34,6 @@ const asBool = (value: any, fallback: boolean): boolean => {
   if (value === undefined || value === null || value === '') return fallback;
   if (typeof value === 'boolean') return value;
   return String(value).toLowerCase() === 'true';
-};
-
-/** Width of the drawing area - for the sparkline and the hit areas. */
-const useElementWidth = (): [React.RefObject<HTMLDivElement>, number] => {
-  const ref = useRef<HTMLDivElement>(null);
-  const [width, setWidth] = useState(0);
-  useEffect(() => {
-    const el = ref.current;
-    if (!el) return;
-    const read = () => setWidth(el.clientWidth);
-    read();
-    if (typeof ResizeObserver === 'undefined') return;
-    const ro = new ResizeObserver(read);
-    ro.observe(el);
-    return () => ro.disconnect();
-  }, []);
-  return [ref, width];
 };
 
 export const BigNumberComponent: React.FC<ComponentRenderProps> = ({ component, editMode }) => {
@@ -162,45 +144,10 @@ export const BigNumberComponent: React.FC<ComponentRenderProps> = ({ component, 
   const effTrendField = isSample ? 'value' : trendField;
   const effTimeField = isSample ? 'timestamp' : timeField;
 
-  // Trend: sorted by time, limited to the last 12 points.
-  // pointCount = trend points after grouping by time (e.g. one point per month for several tenants).
-  const { series, pointCount } = useMemo(() => {
-    if (!effTrendField) return { series: [] as { label: string; value: number }[], pointCount: 0 };
-    // With a time column and an aggregation (sum, avg, ratio ...) the rows of one point in time are combined first
-    // (e.g. one row per tenant and month): a share is the ratio of the sums, never one row's share.
-    const grouped =
-      effTimeField && agg !== 'first'
-        ? Array.from(
-            rows
-              .reduce((m: Map<string, any[]>, r: any) => {
-                const key = String(r?.[effTimeField] ?? '');
-                m.set(key, [...(m.get(key) || []), r]);
-                return m;
-              }, new Map<string, any[]>())
-              .entries()
-          ).map(([key, group]) => ({
-            [effTimeField]: group[0]?.[effTimeField] ?? key,
-            [effTrendField]: aggregate(group, effTrendField, agg, props.trendDenominatorField || props.denominatorField)
-          }))
-        : rows;
-    const points = grouped
-      .map(r => {
-        const value = toNumber(r?.[effTrendField]);
-        if (value === null) return null;
-        const raw = effTimeField ? r?.[effTimeField] : null;
-        const date = toDate(raw);
-        return { raw, date, label: date ? formatDateTime(date, 'date') : String(raw ?? ''), value };
-      })
-      .filter((p): p is { raw: any; date: Date | null; label: string; value: number } => p !== null);
-    if (effTimeField) {
-      points.sort((a, b) => {
-        if (a.date && b.date) return a.date.getTime() - b.date.getTime();
-        return String(a.raw).localeCompare(String(b.raw));
-      });
-    }
-    const tail = points.slice(-SPARK_POINTS);
-    return { series: tail.map((p, i) => ({ label: p.label || `#${i + 1}`, value: p.value })), pointCount: points.length };
-  }, [rows, effTrendField, effTimeField, agg, props.denominatorField, props.trendDenominatorField]);
+  const { series, pointCount } = useMemo(
+    () => trendSeries(rows, effTrendField, effTimeField, agg, props.trendDenominatorField || props.denominatorField),
+    [rows, effTrendField, effTimeField, agg, props.denominatorField, props.trendDenominatorField]
+  );
 
   // Truncated only when there are more (grouped) points than shown - not when several rows form one point.
   const truncatedNote =
@@ -257,7 +204,6 @@ export const BigNumberComponent: React.FC<ComponentRenderProps> = ({ component, 
           ? numberFormat.formatter.format(value)
           : applyFormat(value, format, decimals);
 
-  const [plotRef, plotWidth] = useElementWidth();
   const [tip, setTip] = useState<{ x: number; y: number; lines: string[] } | null>(null);
 
   // Table twin: the trend values, otherwise value/comparison/delta.
@@ -280,25 +226,7 @@ export const BigNumberComponent: React.FC<ComponentRenderProps> = ({ component, 
           ...(absDelta !== null ? [{ label: 'Delta', value: absDelta }] : [])
         ];
 
-  const spark = useMemo(() => {
-    if (!showSparkline || series.length < 2 || plotWidth <= 0) return null;
-    const pad = MARKS.dotRadius + 3;
-    const w = Math.max(plotWidth, 40);
-    const h = SPARK_HEIGHT;
-    const values = series.map(p => p.value);
-    const min = Math.min(...values);
-    const max = Math.max(...values);
-    const span = max - min || Math.abs(max) || 1;
-    const step = series.length > 1 ? (w - pad * 2) / (series.length - 1) : 0;
-    const points = series.map((p, i) => ({
-      ...p,
-      x: pad + i * step,
-      y: pad + (1 - (p.value - min) / span) * (h - pad * 2)
-    }));
-    return { w, h, points, path: points.map((p, i) => `${i === 0 ? 'M' : 'L'}${p.x.toFixed(2)} ${p.y.toFixed(2)}`).join(' ') };
-  }, [showSparkline, series, plotWidth]);
-
-  const currentColor = seriesColor(theme, 0);
+  const sparkShown = showSparkline && series.length >= 2;
   const valueSize = props.valueSize === 'sm' || props.valueSize === 'md' || props.valueSize === 'lg' || props.valueSize === 'custom' ? props.valueSize : 'md';
   const customFontSizePx = valueSize === 'custom' && Number(props.fontSizePx) > 0 ? Math.max(14, Math.min(96, Math.round(Number(props.fontSizePx)))) : null;
 
@@ -327,7 +255,7 @@ export const BigNumberComponent: React.FC<ComponentRenderProps> = ({ component, 
         truncatedNote={truncatedNote}
         compactTableToggle
       >
-        <div style={{ display: 'flex', flexDirection: 'column', height: '100%', minHeight: 0, justifyContent: spark ? 'flex-start' : 'flex-end' }}>
+        <div style={{ display: 'flex', flexDirection: 'column', height: '100%', minHeight: 0, justifyContent: sparkShown ? 'flex-start' : 'flex-end' }}>
           <div
             style={{ display: 'flex', alignItems: 'baseline', gap: 8, minHeight: MARKS.hitTarget, cursor: 'default' }}
             onMouseMove={e =>
@@ -406,39 +334,7 @@ export const BigNumberComponent: React.FC<ComponentRenderProps> = ({ component, 
               );
             })()}
 
-          {spark && (
-            <div ref={plotRef} style={{ flex: 1, minHeight: 0, marginTop: 8 }}>
-              <svg
-                width={spark.w}
-                height={spark.h}
-                role="img"
-                aria-label={t('widget.bignumber.history', { defaultValue: 'History' })}
-                style={{ display: 'block', overflow: 'visible' }}
-              >
-                {/* The trend steps back as context, only the current point carries the series colour */}
-                <path d={spark.path} fill="none" stroke={theme.deemphasis} strokeWidth={MARKS.lineWidth} strokeLinejoin="round" strokeLinecap="round" />
-                {spark.points.map((p, i) => {
-                  const isLast = i === spark.points.length - 1;
-                  return (
-                    <g key={i}>
-                      {isLast && <circle cx={p.x} cy={p.y} r={MARKS.dotRadius} fill={currentColor} stroke={theme.surface} strokeWidth={2} />}
-                      {/* Hit area at least 24px, so that every point has a tooltip */}
-                      <rect
-                        x={p.x - MARKS.hitTarget / 2}
-                        y={0}
-                        width={MARKS.hitTarget}
-                        height={spark.h}
-                        fill="transparent"
-                        onMouseMove={e => setTip({ x: e.clientX, y: e.clientY, lines: [p.label, formatNumber(p.value, Number.isInteger(p.value) ? 0 : 2)] })}
-                        onMouseLeave={() => setTip(null)}
-                      />
-                    </g>
-                  );
-                })}
-              </svg>
-            </div>
-          )}
-          {!spark && <div ref={plotRef} style={{ width: '100%', height: 0, overflow: 'hidden' }} />}
+          {sparkShown && <TrendSparkline series={series} theme={theme} ariaLabel={t('widget.bignumber.history', { defaultValue: 'History' })} />}
         </div>
       </ChartFrame>
 

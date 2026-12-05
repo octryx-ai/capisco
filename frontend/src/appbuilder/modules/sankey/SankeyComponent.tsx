@@ -1,3 +1,4 @@
+import { usePlotMinHeight } from '../vizkit/plotHeight';
 import React, { useCallback, useEffect, useMemo, useRef, useState } from 'react';
 import { translate } from '../../utils/translate';
 import { useTranslation } from 'react-i18next';
@@ -89,6 +90,7 @@ export const SankeyComponent: React.FC<ComponentRenderProps> = ({ component, edi
   const { t } = useTranslation();
   const theme = useVizTheme();
   const props = component.properties || {};
+  const plotMinHeight = usePlotMinHeight(component);
 
   const dataLimit = Math.max(1, parseInt(props.dataLimit || '1000', 10) || 1000);
 
@@ -316,7 +318,7 @@ export const SankeyComponent: React.FC<ComponentRenderProps> = ({ component, edi
         tableRows={tableRows}
         truncatedNote={notes.length > 0 ? notes.join(' ') : undefined}
       >
-        <div ref={boxRef} style={{ position: 'relative', width: '100%', height: '100%', minHeight: 0 }}>
+        <div ref={boxRef} style={{ position: 'relative', width: '100%', height: '100%', minHeight: plotMinHeight }}>
           {size.w > 0 && size.h > 0 && model.links.length > 0 && !cycleMessage && (
             <RenderGuard theme={theme}>
               <Sankey

@@ -3,8 +3,9 @@ import { useTranslation } from 'react-i18next';
 import { LayoutDashboard } from 'lucide-react';
 import { ComponentPropertiesProps } from '../registry';
 import { FieldItem, FieldMappingPanel, specSummary } from '../../components/props';
+import { chartHeightField } from '../vizkit/fields';
 
-/** Treemap: one tile per row, sized by value, optionally grouped one level. */
+/** Treemap: one tile per row, sized by value, optionally grouped up to three levels and coloured by a value. */
 export const TreemapProperties: React.FC<ComponentPropertiesProps> = panel => {
   const { t } = useTranslation();
   const fields: FieldItem[] = [
@@ -25,12 +26,22 @@ export const TreemapProperties: React.FC<ComponentPropertiesProps> = panel => {
     },
     {
       key: 'groupField',
-      label: t('props.treemap.groupField', { defaultValue: 'Group field (optional, one hierarchy level)' }),
-      placeholder: t('props.common.egCategory', { defaultValue: 'e.g. category' }),
+      label: t('props.treemap.groupField', { defaultValue: 'Group fields (optional, up to three levels)' }),
+      placeholder: t('props.treemap.groupFieldPlaceholder', { defaultValue: 'e.g. region,category' }),
       hint: t('props.treemap.groupFieldHint', {
-        defaultValue: 'With a group: categorical colours per group (max. 8, the rest as "Other"). Without a group: one hue, sequential by value.'
+        defaultValue:
+          'Comma list, outermost first. The top level gets categorical colours (max. 8, the rest as "Other"). Without a group: one hue, sequential by value.'
       })
-    }
+    },
+    {
+      key: 'colorField',
+      label: t('props.treemap.colorField', { defaultValue: 'Colour by value (numeric field, optional)' }),
+      placeholder: t('props.treemap.colorFieldPlaceholder', { defaultValue: 'e.g. margin' }),
+      hint: t('props.treemap.colorFieldHint', {
+        defaultValue: 'Colours the tiles on a sequential scale from the smallest to the largest value instead of by group; the area stays the value field.'
+      })
+    },
+    chartHeightField(t)
   ];
   return (
     <FieldMappingPanel
@@ -38,7 +49,7 @@ export const TreemapProperties: React.FC<ComponentPropertiesProps> = panel => {
       type="treemap"
       icon={<LayoutDashboard />}
       fields={fields}
-      summary={props => specSummary(fields, props, { keys: ['labelField', 'valueField', 'groupField'] })}
+      summary={props => specSummary(fields, props, { keys: ['labelField', 'valueField', 'groupField', 'colorField'] })}
       data={{
         rowLimit: true,
         selectionSource: true,

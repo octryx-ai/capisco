@@ -4,6 +4,7 @@ import { Grid, SlidersHorizontal } from 'lucide-react';
 import { ComponentPropertiesProps } from '../registry';
 import { DataSourceSection, FieldItem, SpecFields, SpecSection } from '../../components/props';
 import { aggregationOptions } from '../../components/props/fields/specs/analyticsA';
+import { chartHeightField } from '../vizkit/fields';
 
 /** Heatmap: the two categories and the value per cell, the cell limit and the colour scale. */
 export const HeatmapProperties: React.FC<ComponentPropertiesProps> = ({ component, containerId, onUpdateComponent, datasets = [] }) => {
@@ -105,7 +106,8 @@ export const HeatmapProperties: React.FC<ComponentPropertiesProps> = ({ componen
       hint: t('props.heatmap.divergingHint', {
         defaultValue: 'The default is a sequential single-hue scale (light = near zero) for magnitude. Diverging only when the value has a direction.'
       })
-    }
+    },
+    chartHeightField(t)
   ];
 
   return (

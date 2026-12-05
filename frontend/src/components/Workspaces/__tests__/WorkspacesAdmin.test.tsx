@@ -85,6 +85,20 @@ describe('Administration › Workspaces', () => {
     expect(http.post.mock.calls[0][1]).toMatchObject({ key: 'sales-operations', name: 'Sales Operations', icon: 'ShieldAlert', applicationIds: [] });
   });
 
+  it('sends the start path the workspace opens at, trimmed, and none when cleared', async () => {
+    http.put.mockResolvedValue({ data: { id: 2 } });
+    mount('/workspaces?edit=data-engineering');
+    const start = (await screen.findByLabelText(/Start path/)) as HTMLInputElement;
+    fireEvent.change(start, { target: { value: ' /page/12 ' } });
+    fireEvent.click(screen.getByText('Save'));
+    await waitFor(() => expect(http.put).toHaveBeenCalled());
+    expect(http.put.mock.calls[0][1]).toMatchObject({ startPath: '/page/12' });
+    fireEvent.change(start, { target: { value: '' } });
+    fireEvent.click(screen.getByText('Save'));
+    await waitFor(() => expect(http.put).toHaveBeenCalledTimes(2));
+    expect(http.put.mock.calls[1][1]).toMatchObject({ startPath: null });
+  });
+
   it('shows what the server rejected', async () => {
     http.put.mockRejectedValue({ response: { data: { errors: ['Key "x" is already used by Y'] } } });
     mount('/workspaces?edit=data-engineering');

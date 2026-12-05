@@ -1,4 +1,4 @@
-import React from 'react';
+import React, { useMemo } from 'react';
 import { useTranslation } from 'react-i18next';
 import { ArrowDownRight, ArrowUpRight } from 'lucide-react';
 import { ComponentRenderProps } from '../registry';
@@ -9,11 +9,15 @@ import { aggregate } from '../../utils/aggregate';
 import { formatBySpec, parseFormatSpec } from '../../viz/seriesFormat';
 import { columnsOf, formatOf } from '../vizkit/columns';
 import { uiLocale } from '../../../utils/intlLocale';
+import { useVizTheme } from '../../viz';
+import { trendSeries } from '../bignumber/trendSeries';
+import { TrendSparkline } from '../bignumber/TrendSparkline';
 
 /**
  * KPI tile (label, value, unit, optional trend and icon) whose value comes from properties.value or from a named page
  * query's valueField, optionally aggregated with properties.agg over all rows. density 'compact' draws one slim line,
- * and format applies the chart format vocabulary (percent:2, currency:EUR, duration:ms ...).
+ * format applies the chart format vocabulary (percent:2, currency:EUR, duration:ms ...) and a history column draws the
+ * same sparkline as bignumber.
  */
 
 const asBool = (value: any, fallback: boolean): boolean => {
@@ -39,6 +43,7 @@ const formatNumber = (text: string, decimals: any): string => {
 
 export const StatComponent: React.FC<ComponentRenderProps> = ({ component, editMode }) => {
   const { t } = useTranslation();
+  const theme = useVizTheme();
   const props = component.properties || {};
 
   const queryName = props.queryName ? String(props.queryName) : '';
@@ -66,6 +71,13 @@ export const StatComponent: React.FC<ComponentRenderProps> = ({ component, editM
   if (!valueText && editMode) valueText = '1 234';
 
   const unit = resolveAll(resolveI18n(props.unit, t), row);
+  const description = resolveI18n(props.description, t);
+  const historyField = props.historyField ? String(props.historyField) : '';
+  const { series } = useMemo(
+    () => trendSeries(query.exists ? query.data : [], historyField, String(props.timeField || ''), agg),
+    [query.exists, query.data, historyField, props.timeField, agg]
+  );
+  const sparkShown = asBool(props.showSparkline, true) && series.length >= 2;
 
   const trendField = props.trendField ? String(props.trendField) : '';
   let trendText = '';
@@ -141,7 +153,7 @@ export const StatComponent: React.FC<ComponentRenderProps> = ({ component, editM
     return (
       <div
         onClick={handleClick}
-        title={query.error ? String(query.error) : `${label}: ${shownValue}${unit ? ' ' + unit : ''}`}
+        title={query.error ? String(query.error) : `${label}: ${shownValue}${unit ? ' ' + unit : ''}${description ? ` - ${description}` : ''}`}
         style={{
           width: '100%',
           height: '100%',
@@ -229,7 +241,7 @@ export const StatComponent: React.FC<ComponentRenderProps> = ({ component, editM
         transition: 'border-color 0.12s ease'
       }}
     >
-      <div style={{ minWidth: 0, textAlign: align === 'right' ? 'right' : align === 'center' ? 'center' : 'left' }}>
+      <div style={{ minWidth: 0, flex: sparkShown ? 1 : undefined, textAlign: align === 'right' ? 'right' : align === 'center' ? 'center' : 'left' }}>
         <div
           style={{
             fontSize: '11px',
@@ -241,6 +253,7 @@ export const StatComponent: React.FC<ComponentRenderProps> = ({ component, editM
         >
           {label}
         </div>
+        {description && <div style={{ fontSize: '11px', color: 'var(--apb-muted, #656c7a)', marginTop: '2px' }}>{description}</div>}
         <div
           style={{
             display: 'flex',
@@ -290,6 +303,7 @@ export const StatComponent: React.FC<ComponentRenderProps> = ({ component, editM
             </span>
           </div>
         )}
+        {sparkShown && <TrendSparkline series={series} theme={theme} ariaLabel={t('widget.bignumber.history', { defaultValue: 'History' })} marginTop={6} />}
         {query.error && <div style={{ fontSize: '11px', color: 'var(--cs-danger, #c02f2f)', marginTop: '4px' }}>{query.error}</div>}
       </div>
 

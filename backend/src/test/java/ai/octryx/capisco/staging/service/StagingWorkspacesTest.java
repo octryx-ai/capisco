@@ -14,6 +14,7 @@ import java.util.TreeMap;
 
 import static ai.octryx.capisco.staging.service.ExportKinds.MAPPER;
 import static org.junit.jupiter.api.Assertions.assertEquals;
+import static org.junit.jupiter.api.Assertions.assertNull;
 import static org.junit.jupiter.api.Assertions.assertTrue;
 
 /** Workspaces travel by key with their applications by name; importing twice changes nothing. */
@@ -23,7 +24,8 @@ class StagingWorkspacesTest {
         JdbcTemplate jdbc = new JdbcTemplate(new DriverManagerDataSource("jdbc:h2:mem:ws_" + System.nanoTime() + ";DB_CLOSE_DELAY=-1"));
         jdbc.execute("CREATE TABLE applications (id BIGINT PRIMARY KEY, name VARCHAR(100))");
         jdbc.execute("CREATE TABLE workspaces (id BIGINT AUTO_INCREMENT PRIMARY KEY, workspace_key VARCHAR(40) UNIQUE, "
-                + "name VARCHAR(80), description VARCHAR(1000), icon VARCHAR(40), color VARCHAR(7), sort_order INT, built_in BOOLEAN)");
+                + "name VARCHAR(80), description VARCHAR(1000), icon VARCHAR(40), color VARCHAR(7), sort_order INT, built_in BOOLEAN, "
+                + "start_path VARCHAR(255))");
         jdbc.execute("CREATE TABLE workspace_applications (workspace_id BIGINT, application_id BIGINT, position INT)");
         for (int i = 0; i < applications.length; i++) {
             jdbc.update("INSERT INTO applications VALUES (?, ?)", 100 + i * 7, applications[i]);
@@ -90,5 +92,30 @@ class StagingWorkspacesTest {
         assertEquals("skipped", importer.apply(admin, hints));
         assertEquals("Administration", target.queryForObject(
                 "SELECT name FROM workspaces WHERE workspace_key = 'administration'", String.class));
+    }
+
+    @Test
+    @DisplayName("The start path travels with the workspace; a change is shown and applied, an outside address is dropped")
+    void startPathTravels() throws Exception {
+        JdbcTemplate source = database("Plant");
+        source.update("INSERT INTO workspaces (workspace_key, name, icon, color, sort_order, built_in, start_path) "
+                + "VALUES ('operations', 'Operations', 'Factory', '#0f766e', 20, false, '/page/12')");
+        JsonNode file = exported(source).get("workspaces/operations.json");
+        assertEquals("/page/12", file.path("startPath").asText());
+
+        JdbcTemplate target = database("Plant");
+        StagingWorkspaces importer = new StagingWorkspaces(target);
+        List<String> hints = new ArrayList<>();
+        assertEquals("created", importer.apply(file, hints));
+        assertEquals("/page/12", target.queryForObject("SELECT start_path FROM workspaces", String.class));
+
+        JsonNode moved = MAPPER.readTree(file.toString().replace("/page/12", "/apps/plant/cockpit"));
+        assertEquals(List.of("start_path: /page/12 -> /apps/plant/cockpit"), importer.compare(moved).fields());
+        assertEquals("changed", importer.apply(moved, hints));
+        assertEquals("/apps/plant/cockpit", target.queryForObject("SELECT start_path FROM workspaces", String.class));
+
+        JsonNode outside = MAPPER.readTree(file.toString().replace("/page/12", "//elsewhere.example/x"));
+        assertEquals("changed", importer.apply(outside, hints));
+        assertNull(target.queryForObject("SELECT start_path FROM workspaces", String.class));
     }
 }

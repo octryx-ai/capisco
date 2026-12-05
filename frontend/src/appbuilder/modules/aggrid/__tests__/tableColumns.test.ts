@@ -185,6 +185,11 @@ describe('the new display properties', () => {
     expect(colDef.userProvidedParams?.colorScaleMax).toBe(999);
   });
 
+  test('the colour scale carries the column decimals and number locale', () => {
+    const colDef = buildSingleColumnDef({ field: 'rate', useCustomRenderer: 'colorScale', decimals: 2, numberLocale: 'en-GB' } as any);
+    expect(colDef.userProvidedParams).toMatchObject({ decimals: 2, numberLocale: 'en-GB' });
+  });
+
   test('without the new properties the column stays unchanged', () => {
     const colDef = buildSingleColumnDef({ field: 'plain' });
     expect(colDef.cellRenderer).toBeUndefined();

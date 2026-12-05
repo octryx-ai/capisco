@@ -5,29 +5,28 @@ import { ComponentRenderProps } from '../registry';
 import { usePageQuery } from '../../hooks/usePageData';
 import { getAuthHeaders, getBackendUrl } from '../../utils/backend';
 import { resolveAll, resolveI18n, substituteVarsSql } from '../../utils/textResolve';
-import {
-  ChartFrame,
-  MARKS,
-  applyFormat,
-  formatNumber,
-  formatPercent,
-  inkOnFill,
-  toNumber,
-  tooltipStyle,
-  useVizTheme
-} from '../../viz';
+import { ChartFrame, MARKS, applyFormat, formatNumber, formatPercent, toNumber, tooltipStyle, useVizTheme } from '../../viz';
 import { serverError } from '../../utils/serverError';
 import { sqlForVars, datasetFetch } from '../../utils/registeredQuery';
+import { useChartBoxSize } from '../vizkit/useChartBoxSize';
 
 /**
- * Funnel: ordered stages with drop-off relative to the previous stage. Key decisions: - Stages are ORDINAL,
- * not nominal categories.
+ * Funnel: ordered stages with drop-off relative to the previous stage. Stages are ORDINAL, not nominal categories;
+ * the stage names sit in their own column, so a long name wraps instead of running into the bar or the figures.
  */
 
 const MIN_ROW_HEIGHT = 20;
-const LABEL_PADDING = 10;
-/** Rough text width for the fit check: average character width of the system sans. */
+/** Rough text width for sizing the label column: average character width of the system sans. */
 const estimateTextWidth = (text: string, fontSize: number): number => text.length * fontSize * 0.58;
+
+/** Label column: labelWidth in px when set, else the longest name, at most 40 % of the width (names wrap beyond). */
+export const labelColumnWidth = (labels: string[], plotWidth: number, configured: unknown): number => {
+  const cap = Math.max(60, plotWidth * 0.4);
+  const explicit = Number(configured);
+  if (String(configured ?? '').trim() !== '' && Number.isFinite(explicit) && explicit >= 40) return Math.round(Math.min(explicit, Math.max(60, plotWidth * 0.6)));
+  const longest = Math.max(0, ...labels.map(l => estimateTextWidth(l, MARKS.labelFontSize)));
+  return Math.round(Math.min(Math.max(60, longest + 8), cap));
+};
 
 const SAMPLE_STAGES = [
   { label: 'Opened', value: 12400 },
@@ -41,22 +40,6 @@ interface Stage {
   label: string;
   value: number | null;
 }
-
-const useElementSize = (): [React.RefObject<HTMLDivElement>, { width: number; height: number }] => {
-  const ref = useRef<HTMLDivElement>(null);
-  const [size, setSize] = useState({ width: 0, height: 0 });
-  useEffect(() => {
-    const el = ref.current;
-    if (!el) return;
-    const read = () => setSize({ width: el.clientWidth, height: el.clientHeight });
-    read();
-    if (typeof ResizeObserver === 'undefined') return;
-    const ro = new ResizeObserver(read);
-    ro.observe(el);
-    return () => ro.disconnect();
-  }, []);
-  return [ref, size];
-};
 
 export const FunnelComponent: React.FC<ComponentRenderProps> = ({ component, editMode }) => {
   const t = i18next.t.bind(i18next) as any;
@@ -216,11 +199,13 @@ export const FunnelComponent: React.FC<ComponentRenderProps> = ({ component, edi
     return { ...s, share, drop, color };
   }), [stages, startValue, theme.ordinal]);
 
-  const [plotRef, plotSize] = useElementSize();
+  const { ref: plotRef, size: box } = useChartBoxSize();
+  const plotSize = { width: box.w, height: box.h };
   const [tip, setTip] = useState<{ x: number; y: number; lines: string[] } | null>(null);
 
   const metricsWidth = Math.max(120, Math.min(190, Math.round(plotSize.width * 0.34)));
-  const trackWidth = Math.max(40, plotSize.width - metricsWidth - 12);
+  const labelWidth = labelColumnWidth(enriched.map(s => s.label), plotSize.width, props.labelWidth);
+  const trackWidth = Math.max(40, plotSize.width - metricsWidth - labelWidth - 20);
   const rowHeight = Math.max(
     MIN_ROW_HEIGHT,
     stages.length > 0
@@ -274,7 +259,7 @@ export const FunnelComponent: React.FC<ComponentRenderProps> = ({ component, edi
             justifyContent: 'flex-end',
             gap: 8,
             width: metricsWidth,
-            marginLeft: trackWidth + 8,
+            marginLeft: labelWidth + trackWidth + 16,
             fontSize: '11px',
             color: theme.ink.muted,
             paddingBottom: 4
@@ -287,9 +272,6 @@ export const FunnelComponent: React.FC<ComponentRenderProps> = ({ component, edi
         <div ref={plotRef} style={{ flex: 1, minHeight: 0, overflowY: 'auto' }}>
           {enriched.map((s, i) => {
             const barWidth = s.value !== null && reference > 0 ? Math.max(2, (s.value / reference) * trackWidth) : 2;
-            const labelWidth = estimateTextWidth(s.label, MARKS.labelFontSize);
-            // Only label when the text fits into the bar with room to spare
-            const labelInside = labelWidth + LABEL_PADDING * 2 + 6 <= barWidth && barHeight >= 16;
             return (
               <div
                 key={`${s.label}-${i}`}
@@ -297,8 +279,7 @@ export const FunnelComponent: React.FC<ComponentRenderProps> = ({ component, edi
                   display: 'flex',
                   alignItems: 'center',
                   gap: 8,
-                  height: rowHeight,
-                  minHeight: MIN_ROW_HEIGHT,
+                  minHeight: rowHeight,
                   marginBottom: i === enriched.length - 1 ? 0 : MARKS.surfaceGap,
                   cursor: 'default'
                 }}
@@ -323,7 +304,24 @@ export const FunnelComponent: React.FC<ComponentRenderProps> = ({ component, edi
                 })}
                 onMouseLeave={() => setTip(null)}
               >
-                <div style={{ width: trackWidth, flex: '0 0 auto', display: 'flex', alignItems: 'center', gap: 8 }}>
+                <span
+                  title={s.label}
+                  style={{
+                    width: labelWidth,
+                    flex: '0 0 auto',
+                    fontSize: MARKS.labelFontSize,
+                    lineHeight: 1.25,
+                    color: theme.ink.secondary,
+                    overflowWrap: 'anywhere',
+                    display: '-webkit-box',
+                    WebkitLineClamp: 2,
+                    WebkitBoxOrient: 'vertical',
+                    overflow: 'hidden'
+                  }}
+                >
+                  {s.label}
+                </span>
+                <div style={{ width: trackWidth, flex: '0 0 auto', display: 'flex', alignItems: 'center' }}>
                   <div
                     style={{
                       width: barWidth,
@@ -331,32 +329,9 @@ export const FunnelComponent: React.FC<ComponentRenderProps> = ({ component, edi
                       flex: '0 0 auto',
                       background: s.color,
                       // A 4px radius at the data end, the baseline stays sharp
-                      borderRadius: `0 ${MARKS.barRadius}px ${MARKS.barRadius}px 0`,
-                      display: 'flex',
-                      alignItems: 'center',
-                      paddingLeft: labelInside ? LABEL_PADDING : 0,
-                      boxSizing: 'border-box'
+                      borderRadius: `0 ${MARKS.barRadius}px ${MARKS.barRadius}px 0`
                     }}
-                  >
-                    {labelInside && (
-                      <span
-                        style={{
-                          fontSize: MARKS.labelFontSize,
-                          fontWeight: 500,
-                          // A label INSIDE a fill gets the matching ink colour
-                          color: inkOnFill(s.color),
-                          whiteSpace: 'nowrap'
-                        }}
-                      >
-                        {s.label}
-                      </span>
-                    )}
-                  </div>
-                  {!labelInside && (
-                    <span style={{ fontSize: MARKS.labelFontSize, color: theme.ink.secondary, whiteSpace: 'nowrap' }}>
-                      {s.label}
-                    </span>
-                  )}
+                  />
                 </div>
 
                 <div

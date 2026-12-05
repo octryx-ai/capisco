@@ -43,6 +43,14 @@
       "description": "Stored as string (e.g. '1000'), parsed with parseInt; unparsable -> 1000. Row limit of the own query only."
     },
     {
+      "name": "seriesLabels", "in": "properties", "type": "json-object", "default": null, "setByCreateNew": false, "required": false,
+      "description": "Optional JSON object: value column (wide mode) or series value (seriesField mode) -> label shown in legend, tooltip and table; 't:key' allowed. Without an entry a value column shows its field label (translation field.<name>, else the prettified name, 'line_a' -> 'Line a'); a series value shows as is."
+    },
+    {
+      "name": "chartHeight", "in": "properties", "type": "number", "default": "280", "setByCreateNew": false, "required": false,
+      "description": "Drawing height in px (min 80) while the tile has no fixed height (height 'auto' grows with its content); a tile with a fixed height is filled instead."
+    },
+    {
       "name": "queryName", "in": "properties", "type": "string", "default": null, "setByCreateNew": false, "required": false,
       "description": "Name of a named page query (layout.queries[].name). Takes precedence over dataset+query. Not set by createNew; empty = use own query."
     },

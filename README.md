@@ -23,8 +23,8 @@ to the internet.
   (`amount > 100`, `order.data[0].status === 'open'`); one that cannot be evaluated fails its node.
 - **Data** - data sources (JDBC databases, key-value stores, queues), datasets with columns and metrics, schema
   modelling, a read-only workbench and a query monitor.
-- **Administration** - users, groups, roles, tenants, row-level access, applications and navigation, workspaces,
-  languages and translations, banners, help pages, instance design.
+- **Administration** - users, groups, roles, tenants, row-level access, applications and navigation, workspaces (each
+  with an optional start path it opens at), languages and translations, banners, help pages, instance design.
 - **Staging** - move a configuration between installations as a reviewed ZIP, whole or scoped to some applications
   or a workspace (`GET /api/staging/export?applications=a,b` or `?workspace=key`).
 - **Assistant** - an optional chat assistant through an OpenAI-compatible gateway.
@@ -60,7 +60,9 @@ variables of the same name take precedence, so you can also `export` the values 
 On the first start the backend creates the administrator `admin` with a random initial password and prints it
 once to the log (look for "Default administrator 'admin' created with a generated initial password"). To choose it
 yourself, set `APP_ADMIN_INITIAL_PASSWORD` before the first start; it is only used when the administrator is created.
-Open <http://localhost:3000> and sign in as `admin` with that password. Capisco then asks for a new password (at least
+Until the start-up work is done (administrator, module tables, module registration) the API answers 503 "still
+starting"; the readiness probe turns ready at the same moment. Open <http://localhost:3000> and sign in as `admin` with
+that password. Capisco then asks for a new password (at least
 12 characters) before anything else opens; the same happens to any user whose password an administrator set or reset.
 
 ## Configuration notes

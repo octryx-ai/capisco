@@ -46,5 +46,7 @@
   "workspaces.keyHint": "Cannot be changed later.",
   "workspaces.colorCustom": "Custom colour",
   "workspaces.colorHex": "Hex value",
-  "workspaces.colorHexInvalid": "Enter a colour like #1a73e8."
+  "workspaces.colorHexInvalid": "Enter a colour like #1a73e8.",
+  "workspaces.startPath": "Start path",
+  "workspaces.startPathHint": "Page or route the workspace opens at, e.g. /page/12. Empty = the start page with its applications."
 }

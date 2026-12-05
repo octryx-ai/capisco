@@ -5,7 +5,7 @@ import type { ComponentPropertiesProps } from '../registry';
 import { FieldMappingPanel } from '../../components/props';
 import type { FieldItem } from '../../components/props';
 import { VizInteractionSection } from '../vizkit';
-import { chartQueryNote, formatField } from '../vizkit/fields';
+import { chartHeightField, chartQueryNote, formatField } from '../vizkit/fields';
 
 /** Sunburst and partition: the level columns (outermost first) and the value. */
 export const HierarchyProperties: React.FC<ComponentPropertiesProps & { type: 'sunburst' | 'partition' }> = ({ type, ...panel }) => {
@@ -32,17 +32,7 @@ export const HierarchyProperties: React.FC<ComponentPropertiesProps & { type: 's
         formatField(t)
       ]
     },
-    {
-      key: 'chartHeight',
-      kind: 'number',
-      label: t('props.hierarchy.chartHeight', { defaultValue: 'Drawing height' }),
-      unit: 'px',
-      min: 80,
-      placeholder: '280',
-      hint: t('props.hierarchy.chartHeightHint', {
-        defaultValue: 'Used when the tile has no fixed height; a tile with a fixed height is filled.'
-      })
-    },
+    chartHeightField(t),
     chartQueryNote(t)
   ];
   return (

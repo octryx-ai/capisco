@@ -3,6 +3,7 @@ import { useTranslation } from 'react-i18next';
 import { GitFork } from 'lucide-react';
 import { ComponentPropertiesProps } from '../registry';
 import { FieldItem, FieldMappingPanel, flowSummary } from '../../components/props';
+import { chartHeightField } from '../vizkit/fields';
 
 /** Sankey: an edge list (source, target, value) - nodes arise implicitly. */
 export const SankeyProperties: React.FC<ComponentPropertiesProps> = panel => {
@@ -28,7 +29,8 @@ export const SankeyProperties: React.FC<ComponentPropertiesProps> = panel => {
       label: t('props.sankey.valueField', { defaultValue: 'Value field (numeric, positive)' }),
       placeholder: t('props.common.egAmount', { defaultValue: 'e.g. amount' }),
       hint: t('props.sankey.valueFieldHint', { defaultValue: 'Identical edges are summed; rows without a positive value are skipped.' })
-    }
+    },
+    chartHeightField(t)
   ];
   return (
     <FieldMappingPanel

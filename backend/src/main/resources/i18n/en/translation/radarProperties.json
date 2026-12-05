@@ -8,5 +8,7 @@
   "props.radar.seriesFieldPlaceholder": "e.g. product",
   "props.radar.valueFields": "Value columns (comma list)",
   "props.radar.valueFieldsHint": "Each column becomes one radar area (max. 8). With a series field only the first column serves as the value.",
-  "props.radar.valueFieldsPlaceholder": "e.g. product_a,product_b"
+  "props.radar.valueFieldsPlaceholder": "e.g. product_a,product_b",
+  "props.radar.seriesLabels": "Series labels (JSON, optional)",
+  "props.radar.seriesLabelsHint": "Value column or series value -> label in legend, tooltip and table; t:key allowed. Without an entry a column shows its field label."
 }

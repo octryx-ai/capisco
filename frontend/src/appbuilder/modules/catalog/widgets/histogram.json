@@ -47,6 +47,10 @@
       "description": "Anything but 'false' draws mean and median lines (createNew 'true')."
     },
     {
+      "name": "colorMap", "in": "properties", "type": "json-object", "default": null, "setByCreateNew": false, "required": false,
+      "description": "Optional JSON object: groupField value -> fixed colour, a status token (good, warning, serious, critical) or a CSS colour. Values without an entry keep their palette slot; the bundled 'Other' stays grey."
+    },
+    {
       "name": "queryName", "in": "properties", "type": "string", "default": null, "setByCreateNew": false, "required": false,
       "description": "Name of a named page query (layout.queries[].name). Takes precedence over dataset+query. Not set by createNew; empty = use own query."
     },

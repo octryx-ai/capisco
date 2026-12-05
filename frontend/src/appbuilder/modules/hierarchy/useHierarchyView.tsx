@@ -24,7 +24,7 @@ import {
 import type { VizOptions } from '../vizkit';
 import { OTHER_ID, ancestry, buildTree, findNode, leafRows, pointOf } from './hierarchyModel';
 import type { HNode, Tree } from './hierarchyModel';
-import { useGrowsWithContent } from '../../components/canvas/flowSizing';
+import { usePlotMinHeight } from '../vizkit/plotHeight';
 
 /**
  * Everything sunburst and partition share - data, tree, zoom focus, colours, breadcrumb, tooltip text,
@@ -47,13 +47,6 @@ export const HIERARCHY_SAMPLE = [
   ['West', 'Books', 'Fiction', 140],
   ['Central', 'Electronics', 'Phones', 95]
 ].map(([region, category, product, revenue]) => ({ region, category, product, revenue }));
-
-/** Drawing height without a fixed tile height: chartHeight in px, else the default. */
-export const DEFAULT_PLOT_HEIGHT = 280;
-export const plotHeightOf = (value: unknown): number => {
-  const n = Number(value);
-  return Number.isFinite(n) && n >= 80 ? Math.round(n) : DEFAULT_PLOT_HEIGHT;
-};
 
 export interface HierarchyView {
   t: (k: string, o?: any) => string;
@@ -96,8 +89,7 @@ export const useHierarchyView = (
   const { t } = useTranslation();
   const props = component.properties || {};
   const opts = vizOptions(props);
-  const growsWithContent = useGrowsWithContent();
-  const plotMinHeight = growsWithContent && !component.gridHeight ? plotHeightOf(props.chartHeight) : 0;
+  const plotMinHeight = usePlotMinHeight(component);
   const data = useWidgetRows(component, editMode, HIERARCHY_SAMPLE);
   const configured = listOf(props.levelFields);
   const levels = (configured.length ? configured : data.sample ? ['region', 'category', 'product'] : hierarchyColumns(data.columns)).slice(0, 4);

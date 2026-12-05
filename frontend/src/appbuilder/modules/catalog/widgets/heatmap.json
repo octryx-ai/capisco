@@ -44,6 +44,10 @@
       "description": "Stored as string; only 'true' switches to a diverging scale around the MEAN of the cells (for deviations). Default sequential scale anchored at 0 for non-negative data."
     },
     {
+      "name": "chartHeight", "in": "properties", "type": "number", "default": "280", "setByCreateNew": false, "required": false,
+      "description": "Drawing height in px (min 80) while the tile has no fixed height (height 'auto' grows with its content); a tile with a fixed height is filled instead."
+    },
+    {
       "name": "queryName", "in": "properties", "type": "string", "default": null, "setByCreateNew": false, "required": false,
       "description": "Name of a named page query (layout.queries[].name). Takes precedence over dataset+query. Not set by createNew; empty = use own query."
     },

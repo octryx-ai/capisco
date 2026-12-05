@@ -31,8 +31,16 @@ export interface Workspace {
   color: string;
   /** The administration workspace: fixed, ADMIN only, cannot be deleted. */
   builtIn?: boolean;
+  /** Page or route opening the workspace leads to; empty = the start page. */
+  startPath?: string | null;
   applications: WorkspaceApplication[];
 }
+
+/** Where opening a workspace leads: its start path when it is an address inside the application, else the start page. */
+export const workspaceStartPath = (workspace: Pick<Workspace, 'startPath'> | null | undefined): string => {
+  const path = (workspace?.startPath || '').trim();
+  return /^\/(?![/\\])\S*$/.test(path) ? path : '/';
+};
 
 /** Quick-pick palette (house accents plus slate); white icons reach 4.5:1 on each. Any other hex colour is allowed too. */
 export const WORKSPACE_COLORS = ['#43539c', '#2f736d', '#316989', '#8a6725', '#70478c', '#3d7440', '#475569'] as const;

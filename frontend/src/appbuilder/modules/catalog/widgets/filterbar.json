@@ -60,6 +60,11 @@
     {
       "name": "visibleFilterCount", "in": "properties", "type": "number", "default": 6, "setByCreateNew": false, "required": false,
       "description": "table mode only: visible filter chips 1..24 (string or number)."
+    },
+    {
+      "name": "actionButtons", "in": "properties", "type": "enum", "default": "auto", "setByCreateNew": false, "required": false,
+      "description": "auto = Apply and Reset are hidden when every field is a select (selects apply on change); always = the previous behaviour (Apply for dropdowns, Reset once a value is set).",
+      "values": ["auto","always"]
     }
   ],
   "events": {

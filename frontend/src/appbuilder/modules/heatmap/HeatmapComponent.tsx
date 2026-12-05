@@ -1,3 +1,5 @@
+import { usePlotMinHeight } from '../vizkit/plotHeight';
+import { charsThatFit, shortenLabel } from '../vizkit/labelFit';
 import { useChartBoxSize } from '../vizkit/useChartBoxSize';
 import { useDatasetWidgetRows } from '../vizkit/useDatasetWidgetRows';
 import { SAMPLE_DATA } from './heatmapSampleData';
@@ -31,9 +33,6 @@ const SCALE_STEPS = 13;
 /** Separator for the cell key - must not occur in category names. */
 const SEP = '\u0000';
 
-/** Truncate the label to the available width (the rest is in the table). */
-const shorten = (text: string, maxChars: number): string => (text.length <= maxChars ? text : text.slice(0, Math.max(1, maxChars - 1)) + '…');
-
 interface Cell {
   x: string;
   y: string;
@@ -45,6 +44,7 @@ export const HeatmapComponent: React.FC<ComponentRenderProps> = ({ component, ed
   const { t } = useTranslation();
   const theme = useVizTheme();
   const props = component.properties || {};
+  const plotMinHeight = usePlotMinHeight(component);
 
   const agg = (props.agg || 'sum') as 'sum' | 'avg' | 'count' | 'min' | 'max';
   const diverging = props.diverging === 'true';
@@ -209,8 +209,8 @@ export const HeatmapComponent: React.FC<ComponentRenderProps> = ({ component, ed
     const xStride = cellW > 0 ? Math.max(1, Math.ceil((rotate ? 13 : xLabelW + 8) / cellW)) : 1;
     const yStride = cellH > 0 ? Math.max(1, Math.ceil((fs + 3) / cellH)) : 1;
     // Character budget: rotated labels would otherwise run below the bottom edge
-    const yMaxChars = Math.max(3, Math.floor((left - 12) / charW));
-    const xMaxChars = rotate ? Math.max(3, Math.floor((bottom - 14) / 0.707 / charW)) : Math.max(3, Math.floor((cellW - 4) / charW));
+    const yMaxChars = Math.max(3, charsThatFit(left - 12, charW));
+    const xMaxChars = rotate ? Math.max(3, charsThatFit((bottom - 14) / 0.707, charW)) : Math.max(3, charsThatFit(cellW - 4, charW));
     return { left, right, top: scaleH, bottom, cellW, cellH, rotate, xStride, yStride, yMaxChars, xMaxChars, gridH: availH, gridW: availW };
   }, [size, model.xCats, model.yCats]);
 
@@ -346,7 +346,7 @@ export const HeatmapComponent: React.FC<ComponentRenderProps> = ({ component, ed
         tableRows={tableRows}
         truncatedNote={notes.length > 0 ? notes.join(' ') : undefined}
       >
-        <div ref={boxRef} style={{ position: 'relative', width: '100%', height: '100%', minHeight: 0 }}>
+        <div ref={boxRef} style={{ position: 'relative', width: '100%', height: '100%', minHeight: plotMinHeight }}>
           {size.w > 0 && size.h > 0 && layout.cellW > 0 && layout.cellH > 0 && (
             <svg ref={svgRef} width={size.w} height={size.h} onMouseMove={onMove} onMouseLeave={() => setHover(null)} style={{ display: 'block' }}>
               {/* Colour scale legend: required for a continuous scale */}
@@ -406,7 +406,7 @@ export const HeatmapComponent: React.FC<ComponentRenderProps> = ({ component, ed
                     fontSize={MARKS.axisFontSize}
                     fill={theme.ink.secondary}
                   >
-                    {shorten(cat, layout.yMaxChars)}
+                    {shortenLabel(cat, layout.yMaxChars)}
                   </text>
                 ) : null
               )}
@@ -424,11 +424,11 @@ export const HeatmapComponent: React.FC<ComponentRenderProps> = ({ component, ed
                     fontSize={MARKS.axisFontSize}
                     fill={theme.ink.secondary}
                   >
-                    {shorten(cat, layout.xMaxChars)}
+                    {shortenLabel(cat, layout.xMaxChars)}
                   </text>
                 ) : (
                   <text key={`x-${cat}`} x={cx} y={cy} textAnchor="middle" fontSize={MARKS.axisFontSize} fill={theme.ink.secondary}>
-                    {shorten(cat, layout.xMaxChars)}
+                    {shortenLabel(cat, layout.xMaxChars)}
                   </text>
                 );
               })}

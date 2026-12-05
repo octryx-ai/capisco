@@ -1,86 +1,33 @@
+import { usePlotMinHeight } from '../vizkit/plotHeight';
+import { charsThatFit, shortenLabel } from '../vizkit/labelFit';
 import { useChartBoxSize } from '../vizkit/useChartBoxSize';
 import { useDatasetWidgetRows } from '../vizkit/useDatasetWidgetRows';
 import React, { useCallback, useMemo } from 'react';
 import { useTranslation } from 'react-i18next';
 import { ComponentRenderProps } from '../registry';
 import { resolveI18n } from '../../utils/textResolve';
-import { ChartFrame, useVizTheme, MARKS, seriesColor, formatNumber, formatDateTime, toDate } from '../../viz';
+import { ChartFrame, useVizTheme, MARKS, seriesColor, sequentialStep, formatNumber, formatDateTime } from '../../viz';
 import type { LegendEntry, TableColumn } from '../../viz';
 import { useOptionalNavigate } from '../../hooks/useOptionalNavigate';
 import { internalPageLink } from '../../utils/pageLink';
 import { followInWindow } from '../../utils/pageWindow';
 import { timeAxisLabels, timeAxisUnit } from './timeAxis';
 import { fieldLabel } from '../../utils/fieldLabels';
+import { SAMPLE_DATA, buildStateModel, parseJson } from './stateModel';
+import { pinnedColor } from '../vizkit/colors';
+import { textMap } from '../vizkit/options';
+import type { EventPoint } from './stateModel';
 
 /**
  * State timeline (Grafana-style): one entity per track, one state with a period per segment. Its own SVG:
  * recharts knows no categorical time bars with segment boundaries derived from state changes.
  */
 
-/** Truncate the label to the available width (the rest is in the table). */
-const shorten = (text: string, maxChars: number): string => (text.length <= maxChars ? text : text.slice(0, Math.max(1, maxChars - 1)) + '…');
-
-interface EventPoint {
-  entity: string;
-  state: string;
-  time: number;
-  marker: string;
-  detail: string;
-  row: any;
-}
-
-/** stateColors: JSON object state -> colour; status tokens map onto the theme's reserved status colours. */
-const parseStateColors = (raw: unknown): Record<string, string> => {
-  if (!raw) return {};
-  try {
-    const o = typeof raw === 'string' ? JSON.parse(raw) : raw;
-    return o && typeof o === 'object' && !Array.isArray(o) ? (o as Record<string, string>) : {};
-  } catch {
-    return {};
-  }
-};
-
-const parseLink = (raw: unknown): any => {
-  if (!raw) return null;
-  try {
-    return typeof raw === 'string' ? JSON.parse(raw) : raw;
-  } catch {
-    return null;
-  }
-};
-
-interface Segment {
-  entity: string;
-  state: string;
-  start: number;
-  end: number;
-}
-
-/** Sample data in the editor: three records with state changes over a working day. */
-const SAMPLE_DATA = (() => {
-  const tag = '2026-07-30T';
-  const rows: any[] = [];
-  const changes: Array<[string, string, string]> = [
-    ['T-1001', 'Received', '08:00'],
-    ['T-1001', 'In review', '09:30'],
-    ['T-1001', 'Query raised', '11:00'],
-    ['T-1001', 'In review', '13:15'],
-    ['T-1001', 'Approved', '15:30'],
-    ['T-1002', 'Received', '08:20'],
-    ['T-1002', 'In review', '10:00'],
-    ['T-1002', 'Approved', '12:45'],
-    ['T-1003', 'Received', '09:05'],
-    ['T-1003', 'In review', '09:40'],
-    ['T-1003', 'Query raised', '14:10']
-  ];
-  changes.forEach(([ticketId, status, time]) => rows.push({ ticket_id: ticketId, status, timestamp: tag + time + ':00' }));
-  return rows;
-})();
-
 export const StateTimelineComponent: React.FC<ComponentRenderProps> = ({ component, editMode }) => {
   const { t } = useTranslation();
   const theme = useVizTheme();
   const props = component.properties || {};
+  const plotMinHeight = usePlotMinHeight(component);
 
   const stateField = props.stateField || 'status';
   const timeField = props.timeField || 'timestamp';
@@ -88,95 +35,36 @@ export const StateTimelineComponent: React.FC<ComponentRenderProps> = ({ compone
   const eventsMode = props.display === 'events';
   const markerField = props.markerField || '';
   const detailField = props.detailField || '';
-  const stateColors = useMemo(() => parseStateColors(props.stateColors), [props.stateColors]);
-  const link = useMemo(() => parseLink(props.link), [props.link]);
+  const stateColors = useMemo(() => textMap(props.stateColors), [props.stateColors]);
+  const link = useMemo(() => parseJson(props.link), [props.link]);
   const navigate = useOptionalNavigate();
 
   const { rows, loading, error } = useDatasetWidgetRows(component, editMode, SAMPLE_DATA, 20000);
   const entityField = props.entityField || 'ticket_id';
 
-  // ---------------------------------------------------------------- Preparation
-  const model = useMemo(() => {
-    // Read the state changes; rows without a parseable time drop out
-    const events: EventPoint[] = [];
-    const entityOrder: string[] = [];
-    const entitySeen = new Set<string>();
-    const stateOrder: string[] = [];
-    const stateSeen = new Set<string>();
-    let skipped = 0;
-
-    rows.forEach(r => {
-      if (!r) return;
-      const d = toDate(r[timeField]);
-      if (!d) {
-        skipped += 1;
-        return;
-      }
-      const entity = String(r[entityField] ?? '-');
-      const state = String(r[stateField] ?? '-');
-      if (!entitySeen.has(entity)) {
-        entitySeen.add(entity);
-        entityOrder.push(entity);
-      }
-      if (!stateSeen.has(state)) {
-        stateSeen.add(state);
-        stateOrder.push(state);
-      }
-      events.push({
-        entity,
-        state,
-        time: d.getTime(),
-        marker: markerField && r[markerField] != null ? String(r[markerField]) : '',
-        detail: detailField && r[detailField] != null ? String(r[detailField]) : '',
-        row: r
-      });
-    });
-
-    // Truncation: at most maxTracks tracks, in order of appearance
-    const keptEntities = entityOrder.slice(0, maxTracks);
-    const keptSet = new Set(keptEntities);
-    const truncated = entityOrder.length > maxTracks ? { kept: keptEntities.length, all: entityOrder.length } : null;
-
-    // Global maximum of all times: the last segment of every track runs to it
-    let tMin = Infinity;
-    let tMax = -Infinity;
-    events.forEach(e => {
-      if (e.time < tMin) tMin = e.time;
-      if (e.time > tMax) tMax = e.time;
-    });
-
-    // Sort each track by time, merge consecutive identical states
-    const byEntity = new Map<string, Array<{ state: string; time: number }>>();
-    keptEntities.forEach(e => byEntity.set(e, []));
-    events.forEach(e => {
-      if (keptSet.has(e.entity)) byEntity.get(e.entity)!.push({ state: e.state, time: e.time });
-    });
-
-    const segments: Segment[] = [];
-    keptEntities.forEach(entity => {
-      const list = byEntity.get(entity)!.sort((a, b) => a.time - b.time);
-      list.forEach((ev, i) => {
-        const prev = segments[segments.length - 1];
-        // The same state twice in a row is NOT a change - merge them
-        if (i > 0 && prev && prev.entity === entity && prev.state === ev.state) return;
-        const next = list.slice(i + 1).find(n => n.state !== ev.state);
-        segments.push({ entity, state: ev.state, start: ev.time, end: next ? next.time : tMax });
-      });
-    });
-
-    const points = events.filter(e => keptSet.has(e.entity)).sort((a, b) => a.time - b.time);
-    return { segments, points, entities: keptEntities, states: stateOrder, tMin, tMax, truncated, skipped };
-  }, [rows, entityField, stateField, timeField, maxTracks, markerField, detailField]);
+  const colorField = props.colorField || '';
+  const model = useMemo(
+    () => buildStateModel(rows, { entityField, stateField, timeField, markerField, detailField, colorField, maxTracks }),
+    [rows, entityField, stateField, timeField, maxTracks, markerField, detailField, colorField]
+  );
 
   /** Colour of a state: fixed slot by order of first appearance. */
   const colorOf = useCallback(
     (state: string): string => {
-      const pinned = stateColors[state];
-      if (pinned) return (theme.status as Record<string, string>)[pinned] || pinned;
       const idx = model.states.indexOf(state);
-      return seriesColor(theme, idx < 0 ? 0 : idx);
+      return pinnedColor(theme, stateColors, state) ?? seriesColor(theme, idx < 0 ? 0 : idx);
     },
     [model.states, theme, stateColors]
+  );
+  /** With colorField the value picks a step of the sequential scale (no value = de-emphasised), else the state colours. */
+  const fillOf = useCallback(
+    (state: string, value: number | null): string => {
+      if (!colorField) return colorOf(state);
+      if (value === null || !model.range) return theme.deemphasis;
+      const width = model.range.hi - model.range.lo;
+      return sequentialStep(theme, width === 0 ? 0.5 : (value - model.range.lo) / width);
+    },
+    [colorField, colorOf, model.range, theme]
   );
 
   const span = model.tMax - model.tMin;
@@ -200,7 +88,7 @@ export const StateTimelineComponent: React.FC<ComponentRenderProps> = ({ compone
     const barH = Math.max(2, Math.min(MARKS.barMaxThickness, rowH - MARKS.surfaceGap));
     // Thin out the labels when the rows become narrower than the type
     const stride = rowH > 0 ? Math.max(1, Math.ceil((fs + 3) / rowH)) : 1;
-    const maxChars = Math.max(3, Math.floor((left - 12) / charW));
+    const maxChars = Math.max(3, charsThatFit(left - 12, charW));
     return { left, right, top, bottom, plotW, plotH, rowH, barH, stride, maxChars };
   }, [size, model.entities, eventsMode, markerField]);
 
@@ -246,7 +134,12 @@ export const StateTimelineComponent: React.FC<ComponentRenderProps> = ({ compone
   }, [timeTicks, timeUnit, toX]);
 
   // ---------------------------------------------------------------- Frame details
-  const legend: LegendEntry[] = useMemo(() => model.states.map(s => ({ label: s, color: colorOf(s) })), [model.states, colorOf]);
+  const legend: LegendEntry[] = useMemo(() => {
+    if (!colorField) return model.states.map(s => ({ label: s, color: colorOf(s) }));
+    if (!model.range) return [];
+    const { lo, hi } = model.range;
+    return [lo, (lo + hi) / 2, hi].map(v => ({ label: formatNumber(v, Number.isInteger(v) ? 0 : 2), color: fillOf('', v) }));
+  }, [colorField, model.states, model.range, colorOf, fillOf]);
 
   const subtitle = [
     `${fieldLabel(entityField, t)} / ${fieldLabel(stateField, t)}`,
@@ -292,6 +185,7 @@ export const StateTimelineComponent: React.FC<ComponentRenderProps> = ({ compone
         { key: 'entity', label: fieldLabel(entityField, t), align: 'left' },
         { key: 'state', label: fieldLabel(stateField, t), align: 'left' },
         { key: 'at', label: fieldLabel(timeField, t), align: 'right' },
+        ...(colorField ? [{ key: 'value', label: fieldLabel(colorField, t), align: 'right' as const }] : []),
         ...(markerField ? [{ key: 'marker', label: fieldLabel(markerField, t), align: 'left' as const }] : []),
         ...(detailField ? [{ key: 'detail', label: fieldLabel(detailField, t), align: 'left' as const }] : [])
       ]
@@ -299,13 +193,14 @@ export const StateTimelineComponent: React.FC<ComponentRenderProps> = ({ compone
         { key: 'entity', label: fieldLabel(entityField, t), align: 'left' },
         { key: 'state', label: fieldLabel(stateField, t), align: 'left' },
         { key: 'from', label: t('widget.from', { defaultValue: 'From' }), align: 'right' },
-        { key: 'to', label: t('widget.until', { defaultValue: 'Until' }), align: 'right' }
+        { key: 'to', label: t('widget.until', { defaultValue: 'Until' }), align: 'right' },
+        ...(colorField ? [{ key: 'value', label: fieldLabel(colorField, t), align: 'right' as const }] : [])
       ];
   const tableRows = useMemo(
     () =>
       eventsMode
-        ? model.points.map(p => ({ entity: p.entity, state: p.state, at: formatDateTime(p.time, 'datetime'), marker: p.marker, detail: p.detail }))
-        : model.segments.map(s => ({ entity: s.entity, state: s.state, from: fmtTime(s.start), to: fmtTime(s.end) })),
+        ? model.points.map(p => ({ entity: p.entity, state: p.state, at: formatDateTime(p.time, 'datetime'), value: p.value, marker: p.marker, detail: p.detail }))
+        : model.segments.map(s => ({ entity: s.entity, state: s.state, from: fmtTime(s.start), to: fmtTime(s.end), value: s.value })),
     [eventsMode, model.points, model.segments, fmtTime]
   );
   const hrefOf = useCallback((p: EventPoint): string | null => (link ? internalPageLink(link, p.row) : null), [link]);
@@ -339,7 +234,7 @@ export const StateTimelineComponent: React.FC<ComponentRenderProps> = ({ compone
         tableRows={tableRows}
         truncatedNote={notes.length > 0 ? notes.join(' ') : undefined}
       >
-        <div ref={boxRef} style={{ position: 'relative', width: '100%', height: '100%', minHeight: 0 }}>
+        <div ref={boxRef} style={{ position: 'relative', width: '100%', height: '100%', minHeight: plotMinHeight }}>
           {size.w > 0 && size.h > 0 && layout.rowH > 0 && (
             <svg width={size.w} height={size.h} style={{ display: 'block' }}>
               {/* Time axis: hairlines plus a few marks */}
@@ -377,7 +272,7 @@ export const StateTimelineComponent: React.FC<ComponentRenderProps> = ({ compone
                     fontSize={MARKS.axisFontSize}
                     fill={theme.ink.secondary}
                   >
-                    {shorten(entity, layout.maxChars)}
+                    {shortenLabel(entity, layout.maxChars)}
                   </text>
                 ) : null
               )}
@@ -413,7 +308,7 @@ export const StateTimelineComponent: React.FC<ComponentRenderProps> = ({ compone
                       <line x1={x} x2={x} y1={cy - 7} y2={y1} stroke={theme.ink.primary} strokeWidth={1} />
                       <path d={left ? `M${x},${y1} l-9,4 l9,4 z` : `M${x},${y1} l9,4 l-9,4 z`} fill={theme.ink.primary} />
                       <text x={left ? x - 12 : x + 12} y={y1 + 8} textAnchor={left ? 'end' : 'start'} fontSize={MARKS.axisFontSize} fill={theme.ink.primary}>
-                        {shorten(p.marker, 60)}
+                        {shortenLabel(p.marker, 60)}
                       </text>
                     </g>
                   );
@@ -430,7 +325,7 @@ export const StateTimelineComponent: React.FC<ComponentRenderProps> = ({ compone
                       cx={toX(p.time)}
                       cy={layout.top + row * layout.rowH + layout.rowH / 2}
                       r={r}
-                      fill={colorOf(p.state)}
+                      fill={fillOf(p.state, p.value)}
                       stroke={theme.surface}
                       strokeWidth={2}
                       style={href ? { cursor: 'pointer' } : undefined}
@@ -456,8 +351,8 @@ export const StateTimelineComponent: React.FC<ComponentRenderProps> = ({ compone
                   const w = Math.max(1, toX(seg.end) - x - MARKS.surfaceGap / 2);
                   const y = layout.top + row * layout.rowH + (layout.rowH - layout.barH) / 2;
                   return (
-                    <rect key={i} x={x} y={y} width={w} height={layout.barH} rx={2} fill={colorOf(seg.state)}>
-                      <title>{`${seg.state}: ${fmtTime(seg.start)} – ${fmtTime(seg.end)}`}</title>
+                    <rect key={i} x={x} y={y} width={w} height={layout.barH} rx={2} fill={fillOf(seg.state, seg.value)}>
+                      <title>{`${seg.state}${seg.value !== null ? ` (${formatNumber(seg.value, Number.isInteger(seg.value) ? 0 : 2)})` : ''}: ${fmtTime(seg.start)} – ${fmtTime(seg.end)}`}</title>
                     </rect>
                   );
                 })}

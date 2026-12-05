@@ -7,7 +7,9 @@ import org.slf4j.Logger;
 import org.slf4j.LoggerFactory;
 import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.stereotype.Service;
-import org.springframework.transaction.annotation.Transactional;
+import org.springframework.transaction.PlatformTransactionManager;
+import org.springframework.transaction.TransactionDefinition;
+import org.springframework.transaction.support.TransactionTemplate;
 import java.util.*;
 
 import static ai.octryx.capisco.staging.service.ExportKinds.*;
@@ -54,6 +56,46 @@ public class StagingExportService {
         this.workspaces = workspaces;
     }
 
+    /** Runs each part of the export in a read-only transaction of its own; absent when built by hand. */
+    private TransactionTemplate parts;
+
+    @Autowired(required = false)
+    public void setTransactionManager(PlatformTransactionManager transactions) {
+        TransactionTemplate template = new TransactionTemplate(transactions);
+        template.setPropagationBehavior(TransactionDefinition.PROPAGATION_REQUIRES_NEW);
+        template.setReadOnly(true);
+        this.parts = template;
+    }
+
+    @FunctionalInterface
+    private interface Part {
+        void run() throws Exception;
+    }
+
+    /**
+     * One part of the export, in a read-only transaction that is always rolled back. A failing read (a module table
+     * not created yet) marks only that transaction, so the rest of the export and the caller's transaction survive.
+     */
+    private void part(String folder, Set<String> failed, Part body) {
+        try {
+            if (parts == null) {
+                body.run();
+                return;
+            }
+            parts.executeWithoutResult(status -> {
+                status.setRollbackOnly();
+                try {
+                    body.run();
+                } catch (Exception e) {
+                    throw new IllegalStateException(e.getMessage(), e);
+                }
+            });
+        } catch (Exception e) {
+            failed.add(folder);
+            logger.warn("Export part '{}' could not be collected: {}", folder, e.getMessage());
+        }
+    }
+
     /** The result of an export. Not only the files, but also the kinds whose export FAILED. */
     public record Export(Map<String, String> files, Set<String> failed, List<IdLeakCheck.Leak> idLeaks) {
         public Export(Map<String, String> files, Set<String> failed) {
@@ -68,36 +110,32 @@ public class StagingExportService {
     public static final int FORMAT = 4;
 
     /** All files of the current environment: relative path -> content. */
-    @Transactional(readOnly = true)
     public Export collect() {
         Map<String, String> files = new TreeMap<>();
         // Sorted, so that the message to the user reads the same every time.
         Set<String> failed = new TreeSet<>();
         for (ExportKind kind : KINDS) {
-            try {
-                generic.collectKind(kind, files);
-            } catch (Exception e) {
-                failed.add(kind.folder());
-                logger.warn("ExportKind '{}' could not be exported: {}", kind.folder(), e.getMessage());
-            }
+            part(kind.folder(), failed, () -> generic.collectKind(kind, files));
         }
-        generic.collectListEntries(files, failed);
-        generic.collectListShape(files, failed);
-        generic.collectMenuPermissions(files, failed);
-        generic.collectApplicationRoles(files, failed);
-        generic.collectScripts(files, failed);
-        access.collectPermissionModel(files, failed);
-        content.collectTranslations(files, failed);
-        content.collectPageVersions(files, failed);
-        content.collectFlowVersions(files, failed);
-        connections.collectDataSources(files, failed);
-        access.collectModuleBindings(files, failed);
-        access.collectPiiFields(files, failed);
-        access.collectApprovalPolicies(files, failed);
-        connections.collectVariables(files, failed);
-        connections.collectSchemaModels(files, failed);
-        if (workspaces != null) workspaces.collect(files, failed);
-        modules.collectModules(files, failed);
+        part("mapping-lists", failed, () -> generic.collectListEntries(files, failed));
+        part("list-definitions", failed, () -> generic.collectListShape(files, failed));
+        part("menu", failed, () -> generic.collectMenuPermissions(files, failed));
+        part("applications", failed, () -> generic.collectApplicationRoles(files, failed));
+        part("scripts", failed, () -> generic.collectScripts(files, failed));
+        part("roles", failed, () -> access.collectPermissionModel(files, failed));
+        part("translations", failed, () -> content.collectTranslations(files, failed));
+        part("pages/layout", failed, () -> content.collectPageVersions(files, failed));
+        part("workflows/graph", failed, () -> content.collectFlowVersions(files, failed));
+        part("datasources", failed, () -> connections.collectDataSources(files, failed));
+        part("module-bindings", failed, () -> access.collectModuleBindings(files, failed));
+        part("pii-fields", failed, () -> access.collectPiiFields(files, failed));
+        part("approval-policies", failed, () -> access.collectApprovalPolicies(files, failed));
+        part("environment", failed, () -> connections.collectVariables(files, failed));
+        part("schema-models", failed, () -> connections.collectSchemaModels(files, failed));
+        if (workspaces != null) part("workspaces", failed, () -> workspaces.collect(files, failed));
+        for (ModuleConfiguration module : moduleConfigurations) {
+            part(ExportModules.folderOf(module), failed, () -> modules.collectModule(module, files));
+        }
         modules.writeTableOfContents(files, failed);
         return new Export(files, failed);
     }

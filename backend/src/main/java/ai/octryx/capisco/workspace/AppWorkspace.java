@@ -20,6 +20,8 @@ public class AppWorkspace {
     @Column(name = "sort_order", nullable = false) private int sortOrder = 50;
     /** The administration workspace: seeded, ADMIN only, cannot be deleted or renamed. */
     @Column(name = "built_in", nullable = false) private boolean builtIn = false;
+    /** Where opening the workspace leads (a page or route such as /page/12); null = the start page. */
+    @Column(name = "start_path", length = 255) private String startPath;
 
     @ElementCollection(fetch = FetchType.EAGER)
     @CollectionTable(name = "workspace_applications", joinColumns = @JoinColumn(name = "workspace_id"))
@@ -42,6 +44,8 @@ public class AppWorkspace {
     public void setSortOrder(int sortOrder) { this.sortOrder = sortOrder; }
     public boolean isBuiltIn() { return builtIn; }
     public void setBuiltIn(boolean builtIn) { this.builtIn = builtIn; }
+    public String getStartPath() { return startPath; }
+    public void setStartPath(String startPath) { this.startPath = startPath; }
     public List<Long> getApplicationIds() { return applicationIds; }
     public void setApplicationIds(List<Long> applicationIds) { this.applicationIds = new ArrayList<>(applicationIds); }
 }

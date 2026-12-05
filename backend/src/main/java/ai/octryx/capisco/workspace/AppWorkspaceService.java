@@ -143,6 +143,7 @@ public class AppWorkspaceService {
         ws.setIcon(in.icon()); ws.setColor(AppWorkspaceRules.normalizeColor(in.color()));
         if (in.sortOrder() != null) ws.setSortOrder(in.sortOrder());
         ws.setApplicationIds(in.applicationIds() == null ? List.of() : in.applicationIds());
+        ws.setStartPath(AppWorkspaceRules.normalizeStartPath(in.startPath()));
     }
 
     static Map<String, Object> dto(AppWorkspace ws, List<Map<String, Object>> apps) {
@@ -155,6 +156,7 @@ public class AppWorkspaceService {
         d.put("color", ws.getColor());
         d.put("sortOrder", ws.getSortOrder());
         d.put("builtIn", ws.isBuiltIn());
+        d.put("startPath", ws.getStartPath());
         if (apps != null) d.put("applications", apps);
         return d;
     }

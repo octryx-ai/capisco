@@ -72,6 +72,7 @@ describe('the tenant tree', () => {
     await screen.findByText('Host');
 
     fireEvent.click(expandButton('Fabrikam'));
+    await screen.findByText('Fabrikam (FAB_DK)');
 
     const order = names();
     expect(order[0]).toContain('Host');
@@ -85,6 +86,7 @@ describe('the tenant tree', () => {
     show(TREE);
     await screen.findByText('Host');
     fireEvent.click(expandButton('Fabrikam'));
+    await screen.findByText('Fabrikam (FAB_DK)');
 
     const indent = (name: string) => {
       const box = within(rowOf(name)).getAllByRole('cell')[0].firstElementChild as HTMLElement;
@@ -103,6 +105,7 @@ describe('the tenant tree', () => {
     expect(rowOf('Fabrikam').textContent).toContain('1 below');
 
     fireEvent.click(expandButton('Fabrikam'));
+    await screen.findByText('Fabrikam (FAB_DK)');
     expect(screen.getByText('Fabrikam (FAB_DK)')).toBeTruthy();
   });
 
@@ -152,6 +155,7 @@ describe('the tenant tree', () => {
     await screen.findByText('Fabrikam');
 
     fireEvent.click(expandButton('Fabrikam'));
+    await screen.findByText('Fabrikam (FAB_DK)');
 
     const order = names();
     // Alphabetical among themselves, directly below their tenant, before the

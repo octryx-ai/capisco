@@ -38,14 +38,19 @@ const TenantList = () => {
     setIsLoading(true);
     setError(null);
     try {
+      // Both requests start together; without aliases the tenants are still listed.
+      const aliasRequest = fetch(`${getBackendUrl()}/api/tenant-aliases`, { headers: getApiHeaders() })
+        .then(r => (r.ok ? r.json() : []))
+        .catch(() => []);
       const response = await fetch(API_URL, { headers: getApiHeaders() });
       if (!response.ok) {
         throw new Error(`HTTP error! status: ${response.status}`);
       }
-      const data = await response.json();
+      const [data, aliasData] = await Promise.all([response.json(), aliasRequest]);
+      // One render with tenants, aliases and the opened roots: never a half-loaded tree with only the root row.
       setTenants(data);
-      const aliasResponse = await fetch(`${getBackendUrl()}/api/tenant-aliases`, { headers: getApiHeaders() });
-      setAliases(aliasResponse.ok ? await aliasResponse.json() : []);
+      setAliases(aliasData);
+      setExpanded(previous => (previous.size ? previous : new Set(data.filter(t => t.parentId === null || t.parentId === undefined).map(t => t.id))));
     } catch (err) {
       console.error('Error fetching tenants:', err);
       setError(translate('componentTenant.tenant.errorLoading', 'Error loading tenants.'));
@@ -132,12 +137,6 @@ const TenantList = () => {
 
   const expandAll = () => setExpanded(new Set(tenants.map(t => t.id)));
   const collapseAll = () => setExpanded(new Set());
-
-  // Opened once the tenants are there: the root alone would show one row.
-  useEffect(() => {
-    if (!tenants.length) return;
-    setExpanded(previous => (previous.size ? previous : new Set(tenants.filter(t => t.parentId === null || t.parentId === undefined).map(t => t.id))));
-  }, [tenants]);
 
   const duplicateIds = useMemo(() => duplicateDataIds(tenants), [tenants]);
   const duplicateCount = duplicateIds.size;

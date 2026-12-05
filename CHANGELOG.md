@@ -1,7 +1,10 @@
 # Changelog
 
-## Unreleased
+## v0.0.3 (2026-12-05)
 
+- Dependencies: i18next 27 and react-i18next 18 with one shared translate-function type; vite, vitest, DOMPurify,
+  react-router and further security updates.
+- Tenant list loads tenants and aliases together; KPI sparklines fit their tile.
 - Staging: a scoped export follows workflows run by name (grid `actionButtons[].workflow`, a button's or event
   handler's `workflowName`) with the data sources and variables they use; a workspace start path that routes to a page
   leaves with the page uuid and arrives with the target's page id (workspaces are now imported after the pages).

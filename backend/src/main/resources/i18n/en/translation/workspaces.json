@@ -19,7 +19,7 @@
   "workspaces.iconSearch": "Search icons, e.g. chart",
   "workspaces.inactive": "inactive",
   "workspaces.key": "Short name in the address",
-  "workspaces.lead": "A workspace groups the applications for one kind of work. It has no rights of its own: users see it when they may open at least one of its applications.",
+  "workspaces.lead": "A workspace groups the applications for one kind of work. Users see it when they may open one of its applications; its owners and builders also open its settings with the gear next to its name.",
   "workspaces.loadFailed": "Workspaces could not be loaded.",
   "workspaces.name": "Name",
   "workspaces.new": "New workspace",
@@ -48,5 +48,7 @@
   "workspaces.colorHex": "Hex value",
   "workspaces.colorHexInvalid": "Enter a colour like #1a73e8.",
   "workspaces.startPath": "Start path",
-  "workspaces.startPathHint": "Page or route the workspace opens at, e.g. /appbuilder/12/view (it travels with the page in a staging export). Empty = the start page with its applications."
+  "workspaces.startPathHint": "Page or route the workspace opens at, e.g. /appbuilder/12/view (it travels with the page in a staging export). Empty = the start page with its applications.",
+  "workspaces.ownedBy": "Owner: {{names}}",
+  "workspaces.noOwner": "No owner yet"
 }

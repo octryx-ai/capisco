@@ -9,7 +9,10 @@ import java.util.Optional;
 
 @Repository
 public interface WorkflowRepository extends JpaRepository<Workflow, Long> {
-    Optional<Workflow> findByName(String name);
+    /** Names are unique per owner only, so a name can mean several workflows. */
+    List<Workflow> findAllByName(String name);
+
+    List<Workflow> findAllByNameIgnoreCase(String name);
 
     boolean existsByName(String name);
 

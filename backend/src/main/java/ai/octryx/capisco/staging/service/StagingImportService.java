@@ -88,18 +88,66 @@ public class StagingImportService {
         this.workspaces = workspaces;
     }
 
+    /** Published ontologies by workspace key; absent in tests that build the service by hand. */
+    private StagingOntology ontology;
+
+    @Autowired(required = false)
+    public void setOntology(StagingOntology ontology) {
+        this.ontology = ontology;
+    }
+
     public StagingImportService(PlatformTransactionManager transactions) {
         this(transactions, List.of());
     }
 
+    /** Workspace scoping of imports; absent in tests that build the service by hand. */
+    private WorkspaceImportPlanner planner;
+    private GlobalImportConflicts globals;
+    private WorkspaceOwnerImport ownerImport;
+
+    @Autowired(required = false)
+    public void setWorkspaceImport(WorkspaceImportPlanner planner, GlobalImportConflicts globals,
+                                   WorkspaceOwnerImport ownerImport) {
+        this.planner = planner;
+        this.globals = globals;
+        this.ownerImport = ownerImport;
+    }
+
+    /** The plan; an owner's import (not an administrator's) must not name foreign objects. */
+    private WorkspaceImportPlan plan(Map<String, String> files, WorkspaceImportPlan.Request request, boolean dryRun) {
+        if (planner == null) return WorkspaceImportPlan.unscoped(files);
+        WorkspaceImportPlan plan = planner.plan(files, request, dryRun);
+        if (!request.admin()) ownerImport.requireAllowedReferences(plan);
+        return plan;
+    }
+
     @Transactional(readOnly = true)
     public List<Difference> compare(Map<String, String> files, boolean mirror) {
+        return compare(files, mirror, WorkspaceImportPlan.Request.none());
+    }
+
+    /** What the import would change, scoped to the target workspace, with its Global conflicts on top. */
+    @Transactional(readOnly = true)
+    public List<Difference> compare(Map<String, String> bundle, boolean mirror, WorkspaceImportPlan.Request request) {
+        WorkspaceImportPlan plan = plan(bundle, request, true);
+        run.scope.set(plan.scope());
+        try {
+            List<Difference> out = new ArrayList<>(plan.differences());
+            out.addAll(compareFiles(plan.files(), mirror));
+            return out;
+        } finally {
+            run.scope.remove();
+        }
+    }
+
+    private List<Difference> compareFiles(Map<String, String> files, boolean mirror) {
         run.renamedSources.set(surplus.renamedSources(files));
         run.renamedDatasets.set(surplus.renamedDatasets(files));
         run.adoptedMenus.set(surplus.menuAdoptions(files));
         try {
             List<Difference> differences = new ArrayList<>(comparison.compareAll(files, mirror));
             if (workspaces != null) differences.addAll(workspaceDifferences(files));
+            if (ontology != null) differences.addAll(ontologyDifferences(files));
             return differences;
         } finally {
             run.renamedSources.remove();
@@ -115,8 +163,37 @@ public class StagingImportService {
     }
 
     /** Plays the repository in, every file in its own transaction. */
-    public synchronized Map<String, Object> applyBundle(Map<String, String> files, String user,
-                                                      boolean mirror, boolean publish) {
+    public Map<String, Object> applyBundle(Map<String, String> files, String user, boolean mirror, boolean publish) {
+        return applyBundle(files, user, mirror, publish, WorkspaceImportPlan.Request.none());
+    }
+
+    /** As above, changing only the target workspace (named, or the bundle's only one) and its Global assignments. */
+    public synchronized Map<String, Object> applyBundle(Map<String, String> bundle, String user, boolean mirror,
+                                                      boolean publish, WorkspaceImportPlan.Request request) {
+        WorkspaceImportPlan plan = plan(bundle, request, false);
+        run.scope.set(plan.scope());
+        try {
+            Map<String, Object> result = applyFiles(plan.files(), user, mirror, publish);
+            if (plan.workspaceKey() != null) {
+                result.put("workspace", plan.workspaceKey());
+                result.put("conflicts", plan.conflicts());
+                result.put("assigned", globals == null ? 0 : globals.assign(plan, bundle, user));
+                @SuppressWarnings("unchecked") List<String> hints = (List<String>) result.get("notes");
+                hints.addAll(plan.notes());
+            }
+            return result;
+        } finally {
+            run.scope.remove();
+            run.path.remove();
+        }
+    }
+
+    /** True when the bundle goes into one workspace; a mirror run then deletes nothing outside it. */
+    public boolean scopedToWorkspace(Map<String, String> files, WorkspaceImportPlan.Request request) {
+        return planner != null && WorkspaceImportPlanner.targetKey(files, request.workspaceKey()) != null;
+    }
+
+    private Map<String, Object> applyFiles(Map<String, String> files, String user, boolean mirror, boolean publish) {
         int created = 0, changed = 0, unchanged = 0, skipped = 0;
         List<String> hints = new ArrayList<>();
         run.pendingReferences.clear();
@@ -150,6 +227,7 @@ public class StagingImportService {
             if (!path.endsWith(".json") || path.equals("manifest.json")) continue;
             try {
                 JsonNode content = MAPPER.readTree(e.getValue());
+                run.path.set(path);
                 String result = ownTransaction.execute(status -> {
                     String r = applyOne(path, content, user, hints, publish);
                     // Flushed inside this transaction, so a constraint that only bites on write bites here - where it
@@ -258,6 +336,15 @@ public class StagingImportService {
         return result;
     }
 
+    /** A new application of a workspace import belongs to the target workspace right away. */
+    private void placeInTarget(Long applicationId) {
+        ImportOwnerScope scope = run.scope.get();
+        if (scope == null || scope.workspaceId() == null || scope.workspaceId() < 0) return;
+        entityManager.createNativeQuery("INSERT INTO workspace_applications (workspace_id, application_id, position) "
+                        + "SELECT :w, :a, coalesce(max(position), -1) + 1 FROM workspace_applications WHERE workspace_id = :w")
+                .setParameter("w", scope.workspaceId()).setParameter("a", applicationId).executeUpdate();
+    }
+
     private List<Difference> workspaceDifferences(Map<String, String> files) {
         List<Difference> out = new ArrayList<>();
         for (var e : files.entrySet()) {
@@ -272,10 +359,28 @@ public class StagingImportService {
         return out;
     }
 
+    private List<Difference> ontologyDifferences(Map<String, String> files) {
+        List<Difference> out = new ArrayList<>();
+        for (var e : files.entrySet()) {
+            if (!e.getKey().startsWith(StagingOntology.FOLDER + "/")) continue;
+            try {
+                out.add(ontology.compare(MAPPER.readTree(e.getValue())));
+            } catch (Exception ex) {
+                out.add(new Difference(StagingOntology.FOLDER, e.getKey(), e.getKey(), "unreadable", List.of(),
+                        "unreadable", ex.getMessage()));
+            }
+        }
+        return out;
+    }
+
     private String applyOne(String path, JsonNode content, String user, List<String> hints,
                               boolean publish) {
         if (path.startsWith(StagingWorkspaces.FOLDER + "/")) {
             return workspaces == null ? "skipped" : workspaces.apply(content, hints);
+        }
+        if (path.startsWith(StagingOntology.FOLDER + "/")) {
+            ImportOwnerScope scope = run.scope.get();
+            return ontology == null ? "skipped" : ontology.apply(content, hints, scope == null ? null : scope.workspaceId());
         }
         if (path.startsWith("environment/")) {
             return connections.variable(content);
@@ -342,6 +447,7 @@ public class StagingImportService {
             if (!writer.create(importKind, content)) return "skipped";
             Long newId = db.idOfKind(importKind, identifier);
             if (newId != null) writer.writeAttachments(area(path), newId, content);
+            if (newId != null && "applications".equals(importKind.table())) placeInTarget(newId);
             return "created";
         }
         List<String> differing = fields.compareFields(importKind, id, content);

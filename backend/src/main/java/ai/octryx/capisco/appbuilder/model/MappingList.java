@@ -53,6 +53,10 @@ public class MappingList {
     @Column(name = "is_active", nullable = false)
     private Boolean isActive = true;
     
+    /** Owning workspace; null = Global (see workspace.ownership). */
+    @Column(name = "workspace_id")
+    private Long workspaceId;
+
     @Column(name = "is_system", nullable = false)
     private Boolean isSystem = false; // System lists cannot be deleted
 

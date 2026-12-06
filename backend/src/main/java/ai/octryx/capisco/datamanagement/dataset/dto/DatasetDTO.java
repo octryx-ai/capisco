@@ -45,6 +45,19 @@ public class DatasetDTO {
     
     private List<DatasetACLDto> acl = new ArrayList<>();
     
+    /** Owning workspace (null = Global); on create only a wish the server checks. */
+    private Long workspaceId;
+    /** On create: make the dataset Global (administrators only). */
+    private Boolean global;
+    private List<Long> assignedWorkspaceIds = new ArrayList<>();
+
+    public Long getWorkspaceId() { return workspaceId; }
+    public void setWorkspaceId(Long workspaceId) { this.workspaceId = workspaceId; }
+    public Boolean getGlobal() { return global; }
+    public void setGlobal(Boolean global) { this.global = global; }
+    public List<Long> getAssignedWorkspaceIds() { return assignedWorkspaceIds; }
+    public void setAssignedWorkspaceIds(List<Long> ids) { this.assignedWorkspaceIds = ids; }
+
     // Constructors
     public DatasetDTO() {}
     
@@ -65,6 +78,8 @@ public class DatasetDTO {
                 .collect(Collectors.toList());
         this.tableName = dataset.getTableName();
         this.query = dataset.getQuery();
+        this.workspaceId = dataset.getWorkspaceId();
+        this.global = dataset.getWorkspaceId() == null;
         this.createdAt = dataset.getCreatedAt();
         this.updatedAt = dataset.getUpdatedAt();
         

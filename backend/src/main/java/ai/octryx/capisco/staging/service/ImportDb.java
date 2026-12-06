@@ -101,7 +101,7 @@ final class ImportDb {
 
     Object firstValue(String sql, String value) {
         if (value == null) return null;
-        List<?> hits = em().createNativeQuery(sql).setParameter("w", value).getResultList();
+        List<?> hits = em().createNativeQuery(narrow(sql)).setParameter("w", value).getResultList();
         return hits.isEmpty() ? null : hits.get(0);
     }
 
@@ -150,9 +150,26 @@ final class ImportDb {
         if (name == null || name.isBlank()) {
             return null;
         }
-        List<?> found = em().createNativeQuery(statement)
+        List<?> found = em().createNativeQuery(narrow(statement))
                 .setParameter("w", name).setMaxResults(1).getResultList();
         return found.isEmpty() ? null : ((Number) found.get(0)).longValue();
+    }
+
+    /** A by-name lookup narrowed to the running workspace import; unchanged without one. */
+    String narrow(String sql) {
+        ImportOwnerScope scope = run.scope.get();
+        return scope == null ? sql : scope.narrow(sql);
+    }
+
+    /** The owner column value for a new row of an owned table, or absent when nothing is scoped. */
+    Optional<Long> newOwner(String table) {
+        ImportOwnerScope scope = run.scope.get();
+        if (scope == null || !ImportOwnerScope.OWNED_TABLES.contains(table)) return Optional.empty();
+        return Optional.ofNullable(scope.ownerOf(run.path.get()));
+    }
+
+    boolean ownerScoped(String table) {
+        return run.scope.get() != null && ImportOwnerScope.OWNED_TABLES.contains(table);
     }
 
     /** What still uses a data source here, or null when nothing does. */
@@ -231,7 +248,10 @@ final class ImportDb {
      */
     Long kindId(ImportKind importKind, JsonNode content, String identifier) {
         if ("datasets".equals(importKind.table())) {
-            Long byUuid = idToIdentifier("datasets", text(content, "uuid"));
+            ImportOwnerScope scope = run.scope.get();
+            Long byUuid = scope == null ? idToIdentifier("datasets", text(content, "uuid"))
+                    : firstId("SELECT id FROM datasets WHERE uuid = :w AND " + scope.ownerClause(run.path.get()),
+                            text(content, "uuid"));
             if (byUuid != null) return byUuid;
         }
         Long id = idOfKind(importKind, identifier);
@@ -239,9 +259,13 @@ final class ImportDb {
         return id;
     }
 
+    /** The row a file means; in a workspace import only a row of the file's owner. */
     Long idOfKind(ImportKind importKind, String identifier) {
-        return firstId("SELECT id FROM " + importKind.table()
-                + " WHERE " + importKind.idField() + " = :w", identifier);
+        String sql = "SELECT id FROM " + importKind.table() + " WHERE " + importKind.idField() + " = :w";
+        ImportOwnerScope scope = run.scope.get();
+        if (scope != null && ImportOwnerScope.OWNED_TABLES.contains(importKind.table()))
+            sql += " AND " + scope.ownerClause(run.path.get());
+        return firstId(sql, identifier);
     }
 
     /**
@@ -274,7 +298,7 @@ final class ImportDb {
     Long firstId(String sql, String value) {
         if (value == null) return null;
         try {
-            List<?> hits = em().createNativeQuery(sql).setParameter("w", value).getResultList();
+            List<?> hits = em().createNativeQuery(narrow(sql)).setParameter("w", value).getResultList();
             return hits.isEmpty() ? null : ((Number) hits.get(0)).longValue();
         } catch (Exception e) {
             return null;

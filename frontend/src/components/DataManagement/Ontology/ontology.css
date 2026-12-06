@@ -1,0 +1,49 @@
+/* Data Management > Ontology (review editor). */
+.ont-page { padding: 1.5rem; display: flex; flex-direction: column; gap: 1rem; max-width: 1400px; }
+.ont-header { display: flex; justify-content: space-between; align-items: flex-end; gap: 1rem; flex-wrap: wrap; }
+.ont-header h1 { font-size: 1.5rem; font-weight: 600; color: var(--color-text, #111827); }
+.ont-hint { font-size: 0.8125rem; color: var(--color-text-muted, #4b5563); }
+.ont-toolbar { display: flex; align-items: center; gap: 0.5rem; flex-wrap: wrap; }
+.ont-state { font-weight: 500; margin-right: auto; }
+.ont-card { background: var(--color-surface, #fff); border: 1px solid var(--color-border, #e5e7eb); border-radius: 0.5rem; padding: 1rem; display: flex; flex-direction: column; gap: 0.75rem; }
+.ont-card__title { font-size: 1rem; font-weight: 600; }
+.ont-row { display: flex; align-items: flex-end; gap: 1rem; flex-wrap: wrap; }
+.ont-grid { display: grid; grid-template-columns: repeat(auto-fill, minmax(12rem, 1fr)); gap: 0.75rem; }
+.ont-field { display: flex; flex-direction: column; gap: 0.25rem; font-size: 0.8125rem; font-weight: 500; min-width: 12rem; }
+.ont-field--narrow { min-width: 10rem; max-width: 16rem; }
+.ont-field--wide { grid-column: 1 / -1; }
+.ont-field input, .ont-field select, .ont-table input, .ont-table select {
+  border: 1px solid var(--color-border-strong, #d1d5db); border-radius: 0.375rem; padding: 0.375rem 0.5rem;
+  font-weight: 400; background: var(--color-surface, #fff); color: inherit; }
+.ont-check { display: flex; align-items: center; gap: 0.5rem; font-size: 0.8125rem; }
+.ont-job { font-size: 0.875rem; }
+.ont-job--failed { color: #b91c1c; }
+.ont-job--done { color: #166534; }
+.ont-errors { background: #fef2f2; border: 1px solid #fecaca; border-radius: 0.5rem; padding: 0.75rem 1rem; color: #991b1b; }
+.ont-tabs { display: flex; gap: 0.25rem; border-bottom: 1px solid var(--color-border, #e5e7eb); }
+.ont-tab { padding: 0.5rem 0.875rem; border-bottom: 2px solid transparent; font-weight: 500; color: var(--color-text-muted, #4b5563); }
+.ont-tab.is-active { border-bottom-color: #2563eb; color: #1d4ed8; }
+.ont-split { display: grid; grid-template-columns: minmax(14rem, 22rem) 1fr; gap: 1rem; align-items: start; }
+.ont-list { display: flex; flex-direction: column; gap: 0.25rem; }
+.ont-list__item { width: 100%; display: flex; align-items: center; gap: 0.5rem; padding: 0.5rem; border-radius: 0.375rem; text-align: left; }
+.ont-list__item:hover { background: var(--color-surface-hover, #f3f4f6); }
+.ont-list__item.is-selected { background: #eff6ff; outline: 1px solid #bfdbfe; }
+.ont-list__name { flex: 1; font-weight: 500; }
+.ont-detail { display: flex; flex-direction: column; gap: 0.75rem; }
+.ont-detail__head { display: flex; align-items: center; gap: 0.75rem; flex-wrap: wrap; }
+.ont-detail__head h3 { font-size: 1.125rem; font-weight: 600; }
+.ont-badges { display: inline-flex; align-items: center; gap: 0.25rem; }
+.ont-badge { font-size: 0.6875rem; font-weight: 600; padding: 0.125rem 0.5rem; border-radius: 999px; }
+.ont-badge--suggested { background: #fef3c7; color: #92400e; }
+.ont-badge--accepted { background: #dcfce7; color: #166534; }
+.ont-badge--rejected { background: #f3f4f6; color: #4b5563; }
+.ont-badge--missing { background: #fee2e2; color: #991b1b; }
+.ont-score { font-size: 0.75rem; color: var(--color-text-muted, #4b5563); }
+.ont-decisions { display: inline-flex; gap: 0.25rem; margin-left: 0.25rem; }
+.ont-small { padding: 0.125rem 0.5rem; font-size: 0.75rem; }
+.ont-table { width: 100%; border-collapse: collapse; font-size: 0.8125rem; }
+.ont-table th { text-align: left; font-weight: 600; padding: 0.375rem 0.5rem; border-bottom: 1px solid var(--color-border, #e5e7eb); }
+.ont-table td { padding: 0.375rem 0.5rem; border-bottom: 1px solid var(--color-border, #f3f4f6); vertical-align: middle; }
+.ont-stack { display: flex; flex-direction: column; gap: 1rem; }
+.ont-empty { color: var(--color-text-muted, #4b5563); padding: 1rem 0; }
+@media (max-width: 900px) { .ont-split { grid-template-columns: 1fr; } }

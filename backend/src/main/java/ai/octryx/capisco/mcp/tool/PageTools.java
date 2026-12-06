@@ -86,7 +86,7 @@ public class PageTools {
         Map<String, Object> report = new LinkedHashMap<>(map(body(check.check(id))));
         JsonNode layout = (JsonNode) load(id, false).get("layout");
         java.util.Set<String> known = new java.util.HashSet<>();
-        Object list = body(workflows.getAllWorkflows());
+        Object list = body(workflows.getAllWorkflows(null));
         if (list instanceof List<?> l) for (Object w : l) {
             Map<String, Object> m = map(w);
             if (m.get("name") != null) known.add(String.valueOf(m.get("name")));

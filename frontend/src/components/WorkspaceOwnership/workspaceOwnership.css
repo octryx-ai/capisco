@@ -1,0 +1,41 @@
+/* Workspace ownership: the import target picker, the editors' workspace label, list groups, owner badges and the dialogs. Tokens only. */
+.own-picker { display: inline-flex; align-items: center; gap: 6px; font-size: 12px; color: var(--apb-muted); }
+.own-picker select { min-height: 28px; padding: 2px 8px; font: inherit; font-size: 12px; color: var(--apb-text);
+  background: var(--apb-surface); border: 1px solid var(--apb-border-field); border-radius: var(--apb-radius-sm); }
+.own-picker select:focus-visible { outline: none; border-color: var(--cs-accent); box-shadow: 0 0 0 2px var(--cs-accent-soft); }
+.own-context { display: inline-flex; align-items: center; gap: 6px; font-size: 12px; color: var(--apb-muted); }
+.own-context b { padding: 2px 8px; font-weight: 600; color: var(--apb-text); background: var(--apb-surface-alt);
+  border: 1px solid var(--apb-border); border-radius: var(--apb-radius-sm); }
+
+.own-group-row td { padding: 8px 12px 4px; font: 500 11px/1.4 ui-monospace, "SF Mono", Menlo, monospace; letter-spacing: 0.06em;
+  text-transform: uppercase; color: var(--apb-muted); background: var(--apb-surface-alt); }
+.own-group-head { margin: 12px 0 6px; font: 500 11px/1.4 ui-monospace, "SF Mono", Menlo, monospace; letter-spacing: 0.06em;
+  text-transform: uppercase; color: var(--apb-muted); }
+
+.own-badge { display: inline-flex; align-items: center; gap: 4px; margin-left: 6px; padding: 0 6px; font-size: 11px; line-height: 18px;
+  border-radius: 3px; color: var(--apb-muted); background: var(--apb-surface-alt); white-space: nowrap; }
+.own-badge.is-global { color: var(--cs-accent); background: var(--cs-accent-soft); }
+.own-actions { display: inline-flex; gap: 4px; margin-left: 6px; opacity: 0; }
+tr:hover .own-actions, tr:focus-within .own-actions, .own-badge-wrap:hover .own-actions { opacity: 1; }
+.own-actions button, .own-link { padding: 0 4px; font: inherit; font-size: 11px; color: var(--cs-accent); background: none; border: 0;
+  cursor: pointer; }
+.own-actions button:hover, .own-link:hover { text-decoration: underline; }
+
+.own-field { display: grid; gap: 6px; font-size: 12px; color: var(--apb-text); }
+.own-field legend { font-weight: 600; color: var(--apb-heading); margin-bottom: 4px; }
+.own-field label { display: flex; align-items: center; gap: 6px; }
+.own-field .own-assign { display: flex; flex-wrap: wrap; gap: 4px 12px; padding-left: 20px; }
+.own-hint { font-size: 12px; color: var(--apb-muted); }
+.own-error { font-size: 12px; color: var(--cs-danger); }
+
+.own-table { width: 100%; border-collapse: collapse; font-size: 12px; }
+.own-table th, .own-table td { padding: 6px 8px; text-align: left; border-bottom: 1px solid var(--apb-border-row); vertical-align: top; }
+.own-table th { font-weight: 600; color: var(--apb-heading); }
+.own-panel { display: grid; gap: 10px; padding: 12px; background: var(--apb-surface); border: 1px solid var(--apb-border);
+  border-radius: var(--apb-radius); }
+.own-panel h3 { margin: 0; font-size: 13px; font-weight: 600; color: var(--apb-heading); }
+
+.own-bar { padding: 6px 16px; background: var(--apb-surface); border-bottom: 1px solid var(--apb-border); }
+.own-bar .own-field { display: flex; flex-wrap: wrap; align-items: center; gap: 6px 14px; margin: 0; padding: 0; border: 0; }
+.own-bar .own-field legend { float: left; margin: 0 4px 0 0; }
+.own-bar .own-assign { padding-left: 0; }

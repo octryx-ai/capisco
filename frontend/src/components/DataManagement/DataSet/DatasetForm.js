@@ -16,8 +16,9 @@ import useDynamicTranslation from '../../../hooks/useDynamicTranslation';
 import { CxDialog } from '../../ui/CxDialog';
 import './datasetDialog.css';
 
-const DatasetForm = ({ isOpen, onClose, datasetId }) => {
-  const { getBackendUrl, getApiHeaders } = useAuth();
+const DatasetForm = ({ isOpen, onClose, datasetId, workspaceId, workspaceKey }) => {
+  const { getBackendUrl, getApiHeaders, hasRole } = useAuth();
+  const isAdmin = typeof hasRole === 'function' && hasRole('ADMIN');
   const { translate } = useDynamicTranslation('componentDataset');
   const [isLoading, setIsLoading] = useState(false);
   const [step, setStep] = useState(1); // 1: Basic Info, 2: Data Selection, 3: Column Management, 4: Metrics, 5: ACL
@@ -92,13 +93,17 @@ const DatasetForm = ({ isOpen, onClose, datasetId }) => {
   // Load data sources when component mounts - improved with useCallback
   const fetchDataSources = useCallback(async () => {
     try {
-      const response = await axios.get(`${getBackendUrl()}/api/datasources`, { headers: getApiHeaders() });
+      // Workspace members get the data sources assigned to their workspace (names only).
+      const url = isAdmin || !workspaceKey
+        ? `${getBackendUrl()}/api/datasources`
+        : `${getBackendUrl()}/api/workspace-settings/${encodeURIComponent(workspaceKey)}/data-sources`;
+      const response = await axios.get(url, { headers: getApiHeaders() });
       setDataSources(response.data);
     } catch (err) {
       console.error('Error fetching data sources:', err);
       toast.error(translate('componentProps.dataset.form.error.datasources', 'Failed to load data sources.'));
     }
-  }, [getBackendUrl, getApiHeaders, translate]);
+  }, [getBackendUrl, getApiHeaders, translate, isAdmin, workspaceKey]);
 
   useEffect(() => {
     fetchDataSources();
@@ -167,7 +172,7 @@ const DatasetForm = ({ isOpen, onClose, datasetId }) => {
     }));
   }, []);
 
-  const handleSave = useDatasetSave({ setIsLoading, setError, formData, translate, datasetId, getBackendUrl, getApiHeaders });
+  const handleSave = useDatasetSave({ setIsLoading, setError, formData, translate, datasetId, workspaceId, getBackendUrl, getApiHeaders });
 
   const handleContinue = useCallback(async () => {
     // Validate current step

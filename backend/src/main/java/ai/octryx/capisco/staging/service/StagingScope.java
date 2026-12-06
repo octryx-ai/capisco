@@ -7,6 +7,7 @@ import java.util.ArrayDeque;
 import java.util.ArrayList;
 import java.util.Deque;
 import java.util.LinkedHashMap;
+import java.util.LinkedHashSet;
 import java.util.List;
 import java.util.Map;
 import java.util.Optional;
@@ -38,7 +39,7 @@ public final class StagingScope {
             "action-buttons", "datasources");
     private static final String QUOTE = "\\\\*\"";
     private static final Pattern DATASET = Pattern.compile(
-            QUOTE + "(?:dataset|datasetId|datasetName)" + QUOTE + "\\s*:\\s*" + QUOTE + "([^\"\\\\]+)" + QUOTE);
+            QUOTE + "(?:dataset|datasetId|datasetName|datasetKey|linkDatasetKey)" + QUOTE + "\\s*:\\s*" + QUOTE + "([^\"\\\\]+)" + QUOTE);
     private static final Pattern DATASOURCE = Pattern.compile(
             QUOTE + "datasourceName" + QUOTE + "\\s*:\\s*" + QUOTE + "([^\"\\\\]+)" + QUOTE);
     /** A grid action button names its workflow as "workflow", a button and an event handler as "workflowName". */
@@ -46,6 +47,10 @@ public final class StagingScope {
             QUOTE + "(?:workflow|workflowName)" + QUOTE + "\\s*:\\s*" + QUOTE + "([^\"\\\\]+)" + QUOTE);
     private static final Pattern VARIABLE = Pattern.compile("\\$\\{([A-Za-z_][A-Za-z0-9_.]*)}");
     private static final Pattern THEME = Pattern.compile("theme:([^\"\\\\]+)");
+    /** A workflow's HTTP node or a connector names its service connection. */
+    private static final Pattern CONNECTION = Pattern.compile(
+            QUOTE + "(?:connection|serviceConnection)" + QUOTE + "\\s*:\\s*" + QUOTE + "([^\"\\\\]+)" + QUOTE);
+    private static final Pattern CONNECTOR = Pattern.compile("connector\\.([a-z][a-z0-9-]{0,62})\\.");
 
     private StagingScope() {
     }
@@ -67,6 +72,10 @@ public final class StagingScope {
             chosen.add(path);
             parsed.get(path).path("applications").forEach(app -> applications.add(app.asText()));
         }
+        String workspaceKey = request.workspace() == null || request.workspace().isBlank() ? null : request.workspace();
+        if (workspaceKey != null) parsed.forEach((path, json) -> {
+            if (workspaceKey.equals(json.path(WorkspaceImportPlanner.OWNER_FIELD).asText(null))) chosen.add(path);
+        });
         Set<String> appNames = new TreeSet<>();
         for (String application : applications) {
             String path = find(parsed, "applications", "name", application);
@@ -83,7 +92,7 @@ public final class StagingScope {
             }
         });
         addMenuNeighbours(parsed, chosen);
-        follow(files, parsed, chosen);
+        follow(files, parsed, chosen, workspaceKey);
         Map<String, String> out = new TreeMap<>();
         chosen.forEach(path -> out.put(path, files.get(path)));
         out.put("manifest.json", manifest(out, failedKinds(files.get("manifest.json")), applications, request.workspace()));
@@ -91,7 +100,8 @@ public final class StagingScope {
     }
 
     /** Includes newly reached files until nothing new is named; a page or workflow brings its layout or graph. */
-    private static void follow(Map<String, String> files, Map<String, JsonNode> parsed, Set<String> chosen) {
+    private static void follow(Map<String, String> files, Map<String, JsonNode> parsed, Set<String> chosen,
+                               String workspaceKey) {
         Map<String, String> uuidOwners = new LinkedHashMap<>();
         parsed.forEach((path, json) -> {
             String folder = StagingExportService.folderOf(path);
@@ -102,16 +112,19 @@ public final class StagingScope {
             String path = queue.poll();
             String text = files.get(path);
             if (text == null) continue;
-            Set<String> named = new TreeSet<>();
+            // Names that point at nothing in the bundle come back as null, so the set has to take null.
+            Set<String> named = new LinkedHashSet<>();
             attachment(path).ifPresent(named::add);
             uuidOwners.forEach((uuid, owner) -> {
                 if (text.contains(uuid)) named.add(owner);
             });
-            collect(DATASET, text, name -> named.add(find(parsed, "datasets", "name", name)));
+            collect(DATASET, text, name -> named.add(findOwned(parsed, "datasets", name, workspaceKey, false)));
             collect(DATASOURCE, text, name -> named.add(find(parsed, "datasources", "name", name)));
             collect(THEME, text, name -> named.add(find(parsed, "themes", "name", name)));
-            collect(WORKFLOW_NAME, text, name -> named.add(findIgnoringCase(parsed, "workflows", name)));
-            if (path.startsWith("datasources/")) {
+            collect(WORKFLOW_NAME, text, name -> named.add(findOwned(parsed, "workflows", name, workspaceKey, true)));
+            collect(CONNECTION, text, name -> named.add(find(parsed, "service-connections", "name", name)));
+            collect(CONNECTOR, text, ref -> named.add("modules/connectors/" + ref + ".json"));
+            if (path.startsWith("datasources/") || path.startsWith("service-connections/")) {
                 collect(VARIABLE, text, name -> named.add(find(parsed, "environment", "name", name)));
             }
             for (String next : named) {
@@ -187,15 +200,21 @@ public final class StagingScope {
         return null;
     }
 
-    /** Workflows run by name match it regardless of case, as the run does. */
-    private static String findIgnoringCase(Map<String, JsonNode> parsed, String folder, String name) {
+    /** By name: the workspace's own object first, then a Global one; any match when no workspace is asked for. */
+    private static String findOwned(Map<String, JsonNode> parsed, String folder, String name, String owner,
+                                    boolean ignoreCase) {
+        String global = null;
+        String any = null;
         for (var entry : parsed.entrySet()) {
-            if (StagingExportService.folderOf(entry.getKey()).equals(folder)
-                    && name.equalsIgnoreCase(entry.getValue().path("name").asText(""))) {
-                return entry.getKey();
-            }
+            if (!StagingExportService.folderOf(entry.getKey()).equals(folder)) continue;
+            String here = entry.getValue().path("name").asText("");
+            if (!(ignoreCase ? name.equalsIgnoreCase(here) : name.equals(here))) continue;
+            JsonNode ownerNode = entry.getValue().path(WorkspaceImportPlanner.OWNER_FIELD);
+            if (owner != null && owner.equals(ownerNode.asText(null))) return entry.getKey();
+            if (ownerNode.isMissingNode() || ownerNode.isNull()) global = global == null ? entry.getKey() : global;
+            any = any == null ? entry.getKey() : any;
         }
-        return null;
+        return global != null ? global : owner == null ? any : null;
     }
 
     private static void collect(Pattern pattern, String text, Consumer<String> sink) {

@@ -1,5 +1,6 @@
 package ai.octryx.capisco.appbuilder.controller;
 
+import ai.octryx.capisco.workspace.ownership.WorkspaceAccess;
 import ai.octryx.capisco.appbuilder.model.AppBuilderPage;
 import ai.octryx.capisco.appbuilder.model.AppBuilderPagePermission.Permission;
 import ai.octryx.capisco.appbuilder.model.AppBuilderPageVersion;
@@ -58,6 +59,14 @@ public class AppBuilderPageController {
         this.revisions = revisions;
     }
 
+    /** Workspace rules for pages; optional so plain unit tests can build the controller. */
+    private ai.octryx.capisco.appbuilder.service.PageWorkspaceRules workspaceRules;
+
+    @Autowired(required = false)
+    void setWorkspaceRules(ai.octryx.capisco.appbuilder.service.PageWorkspaceRules workspaceRules) {
+        this.workspaceRules = workspaceRules;
+    }
+
     /** Optional so plain unit tests can build the controller. */
     @Autowired(required = false)
     void setStageService(StageService stageService) {
@@ -93,7 +102,7 @@ public class AppBuilderPageController {
      * explicit EDIT entry instead.
      */
     @PostMapping("/design/{designId}/pages")
-    @PreAuthorize("hasRole('ADMIN')")
+    @PreAuthorize(WorkspaceAccess.MAY_BUILD)
     public ResponseEntity<?> createPage(@PathVariable String designId, @RequestBody Map<String, Object> body) {
         String name = String.valueOf(body.getOrDefault("name", "Page"));
         AppBuilderPage p = new AppBuilderPage();
@@ -104,6 +113,7 @@ public class AppBuilderPageController {
         if (appId != null && !String.valueOf(appId).isBlank() && !"null".equals(String.valueOf(appId))) {
             p.setApplicationId(Long.valueOf(String.valueOf(appId)));
         }
+        if (workspaceRules != null) workspaceRules.checkCreate(p.getApplicationId());
         // The creator is the owner and may therefore always edit/publish/delete the page
         p.setOwner(access.currentUsername());
         pageRepo.save(p);
@@ -118,7 +128,12 @@ public class AppBuilderPageController {
         access.require(id, Permission.EDIT);
         return pageRepo.lockById(id)
                 .map(p -> {
+                    Long before = p.getApplicationId();
                     PageEdits.apply(p, body);
+                    if (workspaceRules != null && !java.util.Objects.equals(before, p.getApplicationId())) {
+                        var current = revisions.layoutVersion(p, false);
+                        workspaceRules.checkMove(p.getApplicationId(), current == null ? null : current.getLayoutJson());
+                    }
                     return ResponseEntity.ok(pageRepo.save(p));
                 })
                 .orElse(ResponseEntity.notFound().build());
@@ -213,6 +228,11 @@ public class AppBuilderPageController {
         List<String> problems = PageLayoutValidator.problems(layoutJson);
         if (!problems.isEmpty()) {
             return ResponseEntity.badRequest().body(Map.of("error", "page.invalidLayout", "problems", problems));
+        }
+        List<String> foreign = workspaceRules == null ? List.of() : workspaceRules.layoutProblems(id, layoutJson);
+        if (!foreign.isEmpty()) {
+            return ResponseEntity.badRequest().body(Map.of("error", "page.foreignReference", "problems", foreign,
+                    "message", workspaceRules.layoutMessage(id, foreign)));
         }
         return pageRepo.lockById(id)
                 .<ResponseEntity<?>>map(p -> {

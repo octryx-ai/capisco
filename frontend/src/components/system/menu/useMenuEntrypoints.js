@@ -23,6 +23,8 @@ export default function useMenuEntrypoints({ t, getBackendUrl, getApiHeaders }) 
     },
     { group: t('navigation.data', { defaultValue: 'Data' }), label: 'Datasets', path: '/data-management/datasets' },
     { group: t('navigation.data', { defaultValue: 'Data' }), label: 'List Manager', path: '/list-manager' },
+    { group: t('ontology.title', { defaultValue: 'Ontology' }), label: t('objects.searchTitle', { defaultValue: 'Objects' }), path: '/objects' },
+    { group: t('ontology.title', { defaultValue: 'Ontology' }), label: t('objects.taxonomyBrowser', { defaultValue: 'Taxonomies' }), path: '/taxonomies' },
     { group: 'Workflows', label: 'Workflows', path: '/workflows' },
     { group: 'Workflows', label: 'Action-Buttons', path: '/workflows/actions' },
     { group: 'Workflows', label: t('navigation.approvals', { defaultValue: 'Approvals' }), path: '/workflows/approvals' },

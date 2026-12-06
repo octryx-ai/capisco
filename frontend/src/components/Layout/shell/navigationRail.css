@@ -213,3 +213,19 @@ li:hover > .cs-tab-close { display: inline-flex; }
   color: var(--cs-muted);
 }
 .cs-rail[data-collapsed='true'] .cs-nav-more-label { display: none; }
+
+/* The gear on the workspace card opens the workspace settings. */
+.cs-app-gear {
+  margin-left: auto;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  flex: none;
+  width: 24px;
+  height: 24px;
+  border-radius: 4px;
+  color: var(--cs-muted) !important;
+}
+.cs-app-gear:hover { color: var(--cs-rail-text) !important; background: var(--cs-rail-hover); }
+.cs-app-gear:focus-visible { outline: 2px solid var(--cs-accent); outline-offset: 1px; }
+.cs-rail[data-collapsed='true'] .cs-app-gear { display: none; }

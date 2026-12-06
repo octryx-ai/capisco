@@ -22,9 +22,12 @@ public class AppWorkspaceService {
         this.workspaces = workspaces; this.applications = applications; this.applicationRepository = applicationRepository;
     }
 
-    /** Workspaces this user sees, each with only the applications they may open; unassigned ones go to a trailing "Applications" workspace. */
+    /**
+     * Workspaces this user sees, each with only the applications they may open, plus those they own or build in, with
+     * {@code myRole} (owner, builder or null). Unassigned applications go to a trailing "Applications" workspace.
+     */
     @Transactional(readOnly = true)
-    public List<Map<String, Object>> mine(Set<String> roles) {
+    public List<Map<String, Object>> mine(Set<String> roles, String username) {
         boolean admin = roles.contains("ADMIN");
         Map<Long, Map<String, Object>> visible = new LinkedHashMap<>();
         for (Map<String, Object> app : applications.getApplicationsForRoles(roles))
@@ -39,8 +42,15 @@ public class AppWorkspaceService {
             if (ws.isBuiltIn() && !admin) continue;
             List<Map<String, Object>> apps = ws.getApplicationIds().stream().map(visible::get).filter(Objects::nonNull).collect(Collectors.toList());
             placed.addAll(ws.getApplicationIds());
-            if (apps.isEmpty() && !ws.isBuiltIn()) continue;
-            out.add(dto(ws, apps));
+            String role = username == null ? null
+                    : ws.getOwners().contains(username) ? "owner" : ws.getBuilders().contains(username) ? "builder" : null;
+            if (apps.isEmpty() && !ws.isBuiltIn() && role == null) continue;
+            Map<String, Object> d = dto(ws, apps);
+            // Who is a member is for the workspace settings, not for every reader.
+            d.remove("builders");
+            d.remove("owners");
+            d.put("myRole", role);
+            out.add(d);
         }
         List<Map<String, Object>> rest =
                 visible.entrySet().stream()
@@ -101,7 +111,24 @@ public class AppWorkspaceService {
                                                     + other.getName()));
         if (in != null && UNASSIGNED_KEY.equals(in.key()))
             problems.add("Key \"" + UNASSIGNED_KEY + "\" is reserved");
+        if (in != null && in.applicationIds() != null) problems.addAll(ownedElsewhere(in.applicationIds(), id));
         return problems;
+    }
+
+    /** An application belongs to exactly one workspace: listing it in a second one is refused. */
+    private List<String> ownedElsewhere(List<Long> applicationIds, Long id) {
+        List<String> out = new ArrayList<>();
+        Map<Long, String> names = new HashMap<>();
+        applicationRepository.findAll().forEach(a -> names.put(a.getId(), a.getName()));
+        for (AppWorkspace other : workspaces.findAllByOrderBySortOrderAscNameAsc()) {
+            if (other.getId().equals(id)) continue;
+            for (Long app : applicationIds)
+                if (other.getApplicationIds().contains(app))
+                    out.add("Application \"" + names.getOrDefault(app, String.valueOf(app))
+                            + "\" already belongs to workspace " + other.getName()
+                            + "; use \"Move\" or \"Copy application to workspace\"");
+        }
+        return out;
     }
 
     @Transactional
@@ -144,6 +171,8 @@ public class AppWorkspaceService {
         if (in.sortOrder() != null) ws.setSortOrder(in.sortOrder());
         ws.setApplicationIds(in.applicationIds() == null ? List.of() : in.applicationIds());
         ws.setStartPath(AppWorkspaceRules.normalizeStartPath(in.startPath()));
+        if (in.builders() != null) ws.setBuilders(in.builders().stream().map(String::trim).toList());
+        if (in.owners() != null) ws.setOwners(in.owners().stream().map(String::trim).toList());
     }
 
     static Map<String, Object> dto(AppWorkspace ws, List<Map<String, Object>> apps) {
@@ -157,6 +186,8 @@ public class AppWorkspaceService {
         d.put("sortOrder", ws.getSortOrder());
         d.put("builtIn", ws.isBuiltIn());
         d.put("startPath", ws.getStartPath());
+        d.put("builders", new ArrayList<>(ws.getBuilders()));
+        d.put("owners", new ArrayList<>(ws.getOwners()));
         if (apps != null) d.put("applications", apps);
         return d;
     }

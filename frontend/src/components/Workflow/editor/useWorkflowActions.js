@@ -77,6 +77,9 @@ export default function useWorkflowActions(s, deps) {
         // Stages the workflow starts on (APP_STAGE); always sent, so saving keeps the marker.
         stages: workflowData.stages || null,
         active: workflowData.active,
+        // Only read on create; the server checks the wish (see "Available in").
+        workspaceId: workflowData.workspaceId ?? null,
+        global: Boolean(workflowData.global),
         nodes: nodesWithoutHandlers(),
         edges: edges,
         comment: workflowId ? 'Updated workflow' : 'Initial workflow creation'
@@ -88,6 +91,9 @@ export default function useWorkflowActions(s, deps) {
         toast.success(translate('componentProps.workflow.editor.saveSuccess.update', 'Workflow updated successfully.'));
       } else {
         response = await workflowService.createWorkflow(saveData);
+        if (saveData.global && workflowData.assignTo?.length) {
+          await workflowService.assignWorkspaces(response.id, workflowData.assignTo);
+        }
         toast.success(translate('componentProps.workflow.editor.saveSuccess.create', 'Workflow created successfully.'));
         navigate(`/workflows/${response.id}/edit`);
       }

@@ -209,8 +209,11 @@ abstract class WorkflowExecutionFixture {
         jobQueueService = new FakeJobQueueService();
 
         WorkflowRepository workflowRepository = proxy(WorkflowRepository.class, (method, args) -> {
-            if ("findById".equals(method) || "findByName".equals(method)) {
+            if ("findById".equals(method)) {
                 return Optional.ofNullable(subflowWorkflow);
+            }
+            if ("findAllByName".equals(method)) {
+                return subflowWorkflow == null ? java.util.List.of() : java.util.List.of(subflowWorkflow);
             }
             return null;
         });

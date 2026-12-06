@@ -14,6 +14,9 @@ import ai.octryx.capisco.staging.service.StagingZip;
 import ai.octryx.capisco.staging.service.StagingExportService;
 import ai.octryx.capisco.staging.service.StagingImportService;
 import ai.octryx.capisco.staging.service.StagingScope;
+import ai.octryx.capisco.staging.service.WorkspaceImportPlan;
+import ai.octryx.capisco.staging.service.WorkspaceOwnerImport;
+import ai.octryx.capisco.workspace.ownership.WorkspaceAccess;
 import org.springframework.http.HttpHeaders;
 import org.springframework.http.HttpStatus;
 import org.springframework.http.MediaType;
@@ -39,19 +42,27 @@ import java.util.stream.Collectors;
 @RequestMapping("/api/staging")
 public class StagingController {
 
+    /** Export and import of one workspace: administrators, and the owners of that workspace. */
+    private static final String OWNER_OR_ADMIN = "hasRole('ADMIN') or @workspaceAccess.managesKey(#workspace)";
+
     private final GitTargetRepository targets;
     private final GitService git;
     private final StagingExportService export;
     private final StagingImportService importer;
     private final AuditTrailService audit;
     private final StagingBaselineService baselines;
+    private final WorkspaceAccess access;
+    private final WorkspaceOwnerImport ownerImport;
     private final ObjectMapper mapper = new ObjectMapper();
     private final String environmentName;
 
     public StagingController(GitTargetRepository targets, GitService git,
                              StagingExportService export, StagingImportService importer,
                              AuditTrailService audit, StagingBaselineService baselines,
+                             WorkspaceAccess access, WorkspaceOwnerImport ownerImport,
                              @Value("${app.staging.environment-name:}") String environmentName) {
+        this.access = access;
+        this.ownerImport = ownerImport;
         this.environmentName = environmentName;
         this.targets = targets;
         this.git = git;
@@ -89,12 +100,15 @@ public class StagingController {
      * what they reference travel, and the manifest covers no kind, so a mirroring import deletes nothing.
      */
     @GetMapping("/export")
-    @PreAuthorize("hasRole('ADMIN')")
+    @PreAuthorize(OWNER_OR_ADMIN)
     public ResponseEntity<?> exportZip(@RequestParam(required = false) String subdir,
                                        @RequestParam(defaultValue = "false") boolean allowIdLeaks,
                                        @RequestParam(required = false) List<String> applications,
                                        @RequestParam(required = false) String workspace,
                                        Authentication auth) throws IOException {
+        if (!access.isAdmin() && applications != null && !applications.isEmpty())
+            return ResponseEntity.status(HttpStatus.FORBIDDEN).body(Map.of("error",
+                    "A workspace owner exports the whole workspace, not single applications"));
         String prefix = GitService.normalizeSubdir(subdir != null ? subdir : environmentSubdir());
         var snapshot = export.collect();
         StagingScope.Request scope = new StagingScope.Request(applications == null ? Set.of()
@@ -209,7 +223,7 @@ public class StagingController {
             Path root = git.prepare(found.get());
             git.reset(found.get(), root);
             var files = git.read(found.get(), root);
-            return ResponseEntity.ok(differences(files, mirror));
+            return ResponseEntity.ok(differences(files, mirror, request(null, null, export.collect().files())));
         } catch (Exception e) {
             return ResponseEntity.badRequest().body(Map.of("error", String.valueOf(e.getMessage())));
         }
@@ -228,7 +242,8 @@ public class StagingController {
             Path root = git.prepare(found.get());
             git.reset(found.get(), root);
             var files = git.read(found.get(), root);
-            return apply(files, mirror, publish, force, auth, "STAGING_PULL", "GIT_TARGET", String.valueOf(id), "");
+            return apply(files, mirror, publish, force, auth, "STAGING_PULL", "GIT_TARGET", String.valueOf(id), "",
+                    null, null, List.of());
         } catch (Exception e) {
             return ResponseEntity.badRequest().body(Map.of("error", String.valueOf(e.getMessage())));
         }
@@ -242,18 +257,22 @@ public class StagingController {
      * step two sends the same file again.
      */
     @PostMapping(value = "/import/preview", consumes = MediaType.MULTIPART_FORM_DATA_VALUE)
-    @PreAuthorize("hasRole('ADMIN')")
+    @PreAuthorize(OWNER_OR_ADMIN)
     public ResponseEntity<?> importPreview(@RequestParam("file") MultipartFile file,
                                            @RequestParam(defaultValue = "false") boolean mirror,
-                                           @RequestParam(required = false) String subdir) {
+                                           @RequestParam(required = false) String subdir,
+                                           @RequestParam(required = false) String workspace,
+                                           @RequestParam(required = false) String decisions) {
         try {
             byte[] bytes = file.getBytes();
-            var files = StagingZip.read(bytes, zipPrefix(subdir), export.knownTopFolders());
+            List<String> leftOut = new ArrayList<>();
+            var files = ownerFiles(StagingZip.read(bytes, zipPrefix(subdir), export.knownTopFolders()), mirror,
+                    workspace, leftOut);
             Map<String, Object> out = new LinkedHashMap<>();
             out.put("fileName", file.getOriginalFilename());
             out.put("sha256", PullGuard.sha256(bytes));
-            out.putAll(differences(files, mirror));
             Map<String, String> current = export.collect().files();
+            out.putAll(differences(files, mirror, request(workspace, decisions, current)));
             out.put("sqlChanges", SqlChanges.between(current, files));
             var baseline = baselines.current();
             List<String> conflicts = PullGuard.conflicts(baselines.hashes(baseline),
@@ -261,6 +280,7 @@ public class StagingController {
             out.put("baselineAt", baseline.map(StagingBaseline::getTakenAt).orElse(null));
             out.put("conflicts", conflicts.size() > 200 ? conflicts.subList(0, 200) : conflicts);
             out.put("conflictCount", conflicts.size());
+            out.put("leftOut", leftOut);
             return ResponseEntity.ok(out);
         } catch (Exception e) {
             return ResponseEntity.badRequest().body(Map.of("error", String.valueOf(e.getMessage())));
@@ -269,20 +289,24 @@ public class StagingController {
 
     /** Step two: the same as a pull, with the ZIP as the source instead of git. */
     @PostMapping(value = "/import", consumes = MediaType.MULTIPART_FORM_DATA_VALUE)
-    @PreAuthorize("hasRole('ADMIN')")
+    @PreAuthorize(OWNER_OR_ADMIN)
     public ResponseEntity<?> importZip(@RequestParam("file") MultipartFile file,
                                        @RequestParam(defaultValue = "false") boolean mirror,
                                        @RequestParam(defaultValue = "true") boolean publish,
                                        @RequestParam(defaultValue = "false") boolean force,
                                        @RequestParam(required = false) String subdir,
+                                       @RequestParam(required = false) String workspace,
+                                       @RequestParam(required = false) String decisions,
                                        Authentication auth) {
         String name = String.valueOf(file.getOriginalFilename());
         try {
             byte[] bytes = file.getBytes();
             String hash = PullGuard.sha256(bytes);
             Map<String, String> files;
+            List<String> leftOut = new ArrayList<>();
             try {
-                files = StagingZip.read(bytes, zipPrefix(subdir), export.knownTopFolders());
+                files = ownerFiles(StagingZip.read(bytes, zipPrefix(subdir), export.knownTopFolders()), mirror,
+                        workspace, leftOut);
             } catch (IllegalArgumentException e) {
                 audit.writeAuditEntry("STAGING_IMPORT", "STAGING", name,
                         "rejected: " + e.getMessage() + ", sha256 " + hash,
@@ -290,18 +314,42 @@ public class StagingController {
                 throw e;
             }
             return apply(files, mirror, publish, force, auth, "STAGING_IMPORT", "STAGING", name,
-                    "File " + name + ", sha256 " + hash + ", ");
+                    "File " + name + ", sha256 " + hash + ", ", workspace, decisions, leftOut);
         } catch (Exception e) {
             return ResponseEntity.badRequest().body(Map.of("error", String.valueOf(e.getMessage())));
         }
+    }
+
+    /** An owner who is not an administrator imports only what belongs to the workspace, and never mirrors. */
+    private Map<String, String> ownerFiles(Map<String, String> files, boolean mirror, String workspace,
+                                           List<String> leftOut) {
+        if (access.isAdmin()) return files;
+        if (mirror) throw new IllegalArgumentException("A workspace owner imports without mirroring");
+        return ownerImport.restrict(files, workspace, leftOut);
     }
 
     private String zipPrefix(String subdir) {
         return GitService.normalizeSubdir(subdir != null ? subdir : environmentSubdir());
     }
 
-    private Map<String, Object> differences(Map<String, String> files, boolean mirror) {
-        var differences = importer.compare(files, mirror);
+    /** The workspace wishes of an import: target key and per-file decisions on Global conflicts (JSON object). */
+    @SuppressWarnings("unchecked")
+    private WorkspaceImportPlan.Request request(String workspace, String decisions, Map<String, String> current) {
+        Map<String, String> decided = new LinkedHashMap<>();
+        if (decisions != null && !decisions.isBlank()) {
+            try {
+                ((Map<String, Object>) new com.fasterxml.jackson.databind.ObjectMapper().readValue(decisions, Map.class))
+                        .forEach((path, decision) -> decided.put(path, String.valueOf(decision)));
+            } catch (com.fasterxml.jackson.core.JsonProcessingException e) {
+                throw new IllegalArgumentException("decisions: a JSON object of file path -> KEEP, OVERWRITE or COPY");
+            }
+        }
+        return new WorkspaceImportPlan.Request(workspace, decided, access.isAdmin(), current);
+    }
+
+    private Map<String, Object> differences(Map<String, String> files, boolean mirror,
+                                            WorkspaceImportPlan.Request request) {
+        var differences = importer.compare(files, mirror, request);
         List<Map<String, Object>> allEntries = new ArrayList<>();
         for (var u : differences) {
             Map<String, Object> z = new LinkedHashMap<>();
@@ -331,11 +379,14 @@ public class StagingController {
      */
     private ResponseEntity<?> apply(Map<String, String> files, boolean mirror, boolean publish, boolean force,
                                     Authentication auth, String action, String entityType, String entityId,
-                                    String detailPrefix) throws IOException {
+                                    String detailPrefix, String workspace, String decisions,
+                                    List<String> leftOut) throws IOException {
         var baseline = baselines.current();
+        Map<String, String> current = export.collect().files();
+        WorkspaceImportPlan.Request request = request(workspace, decisions, current);
         List<String> conflicts = PullGuard.conflicts(
                 baselines.hashes(baseline),
-                PullGuard.hashes(export.collect().files()), PullGuard.hashes(files), mirror);
+                PullGuard.hashes(current), PullGuard.hashes(files), mirror);
         if (!conflicts.isEmpty() && !force) {
             Map<String, Object> refusal = new LinkedHashMap<>();
             refusal.put("error", baseline.isPresent()
@@ -351,10 +402,10 @@ public class StagingController {
             return ResponseEntity.status(HttpStatus.CONFLICT).body(refusal);
         }
         var result = new LinkedHashMap<>(importer.applyBundle(
-                files, auth != null ? auth.getName() : "system", mirror, publish));
+                files, auth != null ? auth.getName() : "system", mirror, publish, request));
         // Clean up only AFTER the import and outside its transaction - an object that is still in use must not tear
-        // the whole import down with it.
-        if (mirror) {
+        // the whole import down with it. An import into one workspace never deletes what other workspaces own.
+        if (mirror && !importer.scopedToWorkspace(files, request)) {
             var cleanedUp = importer.cleanUp(files);
             result.put("deleted", cleanedUp.get("deleted"));
             List<String> hints = new ArrayList<>();
@@ -368,6 +419,7 @@ public class StagingController {
         }
         baselines.take();
         if (!conflicts.isEmpty()) result.put("overwritten", conflicts);
+        result.put("leftOut", leftOut);
         audit.writeAuditEntry(action, entityType, entityId,
                 detailPrefix
                         + (!conflicts.isEmpty() ? "FORCE, " + conflicts.size() + " local changes overwritten, " : "")

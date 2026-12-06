@@ -33,6 +33,10 @@ export interface MappingItemDto {
 
 export interface MappingListDto {
   id?: number;
+  /** Owning workspace; null = Global. On create only a wish the server checks. */
+  workspaceId?: number | null;
+  global?: boolean;
+  assignedWorkspaceIds?: number[];
   name: string;
   description?: string;
   type: string;
@@ -60,8 +64,9 @@ class MappingListService {
     return getApiHeaders();
   }
 
-  async getAllMappingLists(): Promise<MappingListDto[]> {
-    const response = await axios.get(this.getBaseUrl(), { headers: this.getHeaders() });
+  async getAllMappingLists(workspaceId?: number | null): Promise<MappingListDto[]> {
+    const query = workspaceId ? `?workspaceId=${workspaceId}` : '';
+    const response = await axios.get(`${this.getBaseUrl()}${query}`, { headers: this.getHeaders() });
     return response.data;
   }
 

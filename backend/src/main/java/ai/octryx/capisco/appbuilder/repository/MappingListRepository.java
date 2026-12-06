@@ -22,7 +22,12 @@ public interface MappingListRepository extends JpaRepository<MappingList, Long> 
     List<MappingList> findByTypeAndIsActiveTrueOrderByNameAsc(String type);
 
     @EntityGraph(attributePaths = "items", type = EntityGraph.EntityGraphType.LOAD)
-    Optional<MappingList> findByNameAndIsActiveTrue(String name);
+    /** Names are unique per owner only; the oldest list wins where no workspace decides. */
+    Optional<MappingList> findFirstByNameAndIsActiveTrueOrderByIdAsc(String name);
+
+    Optional<MappingList> findFirstByNameAndIsActiveTrueAndWorkspaceIdOrderByIdAsc(String name, Long workspaceId);
+
+    Optional<MappingList> findFirstByNameAndIsActiveTrueAndWorkspaceIdIsNullOrderByIdAsc(String name);
     
     @Query("SELECT ml FROM MappingList ml LEFT JOIN FETCH ml.items WHERE ml.id = :id AND ml.isActive = true")
     Optional<MappingList> findByIdWithItems(@Param("id") Long id);

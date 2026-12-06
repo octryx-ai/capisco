@@ -1,6 +1,10 @@
 package ai.octryx.capisco.datamanagement.dataset.service;
 
 import ai.octryx.capisco.datamanagement.dataset.dto.DatasetColumnDTO;
+import ai.octryx.capisco.workspace.ownership.OwnedKind;
+import ai.octryx.capisco.workspace.ownership.OwnedListing;
+import ai.octryx.capisco.workspace.ownership.OwnedObjectGuard;
+import ai.octryx.capisco.workspace.ownership.ReferenceScanner;
 import ai.octryx.capisco.datamanagement.dataset.dto.DatasetDTO;
 import ai.octryx.capisco.datamanagement.dataset.dto.DatasetMetricDTO;
 import ai.octryx.capisco.datamanagement.dataset.model.Dataset;
@@ -51,25 +55,59 @@ public class DatasetService {
         this.accessGuard = accessGuard;
     }
 
+    /** Workspace rules; absent only in tests that build the service by hand. */
+    private OwnedObjectGuard ownedGuard;
+    private OwnedListing listing;
+
+    @Autowired(required = false)
+    public void setOwnership(OwnedObjectGuard ownedGuard, OwnedListing listing) {
+        this.ownedGuard = ownedGuard;
+        this.listing = listing;
+    }
+
     @Transactional(readOnly = true)
     public List<DatasetDTO> getAllDatasets() {
-        return datasetRepository.findAll().stream()
-                .filter(d -> accessGuard.allowed(d.getId(), DatasetAccessGuard.Need.READ))
-                .map(DatasetDTO::new)
+        return getAllDatasets(null);
+    }
+
+    /** Datasets one workspace may use (all for an administrator without a workspace), with their assignments. */
+    @Transactional(readOnly = true)
+    public List<DatasetDTO> getAllDatasets(Long workspaceId) {
+        List<Dataset> readable = datasetRepository.findAll().stream()
+                .filter(this::definitionReadable)
+                .collect(Collectors.toList());
+        if (listing == null) return readable.stream().map(DatasetDTO::new).collect(Collectors.toList());
+        Map<String, List<Long>> assigned = listing.assignments(OwnedKind.DATASET);
+        return listing.filter(OwnedKind.DATASET, readable, Dataset::getId, Dataset::getWorkspaceId, workspaceId).stream()
+                .map(d -> {
+                    DatasetDTO dto = new DatasetDTO(d);
+                    dto.setAssignedWorkspaceIds(assigned.getOrDefault(String.valueOf(d.getId()), List.of()));
+                    return dto;
+                })
                 .collect(Collectors.toList());
     }
 
     @Transactional(readOnly = true)
     public DatasetDTO getDatasetById(Long id) {
-        accessGuard.require(id, DatasetAccessGuard.Need.READ);
-        return datasetRepository.findById(id)
-                .map(DatasetDTO::new)
+        Dataset dataset = datasetRepository.findById(id)
                 .orElseThrow(() -> new EntityNotFoundException("Dataset not found with id: " + id));
+        if (!definitionReadable(dataset)) accessGuard.require(id, DatasetAccessGuard.Need.READ);
+        return new DatasetDTO(dataset);
+    }
+
+    /** The access list decides who reads a dataset; its workspace's members also read its definition to build it. */
+    private boolean definitionReadable(Dataset dataset) {
+        return accessGuard.allowed(dataset.getId(), DatasetAccessGuard.Need.READ)
+                || (ownedGuard != null && ownedGuard.buildsIn(dataset.getWorkspaceId()));
     }
 
     @Transactional
     public DatasetDTO createDataset(DatasetDTO dto) {
-        if (datasetRepository.existsByName(dto.getName())) {
+        Long owner = null;
+        if (ownedGuard != null) {
+            owner = ownedGuard.ownerForNew(OwnedKind.DATASET, dto.getName(), dto.getWorkspaceId(),
+                    Boolean.TRUE.equals(dto.getGlobal()), sourceReferences(dto));
+        } else if (datasetRepository.existsByName(dto.getName())) {
             throw new IllegalArgumentException("Dataset with name '" + dto.getName() + "' already exists.");
         }
 
@@ -80,6 +118,7 @@ public class DatasetService {
         List<DataSource> additionalDataSources = additionalDataSources(dto);
 
         Dataset dataset = new Dataset();
+        dataset.setWorkspaceId(owner);
         dataset.setName(dto.getName());
         dataset.setDescription(dto.getDescription());
         dataset.setType(dto.getType());
@@ -136,7 +175,9 @@ public class DatasetService {
         Dataset dataset = datasetRepository.findById(id)
                 .orElseThrow(() -> new EntityNotFoundException("Dataset not found with id: " + id));
 
-        if (!dataset.getName().equals(dto.getName()) && datasetRepository.existsByName(dto.getName())) {
+        if (ownedGuard != null) {
+            ownedGuard.checkUpdate(OwnedKind.DATASET, id, dataset.getWorkspaceId(), dto.getName(), sourceReferences(dto));
+        } else if (!dataset.getName().equals(dto.getName()) && datasetRepository.existsByName(dto.getName())) {
             throw new IllegalArgumentException("Another dataset with name '" + dto.getName() + "' already exists.");
         }
 
@@ -232,9 +273,9 @@ public class DatasetService {
 
     @Transactional
     public void deleteDataset(Long id) {
-        if (!datasetRepository.existsById(id)) {
-            throw new EntityNotFoundException("Dataset not found with id: " + id);
-        }
+        Dataset dataset = datasetRepository.findById(id)
+                .orElseThrow(() -> new EntityNotFoundException("Dataset not found with id: " + id));
+        if (ownedGuard != null) ownedGuard.checkDelete(OwnedKind.DATASET, id, dataset.getWorkspaceId(), dataset.getName());
 
         datasetRepository.deleteById(id);
     }
@@ -313,5 +354,14 @@ public class DatasetService {
         metric.setExpression(metricDto.getExpression());
         metric.setFormat(metricDto.getFormat());
         metric.setDisplayOrder(order);
+    }
+
+    /** The data sources a dataset names, as references for the workspace check. */
+    private static List<ReferenceScanner.Reference> sourceReferences(DatasetDTO dto) {
+        java.util.Set<Long> ids = new java.util.LinkedHashSet<>();
+        if (dto.getDataSourceId() != null) ids.add(dto.getDataSourceId());
+        if (dto.getDataSourceIds() != null) ids.addAll(dto.getDataSourceIds());
+        return ids.stream().filter(java.util.Objects::nonNull)
+                .map(id -> new ReferenceScanner.Reference(OwnedKind.DATA_SOURCE, String.valueOf(id), false)).toList();
     }
 }

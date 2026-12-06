@@ -11,6 +11,9 @@ import StagingTargetsSection from './staging/StagingTargetsSection';
 import StagingComparison from './staging/StagingComparison';
 import StagingExportPreview from './staging/StagingExportPreview';
 import StagingTargetDialog, { EMPTY_TARGET } from './staging/StagingTargetDialog';
+import ImportWorkspacePanel from '../WorkspaceOwnership/ImportWorkspacePanel';
+import useBuildableWorkspaces from '../WorkspaceOwnership/useBuildableWorkspaces';
+import { importQuery } from '../WorkspaceOwnership/ownershipGroups';
 
 /**
  * Synchronisation between environments via a repository: develop on test, export, merge with Git's own tools, import.
@@ -38,6 +41,10 @@ const StagingPage = () => {
   const [hint, setHint] = useState(null);
   // A ZIP import, kept so that switching "mirror" can ask for its preview again.
   const [zipFile, setZipFile] = useState(null);
+  // An import goes into one workspace (named here or the file's only one); Global conflicts get a decision each.
+  const [importWorkspace, setImportWorkspace] = useState('');
+  const [decisions, setDecisions] = useState({});
+  const builder = useBuildableWorkspaces();
   const zipInput = useRef(null);
 
   const fetchData = useCallback(async () => {
@@ -170,18 +177,18 @@ const StagingPage = () => {
     );
   };
 
-  const checkZip = async (selectedFile, mirror) => {
+  const checkZip = async (selectedFile, mirror, workspaceKey = importWorkspace, chosen = decisions) => {
     setLoadingState(true);
     const form = new FormData();
     form.append('file', selectedFile);
-    const r = await fetch(`${getBackendUrl()}/api/staging/import/preview?mirror=${mirror}`, {
+    const r = await fetch(`${getBackendUrl()}/api/staging/import/preview?mirror=${mirror}${importQuery(workspaceKey, chosen)}`, {
       method: 'POST',
       headers: { ...getApiHeaders(false) },
       body: form
     });
     const d = await r.json().catch(() => ({}));
     setLoadingState(false);
-    if (r.ok) setComparison({ ...d, targetName: { name: d.fileName || selectedFile.name, zip: selectedFile } });
+    if (r.ok) setComparison({ ...d, target: { name: d.fileName || selectedFile.name, zip: selectedFile } });
     else setHint(d.error || t('staging.zipRejected', { defaultValue: 'The ZIP was rejected' }));
   };
 
@@ -193,7 +200,9 @@ const StagingPage = () => {
     // mirroring it would delete whatever that environment does not have.
     setZipFile(selectedFile);
     setMirrorMode(false);
-    checkZip(selectedFile, false);
+    setImportWorkspace('');
+    setDecisions({});
+    checkZip(selectedFile, false, '', {});
   };
 
   const importBundle = async (z, force = false) => {
@@ -203,7 +212,7 @@ const StagingPage = () => {
     if (z.zip) {
       const form = new FormData();
       form.append('file', z.zip);
-      r = await fetch(`${getBackendUrl()}/api/staging/import?mirror=${mirrorMode}&publish=${mirrorMode}&force=${force}`, {
+      r = await fetch(`${getBackendUrl()}/api/staging/import?mirror=${mirrorMode}&publish=${mirrorMode}&force=${force}${importQuery(importWorkspace, decisions)}`, {
         method: 'POST',
         headers: { ...getApiHeaders(false) },
         body: form
@@ -339,6 +348,26 @@ const StagingPage = () => {
         onDelete={remove}
       />
 
+      {comparison && comparison.target?.zip && (
+        <ImportWorkspacePanel
+          items={comparison.items || []}
+          workspaces={builder.workspaces}
+          workspaceKey={importWorkspace}
+          onWorkspaceChange={key => {
+            setImportWorkspace(key);
+            setDecisions({});
+            checkZip(comparison.target.zip, mirrorMode, key, {});
+          }}
+          decisions={decisions}
+          onDecision={(path, decision) => {
+            const next = { ...decisions, [path]: decision };
+            setDecisions(next);
+            checkZip(comparison.target.zip, mirrorMode, importWorkspace, next);
+          }}
+          admin={builder.admin}
+        />
+      )}
+
       {comparison && (
         <StagingComparison
           t={t}
@@ -351,7 +380,7 @@ const StagingPage = () => {
             setComparison(null);
             setZipFile(null);
           }}
-          onImport={() => importBundle(comparison.targetName)}
+          onImport={() => importBundle(comparison.target)}
         />
       )}
 

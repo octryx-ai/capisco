@@ -71,7 +71,7 @@ public class AssistantController {
                                         .map(
                                                 rule -> {
                                                     var dataset =
-                                                            datasets.findByName(rule.dataset());
+                                                            datasets.findFirstByNameOrderByIdAsc(rule.dataset());
                                                     var item = new LinkedHashMap<String, Object>();
                                                     item.put("dataset", rule.dataset());
                                                     if (dataset != null)

@@ -1,5 +1,6 @@
 package ai.octryx.capisco.datamanagement.dataset.controller;
 
+import ai.octryx.capisco.workspace.ownership.WorkspaceAccess;
 import ai.octryx.capisco.datamanagement.dataset.dto.DatasetDTO;
 import ai.octryx.capisco.datamanagement.dataset.dto.DatasetMetricDTO;
 import ai.octryx.capisco.datamanagement.dataset.dto.DatasetColumnDTO;
@@ -44,13 +45,13 @@ public class DatasetController {
     }
 
     @GetMapping
-    @PreAuthorize("hasRole('USER') or hasRole('ADMIN')")
-    public ResponseEntity<List<DatasetDTO>> getAllDatasets() {
-        return ResponseEntity.ok(datasetService.getAllDatasets());
+    @PreAuthorize(WorkspaceAccess.MAY_READ_OR_BUILD)
+    public ResponseEntity<List<DatasetDTO>> getAllDatasets(@RequestParam(required = false) Long workspaceId) {
+        return ResponseEntity.ok(datasetService.getAllDatasets(workspaceId));
     }
     
     @GetMapping("/{id}")
-    @PreAuthorize("hasRole('USER') or hasRole('ADMIN')")
+    @PreAuthorize(WorkspaceAccess.MAY_READ_OR_BUILD)
     public ResponseEntity<DatasetDTO> getDatasetById(@PathVariable Long id) {
         try {
             return ResponseEntity.ok(datasetService.getDatasetById(id));
@@ -60,7 +61,7 @@ public class DatasetController {
     }
     
     @PostMapping
-    @PreAuthorize("hasRole('ADMIN')")
+    @PreAuthorize(WorkspaceAccess.MAY_BUILD)
     public ResponseEntity<?> createDataset(@Valid @RequestBody DatasetDTO datasetDTO) {
         try {
             DatasetDTO created = datasetService.createDataset(datasetDTO);
@@ -69,6 +70,8 @@ public class DatasetController {
             return ResponseEntity.badRequest().body(e.getMessage());
         } catch (jakarta.persistence.EntityNotFoundException e) {
             return ResponseEntity.badRequest().body(e.getMessage());
+        } catch (org.springframework.security.access.AccessDeniedException e) {
+            return ResponseEntity.status(HttpStatus.FORBIDDEN).body(e.getMessage());
         } catch (Exception e) {
             return ResponseEntity.status(HttpStatus.INTERNAL_SERVER_ERROR)
                     .body("Error creating dataset: " + e.getMessage());
@@ -76,7 +79,7 @@ public class DatasetController {
     }
     
     @PutMapping("/{id}")
-    @PreAuthorize("hasRole('ADMIN')")
+    @PreAuthorize(WorkspaceAccess.MAY_BUILD)
     public ResponseEntity<?> updateDataset(@PathVariable Long id, @Valid @RequestBody DatasetDTO datasetDTO) {
         try {
             DatasetDTO updated = datasetService.updateDataset(id, datasetDTO);
@@ -85,6 +88,8 @@ public class DatasetController {
             return ResponseEntity.notFound().build();
         } catch (IllegalArgumentException e) {
             return ResponseEntity.badRequest().body(e.getMessage());
+        } catch (org.springframework.security.access.AccessDeniedException e) {
+            return ResponseEntity.status(HttpStatus.FORBIDDEN).body(e.getMessage());
         } catch (Exception e) {
             return ResponseEntity.status(HttpStatus.INTERNAL_SERVER_ERROR)
                     .body("Error updating dataset: " + e.getMessage());
@@ -92,13 +97,17 @@ public class DatasetController {
     }
     
     @DeleteMapping("/{id}")
-    @PreAuthorize("hasRole('ADMIN')")
-    public ResponseEntity<Void> deleteDataset(@PathVariable Long id) {
+    @PreAuthorize(WorkspaceAccess.MAY_BUILD)
+    public ResponseEntity<?> deleteDataset(@PathVariable Long id) {
         try {
             datasetService.deleteDataset(id);
             return ResponseEntity.noContent().build();
         } catch (jakarta.persistence.EntityNotFoundException e) {
             return ResponseEntity.notFound().build();
+        } catch (IllegalArgumentException e) {
+            return ResponseEntity.badRequest().body(e.getMessage());
+        } catch (org.springframework.security.access.AccessDeniedException e) {
+            return ResponseEntity.status(HttpStatus.FORBIDDEN).body(e.getMessage());
         } catch (Exception e) {
             return ResponseEntity.status(HttpStatus.INTERNAL_SERVER_ERROR).build();
         }

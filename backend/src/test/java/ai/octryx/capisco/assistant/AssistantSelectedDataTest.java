@@ -51,7 +51,7 @@ class AssistantSelectedDataTest extends AssistantSelectedDataFixture {
                         (m, a) ->
                                 switch (m) {
                                     case "findById" -> Optional.of(dataset);
-                                    case "findByName" -> dataset;
+                                    case "findFirstByNameOrderByIdAsc" -> dataset;
                                     default -> throw new UnsupportedOperationException(m);
                                 });
         var auth = new TestingAuthenticationToken("tenant-user", null, "ROLE_USER");

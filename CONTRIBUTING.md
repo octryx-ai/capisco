@@ -16,7 +16,7 @@ Fork the repository and open your pull request against that version branch. Plea
 
 1. Open an issue first for anything bigger than a small fix, so we can agree on the approach.
 2. Keep a pull request to one change, with tests for what it changes.
-3. Run the checks before you push: `./gradlew test` in `backend/`, `npx tsc --noEmit`, `npm run lint` and
+3. Run the checks before you push: `./gradlew test` in `backend/` (needs Java 25), `npx tsc --noEmit`, `npm run lint` and
    `npx vitest run` in `frontend/`.
 4. New user-facing text goes through translation keys with an English default; other languages are added in the
    i18n module (Administration → Languages).

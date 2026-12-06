@@ -14,6 +14,10 @@ export interface StoredWorkspace {
   applicationIds: number[];
   /** Page or route the workspace opens at; empty = the start page. */
   startPath?: string | null;
+  /** User names who build in this workspace; owners manage them in the workspace settings. */
+  builders?: string[];
+  /** User names who own this workspace. */
+  owners?: string[];
 }
 export interface Application {
   id: number;

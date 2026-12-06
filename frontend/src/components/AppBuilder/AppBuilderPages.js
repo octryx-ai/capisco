@@ -1,5 +1,5 @@
 import React, { useEffect, useState } from 'react';
-import { useNavigate } from 'react-router-dom';
+import { useLocation, useNavigate } from 'react-router-dom';
 import { useTranslation } from 'react-i18next';
 import axios from 'axios';
 import { useAuth } from '../../context/AuthContext';
@@ -18,6 +18,10 @@ import CreatePageDialog from './pages/CreatePageDialog';
 import NewApplicationDialog from './pages/NewApplicationDialog';
 import DeletePageDialog from './pages/DeletePageDialog';
 import PageVersionsDialog from './pages/PageVersionsDialog';
+import useBuilderWorkspace from '../WorkspaceOwnership/useBuilderWorkspace';
+import BuilderWorkspaceLabel from '../WorkspaceOwnership/BuilderWorkspaceLabel';
+import CopyApplicationDialog from '../WorkspaceOwnership/CopyApplicationDialog';
+import { inPickedWorkspace } from '../WorkspaceOwnership/ownershipGroups';
 
 const EMPTY_APP_FORM = {
   name: '',
@@ -49,6 +53,10 @@ const AppBuilderPages = () => {
   const [confirmDeletePage, setConfirmDeletePage] = useState(null);
   const [pageFilter, setPageFilter] = useState('');
   const [generateOpen, setGenerateOpen] = useState(false);
+  const [copyApp, setCopyApp] = useState(null);
+  const builder = useBuilderWorkspace();
+  // Pages follow their application: the context workspace shows its applications (all of them for "All workspaces").
+  const shownApps = applications.filter(a => inPickedWorkspace(a, builder.picked));
 
   const loadPages = async () => {
     setLoading(true);
@@ -70,6 +78,13 @@ const AppBuilderPages = () => {
   useEffect(() => {
     loadPages();
   }, []);
+
+  // Opened from the workspace settings (?application=12): that application's pages are unfolded.
+  const location = useLocation();
+  const requestedApp = new URLSearchParams(location.search).get('application');
+  useEffect(() => {
+    if (requestedApp && applications.length) setExpandedApps(open => new Set(open).add(Number(requestedApp)));
+  }, [requestedApp, applications.length]);
 
   const rename = usePageRename({ getBackendUrl, getApiHeaders, loadPages, setError, t });
   const pageVersions = usePageVersions({ getBackendUrl, getApiHeaders, pages, loadPages, setError, t });
@@ -118,7 +133,7 @@ const AppBuilderPages = () => {
           active: true,
           sortOrder: 50
         },
-        { headers: getApiHeaders() }
+        { headers: getApiHeaders(), params: builder.workspaceId ? { workspaceId: builder.workspaceId } : {} }
       );
       setNewAppDialog(false);
       setNewAppForm(EMPTY_APP_FORM);
@@ -179,12 +194,12 @@ const AppBuilderPages = () => {
       {/* Studio catalog header - the compact Capisco header shared with /workflows */}
       <PageHeader
         title={t('builder.pagesTitle', { defaultValue: 'App Builder Pages' })}
-        count={pages.length}
+        count={builder.workspaceId ? pages.filter(p => shownApps.some(a => a.id === p.applicationId)).length : pages.length}
         meta={
           <>
             {t('builder.appsCount', {
               defaultValue: '{{apps}} applications',
-              apps: applications.filter(a => a.active !== false).length
+              apps: shownApps.filter(a => a.active !== false).length
             })}
             {pages.some(p => !p.applicationId) && (
               <>
@@ -204,6 +219,7 @@ const AppBuilderPages = () => {
           placeholder: t('builder.filterPages', { defaultValue: 'Filter pages by name, slug or ID…' })
         }}
       >
+        <BuilderWorkspaceLabel picked={builder.picked} workspace={builder.pickedWorkspace} />
         <button
           type="button"
           onClick={loadPages}
@@ -272,8 +288,8 @@ const AppBuilderPages = () => {
       ) : (
         <>
           {[
-            ...applications.filter(a => a.active !== false).map(a => ({ app: a, pages: pages.filter(p => p.applicationId === a.id && pageMatches(p)) })),
-            { app: null, pages: pages.filter(p => !p.applicationId && pageMatches(p)) }
+            ...shownApps.filter(a => a.active !== false).map(a => ({ app: a, pages: pages.filter(p => p.applicationId === a.id && pageMatches(p)) })),
+            { app: null, pages: builder.workspaceId ? [] : pages.filter(p => !p.applicationId && pageMatches(p)) }
           ]
             .filter(g => (q ? g.pages.length > 0 : g.app ? true : g.pages.length > 0))
             .map(g => {
@@ -286,6 +302,7 @@ const AppBuilderPages = () => {
                   open={Boolean(q) || expandedApps.has(groupId)}
                   onToggle={() => toggleGroup(groupId)}
                   onAddPage={() => openCreatePage(g.app ? g.app.id : 'none')}
+                  onCopy={builder.workspaces.length > 1 ? setCopyApp : undefined}
                 >
                   {g.pages.map(p => (
                     <PageRow
@@ -335,6 +352,11 @@ const AppBuilderPages = () => {
       {checkPage && <PageCheckDialog pageId={checkPage.id} pageName={checkPage.name} onClose={() => setCheckPage(null)} />}
 
       {versionsModalFor && <PageVersionsDialog pageVersions={pageVersions} activeVersionId={activeVersionId} />}
+
+      {copyApp && (
+        <CopyApplicationDialog application={copyApp} workspaces={builder.workspaces} onClose={() => setCopyApp(null)}
+          onCopied={loadPages} />
+      )}
 
       <GenerateDashboardModal
         open={generateOpen}

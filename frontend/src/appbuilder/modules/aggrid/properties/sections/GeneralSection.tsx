@@ -2,7 +2,7 @@ import React from 'react';
 import { useTranslation } from 'react-i18next';
 import { RefreshCw } from 'lucide-react';
 import { usePageQueryNames } from '../../../../hooks/usePageData';
-import { PropField, PropGroup } from '../../../../components/props';
+import { PropField, PropGroup, ToggleField } from '../../../../components/props';
 import { LinkColumnsEditor } from '../components/LinkColumnsEditor';
 import { WidgetEditorButton } from '../../../../components/widgeteditor/WidgetEditorButton';
 
@@ -115,6 +115,14 @@ export const GeneralSection: React.FC<GeneralSectionProps> = ({
       {/* Link columns: structured editing, the storage format stays linkColumns JSON */}
       <PropGroup title={t('editor.linkColumns', { defaultValue: 'Link columns' })}>
         <LinkColumnsEditor component={component} containerId={containerId} onUpdateComponent={onUpdateComponent} columns={columns} />
+        <ToggleField
+          label={t('props.aggrid.objectLinks', { defaultValue: 'Link object keys to their object page' })}
+          hint={t('props.aggrid.objectLinksHint', {
+            defaultValue: 'Columns of the dataset that hold keys of an ontology object type open that object. A configured link column wins.'
+          })}
+          checked={String(component.properties?.objectLinks) === 'true'}
+          onChange={checked => setProperty('objectLinks', checked ? 'true' : '')}
+        />
       </PropGroup>
     </>
   );

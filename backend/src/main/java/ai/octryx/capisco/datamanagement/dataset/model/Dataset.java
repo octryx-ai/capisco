@@ -19,8 +19,16 @@ public class Dataset {
 
     @NotBlank
     @Size(max = 100)
-    @Column(unique = true, nullable = false)
+    /** Unique per owner (one workspace, or Global), not across the installation. */
+    @Column(nullable = false)
     private String name;
+
+    /** Owning workspace; null = Global (see workspace.ownership). */
+    @Column(name = "workspace_id")
+    private Long workspaceId;
+
+    public Long getWorkspaceId() { return workspaceId; }
+    public void setWorkspaceId(Long workspaceId) { this.workspaceId = workspaceId; }
 
     /**
      * Stable across environments - what staging matches a dataset by, so a

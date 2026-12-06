@@ -29,6 +29,23 @@ public class AppWorkspace {
     @Column(name = "application_id", nullable = false)
     private List<Long> applicationIds = new ArrayList<>();
 
+    /** Users who build in this workspace; their application roles stay as they are. */
+    @ElementCollection(fetch = FetchType.EAGER)
+    @CollectionTable(name = "workspace_builders", joinColumns = @JoinColumn(name = "workspace_id"))
+    @Column(name = "username", nullable = false, length = 255)
+    private java.util.Set<String> builders = new java.util.TreeSet<>();
+
+    /** Users who manage members, settings, export and import of this workspace, and build in it. */
+    @ElementCollection(fetch = FetchType.EAGER)
+    @CollectionTable(name = "workspace_owners", joinColumns = @JoinColumn(name = "workspace_id"))
+    @Column(name = "username", nullable = false, length = 255)
+    private java.util.Set<String> owners = new java.util.TreeSet<>();
+
+    public java.util.Set<String> getBuilders() { return builders; }
+    public void setBuilders(java.util.Collection<String> builders) { this.builders = new java.util.TreeSet<>(builders); }
+    public java.util.Set<String> getOwners() { return owners; }
+    public void setOwners(java.util.Collection<String> owners) { this.owners = new java.util.TreeSet<>(owners); }
+
     public Long getId() { return id; }
     public String getKey() { return key; }
     public void setKey(String key) { this.key = key; }

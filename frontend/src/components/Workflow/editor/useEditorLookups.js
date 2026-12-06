@@ -132,7 +132,9 @@ export default function useEditorLookups(s, { getBackendUrl, getApiHeaders, tran
     const fetchWorkflows = async () => {
       try {
         const backendUrl = getBackendUrl();
-        const response = await axios.get(`${backendUrl}/api/workflows`, {
+        // Only workflows the edited workflow's workspace may run (its own and the Global ones assigned to it).
+        const owner = s.workflowData?.workspaceId;
+        const response = await axios.get(`${backendUrl}/api/workflows${owner ? `?workspaceId=${owner}` : ''}`, {
           headers: getApiHeaders()
         });
 
@@ -148,5 +150,5 @@ export default function useEditorLookups(s, { getBackendUrl, getApiHeaders, tran
     if (getBackendUrl && getApiHeaders) {
       fetchWorkflows();
     }
-  }, [getBackendUrl, getApiHeaders]);
+  }, [getBackendUrl, getApiHeaders, s.workflowData?.workspaceId]);
 }

@@ -41,6 +41,8 @@ final class ImportKinds {
             // and that has to exist here first.
             "housekeeping-dataset-rules",
             "calendars", "dialogs", "datasets", "queries",
+            // After the datasets and workspaces it names by key.
+            StagingOntology.FOLDER,
             // After datasets and data sources: a policy names its target.
             "approval-policies", "custom-widgets", "scripts",
             "menu", "pages/layout", "workflows/graph", "action-buttons",

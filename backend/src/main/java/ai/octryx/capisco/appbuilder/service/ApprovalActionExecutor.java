@@ -35,6 +35,10 @@ public class ApprovalActionExecutor {
     private final OutboundHttp outbound;
     private final ObjectMapper mapper = new ObjectMapper();
 
+    /** Workspace rules for runs; absent only in tests that build the executor by hand. */
+    @org.springframework.beans.factory.annotation.Autowired(required = false)
+    private ai.octryx.capisco.workflow.service.WorkflowRunScope runScope;
+
     public ApprovalActionExecutor(WorkflowRepository workflowRepository,
                                   WorkflowService workflowService,
                                   DatasetWriteService datasetWriteService,
@@ -47,14 +51,21 @@ public class ApprovalActionExecutor {
         this.outbound = outbound;
     }
 
+    /** As below, for a button without a page (no workspace decides). */
+    public Map<String, Object> execute(JsonNode button, Map<String, Object> row, Map<String, Object> inputs,
+                                       Map<String, Object> workflowInput) throws Exception {
+        return execute(button, row, inputs, workflowInput, null);
+    }
+
     /**
      * @param button button configuration from the page layout
      * @param row    first row selected by the requester (for ${field})
      * @param inputs dialog inputs of the requester (for ${input.x})
      * @param workflowInput run input captured with the request; a workflow runs with exactly this when present
+     * @param pageId the page the button sits on; its workspace decides which workflow a name means
      */
     public Map<String, Object> execute(JsonNode button, Map<String, Object> row, Map<String, Object> inputs,
-                                       Map<String, Object> workflowInput) throws Exception {
+                                       Map<String, Object> workflowInput, Long pageId) throws Exception {
         String actionType = text(button, "actionType", "workflow");
         switch (actionType) {
             case "http":
@@ -64,7 +75,7 @@ public class ApprovalActionExecutor {
             case "kv":
                 return executeKv(button, row, inputs);
             case "workflow":
-                return executeWorkflow(button, row, inputs, workflowInput);
+                return executeWorkflow(button, row, inputs, workflowInput, pageId);
             default:
                 throw new IllegalArgumentException("Unknown actionType: " + actionType);
         }
@@ -126,17 +137,15 @@ public class ApprovalActionExecutor {
 
     // ------------------------------------------------------------------ workflow
 
-    private Map<String, Object> executeWorkflow(JsonNode button, Map<String, Object> row,
-                                                Map<String, Object> inputs, Map<String, Object> workflowInput) {
+    private Map<String, Object> executeWorkflow(JsonNode button, Map<String, Object> row, Map<String, Object> inputs,
+                                                Map<String, Object> workflowInput, Long pageId) {
         String name = text(button, "workflow", null);
         if (name == null || name.isBlank()) {
             throw new IllegalArgumentException("The button has no workflow name");
         }
-        Workflow workflow = workflowRepository.findByName(name)
-                .or(() -> workflowRepository.findAll().stream()
-                        .filter(w -> name.equalsIgnoreCase(w.getName()))
-                        .findFirst())
-                .orElseThrow(() -> new IllegalArgumentException("Workflow not found: " + name));
+        Workflow workflow = runScope != null ? runScope.byNameForApprovedAction(name, pageId)
+                : workflowRepository.findAllByNameIgnoreCase(name).stream().findFirst()
+                        .orElseThrow(() -> new IllegalArgumentException("Workflow not found: " + name));
 
         Map<String, Object> input = workflowInput;
         if (input == null) {

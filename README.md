@@ -5,7 +5,7 @@ automate the work behind them with visual workflows, and run it all with users, 
 Self-hosted. Capisco ships empty: no pages, data sources or workflows of its own - you bring the data and build the
 applications.
 
-## Status: v0.0.3
+## Status: v0.0.4
 
 Early and changing: expect rough edges and breaking changes. Do not run this alpha with production data or expose it
 to the internet.
@@ -23,15 +23,27 @@ to the internet.
   (`amount > 100`, `order.data[0].status === 'open'`); one that cannot be evaluated fails its node.
 - **Data** - data sources (JDBC databases, key-value stores, queues), datasets with columns and metrics, schema
   modelling, a read-only workbench and a query monitor.
+- **Ontology** - each workspace owns a versioned model of its business objects on top of the datasets: object types
+  with is-a hierarchies, relations, timelines and taxonomies that classify objects (concept trees with synonyms). It is
+  detected from keys, foreign keys, self-referencing and lookup tables and few-value columns, reviewed in a graph editor
+  opened from the workspace settings and published by the workspace's owners and builders. Users search objects with
+  taxonomy facets, open an object page with related objects, concepts, timeline and actions, explore objects as a
+  graph and browse taxonomies; grids can link key columns to it. See [docs/ontology.md](docs/ontology.md).
 - **Administration** - users, groups, roles, tenants, row-level access, applications and navigation, workspaces (each
   with an optional start path it opens at), languages and translations, banners, help pages, instance design.
+- **Workspaces** - each workspace owns what is built in it: applications, pages, workflows, datasets, mapping lists and
+  its ontology; shared objects are Global and assigned to the workspaces that use them. The gear next to the workspace
+  name opens its settings (general, members, content with the ontology, Global objects, export and import) for its
+  owners, builders and administrators. Saves, runs and imports are checked on the server. See
+  [docs/workspaces.md](docs/workspaces.md).
 - **Staging** - move a configuration between installations as a reviewed ZIP, whole or scoped to some applications
-  or a workspace (`GET /api/staging/export?applications=a,b` or `?workspace=key`).
+  or a workspace (`GET /api/staging/export?applications=a,b` or `?workspace=key`); an import into a workspace changes
+  only that workspace.
 - **Assistant** - an optional chat assistant through an OpenAI-compatible gateway.
 
 ## Run it locally
 
-You need Docker, Java 21 and Node.js 22 or newer.
+You need Docker, Java 25 and Node.js 22 or newer.
 
 ```bash
 git clone https://github.com/octryx-ai/capisco.git && cd capisco
@@ -186,7 +198,7 @@ cd backend
 ./gradlew bootRun -PmodulesDir=/path/to/capisco-modules/prometheus/build/libs
 
 # a built jar: the boot jar starts with Spring Boot's PropertiesLauncher, so a plugins folder is enough
-java -Dloader.path=plugins/ -jar build/libs/capisco-0.0.3.jar
+java -Dloader.path=plugins/ -jar build/libs/capisco-0.0.4.jar
 ```
 
 Settings of a module connector live below `app.connectors.<type>.` (environment `APP_CONNECTORS_<TYPE>_...`).
@@ -200,7 +212,7 @@ Once the API is published, a module depends on `ai.octryx:capisco-module-api:<ve
 
 | Part | Checks |
 | --- | --- |
-| `backend/` (Spring Boot, Java 21) | `./gradlew test` |
+| `backend/` (Spring Boot, Java 25) | `./gradlew test` |
 | `frontend/` (React, Vite, TypeScript) | `npx tsc --noEmit`, `npm run lint`, `npx vitest run`, `npm run build` |
 | `modules/capisco-module-api/` | the contract modules implement (built and tested with the backend) |
 

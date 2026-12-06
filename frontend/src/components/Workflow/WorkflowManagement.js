@@ -9,6 +9,10 @@ import WorkflowService from '../../services/WorkflowService';
 import { filterWorkflows, buildWorkflowExport, workflowExportFileName } from './workflowListModel';
 import WorkflowListRow from './WorkflowListRow';
 import WorkflowImportDialog from './WorkflowImportDialog';
+import useBuilderWorkspace from '../WorkspaceOwnership/useBuilderWorkspace';
+import BuilderWorkspaceLabel from '../WorkspaceOwnership/BuilderWorkspaceLabel';
+import OwnedGroups from '../WorkspaceOwnership/OwnedGroups';
+import OwnerBadge from '../WorkspaceOwnership/OwnerBadge';
 import './workflowStudio.css';
 
 const WorkflowManagement = () => {
@@ -19,6 +23,7 @@ const WorkflowManagement = () => {
   const { translate } = useDynamicTranslation('componentWorkflow');
 
   const workflowService = new WorkflowService(getBackendUrl, getApiHeaders);
+  const builder = useBuilderWorkspace();
 
   const [workflows, setWorkflows] = useState([]);
   const [isLoading, setIsLoading] = useState(true);
@@ -41,14 +46,14 @@ const WorkflowManagement = () => {
     if (setActiveMenu) {
       setActiveMenu('workflows');
     }
-    fetchWorkflows();
-  }, [setActiveMenu]);
+    if (!builder.loading) fetchWorkflows();
+  }, [setActiveMenu, builder.loading, builder.workspaceId]);
 
   const fetchWorkflows = async () => {
     setIsLoading(true);
     setError(null);
     try {
-      const data = await workflowService.getAllWorkflows();
+      const data = await workflowService.getAllWorkflows(builder.workspaceId);
       setWorkflows(data);
     } catch (err) {
       console.error("Error fetching workflows:", err);
@@ -185,6 +190,7 @@ const WorkflowManagement = () => {
         <div className="wf-list-header__left">
           <h1>{translate('componentProps.workflow.title', 'Workflow Management')}</h1>
           <span className="wf-badge">{filteredWorkflows.length}</span>
+          <BuilderWorkspaceLabel picked={builder.picked} workspace={builder.pickedWorkspace} />
           <div className="wf-list-search">
             <Search size={13} aria-hidden="true" />
             <input
@@ -280,7 +286,7 @@ const WorkflowManagement = () => {
                 </td>
               </tr>
             ) : (
-              filteredWorkflows.map((workflow) => (
+              <OwnedGroups items={filteredWorkflows} picked={builder.picked} colSpan={6} render={(workflow) => (
                 <WorkflowListRow
                   key={workflow.id}
                   workflow={workflow}
@@ -289,8 +295,10 @@ const WorkflowManagement = () => {
                   onExport={handleExportWorkflow}
                   onDelete={handleDeleteClick}
                   translate={translate}
+                  owner={<OwnerBadge item={workflow} kind="workflow" workspaces={builder.workspaces} admin={builder.admin}
+                    onChanged={fetchWorkflows} />}
                 />
-              ))
+              )} />
             )}
           </tbody>
         </table>

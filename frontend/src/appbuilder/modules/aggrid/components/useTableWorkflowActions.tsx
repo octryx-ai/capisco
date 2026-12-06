@@ -1,4 +1,5 @@
 import type { TFunc } from '../../../../utils/translateFunction';
+import { PAGE_HEADER, pageRunHeaders } from '../../../../services/pageRunHeaders';
 import type { ContainerComponent } from '../../../types/component';
 import React, { useState, useEffect, useCallback, useMemo } from 'react';
 import { WorkflowResultDialog } from './WorkflowResultDialog';
@@ -216,7 +217,9 @@ export function useTableWorkflowActions({ component, t, resolvedPageId }: UseTab
       (async () => {
         const row = Array.isArray(selectedData) ? selectedData[0] : selectedData;
         try {
-          const listResp = await fetch(`${getBackendUrl()}/api/workflows`, {
+          // Only the workflows this page's workspace may run, so a name other workspaces use cannot mislead.
+          const pageId = pageRunHeaders()[PAGE_HEADER];
+          const listResp = await fetch(`${getBackendUrl()}/api/workflows${pageId ? `?pageId=${pageId}` : ''}`, {
             headers: getAuthHeaders(true),
             credentials: 'include'
           });
@@ -275,7 +278,7 @@ export function useTableWorkflowActions({ component, t, resolvedPageId }: UseTab
           };
           const resp = await fetch(`${getBackendUrl()}/api/workflows/${wf.id}/execute`, {
             method: 'POST',
-            headers: { ...getAuthHeaders(true), 'Content-Type': 'application/json' },
+            headers: { ...getAuthHeaders(true), ...pageRunHeaders(), 'Content-Type': 'application/json' },
             body: JSON.stringify(requestPayload),
             credentials: 'include'
           });

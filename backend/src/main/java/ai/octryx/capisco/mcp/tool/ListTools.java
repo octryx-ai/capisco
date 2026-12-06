@@ -22,7 +22,7 @@ public class ListTools {
     @Bean McpTool listMappingLists() {
         return read("list_mapping_lists", "List mapping lists", "All mapping lists (id, name, type). A grid column or summary field "
                         + "with mappingListId shows a list's display text, icon and colour instead of the raw code.",
-                schema(props()), a -> body(lists.getAllMappingLists()));
+                schema(props()), a -> body(lists.getAllMappingLists(null)));
     }
 
     @Bean McpTool getMappingList() {

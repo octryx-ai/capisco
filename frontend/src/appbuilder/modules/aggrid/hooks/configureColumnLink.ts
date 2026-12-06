@@ -8,6 +8,9 @@ import { substituteVarsSql } from '../../../utils/textResolve';
 import { ValueMappingRenderer } from '../components/renderers/ValueMappingRenderer';
 import { rowLinkLabel } from '../../../utils/linkLabel';
 import type { ComponentLike } from './useTableColumns';
+import type { ObjectLinkTarget } from '../../../../components/Objects/objectTypes';
+import { objectPath } from '../../../../components/Objects/objectLinks';
+import { storedActiveWorkspace } from '../../../../hooks/activeWorkspaceKey';
 
 const LINK_COLOR = 'var(--apb-primary, #2f5ba8)';
 
@@ -18,6 +21,8 @@ interface ConfigureColumnLinkOptions {
   column: string;
   colDef: ExtendedColDef;
   navigateRef: React.MutableRefObject<ReturnType<typeof import('../../../hooks/useOptionalNavigate').useOptionalNavigate>>;
+  /** The object type whose keys the column holds, when the grid opted into object links. */
+  objectLink?: ObjectLinkTarget;
 }
 
 export function configureColumnLink({
@@ -27,6 +32,7 @@ export function configureColumnLink({
   column,
   colDef,
   navigateRef,
+  objectLink,
 }: ConfigureColumnLinkOptions) {
   // Link columns. Two forms: internal: {"<column>": {"pageId": <id>, "params": {"<name>": "<field>"},
   // "label": "optional"}} external: {"<column>": {"url": "https://host/path?
@@ -68,6 +74,7 @@ export function configureColumnLink({
             style: { color: LINK_COLOR, textDecoration: 'underline' }
           }, label);
         };
+        return;
       } else if (linkCfg && linkCfg.pageId) {
         colDef.cellRenderer = (params: any) => {
           const destination = internalPageLink(linkCfg,params.data);
@@ -92,9 +99,29 @@ export function configureColumnLink({
             style: { color: LINK_COLOR, textDecoration: 'underline' }
           }, label);
         };
+        return;
       }
     }
   } catch (e) {
     // invalid linkColumns JSON -> render the column normally
+  }
+  // A configured link column wins; otherwise a column holding object keys opens the object.
+  if (objectLink) {
+    colDef.cellRenderer = (params: any) => {
+      const label = linkLabel(params);
+      if (!linkable(params)) return label;
+      const destination = objectPath(objectLink.type, String(params.value), storedActiveWorkspace(), objectLink.page);
+      return React.createElement('a', {
+        href: appUrl(destination),
+        onClick: (event: React.MouseEvent) => {
+          event.stopPropagation();
+          if (event.button === 0 && !event.metaKey && !event.ctrlKey && !event.shiftKey && !event.altKey) {
+            event.preventDefault();
+            navigateRef.current(destination);
+          }
+        },
+        style: { color: LINK_COLOR, textDecoration: 'underline' }
+      }, label);
+    };
   }
 }

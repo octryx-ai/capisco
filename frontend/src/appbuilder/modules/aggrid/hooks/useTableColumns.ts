@@ -13,6 +13,7 @@ import { ActionSettings } from './useComponentConfig';
 import { formatGridDatePattern, localeDatePattern } from '../../../utils/dateFormat';
 import { currencyAmountText } from '../../../utils/currencyAmount';
 import { uiLocale } from '../../../../utils/intlLocale';
+import { useObjectLinkTargets } from './useObjectLinkTargets';
 
 interface ComponentLike {
   properties?: Record<string, any>;
@@ -171,6 +172,7 @@ export const useTableColumns = ({
     // the empty first detection and the columns would stay text.
   }, []);
 
+  const objectLinks = useObjectLinkTargets(String(component.properties?.objectLinks) === 'true', (component as any).dataset);
   const { createFilteredColumnDefs, createColumnDefs } = useTableColumnDefinitions({
     getColumnConfigs,
     getActionSettings,
@@ -183,7 +185,8 @@ export const useTableColumns = ({
     formatValue,
     recurringColumns,
     navigateRef,
-    language
+    language,
+    objectLinks
   });
 
   // A saved view controls presentation, not the query's data contract. Hidden fields can still supply
@@ -201,7 +204,7 @@ export const useTableColumns = ({
     setError
   });
 
-  const definitionSchema = JSON.stringify([columns, currentLayout, component.properties, editMode]);
+  const definitionSchema = JSON.stringify([columns, currentLayout, component.properties, editMode, objectLinks]);
   const previousDefinitionInputs = useRef<{ signature: string; schema: string; language: string | undefined } | null>(null);
   useEffect(() => {
     const previous = previousDefinitionInputs.current;

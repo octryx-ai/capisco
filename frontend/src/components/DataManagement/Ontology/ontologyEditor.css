@@ -1,0 +1,75 @@
+/* The ontology editor in workspace context: full width, dense, graph beside a side panel. */
+.ont-page { max-width: none; padding: 1rem 1.25rem; gap: 0.75rem; }
+.ont-scope { border: 1px solid var(--apb-border, #d1d5db); border-radius: 6px; padding: 2px 6px; font-size: 13px; background: var(--apb-surface, #fff); }
+.ont-detect { display: flex; align-items: center; gap: 0.5rem; flex-wrap: wrap; font-size: 13px; padding: 0.375rem 0.5rem;
+  border: 1px solid var(--apb-border, #e5e7eb); border-radius: 6px; background: var(--apb-surface, #fff); }
+.ont-detect select, .ont-detect__sample { border: 1px solid var(--apb-border, #d1d5db); border-radius: 6px; padding: 2px 6px; font-size: 13px; background: transparent; }
+.ont-detect__sample { width: 6.5rem; }
+.ont-detect .ont-job { color: var(--apb-muted, #4b5563); font-size: 12px; }
+.ont-panel { min-height: 26rem; }
+.ont-types { display: grid; grid-template-columns: minmax(0, 1fr) minmax(24rem, 34rem); gap: 0.75rem; align-items: start; }
+.ont-types__main { display: flex; flex-direction: column; gap: 0.5rem; min-width: 0; }
+.ont-toolbar--tight { gap: 0.375rem; }
+.ont-push { margin-left: auto; }
+.ont-bulk { display: inline-flex; gap: 0.25rem; }
+.ont-types .og-canvas { height: calc(100vh - 21rem); min-height: 26rem; }
+.ont-side { border: 1px solid var(--apb-border, #e5e7eb); border-radius: 6px; background: var(--apb-surface, #fff); padding: 0.75rem;
+  max-height: calc(100vh - 17rem); overflow: auto; }
+.ont-subtitle { font-size: 12px; font-weight: 600; color: var(--apb-muted, #4b5563); text-transform: none; margin-top: 0.25rem; }
+.ont-list--plain { border: 1px solid var(--apb-border, #e5e7eb); border-radius: 6px; padding: 0.25rem; background: var(--apb-surface, #fff); }
+.ont-list__tools { display: flex; gap: 0.25rem; flex-wrap: wrap; margin-bottom: 0.25rem; }
+.ont-count { font-size: 11px; color: var(--apb-muted, #6b7280); font-variant-numeric: tabular-nums; }
+.ont-isa { display: flex; align-items: center; gap: 0.5rem; font-size: 13px; }
+.ont-actions { display: flex; flex-direction: column; gap: 0.25rem; align-items: flex-start; }
+.ont-actions__row { display: flex; gap: 0.25rem; align-items: center; }
+.ont-actions__row input, .ont-actions__row select, .ont-row--tight input, .ont-row--tight select, .ont-concepts input, .ont-concepts select {
+  border: 1px solid var(--apb-border, #d1d5db); border-radius: 6px; padding: 2px 6px; font-size: 13px; background: transparent; }
+.ont-row--tight { gap: 0.375rem; align-items: center; margin-top: 0.375rem; }
+.ont-table { font-size: 13px; }
+.ont-table th { font-size: 11px; font-weight: 500; color: var(--apb-muted, #6b7280); padding: 4px 6px; }
+.ont-table td { padding: 3px 6px; }
+.ont-table--muted td { color: var(--apb-muted, #4b5563); }
+.ont-table__taxonomy { white-space: nowrap; }
+.ont-table__taxonomy select { flex: 1; }
+.ont-side .ont-table td.ont-table__taxonomy > select { width: calc(100% - 1.75rem); }
+.ont-iconbutton { display: inline-flex; align-items: center; justify-content: center; width: 1.5rem; height: 1.5rem; margin-left: 0.25rem;
+  border-radius: 4px; color: var(--apb-primary, #2563eb); vertical-align: middle; }
+.ont-iconbutton:hover { background: var(--apb-hover, #f3f4f6); }
+.ont-num { text-align: right; font-variant-numeric: tabular-nums; }
+.ont-nowrap { white-space: nowrap; }
+.ont-link { margin-left: 0.375rem; font-size: 12px; color: var(--apb-primary, #2563eb); }
+.ont-title-input { font-size: 1rem; font-weight: 600; border: 1px solid transparent; border-radius: 6px; padding: 1px 4px; background: transparent; }
+.ont-title-input:hover, .ont-title-input:focus { border-color: var(--apb-border, #d1d5db); }
+.ont-bound { display: flex; gap: 0.25rem; flex-wrap: wrap; }
+.ont-chip { display: inline-flex; align-items: center; gap: 0.25rem; font-size: 12px; padding: 1px 8px; border-radius: 999px;
+  border: 1px solid var(--apb-border, #d1d5db); }
+.ont-chip.is-selected { border-color: var(--apb-primary, #2563eb); color: var(--apb-primary, #2563eb); }
+.ont-classify { display: flex; flex-direction: column; gap: 0.375rem; }
+.ont-diff { font-size: 11px; font-weight: 600; padding: 0 6px; border-radius: 999px; }
+.ont-diff--added { background: #dcfce7; color: #166534; }
+.ont-diff--removed { background: #fee2e2; color: #991b1b; }
+.ont-diff--changed { background: #fef3c7; color: #92400e; }
+.ont-field-name { margin-right: 0.375rem; }
+.ont-iconpick { position: relative; }
+.ont-iconpick__button { display: inline-flex; align-items: center; gap: 0.375rem; width: 100%; border: 1px solid var(--apb-border, #d1d5db);
+  border-radius: 6px; padding: 0.3rem 0.5rem; font-weight: 400; background: var(--apb-surface, #fff); }
+.ont-iconpick__button span { flex: 1; text-align: left; }
+.ont-iconpick__panel { position: absolute; z-index: 30; top: calc(100% + 4px); left: 0; width: 22rem; padding: 0.5rem; background: var(--apb-surface, #fff);
+  border: 1px solid var(--apb-border, #d1d5db); border-radius: 8px; box-shadow: 0 8px 24px rgba(15, 23, 42, 0.14); }
+.ont-iconpick__panel input { width: 100%; border: 1px solid var(--apb-border, #d1d5db); border-radius: 6px; padding: 2px 6px; margin-bottom: 0.375rem; }
+.ont-iconpick__grid { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 2px; max-height: 16rem; overflow: auto; }
+.ont-iconpick__item { display: flex; align-items: center; gap: 0.375rem; min-width: 0; padding: 4px 6px; border-radius: 6px; font-size: 12px; text-align: left; }
+.ont-iconpick__item span { overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+.ont-iconpick__item:hover { background: var(--apb-hover, #f3f4f6); }
+.ont-iconpick__item.is-selected { background: #eff6ff; outline: 1px solid #bfdbfe; }
+@media (max-width: 1100px) { .ont-types { grid-template-columns: 1fr; } }
+.ont-side .ont-table { table-layout: fixed; width: 100%; }
+.ont-side .ont-table th:nth-child(1) { width: 22%; }
+.ont-side .ont-table th:nth-child(3) { width: 18%; }
+.ont-side .ont-table th:nth-child(4) { width: 26%; }
+.ont-side .ont-table th:nth-child(5) { width: 3.5rem; }
+.ont-side .ont-table input:not([type='checkbox']), .ont-side .ont-table select { width: 100%; min-width: 0; }
+.ont-side .ont-table code { overflow: hidden; text-overflow: ellipsis; display: block; }
+.ont-page .ont-list__item { padding: 3px 8px; font-size: 13px; gap: 0.375rem; }
+.ont-page .ont-list__name { font-weight: 500; }
+.ont-page .ont-detail__head h3 { font-size: 1rem; }

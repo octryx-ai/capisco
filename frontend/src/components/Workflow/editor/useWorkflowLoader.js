@@ -38,6 +38,8 @@ export default function useWorkflowLoader(s, { workflowId, getBackendUrl, getApi
         executionKind: workflow.executionKind || 'USER',
         stages: workflow.stages || '',
         active: workflow.active || false,
+        workspaceId: workflow.workspaceId ?? null,
+        assignedWorkspaceIds: workflow.assignedWorkspaceIds || [],
       });
 
       if (workflow.data && workflow.data.nodes) {
@@ -102,7 +104,9 @@ export default function useWorkflowLoader(s, { workflowId, getBackendUrl, getApi
         version: workflow.version,
         draftVersion: workflow.draftVersion,
         createdAt: workflow.createdAt,
-        updatedAt: workflow.updatedAt
+        updatedAt: workflow.updatedAt,
+        workspaceId: workflow.workspaceId ?? null,
+        assignedWorkspaceIds: workflow.assignedWorkspaceIds || []
       });
 
       // The draft when there is one, else (or when it cannot be loaded) the current version.

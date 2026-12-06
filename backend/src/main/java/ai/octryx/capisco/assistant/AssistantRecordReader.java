@@ -46,7 +46,7 @@ final class AssistantRecordReader {
         var s = e.context().selections().get(index);
         var rule = policy.require(s.dataset(), e.model());
         String authorizationStamp = requireAuthorization().stamp(s.dataset());
-        var ds = datasets.findByName(s.dataset());
+        var ds = datasets.findFirstByNameOrderByIdAsc(s.dataset());
         if (ds == null
                 || ds.getAllDataSources().size() != 1
                 || !AssistantPageOutline.references(p.layout(), ds.getId(), ds.getName()))

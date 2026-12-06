@@ -65,6 +65,11 @@ final class ImportWriter {
             }
         }
         if (columns.isEmpty()) return false;
+        if (db.ownerScoped(importKind.table())) {
+            columns.add("workspace_id");
+            placeholder.add(":workspace_id");
+            values.put("workspace_id", db.newOwner(importKind.table()).orElse(null));
+        }
 
         var q = db.em().createNativeQuery("INSERT INTO " + importKind.table()
                 + " (" + String.join(", ", columns) + ") VALUES (" + String.join(", ", placeholder) + ")");

@@ -25,7 +25,7 @@ public class WorkflowTools {
 
     @Bean McpTool listWorkflows() {
         return read("list_workflows", "List workflows", "All workflows (id, name, active, version). Buttons and forms on a page "
-                        + "start a workflow by name.", schema(props()), a -> body(workflows.getAllWorkflows()));
+                        + "start a workflow by name.", schema(props()), a -> body(workflows.getAllWorkflows(null)));
     }
 
     @Bean McpTool getWorkflow() {

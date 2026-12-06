@@ -15,6 +15,7 @@ import { ActionSettings } from './useComponentConfig';
 import { columnHiddenForView, columnIsInternal, columnLayoutState } from '../shared/columnAudience';
 import { columnSizing } from '../shared/columnSizing';
 import type { ComponentLike } from './useTableColumns';
+import type { ObjectLinkTarget } from '../../../../components/Objects/objectTypes';
 
 interface UseTableColumnDefinitionsOptions {
   getColumnConfigs: () => Record<string, ColumnConfig>;
@@ -29,6 +30,8 @@ interface UseTableColumnDefinitionsOptions {
   recurringColumns: ReadonlySet<string>;
   navigateRef: React.MutableRefObject<(to: string) => void>;
   language: string;
+  /** Columns holding object keys, linked to the object page when the grid opted in. */
+  objectLinks?: Record<string, ObjectLinkTarget>;
 }
 
 export function useTableColumnDefinitions({
@@ -43,7 +46,8 @@ export function useTableColumnDefinitions({
   formatValue,
   recurringColumns,
   navigateRef,
-  language
+  language,
+  objectLinks
 }: UseTableColumnDefinitionsOptions) {
   const createColumnDefs = useCallback(
     (columnList: string[], data: any[]): ColDef[] => {
@@ -407,7 +411,7 @@ export function useTableColumnDefinitions({
           }
         }
 
-        configureColumnLink({ config, formatValue, component, column, colDef, navigateRef });
+        configureColumnLink({ config, formatValue, component, column, colDef, navigateRef, objectLink: objectLinks?.[column] });
 
         colDefs.push(colDef);
       });
@@ -431,7 +435,8 @@ export function useTableColumnDefinitions({
       currentLayout,
       editMode,
       recurringColumns,
-      columnLabels
+      columnLabels,
+      objectLinks
     ]
   );
 

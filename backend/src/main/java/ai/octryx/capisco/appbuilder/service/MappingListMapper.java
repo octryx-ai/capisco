@@ -26,6 +26,8 @@ final class MappingListMapper {
         dto.setUpdatedBy(entity.getUpdatedBy());
         dto.setIsActive(entity.getIsActive());
         dto.setIsSystem(entity.getIsSystem());
+        dto.setWorkspaceId(entity.getWorkspaceId());
+        dto.setGlobal(entity.getWorkspaceId() == null);
         
         if (entity.getItems() != null) {
             dto.setItems(entity.getItems().stream()

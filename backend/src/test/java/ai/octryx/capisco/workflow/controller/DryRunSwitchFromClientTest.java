@@ -31,7 +31,7 @@ class DryRunSwitchFromClientTest {
         }
 
         @Override
-        public WorkflowDTO getWorkflowById(Long id) {
+        public WorkflowDTO runtimeView(Long id) {
             WorkflowDTO workflow = new WorkflowDTO();
             workflow.setName("orders");
             workflow.setActive(true);
@@ -72,7 +72,7 @@ class DryRunSwitchFromClientTest {
     void executeDropsControlKeys() {
         WorkflowController controller = new WorkflowController(workflowService, null);
 
-        controller.executeWorkflow(7L, ATTACK);
+        controller.executeWorkflow(7L, ATTACK, null);
 
         assertControlKeysDropped(workflowService.lastInput);
     }

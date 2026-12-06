@@ -7,6 +7,7 @@ import org.springframework.transaction.annotation.Transactional;
 
 /** Seeds the administration workspace once; never touches it again after an admin changed it. */
 @Component
+@org.springframework.core.annotation.Order(100)
 public class AppWorkspaceInitializer implements ApplicationRunner {
     private final AppWorkspaceRepository workspaces;
     public AppWorkspaceInitializer(AppWorkspaceRepository workspaces) { this.workspaces = workspaces; }

@@ -50,6 +50,9 @@ const STATIC_TITLES = {
   'data-management/cloud-accounts': 'Cloud Accounts',
   'data-management/modelling': 'Modelling',
   'data-management/workbench': 'Workbench',
+  ontology: 'Ontology',
+  objects: 'Objects',
+  taxonomies: 'Taxonomies',
   'system/banners': 'Banners',
   'system/help': 'Help Pages'
 };
@@ -75,6 +78,8 @@ const builderPageTitle = (translate, segment) => {
 const humanizePath = segment => {
   if (!segment) return '';
   if (STATIC_TITLES[segment]) return STATIC_TITLES[segment];
+  // An object page or exploration names its object itself; its key is no title.
+  if (/^objects\//.test(segment)) return STATIC_TITLES.objects;
   return segment
     .split('/')
     .pop()

@@ -181,7 +181,7 @@ public class AssistantPageService {
                 throw new org.springframework.security.access.AccessDeniedException(
                         "assistant.scopeChanged");
             dataAuthorization.require(source);
-            var dataset = datasets.findByName(source.path("dataset").asText());
+            var dataset = datasets.findFirstByNameOrderByIdAsc(source.path("dataset").asText());
             var current = snapshot(id, source.path("draft").asBoolean(false));
             if (dataset == null
                     || !AssistantPageOutline.references(

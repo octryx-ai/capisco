@@ -79,3 +79,4 @@
 .wsa-color-input:focus-visible { outline: 2px solid var(--cs-accent); outline-offset: 2px; }
 .wsa-custom-color .wsa-input { width: 120px; }
 .wsa-color-error { color: var(--cs-danger); font-size: 12px; align-self: center; }
+a.wsa-btn { display: inline-flex; align-items: center; gap: 6px; text-decoration: none; }

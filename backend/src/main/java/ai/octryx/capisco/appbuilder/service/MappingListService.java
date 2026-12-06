@@ -1,5 +1,8 @@
 package ai.octryx.capisco.appbuilder.service;
 
+import ai.octryx.capisco.workspace.ownership.OwnedKind;
+import ai.octryx.capisco.workspace.ownership.OwnedListing;
+import ai.octryx.capisco.workspace.ownership.OwnedObjectGuard;
 import ai.octryx.capisco.appbuilder.dto.MappingListDto;
 import ai.octryx.capisco.appbuilder.dto.MappingItemDto;
 import ai.octryx.capisco.appbuilder.model.MappingList;
@@ -30,12 +33,35 @@ public class MappingListService {
         return auth != null ? auth.getName() : "system";
     }
 
+    /** Workspace rules; absent only in tests that build the service by hand. */
+    private OwnedObjectGuard guard;
+    private OwnedListing listing;
+
+    @org.springframework.beans.factory.annotation.Autowired(required = false)
+    public void setOwnership(OwnedObjectGuard guard, OwnedListing listing) {
+        this.guard = guard;
+        this.listing = listing;
+    }
+
     // Short read transaction so the DTO conversion can still fetch the entry values.
     @Transactional(readOnly = true)
     public List<MappingListDto> getAllMappingLists() {
-        return mappingListRepository.findByIsActiveTrueOrderByNameAsc()
+        return getAllMappingLists(null);
+    }
+
+    /** Lists one workspace may use (all without a workspace), with their assignments. */
+    @Transactional(readOnly = true)
+    public List<MappingListDto> getAllMappingLists(Long workspaceId) {
+        List<MappingList> all = mappingListRepository.findByIsActiveTrueOrderByNameAsc();
+        if (listing == null) return all.stream().map(MappingListMapper::toDto).collect(Collectors.toList());
+        java.util.Map<String, List<Long>> assigned = listing.assignments(OwnedKind.MAPPING_LIST);
+        return listing.filter(OwnedKind.MAPPING_LIST, all, MappingList::getId, MappingList::getWorkspaceId, workspaceId)
                 .stream()
-                .map(MappingListMapper::toDto)
+                .map(l -> {
+                    MappingListDto dto = MappingListMapper.toDto(l);
+                    dto.setAssignedWorkspaceIds(assigned.getOrDefault(String.valueOf(l.getId()), List.of()));
+                    return dto;
+                })
                 .collect(Collectors.toList());
     }
     
@@ -64,7 +90,14 @@ public class MappingListService {
     
     @Transactional
     public MappingListDto createMappingList(MappingListDto dto, boolean overwrite) {
-        Optional<MappingList> existingList = mappingListRepository.findByNameAndIsActiveTrue(dto.getName());
+        Long owner = dto.getWorkspaceId();
+        if (guard != null) {
+            owner = guard.ownerForNew(OwnedKind.MAPPING_LIST, dto.getName(), dto.getWorkspaceId(),
+                    Boolean.TRUE.equals(dto.getGlobal()), List.of(), overwrite);
+        }
+        Optional<MappingList> existingList = owner == null
+                ? mappingListRepository.findFirstByNameAndIsActiveTrueAndWorkspaceIdIsNullOrderByIdAsc(dto.getName())
+                : mappingListRepository.findFirstByNameAndIsActiveTrueAndWorkspaceIdOrderByIdAsc(dto.getName(), owner);
         
         if (existingList.isPresent() && !overwrite) {
             throw new IllegalArgumentException("A list with this name already exists");
@@ -77,6 +110,7 @@ public class MappingListService {
         } else {
             // Create new list
             MappingList mappingList = MappingListMapper.toEntity(dto);
+            mappingList.setWorkspaceId(owner);
             mappingList = mappingListRepository.save(mappingList);
             
             log.info("Created mapping list: {} with ID: {}", dto.getName(), mappingList.getId());
@@ -106,9 +140,10 @@ public class MappingListService {
             throw new IllegalArgumentException("System lists cannot be edited");
         }
         
-        // Check name uniqueness (excluding current list)
-        if (!existingList.getName().equals(dto.getName()) && 
-            mappingListRepository.existsByNameAndIsActiveTrue(dto.getName())) {
+        if (guard != null) {
+            guard.checkUpdate(OwnedKind.MAPPING_LIST, id, existingList.getWorkspaceId(), dto.getName(), List.of());
+        } else if (!existingList.getName().equals(dto.getName())
+                && mappingListRepository.existsByNameAndIsActiveTrue(dto.getName())) {
             throw new IllegalArgumentException("A list with this name already exists");
         }
         
@@ -199,6 +234,7 @@ public class MappingListService {
         if (mappingList.getIsSystem()) {
             throw new IllegalArgumentException("System lists cannot be deleted");
         }
+        if (guard != null) guard.checkDelete(OwnedKind.MAPPING_LIST, id, mappingList.getWorkspaceId(), mappingList.getName());
         
         mappingList.setIsActive(false);
         mappingListRepository.save(mappingList);

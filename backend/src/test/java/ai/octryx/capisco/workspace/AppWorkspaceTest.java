@@ -90,9 +90,23 @@ class AppWorkspaceTest {
                         ws(2, "rule-eng", false, 2L),
                         ws(9, "administration", true));
         var mine =
-                service(stored, List.of(1L, 3L), List.of(1L, 2L, 3L)).mine(Set.of("SALES_ANALYST"));
+                service(stored, List.of(1L, 3L), List.of(1L, 2L, 3L)).mine(Set.of("SALES_ANALYST"), null);
         assertEquals(List.of("sales-ops"), keys(mine));
         assertEquals(List.of(3L, 1L), appIds(mine.get(0)));
+    }
+
+    @Test void membersSeeTheirWorkspaceWithTheirRoleButNotTheMemberLists() {
+        AppWorkspace shop = ws(1, "shop", false, 7L);
+        shop.setOwners(List.of("olga"));
+        shop.setBuilders(List.of("bea"));
+        var stored = List.of(shop, ws(2, "plant", false, 8L));
+        var service = service(stored, List.of(), List.of(7L, 8L));
+        var owner = service.mine(Set.of("USER"), "olga");
+        assertEquals(List.of("shop"), keys(owner), "a member sees the workspace even without an application to open");
+        assertEquals("owner", owner.get(0).get("myRole"));
+        assertFalse(owner.get(0).containsKey("owners"));
+        assertEquals("builder", service.mine(Set.of("USER"), "bea").get(0).get("myRole"));
+        assertEquals(List.of(), keys(service.mine(Set.of("USER"), "uwe")));
     }
 
     @Test void adminWorkspaceOnlyForAdminsEvenWhenEmpty() {
@@ -100,21 +114,21 @@ class AppWorkspaceTest {
         var stored = List.of(ws(1, "sales-ops", false, 1L), ws(9, "administration", true));
         assertEquals(
                 List.of("sales-ops"),
-                keys(service(stored, List.of(1L), List.of(1L)).mine(Set.of("USER"))));
+                keys(service(stored, List.of(1L), List.of(1L)).mine(Set.of("USER"), null)));
         assertEquals(
                 List.of("sales-ops", "administration"),
-                keys(service(stored, List.of(1L), List.of(1L)).mine(Set.of("ADMIN", "USER"))));
+                keys(service(stored, List.of(1L), List.of(1L)).mine(Set.of("ADMIN", "USER"), null)));
     }
 
     @Test void applicationsInNoWorkspaceAreNeverHidden() {
         var stored = List.of(ws(1, "sales-ops", false, 1L), ws(9, "administration", true));
-        var mine = service(stored, List.of(1L, 2L, 4L), List.of(1L, 2L, 4L)).mine(Set.of("ADMIN"));
+        var mine = service(stored, List.of(1L, 2L, 4L), List.of(1L, 2L, 4L)).mine(Set.of("ADMIN"), null);
         assertEquals(List.of("sales-ops", "applications", "administration"), keys(mine));
         assertEquals(List.of(2L, 4L), appIds(mine.get(1)));
         // With no workspace configured at all, everything is in one "Applications" workspace.
         assertEquals(
                 List.of("applications"),
-                keys(service(List.of(), List.of(1L), List.of(1L)).mine(Set.of("USER"))));
+                keys(service(List.of(), List.of(1L), List.of(1L)).mine(Set.of("USER"), null)));
     }
 
     // ---- validation ----
@@ -204,7 +218,7 @@ class AppWorkspaceTest {
         var svc = service(List.of(stored), List.of(1L), List.of(1L));
         svc.update(1L, new AppWorkspaceRules.Input("sales-ops", "Sales", null, "Box", "#43539c", null, List.of(1L), " /page/7 "));
         assertEquals("/page/7", stored.getStartPath());
-        assertEquals("/page/7", svc.mine(Set.of("USER")).get(0).get("startPath"));
+        assertEquals("/page/7", svc.mine(Set.of("USER"), null).get(0).get("startPath"));
     }
 
     @Test void anyHexColourIsAcceptedAndNormalised() {
@@ -423,7 +437,7 @@ class AppWorkspaceTest {
     @Test void administrationComesLastWhateverItsSortOrder() {
         AppWorkspace admin = ws(9, "administration", true); admin.setSortOrder(0);
         AppWorkspace ops = ws(1, "ops", false, 1L); ops.setSortOrder(10000);
-        var mine = service(List.of(admin, ops), List.of(1L), List.of(1L)).mine(Set.of("ADMIN"));
+        var mine = service(List.of(admin, ops), List.of(1L), List.of(1L)).mine(Set.of("ADMIN"), null);
         assertEquals(List.of("ops", "administration"), keys(mine));
     }
 }

@@ -1,27 +1,22 @@
-import React, { useCallback, useEffect, useMemo, useRef, useState } from 'react';
+import React, { useCallback, useEffect, useRef, useState } from 'react';
 import axios from 'axios';
-import { useSearchParams } from 'react-router-dom';
+import { Link, useSearchParams } from 'react-router-dom';
 import { useTranslation } from 'react-i18next';
-import { ArrowDown, ArrowUp, Plus, X } from 'lucide-react';
+import { ArrowDown, ArrowUp, Plus, Settings, X } from 'lucide-react';
 import { useAuth } from '../../context/AuthContext';
-import { AppIcon } from '../../appbuilder/utils/AppIcon';
-import { WORKSPACES_CHANGED, workspaceIconColor } from '../../hooks/useWorkspaces';
-import { ALL_ICONS, SUGGESTED_ICONS, emptyDraft, slug } from './workspaceDraft';
+import { WORKSPACES_CHANGED } from '../../hooks/useWorkspaces';
+import { emptyDraft, slug } from './workspaceDraft';
 import type { Application, Draft, StoredWorkspace } from './workspaceDraft';
-import WorkspaceColorPicker from './WorkspaceColorPicker';
-import { radioKeys } from './radioKeys';
+import WorkspaceIconCard, { WorkspaceTileIcon } from './WorkspaceIconCard';
 import './Workspaces.css';
+import WorkspaceOwnersField from '../WorkspaceOwnership/WorkspaceOwnersField';
+import MigrationReportPanel from '../WorkspaceOwnership/MigrationReportPanel';
+import { workspaceSettingsPath } from '../WorkspaceSettings/workspaceRights';
 
 /*
- * Administration > Workspaces: the built-in administration workspace can be renamed and recoloured, not deleted.
- * Deep links: /workspaces?edit=<key> opens a workspace, ?new=1 a new one.
+ * Administration > Workspaces: every workspace with its owners; administrators create, order and delete workspaces and
+ * name the owners, who manage the rest in the workspace settings. Deep links: ?edit=<key> opens one, ?new=1 a new one.
  */
-
-export const WorkspaceTileIcon: React.FC<{ icon: string; color: string; size: number }> = ({ icon, color, size }) => (
-  <span className="wsa-tile" style={{ width: size, height: size, background: color, color: workspaceIconColor(color) }} aria-hidden="true">
-    <AppIcon icon={icon} fallback="LayoutGrid" size={Math.round(size * 0.58)} color="currentColor" />
-  </span>
-);
 
 const WorkspacesAdmin: React.FC = () => {
   const { t } = useTranslation();
@@ -31,7 +26,6 @@ const WorkspacesAdmin: React.FC = () => {
   const [applications, setApplications] = useState<Application[]>([]);
   const [draft, setDraft] = useState<Draft | null>(null);
   const [keyTouched, setKeyTouched] = useState(false);
-  const [iconQuery, setIconQuery] = useState('');
   const [errors, setErrors] = useState<string[]>([]);
   const [status, setStatus] = useState('');
   const [busy, setBusy] = useState(false);
@@ -101,12 +95,6 @@ const WorkspacesAdmin: React.FC = () => {
     update({ applicationIds: ids });
   };
 
-  const icons = useMemo(() => {
-    const q = iconQuery.trim().toLowerCase();
-    if (!q) return SUGGESTED_ICONS;
-    return ALL_ICONS.filter(name => name.toLowerCase().includes(q)).slice(0, 48);
-  }, [iconQuery]);
-
   const save = async () => {
     if (!draft) return;
     setBusy(true);
@@ -120,7 +108,8 @@ const WorkspacesAdmin: React.FC = () => {
       color: draft.color,
       sortOrder: draft.sortOrder,
       applicationIds: draft.applicationIds,
-      startPath: draft.startPath?.trim() || null
+      startPath: draft.startPath?.trim() || null,
+      owners: draft.owners || []
     };
     try {
       const headers = getApiHeaders();
@@ -172,7 +161,7 @@ const WorkspacesAdmin: React.FC = () => {
           <p className="wsa-lead">
             {t('workspaces.lead', {
               defaultValue:
-                'A workspace groups the applications for one kind of work. It has no rights of its own: users see it when they may open at least one of its applications.'
+                'A workspace groups the applications for one kind of work. Users see it when they may open one of its applications; its owners and builders also open its settings with the gear next to its name.'
             })}
           </p>
           <p className="wsa-lead">
@@ -192,6 +181,13 @@ const WorkspacesAdmin: React.FC = () => {
               <span>
                 <b>{ws.name}</b>
                 <small>{t('workspaces.appCount', { defaultValue: '{{count}} applications', count: ws.applicationIds.length })}</small>
+                {!ws.builtIn && (
+                  <small data-testid="workspace-owners">
+                    {(ws.owners || []).length
+                      ? t('workspaces.ownedBy', { defaultValue: 'Owner: {{names}}', names: (ws.owners || []).join(', ') })
+                      : t('workspaces.noOwner', { defaultValue: 'No owner yet' })}
+                  </small>
+                )}
               </span>
               {ws.builtIn && <span className="wsa-chip">{t('workspaces.builtIn', { defaultValue: 'built in' })}</span>}
             </button>
@@ -285,6 +281,7 @@ const WorkspacesAdmin: React.FC = () => {
                     onChange={e => update({ startPath: e.target.value })}
                   />
                 </label>
+                {!draft.builtIn && <WorkspaceOwnersField owners={draft.owners || []} onChange={owners => update({ owners })} />}
                 <label className="wsa-field" htmlFor="wsa-order">
                   {t('workspaces.order', { defaultValue: 'Order' })}{' '}
                   <small>{t('workspaces.orderHint', { defaultValue: 'Lower comes first; Administration stays last.' })}</small>
@@ -301,54 +298,13 @@ const WorkspacesAdmin: React.FC = () => {
               </div>
             </div>
 
-            <div className="wsa-card">
-              <div style={{ display: 'flex', flexWrap: 'wrap', alignItems: 'center', justifyContent: 'space-between', gap: 12 }}>
-                <h2>{t('workspaces.icon', { defaultValue: 'Icon' })}</h2>
-                <input
-                  type="search"
-                  className="wsa-input"
-                  style={{ width: 240 }}
-                  value={iconQuery}
-                  onChange={e => setIconQuery(e.target.value)}
-                  placeholder={t('workspaces.iconSearch', { defaultValue: 'Search icons, e.g. chart' })}
-                  aria-label={t('workspaces.iconSearch', { defaultValue: 'Search icons, e.g. chart' })}
-                />
-              </div>
-              <div
-                className="wsa-icons"
-                role="radiogroup"
-                aria-label={t('workspaces.icon', { defaultValue: 'Icon' })}
-                onKeyDown={radioKeys(icons, icons.includes(draft.icon) ? draft.icon : icons[0], icon => update({ icon }), 8)}
-              >
-                {icons.map(name => (
-                  <button
-                    key={name}
-                    type="button"
-                    role="radio"
-                    className="wsa-icon"
-                    aria-checked={draft.icon === name}
-                    tabIndex={draft.icon === name || (!icons.includes(draft.icon) && name === icons[0]) ? 0 : -1}
-                    title={name}
-                    aria-label={name}
-                    onClick={() => update({ icon: name })}
-                  >
-                    <AppIcon icon={name} fallback="LayoutGrid" size={20} color="currentColor" />
-                  </button>
-                ))}
-                {icons.length === 0 && <span className="wsa-empty">{t('workspaces.noIcon', { defaultValue: 'No icon matches.' })}</span>}
-              </div>
-
-              <WorkspaceColorPicker value={draft.color} onChange={color => update({ color })} />
-              <div className="wsa-preview" aria-label={t('workspaces.preview', { defaultValue: 'Preview' })}>
-                <span className="wsa-switch-row">
-                  <WorkspaceTileIcon icon={draft.icon} color={draft.color} size={36} />
-                  <span>
-                    <b>{draft.name || t('workspaces.unnamed', { defaultValue: 'New workspace' })}</b>
-                    <small>{t('workspaces.appCount', { defaultValue: '{{count}} applications', count: draft.applicationIds.length })}</small>
-                  </span>
-                </span>
-              </div>
-            </div>
+            <WorkspaceIconCard
+              icon={draft.icon}
+              color={draft.color}
+              name={draft.name}
+              appCount={draft.applicationIds.length}
+              onChange={patch => update(patch)}
+            />
 
             <div className="wsa-card">
               <h2>{t('workspaces.applications', { defaultValue: 'Applications' })}</h2>
@@ -432,6 +388,12 @@ const WorkspacesAdmin: React.FC = () => {
                 </button>
               )}
               <span className="wsa-spacer" />
+              {draft.id && !draft.builtIn && (
+                <Link className="wsa-btn" to={workspaceSettingsPath(draft.key)}>
+                  <Settings size={14} aria-hidden="true" />
+                  {t('workspaceSettings.open', { defaultValue: 'Workspace settings' })}
+                </Link>
+              )}
               <button type="button" className="wsa-btn is-primary" disabled={busy || !draft.name.trim() || !draft.key} onClick={save}>
                 {draft.id ? t('props.common.save', { defaultValue: 'Save' }) : t('workspaces.create', { defaultValue: 'Create workspace' })}
               </button>
@@ -439,6 +401,7 @@ const WorkspacesAdmin: React.FC = () => {
           </div>
         )}
       </div>
+      <MigrationReportPanel />
     </section>
   );
 };

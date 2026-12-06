@@ -6,12 +6,13 @@ import {
 import { formatWorkflowDate } from './workflowListModel';
 
 /** One workflow in the management table, with its status, version and row actions. */
-const WorkflowListRow = ({ workflow, isExporting, onToggleStatus, onExport, onDelete, translate }) => (
+const WorkflowListRow = ({ workflow, isExporting, onToggleStatus, onExport, onDelete, translate, owner }) => (
   <tr>
     <td>
       <Link to={`/workflows/${workflow.id}/edit`} className="wf-table__name" title={workflow.name}>
         {workflow.name}
       </Link>
+      {owner}
       {workflow.description && (
         <div className="wf-table__desc" title={workflow.description}>{workflow.description}</div>
       )}

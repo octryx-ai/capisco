@@ -40,6 +40,17 @@ public class WorkflowRequest {
     
     private String comment;
 
+    /** Workspace a new workflow should belong to; only a wish, the server checks it. */
+    private Long workspaceId;
+
+    /** Create the workflow as Global (administrators only). */
+    private Boolean global;
+
+    public Long getWorkspaceId() { return workspaceId; }
+    public void setWorkspaceId(Long workspaceId) { this.workspaceId = workspaceId; }
+    public Boolean getGlobal() { return global; }
+    public void setGlobal(Boolean global) { this.global = global; }
+
     
     public String getName() {
         return name;

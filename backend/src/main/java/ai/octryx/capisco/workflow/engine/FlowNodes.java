@@ -165,6 +165,17 @@ final class FlowNodes {
         return entry;
     }
 
+    /** A sub-workflow named inside the parent's workspace: its own workflow first, then a Global one. */
+    private Workflow subflowByName(String name, RunState state) {
+        Long parentId = toLong(state.context.get("workflowId"));
+        Long workspace = parentId == null ? null
+                : services.workflowRepository.findById(parentId).map(Workflow::getWorkspaceId).orElse(null);
+        java.util.List<Workflow> named = services.workflowRepository.findAllByName(name);
+        return named.stream().filter(w -> java.util.Objects.equals(w.getWorkspaceId(), workspace)).findFirst()
+                .or(() -> named.stream().filter(w -> w.getWorkspaceId() == null).findFirst())
+                .orElse(null);
+    }
+
     NodeOutcome subflow(Map<String, Object> configuration, String nodeId, RunState state) {
         int depth = toInt(state.context.getOrDefault("_subflowDepth", 0));
         if (depth >= MAX_SUBFLOW_DEPTH) {
@@ -177,7 +188,7 @@ final class FlowNodes {
         if (workflowId != null) {
             workflow = services.workflowRepository.findById(workflowId).orElse(null);
         } else if (workflowName != null) {
-            workflow = services.workflowRepository.findByName(workflowName).orElse(null);
+            workflow = subflowByName(workflowName, state);
         }
         if (workflow == null) {
             return NodeOutcome.fail("Subflow workflow not found ("

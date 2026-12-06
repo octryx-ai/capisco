@@ -35,7 +35,7 @@ public class AppWorkspaceController {
                         .map(GrantedAuthority::getAuthority)
                         .map(role -> role.startsWith("ROLE_") ? role.substring(5) : role)
                         .collect(Collectors.toSet());
-        return service.mine(roles);
+        return service.mine(roles, auth.getName());
     }
 
     @GetMapping
@@ -81,7 +81,9 @@ public class AppWorkspaceController {
                                 input.color(),
                                 input.sortOrder(),
                                 input.applicationIds(),
-                                input.startPath())
+                                input.startPath(),
+                                input.builders(),
+                                input.owners())
                         : input;
         List<String> problems = service.problems(checked, id);
         if (!problems.isEmpty())

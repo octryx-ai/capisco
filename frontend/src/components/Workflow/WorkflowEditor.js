@@ -21,6 +21,7 @@ import useNodeTests from './editor/useNodeTests';
 import WorkflowCanvas from './editor/WorkflowCanvas';
 import NodeInspector from './editor/NodeInspector';
 import EdgeInspector from './editor/EdgeInspector';
+import AvailableInField from '../WorkspaceOwnership/AvailableInField';
 
 /** The workflow studio: node palette, graph canvas and the inspector of the selected node or connection. */
 const WorkflowEditor = () => {
@@ -67,6 +68,10 @@ const WorkflowEditor = () => {
         nodeCount={nodes.length}
         edgeCount={edges.length}
       />
+      <div className="own-bar">
+        <AvailableInField workflowId={workflowId} workflow={workflowData}
+          onDraftChange={actions.handleWorkflowDataChange} onSaved={loader.fetchWorkflowData} />
+      </div>
 
       <div className="flex flex-1 overflow-hidden min-h-0">
         <NodeSidebar

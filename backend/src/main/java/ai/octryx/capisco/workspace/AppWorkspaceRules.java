@@ -24,8 +24,14 @@ public final class AppWorkspaceRules {
 
     private AppWorkspaceRules() {}
 
+    /** {@code builders} and {@code owners}: user names; null keeps the stored ones. */
     public record Input(String key, String name, String description, String icon, String color, Integer sortOrder,
-                        List<Long> applicationIds, String startPath) {}
+                        List<Long> applicationIds, String startPath, List<String> builders, List<String> owners) {
+        public Input(String key, String name, String description, String icon, String color, Integer sortOrder,
+                     List<Long> applicationIds, String startPath) {
+            this(key, name, description, icon, color, sortOrder, applicationIds, startPath, null, null);
+        }
+    }
 
     /** Problems in plain words; empty when the input is fine. */
     public static List<String> problems(Input in, Set<Long> knownApplicationIds) {
@@ -55,7 +61,13 @@ public final class AppWorkspaceRules {
             if (in.applicationIds().stream().distinct().count() != in.applicationIds().size())
                 out.add("An application is listed twice");
         }
+        if (badNames(in.builders())) out.add("Builders: user names of at most 255 characters");
+        if (badNames(in.owners())) out.add("Owners: user names of at most 255 characters");
         return out;
+    }
+
+    private static boolean badNames(List<String> names) {
+        return names != null && names.stream().anyMatch(n -> n == null || n.isBlank() || n.length() > 255);
     }
 
     /** The trimmed start path when it is a valid address inside the application, otherwise null (also for blank). */

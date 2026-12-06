@@ -9,5 +9,6 @@ public interface DatasetRepository extends JpaRepository<Dataset, Long> {
     
     boolean existsByName(String name);
     
-    Dataset findByName(String name);
+    /** Names are unique per owner only; callers check the page names this dataset (see AssistantPageOutline). */
+    Dataset findFirstByNameOrderByIdAsc(String name);
 }

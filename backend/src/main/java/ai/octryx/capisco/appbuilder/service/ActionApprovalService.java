@@ -204,7 +204,7 @@ public class ActionApprovalService {
         try {
             // Only an approved execution lets write and kv actions pass the endpoint-side policies.
             ApprovalExecutionContext.open(a.getId());
-            Map<String, Object> result = executor.execute(button, row, inputs, workflowInput);
+            Map<String, Object> result = executor.execute(button, row, inputs, workflowInput, a.getPageId());
             a.setStatus(Status.EXECUTED);
             a.setResultJson(ApprovalPayload.json(result));
             log.info("Approval {} executed by '{}' (requested by '{}')", id, user, a.getRequestedBy());

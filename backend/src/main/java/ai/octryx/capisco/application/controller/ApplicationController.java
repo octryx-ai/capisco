@@ -1,5 +1,6 @@
 package ai.octryx.capisco.application.controller;
 
+import ai.octryx.capisco.workspace.ownership.WorkspaceAccess;
 import ai.octryx.capisco.application.model.Application;
 import ai.octryx.capisco.application.service.ApplicationService;
 import org.springframework.http.HttpStatus;
@@ -21,8 +22,16 @@ public class ApplicationController {
 
     private final ApplicationService applicationService;
 
+    /** Workspace placement; optional so plain unit tests can build the controller. */
+    private ai.octryx.capisco.workspace.ApplicationPlacement placement;
+
     public ApplicationController(ApplicationService applicationService) {
         this.applicationService = applicationService;
+    }
+
+    @org.springframework.beans.factory.annotation.Autowired(required = false)
+    void setPlacement(ai.octryx.capisco.workspace.ApplicationPlacement placement) {
+        this.placement = placement;
     }
 
     /** Applications of the logged-in user with their menu trees, cut down to the caller's roles. */
@@ -38,9 +47,10 @@ public class ApplicationController {
     }
 
     @GetMapping
-    @PreAuthorize("hasRole('ADMIN')")
+    @PreAuthorize(WorkspaceAccess.MAY_BUILD)
     public ResponseEntity<?> getAllApplications() {
-        return ResponseEntity.ok(applicationService.getAllApplications());
+        List<Map<String, Object>> all = applicationService.getAllApplications();
+        return ResponseEntity.ok(placement == null ? all : placement.decorate(all));
     }
 
     @GetMapping("/sections")
@@ -50,10 +60,14 @@ public class ApplicationController {
     }
 
     @PostMapping
-    @PreAuthorize("hasRole('ADMIN')")
-    public ResponseEntity<?> create(@RequestBody Application application) {
+    @PreAuthorize(WorkspaceAccess.MAY_BUILD)
+    public ResponseEntity<?> create(@RequestBody Application application,
+                                    @RequestParam(required = false) Long workspaceId) {
         try {
-            return ResponseEntity.status(HttpStatus.CREATED).body(applicationService.create(application));
+            Long target = placement == null ? null : placement.checkNew(workspaceId);
+            Application created = applicationService.create(application);
+            if (target != null) placement.place(created.getId(), target);
+            return ResponseEntity.status(HttpStatus.CREATED).body(created);
         } catch (ApplicationService.AddressTakenException e) {
             return addressTaken(e);
         }
@@ -65,8 +79,9 @@ public class ApplicationController {
     }
 
     @PutMapping("/{id}")
-    @PreAuthorize("hasRole('ADMIN')")
+    @PreAuthorize(WorkspaceAccess.MAY_BUILD)
     public ResponseEntity<?> update(@PathVariable Long id, @RequestBody Application application) {
+        if (placement != null) placement.checkChange(id);
         try {
             return applicationService.update(id, application)
                 .<ResponseEntity<?>>map(ResponseEntity::ok)
@@ -77,8 +92,9 @@ public class ApplicationController {
     }
 
     @DeleteMapping("/{id}")
-    @PreAuthorize("hasRole('ADMIN')")
+    @PreAuthorize(WorkspaceAccess.MAY_BUILD)
     public ResponseEntity<?> delete(@PathVariable Long id) {
+        if (placement != null) placement.checkChange(id);
         return applicationService.delete(id)
             ? ResponseEntity.noContent().build()
             : ResponseEntity.notFound().build();

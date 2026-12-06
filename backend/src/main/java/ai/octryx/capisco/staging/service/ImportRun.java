@@ -28,6 +28,12 @@ final class ImportRun {
 
     final List<PendingRoute> openRoutes = new ArrayList<>();
 
+    /** The workspace the running comparison or import changes; null for an import without a workspace. */
+    final ThreadLocal<ImportOwnerScope> scope = new ThreadLocal<>();
+
+    /** The file being compared or imported, whose owner the scope knows. */
+    final ThreadLocal<String> path = new ThreadLocal<>();
+
     /** Whether the running import mirrors; set there, it is synchronized. */
     boolean mirrorRun = true;
 }

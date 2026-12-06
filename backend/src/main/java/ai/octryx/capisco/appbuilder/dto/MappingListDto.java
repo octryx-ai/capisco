@@ -22,4 +22,9 @@ public class MappingListDto {
     private String updatedBy;
     private Boolean isActive;
     private Boolean isSystem;
+    /** Owning workspace (null = Global); on create only a wish the server checks. */
+    private Long workspaceId;
+    /** On create: make the list Global (administrators only). */
+    private Boolean global;
+    private List<Long> assignedWorkspaceIds = new java.util.ArrayList<>();
 }

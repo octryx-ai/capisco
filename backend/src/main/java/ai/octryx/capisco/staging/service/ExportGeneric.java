@@ -186,8 +186,11 @@ final class ExportGeneric {
             if (idField == null || String.valueOf(idField).isBlank()) {
                 continue;
             }
-            files.put(kind.folder() + "/" + fileName(idField) + ".json",
-                    MAPPER.writeValueAsString(object));
+            // Names are unique per owner: a second dataset of the same name keeps its workspace in the file name.
+            String path = kind.folder() + "/" + fileName(idField) + ".json";
+            if (files.containsKey(path)) path = kind.folder() + "/" + fileName(idField + "~"
+                    + object.getOrDefault(WorkspaceImportPlanner.OWNER_FIELD, "global")) + ".json";
+            files.put(path, MAPPER.writeValueAsString(object));
         }
     }
 

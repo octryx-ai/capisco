@@ -29,8 +29,9 @@ import { applicationName } from '../../utils/applicationText';
 import { AppIcon } from '../../appbuilder/utils/AppIcon';
 import { getDynamicTabs, closeDynamicTab, DYNAMIC_TABS_EVENT } from '../../appbuilder/utils/dynamicTabs';
 import { useCurrentLocation, menuContainsPath } from '../../hooks/useCurrentLocation';
-import { WorkspaceTile } from './WorkspaceSwitcher';
-import { workspaceText } from '../../hooks/useWorkspaces';
+import SidebarWorkspaceHead from './SidebarWorkspaceHead';
+import WorkspaceAppList from './WorkspaceAppList';
+import { showsPlatformMenu } from '../WorkspaceSettings/workspaceRights';
 
 /** The navigation rail follows the active workspace and application. */
 const Sidebar = ({ sidebarOpen, toggleSidebar, setActiveMenu, user, presentationPreset, primaryNavigation, workspace }) => {
@@ -82,12 +83,11 @@ const Sidebar = ({ sidebarOpen, toggleSidebar, setActiveMenu, user, presentation
   const currentApp = here.application;
   const isHome = location.pathname === '/' || location.pathname === '';
 
-  // Step 2: ONLY load the global platform menu if we are on a non-home route
-  // that is NOT owned by any active application.
-  // ... and on the start page of the administration workspace, so the platform
-  // menu (items without an application) is reachable from navigation alone.
+  // Step 2: the platform menu (build and system tools) belongs to the Administration workspace only: there it shows
+  // on routes outside an application and on its start page. Business workspaces show only their applications.
+  const platformWorkspace = showsPlatformMenu(workspace?.active);
   const platformHome = isHome && Boolean(workspace?.active?.builtIn);
-  const needsPlatformMenu = appsLoaded && !currentApp && (!isHome || platformHome);
+  const needsPlatformMenu = platformWorkspace && appsLoaded && !currentApp && (!isHome || platformHome);
   useEffect(() => {
     if (!needsPlatformMenu) return;
     let active = true;
@@ -238,6 +238,14 @@ const Sidebar = ({ sidebarOpen, toggleSidebar, setActiveMenu, user, presentation
     handleMenuClick(app.startPath?.substring(1) || '');
   };
 
+  const appListProps = {
+    openAppId: currentInWorkspace ? currentApp.id : null,
+    activePath,
+    sidebarOpen,
+    translate,
+    onOpen: openApp
+  };
+
   const appNavigation = currentApp ? (
     <>
       {primaryItems.length > 0 && (
@@ -310,17 +318,7 @@ const Sidebar = ({ sidebarOpen, toggleSidebar, setActiveMenu, user, presentation
       data-collapsed={!sidebarOpen}
       aria-label={translate('shell.navigation', 'Navigation')}
     >
-      {activeWorkspace && (
-        <div className="cs-rail-head">
-          <div className="cs-app" title={!sidebarOpen ? workspaceText(translate, activeWorkspace, 'name') : undefined}>
-            <WorkspaceTile workspace={activeWorkspace} />
-            <div className="cs-app-text">
-              <strong>{workspaceText(translate, activeWorkspace, 'name')}</strong>
-              <small>{translate('shell.workspace', 'Workspace')}</small>
-            </div>
-          </div>
-        </div>
-      )}
+      {activeWorkspace && <SidebarWorkspaceHead workspace={activeWorkspace} sidebarOpen={sidebarOpen} translate={translate} />}
 
       <nav>
         <ul>
@@ -346,68 +344,12 @@ const Sidebar = ({ sidebarOpen, toggleSidebar, setActiveMenu, user, presentation
                   collapseInactiveSections: true,
                   collapseAllWhenNoActive: Boolean(currentApp && String(currentApp.id) !== String(platformApp.id))
                 })}
-                {otherAdminApps.length > 0 && (
-                  <div className="cs-nav-group">
-                    <div className="cs-section" role="heading" aria-level={2}>
-                      <span>{translate('shell.inThisWorkspace', 'In this workspace')}</span>
-                    </div>
-                    <ul>
-                      {otherAdminApps.map((app) => {
-                        const open = currentInWorkspace && String(currentApp.id) === String(app.id);
-                        return (
-                          <li key={app.id} className={open ? 'cs-ws-app is-open' : 'cs-ws-app'}>
-                            <Link
-                              to={app.type === 'EXTERNAL' ? `/external-app/${app.id}` : (app.startPath || '/')}
-                              onClick={() => openApp(app)}
-                              className="cs-item"
-                              aria-current={open && activePath === app.startPath ? 'page' : undefined}
-                              data-open={open || undefined}
-                              title={!sidebarOpen ? applicationName(translate, app) : undefined}
-                            >
-                              <AppIcon icon={app.icon} fallback="LayoutDashboard" size={15} />
-                              {sidebarOpen && <span>{applicationName(translate, app)}</span>}
-                            </Link>
-                            {open && sidebarOpen && <div className="cs-ws-appnav">{appNavigation}</div>}
-                          </li>
-                        );
-                      })}
-                    </ul>
-                  </div>
-                )}
+                {otherAdminApps.length > 0 && <WorkspaceAppList apps={otherAdminApps} {...appListProps} appNavigation={appNavigation} />}
               </>
             );
           }
 
-          return workspaceApps.length > 0 ? (
-            <div className="cs-nav-group">
-              {/* Named after the workspace scope, so it never reads like the
-                  platform menu's own "Applications" section shown on admin routes. */}
-              <div className="cs-section" role="heading" aria-level={2}>
-                <span>{translate('shell.inThisWorkspace', 'In this workspace')}</span>
-              </div>
-              <ul>
-                {workspaceApps.map((app) => {
-                  const open = currentInWorkspace && String(currentApp.id) === String(app.id);
-                  return (
-                    <li key={app.id} className={open ? 'cs-ws-app is-open' : 'cs-ws-app'}>
-                      <Link
-                        to={app.type === 'EXTERNAL' ? `/external-app/${app.id}` : (app.startPath || '/')}
-                        onClick={() => openApp(app)}
-                        className="cs-item"
-                        aria-current={open && activePath === app.startPath ? 'page' : undefined}
-                        data-open={open || undefined}
-                        title={!sidebarOpen ? applicationName(translate, app) : undefined}
-                      >
-                        <AppIcon icon={app.icon} fallback="LayoutDashboard" size={15} />
-                        {sidebarOpen && <span>{applicationName(translate, app)}</span>}
-                      </Link>
-                      {open && sidebarOpen && <div className="cs-ws-appnav">{appNavigation}</div>}
-                    </li>
-                  );
-                })}
-              </ul>
-            </div>
-          ) : null;
+          return workspaceApps.length > 0 ? <WorkspaceAppList apps={workspaceApps} {...appListProps} appNavigation={appNavigation} /> : null;
         })()}
 
         {/* An application outside every workspace (e.g. opened by an old link) keeps its menu. */}
@@ -420,9 +362,9 @@ const Sidebar = ({ sidebarOpen, toggleSidebar, setActiveMenu, user, presentation
           </div>
         )}
 
-        {!currentApp && (!isHome || platformHome) && hasVisibleMenu(menuItems) ? (
+        {platformWorkspace && !currentApp && (!isHome || platformHome) && hasVisibleMenu(menuItems) ? (
           renderMenuItems(menuItems, { collapseInactiveSections: true })
-        ) : !currentApp && !isHome && appsLoaded && workspaceApps.length === 0 ? (
+        ) : platformWorkspace && !currentApp && !isHome && appsLoaded && workspaceApps.length === 0 ? (
           <div className="cs-nav-group">
             <div className="cs-section" role="heading" aria-level={2}>
               <span><TranslatedText translationKey="navigation.system" fallback="System" /></span>

@@ -1,14 +1,73 @@
 # Changelog
 
-## Unreleased
+## v0.0.4 (2026-12-06)
 
-- Grid action buttons with `requiresApproval`: a workflow button no longer loses its page parameters. The grid sends
-  the page parameters and filters with the request; the server builds the run input from the saved button (row cut
-  to `workflowFields`, dialog inputs, `workflowInput` with `${param.x}`, `${filter.x}`, `${input.x}`, `${field}` and
-  `${user.username}` from the sign-in) when the request is raised, and runs exactly that input after the approval.
-  Every placeholder becomes one JSON value, engine control keys are dropped, and fixed values that are not a JSON
-  object refuse the request. The approval queue and the approve dialog show the captured input. Requests raised
-  before this change still run with their row and inputs.
+### Workspaces
+
+- Workspaces own what is built: an application belongs to exactly one workspace (its pages and menu entries follow
+  it); workflows, datasets, mapping lists and the ontology belong to a workspace or are Global; data sources,
+  connectors, service connections and variables are Global and assigned to the workspaces that use them. Names are
+  unique per owner. See docs/workspaces.md.
+- The server refuses saves that reference another workspace's object or an unassigned Global object, runs of
+  workflows outside the page's workspace (the frontend sends `X-Capisco-Page`), and removing a Global object a
+  workspace still uses.
+- Members instead of builder menus: each workspace lists owners and builders. Builders build in their workspace;
+  owners also manage members, general settings and export/import; administrators do everything. Membership is the
+  right, no role is needed, and application roles stay as they are.
+- Workspace settings (`/workspaces/<key>/settings`, the gear next to the workspace name): General, Members, Content
+  (applications and pages, workflows, datasets, mapping lists and the ontology, each opening its editor in the
+  workspace), Global and Export / Import. Business workspaces show only their applications; the platform menu stays
+  in Administration.
+- Staging: workspace export and import (`workspace=key`) carry ownership, change only the target workspace and
+  report differing Global objects as conflicts (keep, overwrite, copy). Owners may export and import their own
+  workspace (merge only; Global objects and platform settings are left out).
+
+### Ontology
+
+- Each workspace owns a versioned ontology: object types with is-a hierarchies (abstract types included), relations,
+  time events, actions that run workflows, and taxonomies (concept trees with codes, labels and synonyms) that
+  classify objects through bound properties. A Global ontology can be assigned to workspaces without their own.
+- Detection on a data source assigned to the workspace suggests types, relations, time events, taxonomies (parent
+  trees, lookup tables, value lists) and type hierarchies; re-detection keeps decisions; sampled values are not stored.
+- Editor (`/ontology?workspace=key`, opened from the workspace settings; administrators also via Administration):
+  schema graph with side panel, icon picker, taxonomy and classification review, bulk decisions, version differences.
+- Users get object search with type and taxonomy facets, object pages (related objects, concepts, timeline,
+  actions), an object explorer and a taxonomy browser; "Add Objects to navigation" puts Objects into the workspace's
+  menu. All statements run through the dataset query path, so access lists, row filters and tenants apply.
+- Staging carries each published ontology as `ontology/<workspace>.json` with taxonomies and is-a links.
+
+### Approvals with page parameters
+
+- Grid action buttons with `requiresApproval` keep their page parameters and filters: the server builds the run input
+  from the saved button when the request is raised, runs exactly that input after approval, and the approval queue
+  shows it. Requests raised before still run with their row and inputs.
+
+### Connectors resolve variables
+
+- Connectors resolve `${NAME}` in their service connection's address, user name and secret, like the HTTP node;
+  changing a variable reloads them.
+
+### Fixes
+
+- Staging: the ZIP import preview no longer crashes, and Import after a git-target comparison uses that target.
+- Staging: a scoped export no longer fails when an object it names is missing from the bundle.
+- Running a workflow by name without a page refuses a name several workflows share instead of picking one.
+
+### Upgrade notes
+
+- **Requires Java 25.** Capisco is built for and runs on Java 25 (LTS); on Java 21 the jar stops at once with
+  `UnsupportedClassVersionError` (class file version 69.0) before it touches the database. The build uses a Java 25
+  toolchain and Gradle 9.9.3; GraalJS for scripts moves to 25.0.5.1. Modules build against `capisco-module-api` with
+  a Java 25 toolchain.
+- The first start of v0.0.4 runs a one-time ownership migration: an application listed by several workspaces goes to
+  the one whose datasets its pages use most (else the one that opens on one of its pages, else the first listing);
+  workflows, datasets and mapping lists used by exactly one workspace go to it, the rest become Global and are
+  assigned where used; nothing is renamed. Check the report under Administration > Workspaces.
+- The installation-wide unique constraint on dataset names is dropped at startup: names are now unique per owner,
+  so two workspaces may each have a dataset of the same name.
+- Until an administrator names a workspace's owners or builders (Administration > Workspaces), only administrators
+  build there. Upgraded installations keep their menus: administrators open the ontology editor from a workspace's
+  settings, or add `/ontology` under Data Management in the Administration menu.
 
 ## v0.0.3 (2026-12-05)
 

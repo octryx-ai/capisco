@@ -185,8 +185,12 @@ final class ImportLayouts {
     String layoutForHere(String layout) {
         if (layout == null) return null;
         Map<String, Long> byName = new java.util.HashMap<>();
+        ImportOwnerScope scope = run.scope.get();
+        // Global first, then the workspace's own: an own dataset of the same name wins.
+        String visible = scope == null ? "" : " AND " + scope.datasetScope()
+                + " ORDER BY CASE WHEN workspace_id IS NULL THEN 0 ELSE 1 END, id DESC";
         for (Object[] d : (List<Object[]>) db.em().createNativeQuery(
-                "SELECT id, name FROM datasets WHERE name IS NOT NULL").getResultList()) {
+                "SELECT id, name FROM datasets WHERE name IS NOT NULL" + visible).getResultList()) {
             byName.put(String.valueOf(d[1]), ((Number) d[0]).longValue());
         }
         // During a comparison a dataset renamed in the repository is found by its new name already - the pull renames

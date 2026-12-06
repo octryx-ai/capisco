@@ -1,10 +1,12 @@
 package ai.octryx.capisco.workflow.controller;
 
+import ai.octryx.capisco.workspace.ownership.WorkspaceAccess;
 import ai.octryx.capisco.workflow.service.ClientRunInput;
 import ai.octryx.capisco.audit.service.AuditTrailService;
 import ai.octryx.capisco.workflow.dto.WorkflowDTO;
 import ai.octryx.capisco.workflow.dto.WorkflowRequest;
 import ai.octryx.capisco.workflow.dto.WorkflowVersionDTO;
+import ai.octryx.capisco.workflow.service.WorkflowRunScope;
 import ai.octryx.capisco.workflow.service.WorkflowService;
 import ai.octryx.capisco.workflow.service.WorkflowStartDeniedException;
 import jakarta.persistence.EntityNotFoundException;
@@ -33,7 +35,7 @@ import java.util.Map;
  * Only the list (name lookup for pages) and /{id}/execute (a user pressing a button) are open to USER.
  */
 @RestController
-@PreAuthorize("hasRole('ADMIN')")
+@PreAuthorize(WorkspaceAccess.MAY_BUILD)
 @RequestMapping("/api/workflows")
 public class WorkflowController {
 
@@ -42,20 +44,38 @@ public class WorkflowController {
     private final WorkflowService workflowService;
     private final AuditTrailService auditTrailService;
 
+    /** Workspace rules for runs; absent only in tests that build the controller by hand. */
+    @Autowired(required = false)
+    private WorkflowRunScope runScope;
+
     @Autowired
     public WorkflowController(WorkflowService workflowService, AuditTrailService auditTrailService) {
         this.workflowService = workflowService;
         this.auditTrailService = auditTrailService;
     }
 
-    @PreAuthorize("hasAnyRole('USER','ADMIN')")
+    @PreAuthorize(WorkspaceAccess.MAY_READ_OR_BUILD)
     @GetMapping
-    public ResponseEntity<List<WorkflowDTO>> getAllWorkflows() {
-        logger.info("REST request to get all workflows");
-        return ResponseEntity.ok(workflowService.getAllWorkflows());
+    public ResponseEntity<List<WorkflowDTO>> getAllWorkflows(
+            @org.springframework.web.bind.annotation.RequestParam(required = false) Long workspaceId) {
+        return getAllWorkflows(workspaceId, null);
     }
 
-    @PreAuthorize("hasRole('ADMIN')")
+    /** With {@code pageId}: only the workflows a button on that page may run (its workspace's and assigned Global ones). */
+    @PreAuthorize(WorkspaceAccess.MAY_READ_OR_BUILD)
+    @GetMapping(params = "pageId")
+    public ResponseEntity<List<WorkflowDTO>> getAllWorkflows(
+            @org.springframework.web.bind.annotation.RequestParam(required = false) Long workspaceId,
+            @org.springframework.web.bind.annotation.RequestParam Long pageId) {
+        logger.info("REST request to get all workflows");
+        List<WorkflowDTO> all = workflowService.getAllWorkflows(pageId == null ? workspaceId : null);
+        if (pageId == null || runScope == null) return ResponseEntity.ok(all);
+        Long workspace = runScope.pageWorkspace(pageId);
+        return ResponseEntity.ok(all.stream()
+                .filter(w -> runScope.usableFromPage(w.getId(), w.getWorkspaceId(), workspace)).toList());
+    }
+
+    @PreAuthorize(WorkspaceAccess.MAY_BUILD)
     @GetMapping("/{id}")
     public ResponseEntity<WorkflowDTO> getWorkflow(@PathVariable Long id) {
         logger.info("REST request to get workflow with ID: {}", id);
@@ -66,7 +86,7 @@ public class WorkflowController {
         }
     }
 
-    @PreAuthorize("hasRole('ADMIN')")
+    @PreAuthorize(WorkspaceAccess.MAY_BUILD)
     @GetMapping("/{id}/version/{version}")
     public ResponseEntity<WorkflowVersionDTO> getWorkflowVersion(
             @PathVariable Long id,
@@ -79,7 +99,7 @@ public class WorkflowController {
         }
     }
 
-    @PreAuthorize("hasRole('ADMIN')")
+    @PreAuthorize(WorkspaceAccess.MAY_BUILD)
     @GetMapping("/{id}/version/current")
     public ResponseEntity<WorkflowVersionDTO> getCurrentWorkflowVersion(@PathVariable Long id) {
         logger.info("REST request to get current version of workflow with ID: {}", id);
@@ -90,7 +110,7 @@ public class WorkflowController {
         }
     }
 
-    @PreAuthorize("hasRole('ADMIN')")
+    @PreAuthorize(WorkspaceAccess.MAY_BUILD)
     @GetMapping("/{id}/version/draft")
     public ResponseEntity<WorkflowVersionDTO> getDraftWorkflowVersion(@PathVariable Long id) {
         logger.info("REST request to get draft version of workflow with ID: {}", id);
@@ -101,7 +121,7 @@ public class WorkflowController {
         }
     }
 
-    @PreAuthorize("hasRole('ADMIN')")
+    @PreAuthorize(WorkspaceAccess.MAY_BUILD)
     @GetMapping("/{id}/versions")
     public ResponseEntity<List<WorkflowVersionDTO>> getWorkflowVersions(@PathVariable Long id) {
         logger.info("REST request to get all versions of workflow with ID: {}", id);
@@ -112,7 +132,7 @@ public class WorkflowController {
         }
     }
 
-    @PreAuthorize("hasRole('ADMIN')")
+    @PreAuthorize(WorkspaceAccess.MAY_BUILD)
     @PostMapping
     public ResponseEntity<?> createWorkflow(@Valid @RequestBody WorkflowRequest request) {
         logger.info("REST request to create a new workflow");
@@ -126,7 +146,7 @@ public class WorkflowController {
         }
     }
 
-    @PreAuthorize("hasRole('ADMIN')")
+    @PreAuthorize(WorkspaceAccess.MAY_BUILD)
     @PutMapping("/{id}")
     public ResponseEntity<?> updateWorkflow(
             @PathVariable Long id,
@@ -144,7 +164,7 @@ public class WorkflowController {
         }
     }
 
-    @PreAuthorize("hasRole('ADMIN')")
+    @PreAuthorize(WorkspaceAccess.MAY_BUILD)
     @PostMapping("/{id}/publish")
     public ResponseEntity<?> publishWorkflowDraft(
             @PathVariable Long id,
@@ -163,7 +183,7 @@ public class WorkflowController {
         }
     }
 
-    @PreAuthorize("hasRole('ADMIN')")
+    @PreAuthorize(WorkspaceAccess.MAY_BUILD)
     @PutMapping("/{id}/toggle-status")
     public ResponseEntity<?> toggleWorkflowStatus(@PathVariable Long id) {
         logger.info("REST request to toggle status of workflow with ID: {}", id);
@@ -175,7 +195,7 @@ public class WorkflowController {
         }
     }
 
-    @PreAuthorize("hasRole('ADMIN')")
+    @PreAuthorize(WorkspaceAccess.MAY_BUILD)
     @DeleteMapping("/{id}")
     public ResponseEntity<?> deleteWorkflow(@PathVariable Long id) {
         logger.info("REST request to delete workflow with ID: {}", id);
@@ -189,9 +209,10 @@ public class WorkflowController {
         }
     }
 
-    @PreAuthorize("hasRole('ADMIN')")
+    @PreAuthorize(WorkspaceAccess.MAY_BUILD)
     @PostMapping("/{id}/test")
     public ResponseEntity<?> testWorkflow(@PathVariable Long id, @RequestBody Map<String, Object> inputData) {
+        workflowService.requireBuildAccess(id);
         logger.info("REST request to test workflow with ID: {}", id);
         try {
             Map<String, Object> result = workflowService.testWorkflow(id, inputData);
@@ -208,10 +229,13 @@ public class WorkflowController {
     /** Runtime execution: a disabled flow does not start, and only the published version runs. */
     @PreAuthorize("hasAnyRole('USER','ADMIN')")
     @PostMapping("/{id}/execute")
-    public ResponseEntity<?> executeWorkflow(@PathVariable Long id, @RequestBody Map<String, Object> inputData) {
+    public ResponseEntity<?> executeWorkflow(@PathVariable Long id, @RequestBody Map<String, Object> inputData,
+            @org.springframework.web.bind.annotation.RequestHeader(value = WorkflowRunScope.PAGE_HEADER,
+                    required = false) String page) {
         logger.info("REST request to execute workflow with ID: {}", id);
         try {
-            WorkflowDTO workflow = workflowService.getWorkflowById(id);
+            if (runScope != null) runScope.requireRunnable(id, WorkflowRunScope.pageOf(page));
+            WorkflowDTO workflow = workflowService.runtimeView(id);
             if (!workflow.isActive()) {
                 return ResponseEntity.badRequest().body(Map.of(
                         "success", false,
@@ -222,15 +246,18 @@ public class WorkflowController {
             return ResponseEntity.notFound().build();
         } catch (WorkflowStartDeniedException e) {
             return ResponseEntity.status(HttpStatus.FORBIDDEN).body(e.body());
+        } catch (ai.octryx.capisco.workspace.ownership.WorkspaceAccessDenied e) {
+            return ResponseEntity.status(HttpStatus.FORBIDDEN).body(Map.of("success", false, "error", e.getMessage()));
         } catch (Exception e) {
             logger.error("Error executing workflow: {}", e.getMessage(), e);
             return ResponseEntity.badRequest().body(Map.of("success", false, "error", e.getMessage()));
         }
     }
 
-    @PreAuthorize("hasRole('ADMIN')")
+    @PreAuthorize(WorkspaceAccess.MAY_BUILD)
     @PostMapping("/{id}/test-draft")
     public ResponseEntity<?> testDraftWorkflow(@PathVariable Long id, @RequestBody Map<String, Object> inputData) {
+        workflowService.requireBuildAccess(id);
         logger.info("REST request to test draft workflow with ID: {}", id);
         try {
             Map<String, Object> result = workflowService.testWorkflow(id, inputData, true);
@@ -247,9 +274,10 @@ public class WorkflowController {
         }
     }
 
-    @PreAuthorize("hasRole('ADMIN')")
+    @PreAuthorize(WorkspaceAccess.MAY_BUILD)
     @PostMapping("/{id}/test/{version}")
     public ResponseEntity<?> testSpecificVersion(@PathVariable Long id, @PathVariable Integer version, @RequestBody Map<String, Object> inputData) {
+        workflowService.requireBuildAccess(id);
         logger.info("REST request to test workflow with ID: {} and version: {}", id, version);
         try {
             Map<String, Object> result = workflowService.testWorkflowVersion(id, version, inputData);
@@ -269,6 +297,7 @@ public class WorkflowController {
     private static ResponseEntity<Map<String, String>> badRequest(IllegalArgumentException e) {
         Map<String, String> errors = new HashMap<>();
         errors.put("message", e.getMessage());
+        if (e instanceof ai.octryx.capisco.workspace.ownership.WorkspaceRuleViolation rule) errors.put("code", rule.code());
         return ResponseEntity.badRequest().body(errors);
     }
 }

@@ -276,6 +276,7 @@ public class MenuItemService {
             MenuItem dataManagement = saveSection("Data Management", 40, true);
             saveItem(dataManagement, "Datasources", "/data-management/datasources", "Database", 10, true);
             saveItem(dataManagement, "Datasets", "/data-management/datasets", "Table", 20, true);
+            saveItem(dataManagement, "Ontology", "/ontology", "Network", 25, true);
             saveItem(dataManagement, "Cloud Accounts", "/data-management/cloud-accounts", "Cloud", 30, true);
 
             logger.info("Default menu items created");

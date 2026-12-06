@@ -34,7 +34,7 @@ public class AssistantDataAuthorization {
             readOnly = true,
             propagation = org.springframework.transaction.annotation.Propagation.REQUIRES_NEW)
     public String stamp(String name) {
-        Dataset dataset = datasets.findByName(name);
+        Dataset dataset = datasets.findFirstByNameOrderByIdAsc(name);
         boolean queryRole =
                 users.getCurrentUserRoles().stream()
                         .map(role -> role.replaceFirst("^ROLE_", ""))

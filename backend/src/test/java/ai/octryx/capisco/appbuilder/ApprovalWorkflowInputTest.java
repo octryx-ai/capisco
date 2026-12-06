@@ -45,8 +45,8 @@ class ApprovalWorkflowInputTest extends ApprovalServiceFixture {
         workflow.setName("Close record");
         WorkflowRepository repo = (WorkflowRepository) Proxy.newProxyInstance(getClass().getClassLoader(),
                 new Class<?>[]{WorkflowRepository.class},
-                (proxy, method, args) -> "findByName".equals(method.getName())
-                        ? Optional.of(workflow) : defaultFor(method.getReturnType()));
+                (proxy, method, args) -> "findAllByNameIgnoreCase".equals(method.getName())
+                        ? java.util.List.of(workflow) : defaultFor(method.getReturnType()));
         return new ApprovalActionExecutor(repo, workflows, null, null, null);
     }
 

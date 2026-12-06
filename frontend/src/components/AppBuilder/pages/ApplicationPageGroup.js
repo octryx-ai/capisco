@@ -4,7 +4,7 @@ import { Plus, ChevronDown, ChevronRight as ChevronRightIcon } from 'lucide-reac
 import { AppIcon } from '../../../appbuilder/utils/AppIcon';
 
 // Collapsible table card with the pages of one application (or of none); the rows come in as children.
-const ApplicationPageGroup = ({ app, pageCount, open, onToggle, onAddPage, children }) => {
+const ApplicationPageGroup = ({ app, pageCount, open, onToggle, onAddPage, onCopy, children }) => {
   const { t } = useTranslation();
   return (
     <div className="cx-table-card abp-group">
@@ -35,13 +35,20 @@ const ApplicationPageGroup = ({ app, pageCount, open, onToggle, onAddPage, child
           )}
           <span className="cx-badge cx-badge--sm">{pageCount}</span>
         </div>
-        <button
-          type="button"
-          onClick={(e) => { e.stopPropagation(); onAddPage(); }}
-          className="cx-btn"
-        >
-          <Plus size={13} /> {t('builder.addPageHere', { defaultValue: 'Add page' })}
-        </button>
+        <span className="flex gap-2">
+          {app && onCopy && (
+            <button type="button" onClick={(e) => { e.stopPropagation(); onCopy(app); }} className="cx-btn">
+              {t('ownership.copy.button', { defaultValue: 'Copy to workspace' })}
+            </button>
+          )}
+          <button
+            type="button"
+            onClick={(e) => { e.stopPropagation(); onAddPage(); }}
+            className="cx-btn"
+          >
+            <Plus size={13} /> {t('builder.addPageHere', { defaultValue: 'Add page' })}
+          </button>
+        </span>
       </div>
       {open && (
       <div className="abp-group__body">

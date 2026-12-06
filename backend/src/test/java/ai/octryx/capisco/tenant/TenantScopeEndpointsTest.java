@@ -1,5 +1,6 @@
 package ai.octryx.capisco.tenant;
 
+import ai.octryx.capisco.workspace.ownership.WorkspaceAccess;
 import ai.octryx.capisco.appbuilder.controller.AppBuilderNoteController;
 import ai.octryx.capisco.appbuilder.model.AppBuilderNote;
 import ai.octryx.capisco.appbuilder.repository.AppBuilderNoteRepository;
@@ -50,6 +51,9 @@ class TenantScopeEndpointsTest {
 
     // ------------------------------------------------------------- ADMIN only
 
+    private static final java.util.Set<String> BUILDER_SCOPED = java.util.Set.of("createDataset", "updateDataset",
+            "createPage");
+
     /** Endpoints that hand out other tenants' data or run caller-chosen statements: ADMIN only. */
     @Test
     @DisplayName("Monitors, run history, node test, KV/queue, dataset changes and page creation are ADMIN-only")
@@ -75,7 +79,10 @@ class TenantScopeEndpointsTest {
                 if (!java.lang.reflect.Modifier.isPublic(m.getModifiers()) || !isEndpoint(m)) continue;
                 if (!entry.getValue().contains("*") && !entry.getValue().contains(m.getName())) continue;
                 PreAuthorize rule = m.getAnnotation(PreAuthorize.class) != null ? m.getAnnotation(PreAuthorize.class) : onClass;
-                if (rule == null || !rule.value().replace(" ", "").equals("hasRole('ADMIN')")) {
+                String value = rule == null ? "" : rule.value().replace(" ", "");
+                // Workspace members build datasets and pages, but only in their workspaces (checked in the service).
+                boolean builderScoped = BUILDER_SCOPED.contains(m.getName()) && value.equals(WorkspaceAccess.MAY_BUILD.replace(" ", ""));
+                if (rule == null || !(value.equals("hasRole('ADMIN')") || builderScoped)) {
                     open.add(type.getSimpleName() + "." + m.getName() + " -> " + (rule == null ? "none" : rule.value()));
                 }
             }

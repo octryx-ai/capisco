@@ -5,10 +5,11 @@ plugins {
 }
 
 group = 'ai.octryx'
-version = '0.0.3'
+version = '0.0.4'
 description = 'Capisco'
-sourceCompatibility = '21'
-targetCompatibility = '21'
+java {
+    toolchain { languageVersion = JavaLanguageVersion.of(25) }
+}
 
 repositories {
     mavenCentral()
@@ -172,9 +173,9 @@ dependencies {
     implementation 'io.hypersistence:hypersistence-utils-hibernate-71:3.14.1'
 
     // New GraalVM JavaScript engine dependencies
-    implementation 'org.graalvm.polyglot:polyglot:24.2.1'
-    implementation 'org.graalvm.polyglot:js:24.2.1'
-    implementation 'org.graalvm.sdk:graal-sdk:24.2.1'
+    implementation 'org.graalvm.polyglot:polyglot:25.0.5.1'
+    implementation 'org.graalvm.polyglot:js:25.0.5.1'
+    implementation 'org.graalvm.sdk:graal-sdk:25.0.5.1'
     // No Groovy or Python script engines: Groovy cannot be sandboxed (see README, "Scripts").
 
     implementation 'org.springframework:spring-context-support'
@@ -232,8 +233,10 @@ bootJar {
     mainClass = 'ai.octryx.capisco.CapiscoApplication'
     // PropertiesLauncher: module jars in a folder on loader.path join the class path
     // (java -Dloader.path=plugins/ -jar capisco.jar); without loader.path it starts as before.
+    // Enable-Native-Access: GraalJS loads its native library; Java 25 warns about this (and will block it later) unless allowed.
     manifest {
-        attributes 'Main-Class': 'org.springframework.boot.loader.launch.PropertiesLauncher'
+        attributes 'Main-Class': 'org.springframework.boot.loader.launch.PropertiesLauncher',
+                'Enable-Native-Access': 'ALL-UNNAMED'
     }
 }
 

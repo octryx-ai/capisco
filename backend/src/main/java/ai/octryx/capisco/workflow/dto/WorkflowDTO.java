@@ -33,6 +33,16 @@ public class WorkflowDTO {
     private LocalDateTime createdAt;
     private LocalDateTime updatedAt;
     private long versionCount;
+    /** Owning workspace; null = Global. */
+    private Long workspaceId;
+    /** Workspaces a Global workflow is assigned to; filled by the listing. */
+    private java.util.List<Long> assignedWorkspaceIds = java.util.List.of();
+
+    public Long getWorkspaceId() { return workspaceId; }
+    public void setWorkspaceId(Long workspaceId) { this.workspaceId = workspaceId; }
+    public boolean isGlobal() { return workspaceId == null; }
+    public java.util.List<Long> getAssignedWorkspaceIds() { return assignedWorkspaceIds; }
+    public void setAssignedWorkspaceIds(java.util.List<Long> ids) { this.assignedWorkspaceIds = ids; }
 
     public WorkflowDTO() {
     }
@@ -51,6 +61,7 @@ public class WorkflowDTO {
         this.createdAt = workflow.getCreatedAt();
         this.updatedAt = workflow.getUpdatedAt();
         this.versionCount = workflow.getVersionCount();
+        this.workspaceId = workflow.getWorkspaceId();
     }
 
     public WorkflowDTO(Workflow workflow, long versionCount) {

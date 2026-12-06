@@ -83,7 +83,7 @@ public class DataTools {
         return read("list_datasets", "List data sets", "The data sets you may query (id, name, data source, description). Page "
                         + "queries name a datasetId (as a string in the layout). The server adds the data source's tenant filter "
                         + "(when it has a tenant column) and the viewer's row-level security.",
-                schema(props()), a -> body(datasets.getAllDatasets()));
+                schema(props()), a -> body(datasets.getAllDatasets(null)));
     }
 
     @Bean McpTool datasetColumns() {

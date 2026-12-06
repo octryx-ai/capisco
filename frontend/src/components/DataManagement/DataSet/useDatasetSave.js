@@ -2,7 +2,7 @@ import { useCallback } from 'react';
 import { toast } from 'react-toastify';
 import axios from 'axios';
 
-export default function useDatasetSave({ setIsLoading, setError, formData, translate, datasetId, getBackendUrl, getApiHeaders }) {
+export default function useDatasetSave({ setIsLoading, setError, formData, translate, datasetId, workspaceId, getBackendUrl, getApiHeaders }) {
   const handleSave = useCallback(async () => {
     setIsLoading(true);
     setError(null);
@@ -34,6 +34,8 @@ export default function useDatasetSave({ setIsLoading, setError, formData, trans
 
       // Prepare data for submission
       const submitData = { ...formData };
+      // A new dataset belongs to the workspace picked in the builder; the server checks the wish.
+      if (!datasetId && workspaceId) submitData.workspaceId = workspaceId;
 
       // For backward compatibility, set primary dataSourceId if multiple sources are selected
       if (submitData.dataSourceIds && submitData.dataSourceIds.length > 0 && !submitData.dataSourceId) {
@@ -67,7 +69,7 @@ export default function useDatasetSave({ setIsLoading, setError, formData, trans
     } finally {
       setIsLoading(false);
     }
-  }, [datasetId, formData, getApiHeaders, getBackendUrl, translate]);
+  }, [datasetId, workspaceId, formData, getApiHeaders, getBackendUrl, translate]);
 
   return handleSave;
 }

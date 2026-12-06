@@ -56,6 +56,14 @@ public class StagingExportService {
         this.workspaces = workspaces;
     }
 
+    /** Published versions in ontology_versions, one per row of ontologies (a workspace or Global); absent in hand-built tests. */
+    private StagingOntology ontology;
+
+    @Autowired(required = false)
+    public void setOntology(StagingOntology ontology) {
+        this.ontology = ontology;
+    }
+
     /** Runs each part of the export in a read-only transaction of its own; absent when built by hand. */
     private TransactionTemplate parts;
 
@@ -105,9 +113,10 @@ public class StagingExportService {
 
     /**
      * Raised whenever the same configuration exports differently, so the pull guard renews its baseline instead of
-     * reporting false conflicts. 4 = page links, page-query datasets, action dialogs and workflow sources by reference.
+     * reporting false conflicts. 4 = page links, page-query datasets, action dialogs and workflow sources by reference;
+     * 5 = the owning workspace of workflows, datasets and mapping lists.
      */
-    public static final int FORMAT = 4;
+    public static final int FORMAT = 5;
 
     /** All files of the current environment: relative path -> content. */
     public Export collect() {
@@ -133,6 +142,7 @@ public class StagingExportService {
         part("environment", failed, () -> connections.collectVariables(files, failed));
         part("schema-models", failed, () -> connections.collectSchemaModels(files, failed));
         if (workspaces != null) part("workspaces", failed, () -> workspaces.collect(files, failed));
+        if (ontology != null) part(StagingOntology.FOLDER, failed, () -> ontology.collect(files, failed));
         for (ModuleConfiguration module : moduleConfigurations) {
             part(ExportModules.folderOf(module), failed, () -> modules.collectModule(module, files));
         }

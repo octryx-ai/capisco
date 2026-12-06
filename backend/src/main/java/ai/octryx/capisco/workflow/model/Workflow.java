@@ -176,6 +176,18 @@ public class Workflow {
     @Column(name = "uuid", length = 36, unique = true)
     private String uuid;
 
+    /** Owning workspace; null = Global, then only assigned workspaces may use it (see workspace.ownership). */
+    @Column(name = "workspace_id")
+    private Long workspaceId;
+
+    public Long getWorkspaceId() {
+        return workspaceId;
+    }
+
+    public void setWorkspaceId(Long workspaceId) {
+        this.workspaceId = workspaceId;
+    }
+
     public String getUuid() {
         return uuid;
     }

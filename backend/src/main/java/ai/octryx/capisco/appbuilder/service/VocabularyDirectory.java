@@ -32,7 +32,7 @@ public class VocabularyDirectory {
         if (name == null || name.isBlank()) {
             return Optional.empty();
         }
-        Optional<MappingList> exact = lists.findByNameAndIsActiveTrue(name);
+        Optional<MappingList> exact = lists.findFirstByNameAndIsActiveTrueOrderByIdAsc(name);
         if (exact.isPresent()) {
             return exact;
         }

@@ -1,5 +1,6 @@
 package ai.octryx.capisco.appbuilder.controller;
 
+import ai.octryx.capisco.workspace.ownership.WorkspaceAccess;
 import ai.octryx.capisco.appbuilder.dto.MappingListDto;
 import ai.octryx.capisco.appbuilder.service.MappingListService;
 import lombok.RequiredArgsConstructor;
@@ -22,12 +23,14 @@ public class MappingListController {
     private final MappingListService mappingListService;
     private final ai.octryx.capisco.i18n.sync.TextRegistry textRegistry;
     
-    @PreAuthorize("hasAnyRole('USER','ADMIN')")
+    @PreAuthorize(WorkspaceAccess.MAY_READ_OR_BUILD)
     @GetMapping
-    public ResponseEntity<List<MappingListDto>> getAllMappingLists() {
+    public ResponseEntity<List<MappingListDto>> getAllMappingLists(@RequestParam(required = false) Long workspaceId) {
         try {
-            List<MappingListDto> lists = mappingListService.getAllMappingLists();
+            List<MappingListDto> lists = mappingListService.getAllMappingLists(workspaceId);
             return ResponseEntity.ok(lists);
+        } catch (org.springframework.security.access.AccessDeniedException e) {
+            throw e;
         } catch (Exception e) {
             log.error("Error fetching mapping lists", e);
             return ResponseEntity.internalServerError().build();
@@ -93,9 +96,9 @@ public class MappingListController {
         }
     }
     
-    @PreAuthorize("hasRole('ADMIN')")
+    @PreAuthorize(WorkspaceAccess.MAY_BUILD)
     @PostMapping
-    public ResponseEntity<MappingListDto> createMappingList(
+    public ResponseEntity<?> createMappingList(
             @RequestBody MappingListDto dto,
             @RequestParam(defaultValue = "false") boolean overwrite,
             @RequestParam(value = "lang", required = false) String authorLanguage) {
@@ -105,16 +108,18 @@ public class MappingListController {
             return ResponseEntity.ok(created);
         } catch (IllegalArgumentException e) {
             log.warn("Invalid request for creating mapping list: {}", e.getMessage());
-            return ResponseEntity.badRequest().build();
+            return ResponseEntity.badRequest().body(java.util.Map.of("message", String.valueOf(e.getMessage())));
+        } catch (org.springframework.security.access.AccessDeniedException e) {
+            return ResponseEntity.status(org.springframework.http.HttpStatus.FORBIDDEN).body(java.util.Map.of("message", String.valueOf(e.getMessage())));
         } catch (Exception e) {
             log.error("Error creating mapping list", e);
             return ResponseEntity.internalServerError().build();
         }
     }
     
-    @PreAuthorize("hasRole('ADMIN')")
+    @PreAuthorize(WorkspaceAccess.MAY_BUILD)
     @PutMapping("/{id}")
-    public ResponseEntity<MappingListDto> updateMappingList(@PathVariable Long id, @RequestBody MappingListDto dto,
+    public ResponseEntity<?> updateMappingList(@PathVariable Long id, @RequestBody MappingListDto dto,
                                                             @RequestParam(value = "lang", required = false) String authorLanguage) {
         try {
             MappingListDto updated = mappingListService.updateMappingList(id, dto);
@@ -122,7 +127,9 @@ public class MappingListController {
             return ResponseEntity.ok(updated);
         } catch (IllegalArgumentException e) {
             log.warn("Invalid request for updating mapping list with ID {}: {}", id, e.getMessage());
-            return ResponseEntity.badRequest().build();
+            return ResponseEntity.badRequest().body(java.util.Map.of("message", String.valueOf(e.getMessage())));
+        } catch (org.springframework.security.access.AccessDeniedException e) {
+            return ResponseEntity.status(org.springframework.http.HttpStatus.FORBIDDEN).body(java.util.Map.of("message", String.valueOf(e.getMessage())));
         } catch (Exception e) {
             log.error("Error updating mapping list with ID: {}", id, e);
             return ResponseEntity.internalServerError().build();
@@ -144,15 +151,17 @@ public class MappingListController {
         }
     }
 
-    @PreAuthorize("hasRole('ADMIN')")
+    @PreAuthorize(WorkspaceAccess.MAY_BUILD)
     @DeleteMapping("/{id}")
-    public ResponseEntity<Void> deleteMappingList(@PathVariable Long id) {
+    public ResponseEntity<?> deleteMappingList(@PathVariable Long id) {
         try {
             mappingListService.deleteMappingList(id);
             return ResponseEntity.noContent().build();
         } catch (IllegalArgumentException e) {
             log.warn("Invalid request for deleting mapping list with ID {}: {}", id, e.getMessage());
-            return ResponseEntity.badRequest().build();
+            return ResponseEntity.badRequest().body(java.util.Map.of("message", String.valueOf(e.getMessage())));
+        } catch (org.springframework.security.access.AccessDeniedException e) {
+            return ResponseEntity.status(org.springframework.http.HttpStatus.FORBIDDEN).body(java.util.Map.of("message", String.valueOf(e.getMessage())));
         } catch (Exception e) {
             log.error("Error deleting mapping list with ID: {}", id, e);
             return ResponseEntity.internalServerError().build();

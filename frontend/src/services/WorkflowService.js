@@ -1,4 +1,5 @@
 import axios from 'axios';
+import { pageRunHeaders } from './pageRunHeaders';
 
 /**
  * Service for workflow API calls.
@@ -14,9 +15,9 @@ export default class WorkflowService {
   /**
    * Get all workflows
    */
-  async getAllWorkflows() {
+  async getAllWorkflows(workspaceId) {
     try {
-      const url = `${this.getBackendUrl()}/api/workflows`;
+      const url = `${this.getBackendUrl()}/api/workflows${workspaceId ? `?workspaceId=${workspaceId}` : ''}`;
       const response = await axios.get(url, {
         headers: this.getApiHeaders()
       });
@@ -100,6 +101,13 @@ export default class WorkflowService {
     const response = await axios.post(this.baseUrl, workflowData, {
       headers: this.getApiHeaders()
     });
+    return response.data;
+  }
+
+  /** Sets the workspaces a Global workflow is assigned to (administrators). */
+  async assignWorkspaces(id, workspaceIds) {
+    const response = await axios.put(`${this.getBackendUrl()}/api/workspace-ownership/workflow/${id}/assignments`,
+      { workspaceIds }, { headers: this.getApiHeaders() });
     return response.data;
   }
 
@@ -272,7 +280,7 @@ export default class WorkflowService {
     try {
       const includeUserContext = options.includeUserContext !== false;
       // The signed-in user's session (getApiHeaders) authenticates the call.
-      const headers = { ...this.getApiHeaders(), 'Content-Type': 'application/json' };
+      const headers = { ...this.getApiHeaders(), ...pageRunHeaders(), 'Content-Type': 'application/json' };
 
       const base = `${this.getBackendUrl()}/internal/workflow/execute/${encodeURIComponent(workflowName)}`;
       const url = includeUserContext ? `${base}/with-user` : base;
@@ -306,7 +314,7 @@ export default class WorkflowService {
     if (!workflowId) throw new Error('Workflow ID is required for execution');
     // Runtime POST is USER-authorized; reading the graph/name first requires ADMIN.
     const response = await axios.post(`${this.baseUrl}/${encodeURIComponent(workflowId)}/execute`, payload, {
-      headers: { ...this.getApiHeaders(), 'Content-Type': 'application/json' }
+      headers: { ...this.getApiHeaders(), ...pageRunHeaders(), 'Content-Type': 'application/json' }
     });
     const result = response.data || {};
     const verifiedResponse = result.success === true && Object.prototype.hasOwnProperty.call(result, 'response')

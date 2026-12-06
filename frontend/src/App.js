@@ -10,6 +10,7 @@ import StartPage from './components/Start/StartPage';
 import UserManagement from './components/system/Users/UserManagement';
 const InstanceDesignSettings = React.lazy(() => import('./components/Settings/InstanceDesignSettings'));
 const WorkspacesAdmin = React.lazy(() => import('./components/Workspaces/WorkspacesAdmin'));
+const WorkspaceSettingsPage = React.lazy(() => import('./components/WorkspaceSettings/WorkspaceSettingsPage'));
 import UserSettings from './components/Settings/UserSettings';
 import ProfilePage from './components/Profile/ProfilePage';
 import LoginPage from './components/Login/LoginPage';
@@ -17,6 +18,7 @@ import NotFound from './components/Layout/NotFound/NotFound';
 import ForbiddenPage from './components/Layout/NotFound/ForbiddenPage';
 import { ProtectedRoute } from './components/ProtectedRoute';
 import { RoleBasedRoute } from './components/RoleBasedRoute';
+import { ontologyRoutes } from './routes/ontologyRoutes';
 
 // Import i18n configuration
 import './i18n';
@@ -235,6 +237,15 @@ function App() {
                     />
                   </Route>
                   <Route path="profile" element={<ProfilePage />} />
+                  {/* A workspace's own settings: members and administrators; the server checks every request. */}
+                  <Route
+                    path="workspaces/:key/settings"
+                    element={
+                      <React.Suspense fallback={null}>
+                        <WorkspaceSettingsPage />
+                      </React.Suspense>
+                    }
+                  />
                   <Route path="settings" element={<UserSettings />} />
                   <Route element={<RoleBasedRoute requiredRoles={['ADMIN']} />}>
                     <Route
@@ -346,6 +357,8 @@ function App() {
                   <Route element={<RoleBasedRoute requiredRoles={routePermissions['/data-management/modelling']} />}>
                     <Route path="data-management/modelling" element={<SchemaModellingPage />} />
                   </Route>
+
+                  {ontologyRoutes()}
 
                   <Route element={<RoleBasedRoute requiredRoles={routePermissions['/data-management/workbench']} />}>
                     <Route path="data-management/workbench" element={<WorkbenchPage />} />

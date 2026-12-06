@@ -2,6 +2,7 @@ import { useCallback, useEffect, useMemo, useState } from 'react';
 import { useAuth } from '../context/AuthContext';
 import { cachedGet, invalidate } from '../utils/apiCache';
 import { textOnBackground } from '../appbuilder/utils/contrast';
+import { ACTIVE_KEY, storedActiveWorkspace } from './activeWorkspaceKey';
 
 /*
  * Workspaces group applications; GET /api/workspaces/mine returns only those the user may open.
@@ -33,6 +34,10 @@ export interface Workspace {
   builtIn?: boolean;
   /** Page or route opening the workspace leads to; empty = the start page. */
   startPath?: string | null;
+  /** The signed-in user's part in this workspace: owner, builder or none. */
+  myRole?: 'owner' | 'builder' | null;
+  /** The trailing "Applications" group of unassigned applications; it has no settings. */
+  virtual?: boolean;
   applications: WorkspaceApplication[];
 }
 
@@ -56,7 +61,6 @@ export const normalizeHexColor = (value: string | null | undefined): string | nu
 export const workspaceIconColor = (background: string | null | undefined): string =>
   textOnBackground(normalizeHexColor(background) ?? undefined) ?? '#ffffff';
 
-const ACTIVE_KEY = 'capisco.workspace.active';
 export const WORKSPACES_CHANGED = 'capisco-workspaces-changed';
 const ACTIVE_CHANGED = 'capisco-workspace-active-changed';
 
@@ -91,7 +95,7 @@ export const workspaceText = (
   return translate(`workspace.${workspace.key}.${part}`, typed);
 };
 
-const readActive = (): string | null => { try { return localStorage.getItem(ACTIVE_KEY); } catch { return null; } };
+const readActive = storedActiveWorkspace;
 const writeActive = (key: string) => { try { localStorage.setItem(ACTIVE_KEY, key); } catch { /* private mode */ } };
 
 export interface UseWorkspaces {

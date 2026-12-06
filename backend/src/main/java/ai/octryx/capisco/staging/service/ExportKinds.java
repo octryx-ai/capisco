@@ -29,6 +29,9 @@ final class ExportKinds {
         }
     }
 
+    static final String OWNER_JOIN = "LEFT JOIN workspaces ow ON ow.id = t.workspace_id";
+    static final Reference OWNER = new Reference(WorkspaceImportPlanner.OWNER_FIELD, "ow.workspace_key");
+
     /**
      * Deliberately over tables and not over the entities: the export should take along exactly what is needed in the
      * target environment, and nothing that arises there anew (timestamps, counters, running numbers).
@@ -56,10 +59,13 @@ final class ExportKinds {
                             + "LEFT JOIN applications ma ON ma.id = t.application_id",
                     List.of(new Reference("parentUuid", "p.uuid"),
                             new Reference("applicationName", "ma.name"))),
+            // The owning workspace travels by key (null = Global), so an import knows what is shared.
             new ExportKind("workflows", "workflows",
-                    List.of("uuid", "name", "description", "entry_point", "active", "current_version", "stages"), "uuid"),
+                    List.of("uuid", "name", "description", "entry_point", "active", "current_version", "stages"), "uuid",
+                    OWNER_JOIN, List.of(OWNER)),
             new ExportKind("mapping-lists", "mapping_lists",
-                    List.of("uuid", "name", "description", "type", "is_active", "is_system"), "uuid"),
+                    List.of("uuid", "name", "description", "type", "is_active", "is_system"), "uuid",
+                    OWNER_JOIN, List.of(OWNER)),
             // Shared presentation definitions travel; global activation belongs to the target.
             new ExportKind("themes", "appbuilder_themes", List.of("name", "tokens"), "name"),
             // A dialog without its fields would only be a name. What makes it up stands in fields_json - that has to
@@ -88,8 +94,9 @@ final class ExportKinds {
             // stands on it.
             new ExportKind("datasets", "datasets",
                     List.of("uuid", "name", "description", "type", "table_name", "query"), "name",
-                    "LEFT JOIN datasources q ON q.id = t.datasource_id WHERE NOT coalesce(q.local_only, false)",
-                    List.of(new Reference("datasourceName", "q.name"))),
+                    "LEFT JOIN datasources q ON q.id = t.datasource_id " + OWNER_JOIN
+                            + " WHERE NOT coalesce(q.local_only, false) ORDER BY ow.workspace_key NULLS FIRST, t.id",
+                    List.of(new Reference("datasourceName", "q.name"), OWNER)),
             /*
              * Only the rules somebody wrote. The built-in system rules are part of the platform and their settings
              * are an operational decision for each installation: a development machine keeping five page versions
@@ -123,7 +130,7 @@ final class ExportKinds {
             "tenant-properties", "tenants", "roles", "groups", "scripts", "languages",
             "translation-namespaces", "translations",
             "datasources", "service-connections", "environment", "module-bindings", "pii-fields",
-            "approval-policies", StagingWorkspaces.FOLDER);
+            "approval-policies", StagingWorkspaces.FOLDER, StagingOntology.FOLDER);
 
     /**
      * A page layout with every local id replaced by its stable reference: datasets by name; reference lists, pages,

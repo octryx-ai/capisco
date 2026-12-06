@@ -13,6 +13,11 @@ import QueryDialog from './QueryDialog';
 import { SemanticsDialog } from '../../../appbuilder/components/chartbuilder/semantics/SemanticsDialog';
 import { PageHeader, Segmented } from '../../ui';
 import '../../ui/capisco-data.css';
+import useBuilderWorkspace from '../../WorkspaceOwnership/useBuilderWorkspace';
+import BuilderWorkspaceLabel from '../../WorkspaceOwnership/BuilderWorkspaceLabel';
+import OwnedGroups from '../../WorkspaceOwnership/OwnedGroups';
+import OwnerBadge from '../../WorkspaceOwnership/OwnerBadge';
+import useRequestedEditorTarget from '../../WorkspaceSettings/useRequestedEditorTarget';
 
 const DatasetManagement = () => {
   const outletContext = useOutletContext() || {};
@@ -33,19 +38,21 @@ const DatasetManagement = () => {
   const [datasetToDelete, setDatasetToDelete] = useState(null);
   const [showQueryDialog, setShowQueryDialog] = useState(false);
   const [selectedDatasetForQuery, setSelectedDatasetForQuery] = useState(null);
+  const builder = useBuilderWorkspace();
 
   useEffect(() => {
     if (setActiveMenu) {
       setActiveMenu('datasets');
     }
-    fetchDatasets();
-  }, [setActiveMenu]);
+    if (!builder.loading) fetchDatasets();
+  }, [setActiveMenu, builder.loading, builder.workspaceId]);
 
   const fetchDatasets = async () => {
     setIsLoading(true);
     setError(null);
     try {
-      const response = await axios.get(`${getBackendUrl()}/api/datasets`, { headers: getApiHeaders() });
+      const query = builder.workspaceId ? `?workspaceId=${builder.workspaceId}` : '';
+      const response = await axios.get(`${getBackendUrl()}/api/datasets${query}`, { headers: getApiHeaders() });
       setDatasets(response.data);
     } catch (err) {
       console.error('Error fetching datasets:', err);
@@ -65,6 +72,10 @@ const DatasetManagement = () => {
     setSelectedDatasetId(id);
     setShowForm(true);
   };
+
+  useRequestedEditorTarget(!isLoading && !builder.loading, target =>
+    target === 'new' ? handleAddDataset() : handleEditDataset(target)
+  );
 
   const handleCloseForm = (shouldRefresh = false) => {
     setShowForm(false);
@@ -145,6 +156,7 @@ const DatasetManagement = () => {
           />
         }
       >
+        <BuilderWorkspaceLabel picked={builder.picked} workspace={builder.pickedWorkspace} />
         <button
           type="button"
           onClick={fetchDatasets}
@@ -219,7 +231,7 @@ const DatasetManagement = () => {
                   </td>
                 </tr>
               ) : (
-                filteredDatasets.map(ds => {
+                <OwnedGroups items={filteredDatasets} picked={builder.picked} colSpan={7} render={ds => {
                   const columns = ds.columns?.length || 0;
                   const activeColumns = ds.columns?.filter(c => c.active).length || 0;
                   const metrics = ds.metrics?.length || 0;
@@ -238,6 +250,10 @@ const DatasetManagement = () => {
                             {ds.description}
                           </div>
                         )}
+                        <div style={{ paddingLeft: '16px' }}>
+                          <OwnerBadge item={ds} kind="dataset" workspaces={builder.workspaces} admin={builder.admin}
+                            onChanged={fetchDatasets} />
+                        </div>
                       </td>
                       <td>
                         <span className={ds.type === 'STATIC' ? 'cx-badge' : 'cx-badge data-management-badge--info'}>
@@ -327,7 +343,7 @@ const DatasetManagement = () => {
                       </td>
                     </tr>
                   );
-                })
+                }} />
               )}
             </tbody>
           </table>
@@ -335,7 +351,10 @@ const DatasetManagement = () => {
       </div>
 
       {/* Dataset Form Modal */}
-      {showForm && <DatasetForm isOpen={showForm} onClose={handleCloseForm} datasetId={selectedDatasetId} />}
+      {showForm && (
+        <DatasetForm isOpen={showForm} onClose={handleCloseForm} datasetId={selectedDatasetId} workspaceId={builder.workspaceId}
+          workspaceKey={builder.pickedWorkspace?.key} />
+      )}
 
       {/* Delete Confirmation Modal */}
       {isDeleteModalOpen && datasetToDelete && (

@@ -1,3 +1,5 @@
+import { OBJECT_LINE_ICONS } from './objectLineIcons';
+
 /**
  * The default built-in icons: one family of Lucide line glyphs (ISC licence) on a 24 grid, copied as SVG text because
  * canvas renderers need it synchronously. Glyphs carry no colour of their own; the caller strokes them, so one glyph
@@ -16,6 +18,7 @@ export interface LineIcon {
 export const LINE_STROKE = 1.75;
 
 export const LINE_ICONS: Record<string, LineIcon> = {
+  ...OBJECT_LINE_ICONS,
   card: { label: 'Card', group: 'entity', glyph: '<rect width="20" height="14" x="2" y="5" rx="2"/><line x1="2" x2="22" y1="10" y2="10"/>' }, // credit-card
   shop: {
     label: 'Shop',

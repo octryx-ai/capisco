@@ -8,6 +8,11 @@ import { MappingListEditor } from './MappingListEditor';
 import { useAuth } from '../../context/AuthContext';
 import { DialogShell, PageHeader } from '../../components/ui';
 import '../../components/ui/capisco-tables.css';
+import useBuilderWorkspace from '../../components/WorkspaceOwnership/useBuilderWorkspace';
+import BuilderWorkspaceLabel from '../../components/WorkspaceOwnership/BuilderWorkspaceLabel';
+import OwnedGroups from '../../components/WorkspaceOwnership/OwnedGroups';
+import OwnerBadge from '../../components/WorkspaceOwnership/OwnerBadge';
+import useRequestedEditorTarget from '../../components/WorkspaceSettings/useRequestedEditorTarget';
 
 /**
  * The reference lists (mapping lists): the installation's vocabularies, i.e. the values something may hold, such as
@@ -35,14 +40,15 @@ export const ListManagement: React.FC = () => {
     setAuthContext(getBackendUrl, getApiHeaders);
   }, [getBackendUrl, getApiHeaders]);
 
+  const builder = useBuilderWorkspace();
   useEffect(() => {
-    loadMappingLists();
-  }, []);
+    if (!builder.loading) loadMappingLists();
+  }, [builder.loading, builder.workspaceId]);
 
   const loadMappingLists = async () => {
     try {
       setIsLoading(true);
-      const lists = await MappingListService.getAllMappingLists();
+      const lists = await MappingListService.getAllMappingLists(builder.workspaceId);
       setMappingLists(lists);
       setError(null);
     } catch (err) {
@@ -82,6 +88,12 @@ export const ListManagement: React.FC = () => {
     setShowEditor(true);
   };
 
+  useRequestedEditorTarget(!isLoading && !builder.loading, target => {
+    const list = target === 'new' ? null : mappingLists.find(item => item.id === target);
+    if (target === 'new') handleCreateNew();
+    else if (list) handleEdit(list);
+  });
+
   // No window.confirm/alert: our own dialog (browser popups are sometimes suppressed)
   const handleDelete = async (list: MappingListDto) => {
     try {
@@ -106,7 +118,7 @@ export const ListManagement: React.FC = () => {
         // cache in front of the read path has to let go of this list.
         forgetMappingLists(String(editingList.id));
       } else {
-        await MappingListService.createMappingList(listData);
+        await MappingListService.createMappingList({ ...listData, workspaceId: builder.workspaceId });
       }
       await loadMappingLists();
       setShowEditor(false);
@@ -160,6 +172,7 @@ export const ListManagement: React.FC = () => {
           </select>
         }
       >
+        <BuilderWorkspaceLabel picked={builder.picked} workspace={builder.pickedWorkspace} />
         <button type="button" onClick={() => setShowIcons(true)} className="cx-btn" data-action="icon-library">
           <ImageIcon size={13} />
           {t('iconLibrary.open', { defaultValue: 'Icon library' })}
@@ -228,7 +241,7 @@ export const ListManagement: React.FC = () => {
                   </td>
                 </tr>
               ) : (
-                filteredLists.map(list => (
+                <OwnedGroups items={filteredLists} picked={builder.picked} colSpan={6} render={list => (
                   <tr key={list.id}>
                     <td>
                       <div className="flex items-center gap-2 min-w-0">
@@ -242,6 +255,8 @@ export const ListManagement: React.FC = () => {
                           {list.name}
                         </button>
                         {list.isSystem && <span className="cx-badge cx-badge--sm">{t('lists.systemBadge', { defaultValue: 'System' })}</span>}
+                        <OwnerBadge item={{ ...list, id: list.id ?? 0 }} kind="mapping-list" workspaces={builder.workspaces}
+                          admin={builder.admin} onChanged={loadMappingLists} />
                       </div>
                     </td>
                     <td>
@@ -279,7 +294,7 @@ export const ListManagement: React.FC = () => {
                       </div>
                     </td>
                   </tr>
-                ))
+                )} />
               )}
             </tbody>
           </table>

@@ -196,6 +196,7 @@ public class AppBuilderPageAccessService {
         if (isAdmin()) return true;
         if (permission != Permission.VIEW && viewOnly()) return false;
         if (isOwner(page)) return true;
+        if (buildsInWorkspaceOf(page)) return true;
 
         // The application the page belongs to gates every permission, not just
         // VIEW: whoever may not open the room may not rearrange it either. The
@@ -226,6 +227,25 @@ public class AppBuilderPageAccessService {
                     && p.getGroupId() != null && groupIds.contains(p.getGroupId())) return true;
         }
         return false;
+    }
+
+    /** Workspace builders; absent only in unit tests that wire the service by hand. */
+    private ai.octryx.capisco.workspace.ownership.WorkspaceAccess workspaceAccess;
+    private ai.octryx.capisco.workspace.ownership.WorkspaceOwnership ownership;
+
+    @org.springframework.beans.factory.annotation.Autowired(required = false)
+    public void setWorkspaceRules(ai.octryx.capisco.workspace.ownership.WorkspaceAccess workspaceAccess,
+                                  ai.octryx.capisco.workspace.ownership.WorkspaceOwnership ownership) {
+        this.workspaceAccess = workspaceAccess;
+        this.ownership = ownership;
+    }
+
+    /** A builder has every right on the pages of the workspaces they build in. */
+    private boolean buildsInWorkspaceOf(AppBuilderPage page) {
+        if (workspaceAccess == null || ownership == null || page.getApplicationId() == null
+                || !workspaceAccess.isBuilder()) return false;
+        Long workspace = ownership.workspaceOfApplication(page.getApplicationId());
+        return workspace != null && workspaceAccess.builderWorkspaces().contains(workspace);
     }
 
     private boolean isOwner(AppBuilderPage page) {

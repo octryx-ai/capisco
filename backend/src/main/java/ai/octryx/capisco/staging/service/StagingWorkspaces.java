@@ -66,8 +66,9 @@ public class StagingWorkspaces {
                 "SELECT id, built_in FROM workspaces WHERE workspace_key = ?", key);
         if (!present.isEmpty() && Boolean.TRUE.equals(present.get(0).get("built_in"))) return "skipped";
         List<Long> applicationIds = new ArrayList<>();
+        Long self = present.isEmpty() ? null : ((Number) present.get(0).get("id")).longValue();
         for (JsonNode app : content.path("applications")) {
-            List<Long> ids = jdbc.queryForList("SELECT id FROM applications WHERE name = ?", Long.class, app.asText());
+            List<Long> ids = applicationsNamed(app.asText(), self);
             if (ids.isEmpty()) hints.add(FOLDER + "/" + key + ".json: application '" + app.asText() + "' is not here");
             else applicationIds.add(ids.get(0));
         }
@@ -101,7 +102,7 @@ public class StagingWorkspaces {
         if (ids.isEmpty()) return new StagingImportService.Difference(FOLDER, key, name, "new", List.of(), "willCreate");
         List<Long> applicationIds = new ArrayList<>();
         for (JsonNode app : content.path("applications")) {
-            applicationIds.addAll(jdbc.queryForList("SELECT id FROM applications WHERE name = ?", Long.class, app.asText()));
+            applicationIds.addAll(applicationsNamed(app.asText(), ids.get(0)).stream().limit(1).toList());
         }
         List<String> differing = differences(ids.get(0), content, applicationIds);
         return new StagingImportService.Difference(FOLDER, key, name,
@@ -129,8 +130,21 @@ public class StagingWorkspaces {
         return differing;
     }
 
+    /** An application belongs to one workspace: a name means this workspace's application or an unplaced one. */
+    private List<Long> applicationsNamed(String name, Long workspaceId) {
+        String unplaced = "id NOT IN (SELECT application_id FROM workspace_applications)";
+        if (workspaceId == null)
+            return jdbc.queryForList("SELECT id FROM applications WHERE name = ? AND " + unplaced + " ORDER BY id",
+                    Long.class, name);
+        return jdbc.queryForList("SELECT id FROM applications WHERE name = ? AND (id IN (SELECT application_id FROM "
+                + "workspace_applications WHERE workspace_id = ?) OR " + unplaced + ") ORDER BY id", Long.class, name,
+                workspaceId);
+    }
+
     private void writeApplications(long id, List<Long> applicationIds) {
         jdbc.update("DELETE FROM workspace_applications WHERE workspace_id = ?", id);
+        // One workspace per application: listing it here takes it out of any other.
+        for (Long app : applicationIds) jdbc.update("DELETE FROM workspace_applications WHERE application_id = ?", app);
         for (int i = 0; i < applicationIds.size(); i++) {
             jdbc.update("INSERT INTO workspace_applications (workspace_id, application_id, position) VALUES (?, ?, ?)",
                     id, applicationIds.get(i), i);

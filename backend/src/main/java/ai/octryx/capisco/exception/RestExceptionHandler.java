@@ -45,6 +45,9 @@ public class RestExceptionHandler extends ResponseEntityExceptionHandler {
         body.put("status", HttpStatus.BAD_REQUEST.value());
         body.put("error", "Bad Request");
         body.put("message", ex.getMessage()); // Use the message from the exception
+        if (ex instanceof ai.octryx.capisco.workspace.ownership.WorkspaceRuleViolation rule) {
+            body.put("code", rule.code());
+        }
 
         return new ResponseEntity<>(body, HttpStatus.BAD_REQUEST);
     }

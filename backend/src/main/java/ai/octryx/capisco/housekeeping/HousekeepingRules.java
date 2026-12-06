@@ -65,6 +65,15 @@ public class HousekeepingRules {
                 "shared_once", "expires_at", 7, 1);
     }
 
+    /** Finished ontology detection runs; the editor only shows the latest one of a workspace. */
+    @Bean
+    public HousekeepingRule ontologyDetectionJobRule(JdbcTemplate jdbc) {
+        return new DatedTableRule(jdbc, "ontology-detection-jobs", "Ontology detection runs",
+                "Finished detection runs with their counts. The editor shows only the latest run of a"
+                        + " workspace; a run still going is never removed.",
+                "ontology_detection_jobs", "started_at", 90, 7, "state <> 'RUNNING'");
+    }
+
     /* ------------------------------------------- taken over from their own timers */
 
     /** Finished workflow events, kept for thirteen months so a month is comparable with itself a year later. */

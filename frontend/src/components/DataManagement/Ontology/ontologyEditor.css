@@ -73,3 +73,7 @@
 .ont-page .ont-list__item { padding: 3px 8px; font-size: 13px; gap: 0.375rem; }
 .ont-page .ont-list__name { font-weight: 500; }
 .ont-page .ont-detail__head h3 { font-size: 1rem; }
+/* Assignment of the Global ontology to workspaces. */
+.ont-assign__head { display: flex; align-items: center; justify-content: space-between; }
+.ont-assign__list { display: flex; flex-wrap: wrap; gap: 0.25rem 1rem; }
+.ont-assign__list label { display: inline-flex; align-items: center; gap: 0.375rem; font-size: 13px; }

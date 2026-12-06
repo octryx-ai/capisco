@@ -14,12 +14,15 @@ const blank = (): RelationType => ({
   forwardName: '', backwardName: '', status: 'ACCEPTED'
 });
 
-/** A relation by hand between two accepted types; the server marks it manual and accepted. */
+/** A relation by hand between two accepted types, abstract ones included; the server marks it manual and accepted. */
 export const AddRelationForm: React.FC<AddRelationFormProps> = ({ model, onAdd }) => {
   const { t } = useTranslation();
   const [draft, setDraft] = useState<RelationType>(blank());
   const types = acceptedTypes(model);
-  const columnsOf = (key: string) => types.find(type => type.key === key)?.properties.map(p => p.column) || [];
+  const columnsOf = (key: string) => {
+    const type = types.find(candidate => candidate.key === key);
+    return type ? Array.from(new Set([type.keyColumn, ...type.properties.map(p => p.column)].filter(Boolean))) : [];
+  };
   const set = (patch: Partial<RelationType>) => setDraft(current => ({ ...current, ...patch }));
   const complete = draft.sourceType && draft.targetType && draft.sourceColumn && draft.targetColumn && draft.forwardName && draft.backwardName;
 

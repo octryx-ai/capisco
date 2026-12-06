@@ -12,7 +12,8 @@ import java.util.Map;
 
 /**
  * Which columns of a dataset hold object keys: the key column of a type on the dataset, a relation's source column
- * that points at another type's key, and an event's object column. A grid opting in links those cells to the object.
+ * that points at another type's key (on each subtype's dataset for an abstract source), and an event's object
+ * column. A grid opting in links those cells to the object.
  */
 @Service
 public class ObjectLinks {
@@ -37,7 +38,8 @@ public class ObjectLinks {
             ObjectType source = ontology.type(relation.sourceType()).orElse(null);
             ObjectType target = ontology.type(relation.targetType()).orElse(null);
             if (source == null || target == null || relation.manyToMany()) continue;
-            if (on(ontology, source.datasetKey(), datasetId) && relation.targetColumn().equalsIgnoreCase(target.keyColumn())) {
+            boolean onSource = ontology.hierarchy().concrete(source.key()).stream().anyMatch(s -> on(ontology, s.datasetKey(), datasetId));
+            if (onSource && relation.targetColumn().equalsIgnoreCase(target.keyColumn())) {
                 links.putIfAbsent(relation.sourceColumn(), new LinkTarget(target.key(), target.page()));
             }
         }
@@ -52,7 +54,7 @@ public class ObjectLinks {
     }
 
     private static boolean on(VisibleOntology ontology, String datasetKey, Long datasetId) {
-        DatasetRef ref = ontology.datasets().get(datasetKey);
+        DatasetRef ref = datasetKey == null ? null : ontology.datasets().get(datasetKey);
         return ref != null && datasetId.equals(ref.id());
     }
 }

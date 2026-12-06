@@ -1,6 +1,6 @@
 import axios from 'axios';
 import type {
-  ClassificationReview, DetectionJob, DetectionSource, ElementKind, NavigationEntry, OntologyModel, OntologyOverview,
+  ClassificationReview, DetectionJob, DetectionSource, ElementKind, GlobalAssignment, NavigationEntry, OntologyModel, OntologyOverview,
   OntologyScope, OntologyVersion, SuggestionStatus, VersionChange, WorkflowChoice
 } from './ontologyTypes';
 
@@ -43,7 +43,10 @@ export const ontologyApi = (backendUrl: string, headers: Record<string, string>)
     workflows: async (workspace: string): Promise<WorkflowChoice[]> => (await axios.get(`${ws(workspace)}/workflows`, options)).data,
     navigation: async (workspace: string): Promise<NavigationEntry[]> => (await axios.get(`${ws(workspace)}/navigation`, options)).data,
     addNavigation: async (workspace: string): Promise<NavigationEntry[]> =>
-      (await axios.post(`${ws(workspace)}/navigation`, {}, options)).data
+      (await axios.post(`${ws(workspace)}/navigation`, {}, options)).data,
+    globalAssignment: async (): Promise<GlobalAssignment> => (await axios.get(`${base}/global/assignments`, options)).data,
+    assignGlobal: async (workspaceIds: number[]): Promise<GlobalAssignment> =>
+      (await axios.put(`${base}/global/assignments`, { workspaceIds }, options)).data
   };
 };
 

@@ -73,6 +73,7 @@ final class ObjectRowLoader {
             List<String> wanted = new ArrayList<>(List.of(ancestor.titleColumn()));
             ancestor.properties().forEach(p -> wanted.add(p.column()));
             hierarchy.relations(ancestor.key()).forEach(r -> wanted.add(ancestor.key().equals(r.sourceType()) ? r.sourceColumn() : r.targetColumn()));
+            ontology.timeEvents().stream().filter(e -> e.objectType().equals(ancestor.key())).forEach(e -> wanted.add(e.targetColumn()));
             for (String c : wanted) {
                 if (c != null && (shared || (!dataset.columnTypes().isEmpty() && dataset.knowsColumn(c)))) inherited.add(c);
             }

@@ -64,19 +64,23 @@ final class ObjectTitles {
         return out;
     }
 
+    /** Titles of the objects the relation points at; an abstract target is looked up in each concrete subtype. */
     private Map<Object, String> targetTitles(RelationType relation, List<Map<String, Object>> found) {
-        ObjectType target = ontology.type(relation.targetType()).orElseThrow();
         List<Object> values = found.stream().map(r -> r.get(relation.sourceColumn())).filter(Objects::nonNull).distinct().toList();
         Map<Object, String> out = new HashMap<>();
         if (values.isEmpty()) return out;
-        try {
-            DatasetRef dataset = ontology.dataset(target.datasetKey());
-            for (Map<String, Object> m : rows.read(dataset.id(), ObjectSql.whereIn(dataset,
-                    List.of(relation.targetColumn(), target.titleColumn()), relation.targetColumn(), values), values.size())) {
-                if (m.get(target.titleColumn()) != null) out.put(key(m.get(relation.targetColumn())), String.valueOf(m.get(target.titleColumn())));
+        for (ObjectType target : hierarchy.concrete(relation.targetType())) {
+            Optional<String> title = hierarchy.titleColumn(target.key());
+            if (title.isEmpty()) continue;
+            try {
+                DatasetRef dataset = ontology.dataset(target.datasetKey());
+                for (Map<String, Object> m : rows.read(dataset.id(), ObjectSql.whereIn(dataset,
+                        List.of(relation.targetColumn(), title.get()), relation.targetColumn(), values), values.size())) {
+                    if (m.get(title.get()) != null) out.putIfAbsent(key(m.get(relation.targetColumn())), String.valueOf(m.get(title.get())));
+                }
+            } catch (RuntimeException unavailable) {
+                log.debug("Titles through {} unavailable: {}", relation.key(), unavailable.getMessage());
             }
-        } catch (RuntimeException unavailable) {
-            log.debug("Titles through {} unavailable: {}", relation.key(), unavailable.getMessage());
         }
         return out;
     }

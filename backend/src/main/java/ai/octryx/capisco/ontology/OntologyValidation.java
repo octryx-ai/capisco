@@ -45,14 +45,8 @@ public final class OntologyValidation {
                 problems.add(where + ": both object types have to be accepted");
                 continue;
             }
-            if (source.get().abstractType() || target.get().abstractType()) {
-                problems.add(where + ": relations connect types with a dataset; subtypes inherit them");
-                continue;
-            }
-            datasets.apply(source.get().datasetKey()).ifPresent(d ->
-                    column(problems, where, "source column", relation.sourceColumn(), d, true));
-            datasets.apply(target.get().datasetKey()).ifPresent(d ->
-                    column(problems, where, "target column", relation.targetColumn(), d, true));
+            endColumn(problems, where, "source column", relation.sourceColumn(), source.get(), accepted, datasets);
+            endColumn(problems, where, "target column", relation.targetColumn(), target.get(), accepted, datasets);
             if (relation.manyToMany()) {
                 Optional<DatasetRef> link = datasets.apply(relation.linkDatasetKey());
                 if (link.isEmpty()) {
@@ -67,7 +61,6 @@ public final class OntologyValidation {
             String where = "Time event '" + event.key() + "'";
             Optional<ObjectType> owner = accepted.type(event.objectType());
             if (owner.isEmpty()) problems.add(where + ": object type '" + event.objectType() + "' is not accepted");
-            if (owner.isPresent() && owner.get().abstractType()) problems.add(where + ": an abstract type has no rows of its own");
             Optional<DatasetRef> dataset = datasets.apply(event.datasetKey());
             if (dataset.isEmpty()) {
                 problems.add(where + ": dataset '" + event.datasetKey() + "' not found");
@@ -76,11 +69,38 @@ public final class OntologyValidation {
             column(problems, where, "time column", event.timeColumn(), dataset.get(), true);
             column(problems, where, "object column", event.objectColumn(), dataset.get(), true);
             if (event.titleColumn() != null) column(problems, where, "title column", event.titleColumn(), dataset.get(), false);
-            owner.flatMap(o -> datasets.apply(o.datasetKey())).ifPresent(d ->
-                    column(problems, where, "target column", event.targetColumn(), d, true));
+            owner.ifPresent(o -> endColumn(problems, where, "target column", event.targetColumn(), o, accepted, datasets));
         }
         problems.addAll(TaxonomyValidation.problems(accepted, datasets));
         return problems;
+    }
+
+    /** A relation or event end on a type: the column is checked on the dataset of each concrete type it stands for. */
+    private static void endColumn(List<String> problems, String where, String role, String column, ObjectType end,
+                                  OntologyModel accepted, Function<String, Optional<DatasetRef>> datasets) {
+        for (ObjectType type : concreteBelow(accepted, end)) {
+            String at = type == end ? where : where + " (subtype '" + type.key() + "')";
+            datasets.apply(type.datasetKey()).ifPresent(d -> column(problems, at, role, column, d, true));
+        }
+    }
+
+    /** The type itself when concrete, else its nearest concrete subtypes, whose datasets hold its rows. */
+    static List<ObjectType> concreteBelow(OntologyModel accepted, ObjectType type) {
+        if (!type.abstractType()) return List.of(type);
+        List<ObjectType> out = new ArrayList<>();
+        Set<String> seen = new HashSet<>(Set.of(type.key()));
+        List<String> queue = new ArrayList<>(List.of(type.key()));
+        while (!queue.isEmpty()) {
+            String parent = queue.remove(0);
+            for (Specialization link : accepted.specializations()) {
+                if (!link.superType().equals(parent) || !seen.add(link.subType())) continue;
+                accepted.type(link.subType()).ifPresent(sub -> {
+                    if (sub.abstractType()) queue.add(sub.key());
+                    else out.add(sub);
+                });
+            }
+        }
+        return out;
     }
 
     static void column(List<String> problems, String where, String role, String column, DatasetRef dataset,

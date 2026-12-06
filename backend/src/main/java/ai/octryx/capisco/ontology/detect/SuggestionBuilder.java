@@ -57,7 +57,7 @@ public class SuggestionBuilder {
         Map<SchemaSnapshot.Table, ObjectType> types = new LinkedHashMap<>();
         Set<String> typeKeys = new HashSet<>();
         keys.forEach((table, key) -> types.put(table, objectType(table, key, typeKeys, snapshot.declaresKeys())));
-        HierarchyDetection.Result hierarchy = HierarchyDetection.detect(snapshot, types, dataSourceName, hiddenColumns);
+        HierarchyDetection.Result hierarchy = HierarchyDetection.detect(references, types, dataSourceName, hiddenColumns);
         TaxonomyDetection.Result classified = taxonomies == null ? new TaxonomyDetection.Result(List.of(), Map.of())
                 : taxonomies.detect(snapshot, keys, references);
         types.replaceAll((table, type) -> type.withProperties(type.properties().stream().map(p ->
@@ -90,6 +90,7 @@ public class SuggestionBuilder {
         }
         List<ObjectType> all = new ArrayList<>(types.values());
         all.addAll(hierarchy.abstractTypes());
+        relations = SharedRelations.lift(relations, hierarchy.abstractTypes(), hierarchy.links(), relationKeys);
         return new OntologyModel(all, relations, timeEvents(snapshot, types, links, references),
                 classified.taxonomies(), hierarchy.links());
     }
@@ -162,7 +163,7 @@ public class SuggestionBuilder {
                 OntologyNames.label(c.name()), ColumnMeaning.kind(c, c.name().equalsIgnoreCase(keyColumn)),
                 !ColumnMeaning.hidden(c.name()) && !hiddenColumns.contains(c.name().toLowerCase(Locale.ROOT)), c.type())).toList();
         boolean primary = table.primaryKey().size() == 1;
-        Provenance provenance = !declared ? signal("name-key", 0.6)
+        Provenance provenance = !declared ? (primary ? signal("sorting-key", 0.8) : signal("name-key", 0.6))
                 : primary ? signal("primary-key", 1.0) : signal("unique-index", 0.8);
         return new ObjectType(key, name, OntologyNames.label(OntologyNames.plural(singular)), ColumnMeaning.icon(singular),
                 null, dataSourceName, table.ref(), keyColumn, ColumnMeaning.title(table, keyColumn), null, properties,

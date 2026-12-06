@@ -1,7 +1,7 @@
-import React, { useCallback, useEffect, useMemo, useState } from 'react';
+import React, { useEffect, useMemo } from 'react';
 import { Link, useNavigate, useParams, useSearchParams } from 'react-router-dom';
 import { useTranslation } from 'react-i18next';
-import { ArrowLeft, ExternalLink, Plus, RotateCcw } from 'lucide-react';
+import { ArrowLeft, ExternalLink, Plus, RotateCcw, Network } from 'lucide-react';
 import { useAuth } from '../../../context/AuthContext';
 import useWorkspaces from '../../../hooks/useWorkspaces';
 import { Button, EmptyState, Loading, PageHeader } from '../../ui';
@@ -10,14 +10,17 @@ import { objectApi } from '../objectApi';
 import { objectPath } from '../objectLinks';
 import { TypeIcon } from '../TypeIcon';
 import { ObjectValue } from '../ObjectValue';
-import { ExplorerGraph, cards, expand, fromView, nodeId } from './explorerGraph';
-import type { ObjectView } from '../objectTypes';
+import { MAX_NODES, cards } from './explorerGraph';
+import { useExplorerSession } from './useExplorerSession';
 import '../objects.css';
 import './objectExplorer.css';
 
 const LIMITS = [5, 10, 25, 50];
 
-/** Explores the objects around one object, one relation step at a time; a double click opens an object's page. */
+/**
+ * Explores the objects around one object, one relation or all of an object's relations at a time, up to a card limit.
+ * The steps and card positions are kept per user; a double click opens an object's page.
+ */
 const ObjectExplorerPage: React.FC = () => {
   const { t } = useTranslation();
   const navigate = useNavigate();
@@ -29,42 +32,15 @@ const ObjectExplorerPage: React.FC = () => {
   const workspace = explicit || active?.key || null;
   const backend = getBackendUrl();
   const api = useMemo(() => objectApi(backend, getApiHeaders()), [backend]);
-  const [graph, setGraph] = useState<ExplorerGraph>({ nodes: [], edges: [] });
-  const [views, setViews] = useState<Record<string, ObjectView>>({});
-  const [selected, setSelected] = useState<string | null>(null);
-  const [limit, setLimit] = useState(10);
-  const [problem, setProblem] = useState(false);
-  const [busy, setBusy] = useState(false);
-
-  const load = useCallback(async (typeKey: string, objectId: string) => {
-    const view = await api.object(workspace, typeKey, objectId);
-    setViews(current => ({ ...current, [nodeId(typeKey, objectId)]: view, [nodeId(view.type.key, view.id)]: view }));
-    return view;
-  }, [api, workspace]);
-
-  const start = useCallback(() => {
-    setProblem(false);
-    load(type, id).then(view => {
-      setGraph({ nodes: [fromView(view)], edges: [] });
-      setSelected(nodeId(view.type.key, view.id));
-    }).catch(() => setProblem(true));
-  }, [load, type, id]);
-  useEffect(start, [start]);
+  const session = useExplorerSession(api, workspace, type, id);
+  const { graph, views, selected, setSelected, limit, setLimit, problem, busy, capped } = session;
 
   const current = graph.nodes.find(n => n.id === selected) || null;
   const view = current ? views[current.id] : null;
   useEffect(() => {
-    if (current && !views[current.id]) load(current.type.key, current.objectId).catch(() => undefined);
-  }, [current, views, load]);
+    if (current && !views[current.id]) session.load(current.type.key, current.objectId).catch(() => undefined);
+  }, [current, views, session.load]);
 
-  const step = (relation: string, direction: string) => {
-    if (!current) return;
-    setBusy(true);
-    api.related(workspace, current.type.key, current.objectId, relation, direction, limit)
-      .then(found => setGraph(g => expand(g, current.id, found, limit)))
-      .catch(() => undefined)
-      .finally(() => setBusy(false));
-  };
   const open = (node: string) => {
     const n = graph.nodes.find(x => x.id === node);
     if (n) navigate(objectPath(n.type.key, n.objectId, explicit, n.type.page));
@@ -89,13 +65,14 @@ const ObjectExplorerPage: React.FC = () => {
           <ArrowLeft className="h-3.5 w-3.5 mr-1" aria-hidden="true" />
           {t('objects.backToObject', { defaultValue: 'Object page' })}
         </Link>
-        <Button size="sm" kind="ghost" onClick={start}>
+        <Button size="sm" kind="ghost" disabled={busy} onClick={session.reset}>
           <RotateCcw className="h-3.5 w-3.5 mr-1" aria-hidden="true" />
           {t('objects.reset', { defaultValue: 'Reset' })}
         </Button>
       </PageHeader>
       <div className="obj-explorer">
         <ObjectGraphCanvas nodes={cards(graph)} edges={graph.edges} selected={selected} onSelect={setSelected} onOpen={open}
+          positions={session.saved} onMoved={session.moved}
           label={t('objects.explorerLabel', { defaultValue: 'Objects and their relations' })} />
         <aside className="obj-card obj-explorer__side" aria-label={t('objects.selected', { defaultValue: 'Selected object' })}>
           {!current ? <p className="obj-muted">{t('objects.pickNode', { defaultValue: 'Select an object.' })}</p> : (
@@ -118,7 +95,19 @@ const ObjectExplorerPage: React.FC = () => {
                       <div key={p.column}><dt>{p.label}</dt><dd><ObjectValue value={p.value} kind={p.kind} concept={p.concept} /></dd></div>
                     ))}
                   </dl>
-                  <h3 className="obj-day__label">{t('objects.relations', { defaultValue: 'Relations' })}</h3>
+                  <div className="obj-explorer__steps-head">
+                    <h3 className="obj-day__label">{t('objects.relations', { defaultValue: 'Relations' })}</h3>
+                    <button type="button" className="btn-ghost btn-sm" onClick={() => session.expandAll(current.id)}
+                      disabled={busy || graph.nodes.length >= MAX_NODES || !view.relations.some(r => !r.unavailable && r.total > 0)}>
+                      <Network className="h-3.5 w-3.5 mr-1" aria-hidden="true" />
+                      {t('objects.expandAll', { defaultValue: 'Expand all' })}
+                    </button>
+                  </div>
+                  {capped && (
+                    <p className="obj-muted obj-explorer__capped" role="status">
+                      {t('objects.cardLimit', { defaultValue: 'The explorer shows at most {{n}} objects.', n: MAX_NODES })}
+                    </p>
+                  )}
                   <ul className="obj-steps">
                     {view.relations.map(r => (
                       <li key={`${r.relation}:${r.direction}`}>
@@ -127,7 +116,7 @@ const ObjectExplorerPage: React.FC = () => {
                         <span className="obj-count">{r.unavailable ? '–' : r.total}</span>
                         <button type="button" className="btn-ghost btn-sm" disabled={busy || r.unavailable || r.total === 0}
                           aria-label={t('objects.expand', { defaultValue: 'Expand {{relation}}', relation: r.name })}
-                          onClick={() => step(r.relation, r.direction)}>
+                          onClick={() => session.step(current.id, r.relation, r.direction)}>
                           <Plus className="h-3.5 w-3.5" aria-hidden="true" />
                         </button>
                       </li>

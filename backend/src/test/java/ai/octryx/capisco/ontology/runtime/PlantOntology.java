@@ -22,7 +22,7 @@ final class PlantOntology {
             "maintenance_orders", ref(6, "maintenance_orders", "id", "integer", "asset_id", "integer", "title", "varchar", "tenant_id", "varchar"),
             "asset_events", ref(7, "asset_events", "asset_id", "integer", "occurred_at", "timestamp", "event_type", "varchar", "tenant_id", "varchar"));
 
-    private static final Provenance OK = new Provenance(List.of("manual"), 1.0, null, "root", "t0");
+    static final Provenance OK = new Provenance(List.of("manual"), 1.0, null, "root", "t0");
 
     static final Taxonomy ASSET_CLASSES = new Taxonomy("asset_class", "Asset classes", null, List.of(
             new Concept("equipment", "Equipment", List.of(), null, null),
@@ -73,13 +73,13 @@ final class PlantOntology {
         return OntologyRuntime.filter("plant", model(), key -> Optional.ofNullable(DATASETS.get(key)), id -> true);
     }
 
-    private static ObjectType type(String key, String dataset, String title, boolean isAbstract, ObjectProperty... properties) {
+    static ObjectType type(String key, String dataset, String title, boolean isAbstract, ObjectProperty... properties) {
         return new ObjectType(key, ai.octryx.capisco.ontology.OntologyNames.label(key), ai.octryx.capisco.ontology.OntologyNames.label(key) + "s",
                 "box", dataset, isAbstract ? null : "plant", dataset, "id", title, null, List.of(properties),
                 SuggestionStatus.ACCEPTED, OK, isAbstract, List.of(new ObjectAction("inspect", "Inspect", "Inspect " + key, null)));
     }
 
-    private static ObjectProperty prop(String column, PropertyKind kind, String taxonomy) {
+    static ObjectProperty prop(String column, PropertyKind kind, String taxonomy) {
         return new ObjectProperty(column, ai.octryx.capisco.ontology.OntologyNames.label(column), kind, true, null, taxonomy);
     }
 
@@ -87,7 +87,7 @@ final class PlantOntology {
         return new Specialization(sub + "_is_" + sup, sub, sup, SuggestionStatus.ACCEPTED, OK);
     }
 
-    private static DatasetRef ref(long id, String table, String... columns) {
+    static DatasetRef ref(long id, String table, String... columns) {
         Map<String, String> types = new java.util.LinkedHashMap<>();
         for (int i = 0; i < columns.length; i += 2) types.put(columns[i], columns[i + 1]);
         return new DatasetRef(id, table, table, null, types);

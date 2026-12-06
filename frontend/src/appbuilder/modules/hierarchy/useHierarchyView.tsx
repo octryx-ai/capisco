@@ -7,7 +7,6 @@ import type { LegendEntry, TableColumn } from '../../viz';
 import { fieldLabel } from '../../utils/fieldLabels';
 import { resolveI18n } from '../../utils/textResolve';
 import {
-  categoryColor,
   emitPoint,
   fieldOr,
   formatOf,
@@ -15,8 +14,10 @@ import {
   labelOf,
   listOf,
   mixColor,
+  textMap,
   useCrossHighlight,
   useWidgetRows,
+  valueColor,
   valueText,
   vizOptions,
   MUTED_OPACITY
@@ -107,8 +108,9 @@ export const useHierarchyView = (
   const focus = findNode(tree.root, focusId);
 
   const tops = useMemo(() => tree.root.children.map(c => c.name), [tree]);
+  const colorMap = useMemo(() => textMap(props.colorMap), [props.colorMap]);
   const colorOf = (node: HNode): string => {
-    const base = node.top === OTHER_ID ? theme.deemphasis : categoryColor(theme, node.top, Math.max(0, tops.indexOf(node.top)), opts.stableColors, pageId);
+    const base = node.top === OTHER_ID ? theme.deemphasis : valueColor(theme, colorMap, node.top, Math.max(0, tops.indexOf(node.top)), opts.stableColors, pageId);
     return node.depth <= 1 ? base : mixColor(base, theme.surface, Math.min(0.6, (node.depth - 1) * 0.24));
   };
 

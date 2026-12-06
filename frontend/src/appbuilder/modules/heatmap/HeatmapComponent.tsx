@@ -24,6 +24,7 @@ import type { TableColumn } from '../../viz';
 import { noteSortKey, orderCategories } from './categoryOrder';
 import { fieldLabel } from '../../utils/fieldLabels';
 import { showSummary } from '../widgetSummary';
+import { axisTickBySpec, formatBySpec, parseFormatSpec } from '../../viz/seriesFormat';
 
 /**
  * Grid (heatmap) from two category axes and one aggregated value. Its own SVG: recharts knows no cell grid
@@ -43,8 +44,10 @@ interface Cell {
 
 export const HeatmapComponent: React.FC<ComponentRenderProps> = ({ component, editMode }) => {
   const { t } = useTranslation();
-  const theme = useVizTheme();
+  const theme = useVizTheme(component.properties?.palette);
   const props = component.properties || {};
+  // valueFormat: a series format text (decimal:1, percent:0, currency:GBP:0) for cell labels, scale and tooltip
+  const valueSpec = useMemo(() => parseFormatSpec(props.valueFormat), [props.valueFormat]);
   const plotMinHeight = usePlotMinHeight(component);
 
   const agg = (props.agg || 'sum') as 'sum' | 'avg' | 'count' | 'min' | 'max';
@@ -354,13 +357,13 @@ export const HeatmapComponent: React.FC<ComponentRenderProps> = ({ component, ed
               {/* Colour scale legend: required for a continuous scale */}
               <g>
                 <text x={layout.left} y={13} fontSize={MARKS.axisFontSize} fill={theme.ink.secondary} style={tabularNums as any}>
-                  {axisTick(scaleLo)}
+                  {axisTickBySpec(scaleLo, valueSpec)}
                 </text>
                 {scaleSwatches.map((c, i) => (
                   <rect key={i} x={layout.left + 42 + i * 11} y={4} width={11} height={9} fill={c} />
                 ))}
                 <text x={layout.left + 42 + SCALE_STEPS * 11 + 6} y={13} fontSize={MARKS.axisFontSize} fill={theme.ink.secondary} style={tabularNums as any}>
-                  {axisTick(scaleHi)}
+                  {axisTickBySpec(scaleHi, valueSpec)}
                 </text>
               </g>
 
@@ -373,7 +376,7 @@ export const HeatmapComponent: React.FC<ComponentRenderProps> = ({ component, ed
                 const w = Math.max(1, layout.cellW - MARKS.surfaceGap);
                 const h = Math.max(1, layout.cellH - MARKS.surfaceGap);
                 const fill = fillOf(cell.value);
-                const label = cell.value === null ? '' : axisTick(cell.value);
+                const label = cell.value === null ? '' : formatBySpec(cell.value, valueSpec, () => axisTick(cell.value));
                 // Label only when it fits, otherwise the tooltip takes over
                 const fits = label !== '' && h >= 15 && label.length * MARKS.labelFontSize * 0.6 + 8 <= w;
                 const isHover = hover && hover.cell === cell;
@@ -452,7 +455,7 @@ export const HeatmapComponent: React.FC<ComponentRenderProps> = ({ component, ed
                 {fieldLabel(yField, t)}: {hover.cell.y} · {fieldLabel(xField, t)}: {hover.cell.x}
               </div>
               <div style={tabularNums}>
-                {aggLabel}: {hover.cell.value === null ? '-' : formatNumber(hover.cell.value, Number.isInteger(hover.cell.value) ? 0 : 2)}
+                {aggLabel}: {hover.cell.value === null ? '-' : formatBySpec(hover.cell.value, valueSpec, () => formatNumber(hover.cell!.value, Number.isInteger(hover.cell!.value) ? 0 : 2))}
               </div>
               <div style={{ ...tabularNums, color: theme.ink.secondary }}>
                 {t('widget.countColon', { defaultValue: 'Count: {{value}}', value: formatNumber(hover.cell.count) })}

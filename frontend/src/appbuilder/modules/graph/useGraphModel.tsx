@@ -49,9 +49,11 @@ export function useGraphModel({
     pair('highlight', props.sourceHighlightField, props.targetHighlightField);
     // what the tooltip and the node card call the node (a masked value, a name) - the caption stays the label
     pair('title', props.sourceTitleField, props.targetTitleField);
+    // a numeric value per node that sets its diameter instead of the degree (graphNodeSizing)
+    pair('size', props.sizeField, props.targetSizeField || props.sizeField);
     return out;
   }, [props.sourceIconField, props.targetIconField, props.sourceBadgeField, props.targetBadgeField, props.sourceHighlightField, props.targetHighlightField,
-      props.sourceTitleField, props.targetTitleField]);
+      props.sourceTitleField, props.targetTitleField, props.sizeField, props.targetSizeField]);
 
   const buildGraph = useCallback((source: any[], sample: boolean): GraphData => {
     if (format === 'agtype' && !sample) return buildGraphFromAgtype(source, maxNodes, nodeAttributes);

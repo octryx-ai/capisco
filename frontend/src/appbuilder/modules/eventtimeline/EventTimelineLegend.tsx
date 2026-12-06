@@ -7,10 +7,15 @@ import type { TFunc } from '../../../utils/translateFunction';
 import type { VizTheme } from '../../viz/theme';
 import type { StatusLevel } from '../graph/graphPresets';
 
+/** The category chips of the legend (toneChips): with counts (default), without counts, or none. */
+export type ToneChips = 'counts' | 'plain' | 'off';
+export const toneChipsMode = (raw: unknown): ToneChips => (raw === 'off' || raw === 'false' ? 'off' : raw === 'plain' ? 'plain' : 'counts');
+
 type EventTimelineLegendProps = {
   t: TFunc;
   theme: VizTheme;
   styled: boolean;
+  chips?: ToneChips;
   categories: string[];
   colors: Map<string, { color: string; label: string }>;
   lookOf: (category: string) => { color: string; level: StatusLevel; label: string };
@@ -27,6 +32,7 @@ export function EventTimelineLegend({
   t,
   theme,
   styled,
+  chips = 'counts',
   categories,
   colors,
   lookOf,
@@ -37,7 +43,7 @@ export function EventTimelineLegend({
   locale,
   timeZone
 }: EventTimelineLegendProps) {
-  const legend = categories.map(category => ({
+  const legend = (chips === 'off' ? [] : categories).map(category => ({
     category,
     ...(colors.get(category) || { color: theme.categorical[0], label: category }),
     look: lookOf(category),
@@ -91,7 +97,7 @@ export function EventTimelineLegend({
               >
                 <StatusMark level={entry.look.level} color={entry.look.color} surface={theme.surface} size={11} hollow={entry.look.level === 'good'} />
                 <span style={{ textDecoration: off ? 'line-through' : undefined, fontWeight: 500 }}>{entry.look.label || '–'}</span>
-                <span style={{ color: theme.ink.muted, fontVariantNumeric: 'tabular-nums' }}>{entry.count}</span>
+                {chips === 'counts' && <span style={{ color: theme.ink.muted, fontVariantNumeric: 'tabular-nums' }}>{entry.count}</span>}
               </button>
             ) : (
               <button
@@ -116,7 +122,7 @@ export function EventTimelineLegend({
               >
                 <span style={{ width: 9, height: 9, borderRadius: '50%', background: entry.color }} />
                 <span style={{ textDecoration: off ? 'line-through' : undefined }}>{entry.label || '–'}</span>
-                <span style={{ color: theme.ink.muted }}>{entry.count}</span>
+                {chips === 'counts' && <span style={{ color: theme.ink.muted }}>{entry.count}</span>}
               </button>
             );
           })}

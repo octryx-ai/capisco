@@ -17,5 +17,7 @@
   "contextLinks.editor.targetPage": "Target page ID",
   "contextLinks.editor.title": "Widget title / translation key",
   "contextLinks.editor.transform": "Parameter transformation",
-  "props.contextlinks.sectionLinks": "Links"
+  "props.contextlinks.sectionLinks": "Links",
+  "contextLinks.editor.followParam": "Or follow page parameter",
+  "contextLinks.editor.followParamHint": "While this parameter has a value the links read the page parameters, no selection needed"
 }

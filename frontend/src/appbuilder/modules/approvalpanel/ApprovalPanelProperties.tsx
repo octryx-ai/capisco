@@ -7,7 +7,7 @@ import { PropRow } from '../../components/props/PropRow';
 import { PropSection } from '../../components/props/PropSection';
 import { PropTitleSlot } from '../../components/props/frameContext';
 
-/** Approvals: title, refresh interval and list length (stored as numbers). */
+/** Approvals: title, refresh interval, list length and summary fields per request (stored as numbers). */
 export const ApprovalPanelProperties: React.FC<ComponentPropertiesProps> = ({ component, containerId, onUpdateComponent }) => {
   const { t } = useTranslation();
   const p = component.properties || {};
@@ -25,6 +25,10 @@ export const ApprovalPanelProperties: React.FC<ComponentPropertiesProps> = ({ co
         </PropField>
         <PropField label={t('props.approvalpanel.maxItems', { defaultValue: 'Max. entries' })}>
           <input type="number" min={1} value={maxItems} onChange={event => set('maxItems', Number(event.target.value))} />
+        </PropField>
+        <PropField label={t('props.approvalpanel.summaryLimit', { defaultValue: 'Summary fields' })}
+          hint={t('props.approvalpanel.summaryLimitHint', { defaultValue: 'Empty = all the workflow lists (up to 12)' })}>
+          <input type="number" min={1} max={12} value={p.summaryLimit ?? ''} onChange={event => set('summaryLimit', Number(event.target.value))} />
         </PropField>
       </PropRow>
     </PropSection>

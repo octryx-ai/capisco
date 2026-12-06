@@ -3,6 +3,7 @@ import { useActiveTheme, useSelectedTheme, parseThemeOverrides, resolveThemeToke
 import { forColorMode } from '../../../utils/themeDark';
 import { detectVizMode } from '../../../viz/theme';
 import { DARK } from '../../../utils/surface';
+import { ownPageBackground, pageBackground } from './pageBackground';
 
 /** Follows the app's dark mode: Tailwind toggles the "dark" class on the root, which does not trigger a React render. */
 const useDarkMode = () => {
@@ -30,6 +31,11 @@ export const useCanvasThemeStyle = (settings: Record<string, string>, editMode: 
     [settings.presentationPreset, settings.themeTokens, activeTheme, sharedTheme, dark]
   );
   const resolvedThemeStyle = useMemo(() => themeStyle(resolvedTokens), [resolvedTokens]);
+  const background = pageBackground({
+    dark,
+    workbench: (settings as any).presentationPreset === 'workbench',
+    own: ownPageBackground(parseThemeOverrides(settings.themeTokens), sharedTheme)
+  });
   const canvasStyle = useMemo(
     (): React.CSSProperties => ({
       // Configurable outer spacing (page settings); the default keeps real margins left and right.
@@ -38,15 +44,9 @@ export const useCanvasThemeStyle = (settings: Record<string, string>, editMode: 
       overflow: 'auto',
       // The surface follows dark mode, else tiles without their own colour show light text on white.
       // Same palette as the table (utils/surface): the page slightly darker than the tiles.
-      backgroundColor: editMode
-        ? 'transparent'
-        : dark
-          ? DARK.page
-          : (settings as any).presentationPreset === 'workbench'
-            ? '#f5f7fa'
-            : 'var(--cs-page, #f5f6f8)',
+      backgroundColor: editMode ? 'transparent' : background,
       // Sticky regions cover what scrolls under them with the page background.
-      ['--apb-sticky-bg' as any]: dark ? DARK.page : (settings as any).presentationPreset === 'workbench' ? '#f5f7fa' : 'var(--cs-page, #f5f6f8)',
+      ['--apb-sticky-bg' as any]: background,
       color: dark ? DARK.text : undefined,
       // Carry the tile variables along so components using var(--apb-text, ...) turn light by themselves.
       ...(dark
@@ -61,7 +61,7 @@ export const useCanvasThemeStyle = (settings: Record<string, string>, editMode: 
           }
         : {})
     }),
-    [editMode, dark, (settings as any).canvasPadding, (settings as any).presentationPreset]
+    [editMode, dark, (settings as any).canvasPadding, background]
   );
 
   return { resolvedThemeStyle, canvasStyle };

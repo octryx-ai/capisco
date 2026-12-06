@@ -22,8 +22,8 @@ import static ai.octryx.capisco.staging.service.ExportKinds.MAPPER;
 
 /**
  * Narrows a full export to some applications or a workspace and what they reference: their pages and layouts, menu
- * entries, and transitively the pages, workflows, dialogs, reference lists, queries, datasets, data sources, themes
- * and environment variable registrations named in them.
+ * entries, and transitively the pages, workflows, dialogs, reference lists, queries, datasets, data sources, themes,
+ * uploaded icons and environment variable registrations named in them.
  */
 public final class StagingScope {
 
@@ -107,6 +107,13 @@ public final class StagingScope {
             String folder = StagingExportService.folderOf(path);
             if (BY_UUID.contains(folder) && json.hasNonNull("uuid")) uuidOwners.put(json.get("uuid").asText(), path);
         });
+        // An uploaded icon travels with whatever names its key as a quoted value (a layout, a reference list)
+        Map<Pattern, String> iconOwners = new LinkedHashMap<>();
+        parsed.forEach((path, json) -> {
+            if (StagingExportService.folderOf(path).equals(StagingIcons.FOLDER) && json.hasNonNull("key")) {
+                iconOwners.put(Pattern.compile(QUOTE + Pattern.quote(json.get("key").asText()) + QUOTE), path);
+            }
+        });
         Deque<String> queue = new ArrayDeque<>(chosen);
         while (!queue.isEmpty()) {
             String path = queue.poll();
@@ -117,6 +124,9 @@ public final class StagingScope {
             attachment(path).ifPresent(named::add);
             uuidOwners.forEach((uuid, owner) -> {
                 if (text.contains(uuid)) named.add(owner);
+            });
+            iconOwners.forEach((key, owner) -> {
+                if (key.matcher(text).find()) named.add(owner);
             });
             collect(DATASET, text, name -> named.add(findOwned(parsed, "datasets", name, workspaceKey, false)));
             collect(DATASOURCE, text, name -> named.add(find(parsed, "datasources", "name", name)));

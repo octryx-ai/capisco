@@ -228,8 +228,8 @@ export const StatComponent: React.FC<ComponentRenderProps> = ({ component, editM
       onClick={handleClick}
       style={{
         width: '100%',
-        // with a sparkline the tile fills a fixed-height cell, so the line can shrink to the room that is left
-        height: sparkShown ? '100%' : undefined,
+        // The tile fills a cell with a fixed height (flowHeight), so it lines up with the tiles beside it
+        height: '100%',
         boxSizing: 'border-box',
         display: 'flex',
         alignItems: 'center',

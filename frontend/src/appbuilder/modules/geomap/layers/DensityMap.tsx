@@ -78,7 +78,7 @@ export interface CellSummary {
 
 export const DensityMap: React.FC<ComponentRenderProps> = ({ component, editMode, pageId }) => {
   const { t } = useTranslation();
-  const theme = useVizTheme();
+  const theme = useVizTheme(component.properties?.palette);
   const props = component.properties || {};
   const opts = vizOptions(props);
   const data = useWidgetRows(component, editMode, SAMPLE);

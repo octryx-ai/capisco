@@ -71,6 +71,17 @@ public class WorkspaceSettingsController {
         return ResponseEntity.ok(AppWorkspaceService.dto(saved, null));
     }
 
+    /** The workspace's look in the shell (see WorkspaceTheme); an empty body goes back to the instance design. */
+    @PutMapping("/theme")
+    public Map<String, Object> updateTheme(@PathVariable String key, @RequestBody(required = false) Map<String, Object> body) {
+        AppWorkspace ws = memberOf(key);
+        access.requireManage(ws.getId(), "change the workspace theme");
+        ws.setTheme(WorkspaceTheme.write(body));
+        AppWorkspace saved = workspaces.save(ws);
+        audit.record("UPDATE", "WORKSPACE", String.valueOf(saved.getId()), "Updated workspace theme " + saved.getKey());
+        return AppWorkspaceService.dto(saved, null);
+    }
+
     @PutMapping("/members")
     public WorkspaceMembers.Members updateMembers(@PathVariable String key, @RequestBody MemberLists body) {
         AppWorkspace ws = memberOf(key);

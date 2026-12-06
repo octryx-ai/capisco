@@ -182,5 +182,14 @@
   "props.graph.styleFallback": "Fallback style",
   "props.graph.bundlesSection": "Bundles",
   "props.graph.nodeColors": "Colour per node type",
-  "props.graph.nodeColorsHint": "Wins over the type reference list. An edge colour value with the same name takes the same colour unless the edge colours name it themselves."
+  "props.graph.nodeColorsHint": "Wins over the type reference list. An edge colour value with the same name takes the same colour unless the edge colours name it themselves.",
+  "props.graph.sizeField": "Node size by value (column)",
+  "props.graph.sizeFieldPlaceholder": "e.g. revenue",
+  "props.graph.targetSizeField": "Size column for target nodes",
+  "props.graph.sizeScale": "Size scale",
+  "props.graph.sizeScaleSqrt": "Area (square root)",
+  "props.graph.sizeScaleLinear": "Linear",
+  "props.graph.sizeScaleLog": "Logarithmic",
+  "props.graph.captionSize": "Caption size (px)",
+  "props.graph.captionMaxWidth": "Caption width (px)"
 }

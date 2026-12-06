@@ -25,7 +25,7 @@ class StagingWorkspacesTest {
         jdbc.execute("CREATE TABLE applications (id BIGINT PRIMARY KEY, name VARCHAR(100))");
         jdbc.execute("CREATE TABLE workspaces (id BIGINT AUTO_INCREMENT PRIMARY KEY, workspace_key VARCHAR(40) UNIQUE, "
                 + "name VARCHAR(80), description VARCHAR(1000), icon VARCHAR(40), color VARCHAR(7), sort_order INT, built_in BOOLEAN, "
-                + "start_path VARCHAR(255))");
+                + "start_path VARCHAR(255), theme VARCHAR(4000))");
         jdbc.execute("CREATE TABLE workspace_applications (workspace_id BIGINT, application_id BIGINT, position INT)");
         for (int i = 0; i < applications.length; i++) {
             jdbc.update("INSERT INTO applications VALUES (?, ?)", 100 + i * 7, applications[i]);
@@ -69,6 +69,31 @@ class StagingWorkspacesTest {
         assertEquals("unchanged", importer.apply(file, hints));
         assertEquals("unchanged", importer.compare(file).verdict());
         assertTrue(hints.isEmpty(), hints.toString());
+    }
+
+    @Test
+    @DisplayName("The workspace theme travels with it, cleaned on import; a changed theme is shown and applied")
+    void themeTravels() throws Exception {
+        JdbcTemplate source = database("Plant");
+        source.update("INSERT INTO workspaces (workspace_key, name, icon, color, sort_order, built_in, theme) VALUES "
+                + "('operations', 'Operations', 'Factory', '#0f766e', 20, false, ?)",
+                "{\"accent\":\"#ad630e\",\"headerBackground\":\"#1f2933\",\"mode\":\"dark\"}");
+        JsonNode file = exported(source).get("workspaces/operations.json");
+        assertEquals("#ad630e", file.path("theme").path("accent").asText());
+        assertEquals("dark", file.path("theme").path("mode").asText());
+
+        JdbcTemplate target = database("Plant");
+        StagingWorkspaces importer = new StagingWorkspaces(target);
+        importer.apply(file, new ArrayList<>());
+        assertEquals("{\"accent\":\"#ad630e\",\"headerBackground\":\"#1f2933\",\"mode\":\"dark\"}",
+                target.queryForObject("SELECT theme FROM workspaces", String.class));
+
+        JsonNode hostile = MAPPER.readTree("{\"key\":\"operations\",\"name\":\"Operations\",\"icon\":\"Factory\","
+                + "\"color\":\"#0f766e\",\"sortOrder\":20,\"applications\":[\"Plant\"],"
+                + "\"theme\":{\"accent\":\"#ABC\",\"pageBackground\":\"url(javascript:alert(1))\",\"unknown\":\"#000000\"}}");
+        assertEquals("changed", importer.compare(hostile).verdict());
+        assertEquals("changed", importer.apply(hostile, new ArrayList<>()));
+        assertEquals("{\"accent\":\"#aabbcc\"}", target.queryForObject("SELECT theme FROM workspaces", String.class));
     }
 
     @Test

@@ -8,6 +8,7 @@ import { VizCard } from '../../vizkit';
 import type { CountryShape } from '../../countrycontext/countryModel';
 import { FOCUSABLE, mapExportSvg } from './mapKit';
 import { pathRings } from './outline';
+import { mapBackground, outlineBasemapCss } from './basemapStyle';
 import type { LatLon } from './outline';
 
 /**
@@ -89,7 +90,7 @@ export const LayerFrame: React.FC<Props> = ({ theme, title, view, loading, error
             worldCopyJump={false}
             scrollWheelZoom={!editMode}
             zoomSnap={0.25}
-            style={{ width: '100%', height: '100%', borderRadius: 'var(--apb-radius-sm)', zIndex: 0, background: theme.plane }}
+            style={{ width: '100%', height: '100%', borderRadius: 'var(--apb-radius-sm)', zIndex: 0, background: mapBackground(theme) }}
           >
             {outline ? (
               shapes && <OutlineBasemap shapes={shapes} theme={theme} />
@@ -100,6 +101,7 @@ export const LayerFrame: React.FC<Props> = ({ theme, title, view, loading, error
             {children}
           </MapContainer>
           <style>{`.apb-geo-layer .leaflet-container{font-family:inherit}
+${outlineBasemapCss('.apb-geo-layer', theme)}
 .apb-geo-layer path.${FOCUSABLE}:focus{outline:none}
 .apb-geo-layer path.${FOCUSABLE}:focus-visible{stroke:${theme.ink.primary};stroke-width:3px;stroke-opacity:1}
 .apb-geo-layer .leaflet-control-attribution{background:${theme.surface}cc;color:${theme.ink.muted}}

@@ -6,6 +6,8 @@ import { ComponentRenderProps } from '../registry';
 import { getBackendUrl, getAuthHeaders } from '../../utils/backend';
 import { usePageQuery } from '../../hooks/usePageData';
 import { resolveI18n } from '../../utils/textResolve';
+import { textMap } from '../vizkit/options';
+import { pinnedColor } from '../vizkit/colors';
 import { ChartFrame, tooltipStyle, useVizTheme, seriesColor, sequentialStep, formatNumber, formatPercent, toNumber, tabularNums } from '../../viz';
 import type { LegendEntry, TableColumn } from '../../viz';
 import { serverError } from '../../utils/serverError';
@@ -85,7 +87,7 @@ export const TreemapTooltip: React.FC<{
 export const TreemapComponent: React.FC<ComponentRenderProps> = ({ component, editMode }) => {
   const { t } = useTranslation();
   const otherLabel: string = t('widget.otherCategory', { defaultValue: 'Other' });
-  const theme = useVizTheme();
+  const theme = useVizTheme(component.properties?.palette);
   const props = component.properties || {};
   const plotMinHeight = usePlotMinHeight(component);
 
@@ -98,9 +100,10 @@ export const TreemapComponent: React.FC<ComponentRenderProps> = ({ component, ed
   const { rows, loading, error } = useWidgetRows(component, editMode, SAMPLE_DATA);
   const valueField = props.valueField || 'value';
 
+  const colorMap = useMemo(() => textMap(props.colorMap), [props.colorMap]);
   const prepared = useMemo(
-    () => prepareTreemap(rows, { labelField, valueField, groupFields, colorField, dataLimit }, theme),
-    [rows, labelField, valueField, groupFields, colorField, dataLimit, theme]
+    () => prepareTreemap(rows, { labelField, valueField, groupFields, colorField, dataLimit, colorMap }, theme),
+    [rows, labelField, valueField, groupFields, colorField, dataLimit, colorMap, theme]
   );
 
   // ---------------------------------------------------------------- Frame details
@@ -119,9 +122,10 @@ export const TreemapComponent: React.FC<ComponentRenderProps> = ({ component, ed
     if (prepared.leaves.some(l => l.group === OTHER)) names.push(OTHER);
     return names.map(name => {
       const idx = prepared.colorOrder.indexOf(name);
-      return { label: name === OTHER ? otherLabel : name, color: name === OTHER ? theme.deemphasis : seriesColor(theme, idx < 0 ? 0 : idx) };
+      const color = name === OTHER ? theme.deemphasis : pinnedColor(theme, colorMap, name) ?? seriesColor(theme, idx < 0 ? 0 : idx);
+      return { label: name === OTHER ? otherLabel : name, color };
     });
-  }, [colorField, groupFields, prepared.colorOrder, prepared.colorRange, prepared.leaves, theme, otherLabel]);
+  }, [colorField, groupFields, prepared.colorOrder, prepared.colorRange, prepared.leaves, theme, otherLabel, colorMap]);
 
   const subtitleParts: string[] = [
     `${fieldLabel(labelField, t)} / ${fieldLabel(valueField, t)}`,

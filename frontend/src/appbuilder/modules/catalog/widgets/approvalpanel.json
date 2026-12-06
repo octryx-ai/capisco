@@ -17,6 +17,10 @@
     {
       "name": "maxItems", "in": "properties", "type": "number", "default": 10, "setByCreateNew": true, "required": false,
       "description": "Real number: max approvals shown (default 10)."
+    },
+    {
+      "name": "summaryLimit", "in": "properties", "type": "number", "default": "", "setByCreateNew": false, "required": false,
+      "description": "Real number 1..12: summary fields shown per request. Empty = every field the workflow lists in summaryFields (up to 12; without summaryFields the first 5 inputs). A decision reloads the grids and page queries of the page."
     }
   ],
   "events": {"emits":[],"listensTo":[],"eventHandlers":[]},

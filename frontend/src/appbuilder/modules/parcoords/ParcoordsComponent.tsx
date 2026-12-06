@@ -6,6 +6,8 @@ import { getBackendUrl, getAuthHeaders } from '../../utils/backend';
 import { usePageQuery } from '../../hooks/usePageData';
 import { resolveI18n } from '../../utils/textResolve';
 import { ChartFrame, useVizTheme, MARKS, seriesColor, formatNumber, axisTick, niceTicks, toNumber } from '../../viz';
+import { pinnedColor } from '../vizkit/colors';
+import { textMap } from '../vizkit/options';
 import type { LegendEntry, TableColumn } from '../../viz';
 import { serverError } from '../../utils/serverError';
 import { sqlFor, datasetFetch } from '../../utils/registeredQuery';
@@ -45,7 +47,7 @@ const SAMPLE_DATA: any[] = [
 export const ParcoordsComponent: React.FC<ComponentRenderProps> = ({ component, editMode }) => {
   const { t } = useTranslation();
   const otherLabel: string = t('widget.otherCategory', { defaultValue: 'Other' });
-  const theme = useVizTheme();
+  const theme = useVizTheme(component.properties?.palette);
   const props = component.properties || {};
 
   const dataLimit = Math.max(1, parseInt(props.dataLimit || '1000', 10) || 1000);
@@ -127,13 +129,16 @@ export const ParcoordsComponent: React.FC<ComponentRenderProps> = ({ component, 
    * ninth value on, "other" in de-emphasis. Without a colour field, the first
    * slot.
    */
+  const colorMap = useMemo(() => textMap(props.colorMap), [props.colorMap]);
   const colorOf = useCallback(
     (category: string | null): string => {
       if (category === null) return seriesColor(theme, 0);
+      const pinned = pinnedColor(theme, colorMap, category);
+      if (pinned) return pinned;
       const idx = model.catOrder.indexOf(category);
       return idx >= 0 && idx < 8 ? seriesColor(theme, idx) : theme.deemphasis;
     },
-    [model.catOrder, theme]
+    [model.catOrder, theme, colorMap]
   );
 
   // ---------------------------------------------------------------- Geometry

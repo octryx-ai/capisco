@@ -15,12 +15,13 @@ import {
 } from '../../viz';
 import type { LegendEntry, TableColumn } from '../../viz';
 import { fieldLabel } from '../../utils/fieldLabels';
-import { VizCard, emitPoint, useCrossHighlight, vizOptions } from '../vizkit';
+import { VizCard, emitPoint, pinnedColor, textMap, useCrossHighlight, vizOptions } from '../vizkit';
 import type { CountryShape } from '../countrycontext/countryModel';
 import { FlowMap } from './layers/FlowMap';
 import { DensityMap } from './layers/DensityMap';
 import { ShapeMap } from './layers/ShapeMap';
 import { OutlineBasemap } from './layers/LayerFrame';
+import { mapBackground, outlineBasemapCss } from './layers/basemapStyle';
 import { loadCountryShapes, mapExportSvg } from './layers/mapKit';
 import { uiLocale } from '../../../utils/intlLocale';
 import { showSummary } from '../widgetSummary';
@@ -72,7 +73,7 @@ export const GeomapComponent: React.FC<ComponentRenderProps> = (p) => {
 const PointMap: React.FC<ComponentRenderProps> = ({ component, editMode, pageId }) => {
   const { t } = useTranslation();
   const otherLabel = t('widget.otherCategory', { defaultValue: 'Other' });
-  const theme = useVizTheme();
+  const theme = useVizTheme(component.properties?.palette);
   const props = component.properties || {};
 
   const latField = props.latField || 'lat';
@@ -199,14 +200,15 @@ const PointMap: React.FC<ComponentRenderProps> = ({ component, editMode, pageId 
     [orderField, speedField, prepared.shown, aboveLimit]
   );
 
+  const colorMap = useMemo(() => textMap(props.colorMap), [props.colorMap]);
   const colorOf = useCallback(
     (name: string): string => {
       if (!colorField) return seriesColor(theme, 0);
       if (name === OTHER) return theme.deemphasis;
       const idx = prepared.colorOrder.indexOf(name);
-      return seriesColor(theme, idx < 0 ? 0 : idx);
+      return pinnedColor(theme, colorMap, name) ?? seriesColor(theme, idx < 0 ? 0 : idx);
     },
-    [colorField, prepared.colorOrder, theme]
+    [colorField, prepared.colorOrder, theme, colorMap]
   );
 
   // Size mapping: radius between 4 and 14px, the area follows the square root
@@ -361,7 +363,7 @@ const PointMap: React.FC<ComponentRenderProps> = ({ component, editMode, pageId 
             center={[20, 0]}
             zoom={2}
             scrollWheelZoom={!editMode}
-            style={{ width: '100%', height: '100%', borderRadius: 'var(--apb-radius-sm)', zIndex: 0, ...(outline ? { background: theme.plane } : {}) }}
+            style={{ width: '100%', height: '100%', borderRadius: 'var(--apb-radius-sm)', zIndex: 0, ...(outline ? { background: mapBackground(theme) } : {}) }}
           >
             {outline ? shapes && <OutlineBasemap shapes={shapes} theme={theme} /> : <TileLayer url={tileUrl} attribution={OSM_ATTRIBUTION} />}
             <MapController points={prepared.shown} />
@@ -443,6 +445,7 @@ const PointMap: React.FC<ComponentRenderProps> = ({ component, editMode, pageId 
           )}
           <style>{`.apb-geo-arrow{background:none;border:none}.leaflet-tooltip.apb-geo-seq{background:transparent;border:none;box-shadow:none;
             color:#fff;font:600 10px/1 var(--apb-font, sans-serif);padding:0}.leaflet-tooltip.apb-geo-seq:before{display:none}
+${outlineBasemapCss('.apb-geo-points', theme)}
 .apb-geo-points .leaflet-control-attribution{background:${theme.surface}cc;color:${theme.ink.muted}}
 .apb-geo-points .leaflet-control-attribution a{color:${theme.ink.secondary}}
 .apb-geo-points .leaflet-bar a{background:${theme.surface};color:${theme.ink.primary};border-color:${theme.grid}}`}</style>

@@ -20,7 +20,7 @@ const truncate = (text: string, room: number, size: number) => {
 };
 
 export const PartitionComponent: React.FC<ComponentRenderProps> = ({ component, editMode, pageId }) => {
-  const theme = useVizTheme();
+  const theme = useVizTheme(component.properties?.palette);
   const v = useHierarchyView(component, editMode, pageId, theme, 'partition', 'Partition');
   const { t } = v;
   const { ref, size } = useBoxSize();

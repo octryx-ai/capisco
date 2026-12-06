@@ -16,7 +16,6 @@ import { fieldLabel } from '../../utils/fieldLabels';
 import { SAMPLE_DATA, buildStateModel, parseJson } from './stateModel';
 import { pinnedColor } from '../vizkit/colors';
 import { textMap } from '../vizkit/options';
-import type { EventPoint } from './stateModel';
 import { showSummary } from '../widgetSummary';
 
 /**
@@ -204,7 +203,10 @@ export const StateTimelineComponent: React.FC<ComponentRenderProps> = ({ compone
         : model.segments.map(s => ({ entity: s.entity, state: s.state, from: fmtTime(s.start), to: fmtTime(s.end), value: s.value })),
     [eventsMode, model.points, model.segments, fmtTime]
   );
-  const hrefOf = useCallback((p: EventPoint): string | null => (link ? internalPageLink(link, p.row) : null), [link]);
+  const hrefOf = useCallback((p: { row: any }): string | null => (link ? internalPageLink(link, p.row) : null), [link]);
+  const follow = (href: string) => {
+    if (!followInWindow(link, href, undefined)) navigate(href);
+  };
 
   return (
     <div
@@ -331,13 +333,7 @@ export const StateTimelineComponent: React.FC<ComponentRenderProps> = ({ compone
                       stroke={theme.surface}
                       strokeWidth={2}
                       style={href ? { cursor: 'pointer' } : undefined}
-                      onClick={
-                        href
-                          ? () => {
-                              if (!followInWindow(link, href, undefined)) navigate(href);
-                            }
-                          : undefined
-                      }
+                      onClick={href ? () => follow(href) : undefined}
                     >
                       <title>{[formatDateTime(p.time, 'datetime'), p.state, p.marker, p.detail].filter(Boolean).join(' · ')}</title>
                     </circle>
@@ -352,8 +348,19 @@ export const StateTimelineComponent: React.FC<ComponentRenderProps> = ({ compone
                   const x = toX(seg.start);
                   const w = Math.max(1, toX(seg.end) - x - MARKS.surfaceGap / 2);
                   const y = layout.top + row * layout.rowH + (layout.rowH - layout.barH) / 2;
+                  const href = hrefOf(seg);
                   return (
-                    <rect key={i} x={x} y={y} width={w} height={layout.barH} rx={2} fill={fillOf(seg.state, seg.value)}>
+                    <rect
+                      key={i}
+                      x={x}
+                      y={y}
+                      width={w}
+                      height={layout.barH}
+                      rx={2}
+                      fill={fillOf(seg.state, seg.value)}
+                      style={href ? { cursor: 'pointer' } : undefined}
+                      onClick={href ? () => follow(href) : undefined}
+                    >
                       <title>{`${seg.state}${seg.value !== null ? ` (${formatNumber(seg.value, Number.isInteger(seg.value) ? 0 : 2)})` : ''}: ${fmtTime(seg.start)} – ${fmtTime(seg.end)}`}</title>
                     </rect>
                   );

@@ -6,6 +6,7 @@ import { AGG_FNS } from './pivotModel';
 import { DataSourceSection, FieldItem, SpecSection } from '../../components/props';
 import { JsonListEditor } from '../../components/props/list/JsonListEditor';
 import { parseJsonList } from '../../components/props/list/jsonList';
+import { paletteField } from '../vizkit/paletteField';
 
 const MEASURE_FORMATS = ['compact', 'integer', 'decimal', 'percent'];
 
@@ -56,7 +57,8 @@ export const PivotProperties: React.FC<ComponentPropertiesProps> = ({ component,
           ]}
         />
       )
-    }
+    },
+    paletteField(t)
   ];
   const display: FieldItem[] = [
     { kind: 'number', key: 'limit', label: t('props.pivot.rowLimit', { defaultValue: 'Row limit of the aggregation' }), placeholder: '5000' },

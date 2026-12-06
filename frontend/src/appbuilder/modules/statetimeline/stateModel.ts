@@ -17,6 +17,8 @@ export interface Segment {
   start: number;
   end: number;
   value: number | null;
+  /** The row that opened the segment (a page link reads its columns). */
+  row: any;
 }
 
 export interface StateFields {
@@ -117,7 +119,7 @@ export const buildStateModel = (rows: any[], f: StateFields) => {
       const prev = segments[segments.length - 1];
       if (i > 0 && prev && prev.entity === entity && same(prev, ev)) return;
       const next = list.slice(i + 1).find(n => !same(n, ev));
-      segments.push({ entity, state: ev.state, start: ev.time, end: next ? next.time : tMax, value: ev.value });
+      segments.push({ entity, state: ev.state, start: ev.time, end: next ? next.time : tMax, value: ev.value, row: ev.row });
     });
   });
 

@@ -6,6 +6,7 @@ import { getBackendUrl, getAuthHeaders } from '../../utils/backend';
 import { resolveI18n, substituteVars, substituteVarsInTitle, hasUnresolvedVars } from '../../utils/textResolve';
 import { serverError } from '../../utils/serverError';
 import { sqlForVars, datasetFetch } from '../../utils/registeredQuery';
+import { DATA_CHANGED_EVENT } from '../../utils/pageDataRefresh';
 
 /**
  * Comment history for a business object.
@@ -23,6 +24,8 @@ interface Entry {
   authorName: string;
   timestamp: string;
   fromExternalSystem: boolean;
+  /** Where an imported entry comes from (sourceField of the row, else sourceLabel). */
+  source?: string;
 }
 
 const time = (value: any): string => {
@@ -43,6 +46,8 @@ export const CommentComponent: React.FC<ComponentRenderProps> = ({ component, ed
   const listenTo = component.properties?.listenTo || 'capiscoSelectedRow';
   const entityKey = component.properties?.entityKey || '';
   const deletable = component.properties?.deletable !== 'false';
+  const sourceField = String(component.properties?.sourceField || 'source');
+  const defaultSource = resolveI18n(component.properties?.sourceLabel, t) || t('comment.externalSource', { defaultValue: 'External system' });
 
   useEffect(() => {
     const read = () => setSelectedRow((window as any)[listenTo] || null);
@@ -110,7 +115,8 @@ export const CommentComponent: React.FC<ComponentRenderProps> = ({ component, ed
           text: r.text ?? r.commenttext ?? '',
           authorName: r.authorName ?? r.author ?? r.loginname ?? '',
           timestamp: time(r.timestamp ?? r.createdon ?? r.created_at),
-          fromExternalSystem: true
+          fromExternalSystem: true,
+          source: String(r[sourceField] ?? '').trim() || defaultSource
         }))
       );
     } catch (err) {
@@ -118,13 +124,19 @@ export const CommentComponent: React.FC<ComponentRenderProps> = ({ component, ed
     } finally {
       setLoadingState(false);
     }
-  }, [component.properties?.dataset, component.properties?.query, selectedRow, t]);
+  }, [component.properties?.dataset, component.properties?.query, selectedRow, t, sourceField, defaultSource]);
 
   useEffect(() => {
-    if (!editMode) {
+    if (editMode) return;
+    loadExternal();
+    loadOwn();
+    // A form or workflow that wrote a note reloads the history (data-changed, see utils/pageDataRefresh)
+    const reload = () => {
       loadExternal();
       loadOwn();
-    }
+    };
+    document.addEventListener(DATA_CHANGED_EVENT, reload);
+    return () => document.removeEventListener(DATA_CHANGED_EVENT, reload);
   }, [editMode, loadExternal, loadOwn]);
 
   const save = async () => {
@@ -202,7 +214,7 @@ export const CommentComponent: React.FC<ComponentRenderProps> = ({ component, ed
                       color: 'var(--apb-muted, #656c7a)'
                     }}
                   >
-                    {t('comment.externalSource', { defaultValue: 'External system' })}
+                    {entry.source}
                   </span>
                 )}
               </div>

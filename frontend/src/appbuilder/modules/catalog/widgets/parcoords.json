@@ -51,6 +51,14 @@
     {
       "name": "showSummary", "in": "properties", "type": "boolean", "default": false, "setByCreateNew": false, "required": false,
       "description": "true/'true' prints the automatic summary line under the title (field names, counts, totals, e.g. 'n = 120 · Total 4,500'). Default off: the same text is the tooltip of the title and the values stay reachable in the Table view. Panel: 'Summary line under the title' below the title field."
+    },
+    {
+      "name": "palette", "in": "properties", "type": "string", "default": "", "setByCreateNew": false, "required": false,
+      "description": "Own palette of the widget: a name (blue, green, teal, red, orange, purple, grey, accent = the first colour of the page palette), one colour (#b42318) or a comma separated list of colours. Every form sets the sequential colour ramp; a list of two or more also replaces the category colours."
+    },
+    {
+      "name": "colorMap", "in": "properties", "type": "json-object", "default": "", "setByCreateNew": false, "required": false,
+      "description": "Optional JSON object: category value -> fixed colour, a status token (good, warning, serious, critical) or a CSS colour, e.g. {\"Bearing\":\"critical\",\"Planned\":\"#526984\"}. Values without an entry keep their palette slot."
     }
   ],
   "events": {

@@ -6,6 +6,8 @@ import { DataSourceSection, FieldItem, SpecSection } from '../../components/prop
 import { VizInteractionSection } from '../vizkit';
 import { aggField, chartQueryNote, formatField } from '../vizkit/fields';
 import { mapLayerOf } from './GeomapComponent';
+import { paletteField } from '../vizkit/paletteField';
+import { colorMapField } from '../vizkit/colorMapField';
 
 /**
  * Geo map: the layer (points, flows, density, GeoJSON shapes) and its basemap, where the marks come from (and what
@@ -145,7 +147,9 @@ export const GeomapProperties: React.FC<ComponentPropertiesProps> = panel => {
       label: t('props.geomap.categoryField', { defaultValue: 'Category field for the colour (optional)' }),
       placeholder: t('props.geomap.categoryPlaceholder', { defaultValue: 'e.g. region' }),
       hint: t('props.geomap.categoryHint', { defaultValue: 'At most 8 categories; the rest are folded into "Other" and named in the capping notice.' })
-    }
+    },
+    paletteField(t),
+    colorMapField(t, 'colorField')
   ];
   const trajectory: FieldItem[] = [
     {

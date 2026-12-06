@@ -39,6 +39,47 @@
 - The grid's workflow result dialog shows the response node's answer and counts writes to connected systems.
 - Script nodes may `return` their answer; the node and the script templates explain `input` and `output`.
 
+### Graph
+
+- Node size by a value: `sizeField` / `targetSizeField` with `sizeScale` (sqrt, linear, log) instead of the degree.
+- Icon picker names (Lucide, e.g. `Factory`, `Lightbulb`) render on nodes: the rendered SVG repeated its size
+  attributes and was invalid, so the node stayed an empty disc. New built-in icons: factory, cog, line, warehouse,
+  wrench, gauge, energy, temperature, lamp, candle, gift, furniture, books, sweets (with aliases such as plant,
+  gear, lighting, seasonal).
+- Node card: actions can run a workflow (`{label, workflow: {workflowName}}`, the node row as `selectedRow`, the
+  page's button behaviour); page links read the node itself (`nodeId`, `nodeLabel`, `nodeGroup`) and are drawn as
+  links.
+- `captionSize` and `captionMaxWidth`; detail fields take series formats (`currency:GBP:0`); the focus ring keeps the
+  `nodeColors` colour of its type; an edge value that only repeats a node type in its colour is listed once in the
+  legend and the chips; an auto-fit of a mid-sized graph that zoomed out grows nodes and captions to stay readable.
+
+### Charts and maps
+
+- `palette` (a name such as `green` or `accent`, one colour, or a list) on pivot, calendar heatmap, heatmap,
+  choropleth, treemap, sankey, sunburst, partition, parallel coordinates, gantt and the geo map layers; `colorMap`
+  (value -> colour or status token) on treemap, sankey, sunburst, partition, parallel coordinates, gantt and geo map
+  points and flows.
+- Heatmap `valueFormat`; the outline basemap draws land, borders and background from the page's map tokens.
+- Stat tiles fill a fixed tile height (`flowHeight`) and line up with bignumber tiles; horizon labels stay inside
+  their band; state timeline segments follow `link`; event timeline `toneChips` (counts, plain, off); gauge
+  `legendLine`.
+
+### Pages
+
+- Approvals: every summary field a workflow lists (up to 12, `summaryLimit` on the panel); a decision reloads the
+  grids and queries of the page.
+- Comments: the chip of an imported entry comes from `sourceField` / `sourceLabel`; the history reloads when a form
+  submit or workflow reports changed data (forms now send the data-changed event after a successful run).
+- Grids: `autoSelectSingleRow`. Context links: `followParam`. Parameter forms mark a required input only after it
+  was touched. The page check accepts `${filter.cf.x}` when cross-filtering is on.
+
+### Workspaces
+
+- A workspace can carry a theme (Workspace settings -> Theme): accent, page background, header, sidebar and
+  navigation colours, and an always-dark shell. It lays over the instance design while the workspace is open; the
+  workbench preset no longer hides the page background. The theme and the uploaded icons the pages name travel with
+  the export (`icons/<key>.json`, checked again on import).
+
 ### Upgrade notes
 
 - Page SQL on PostgreSQL, MySQL/MariaDB and H2 data sources now runs in UTC. Set
@@ -46,7 +87,6 @@
 - Header parameters of OpenAPI documents are now mapped on import; re-import to add them to existing operations.
 - Connector reads now add audit entries (sampled); set `CONNECTOR_READ_AUDIT=off` to keep the trail as before.
 - `app.connectors.test-loopback-enabled` stays for tests only; use `loopbackHosts` instead.
-
 ## v0.0.4 (2026-12-06)
 
 ### Workspaces

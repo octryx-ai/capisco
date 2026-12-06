@@ -241,7 +241,8 @@ export const GraphComponent: React.FC<ComponentRenderProps> = ({ component, edit
     pillRef,
     tipsRef,
     visibilityRef,
-    setCyVersion
+    setCyVersion,
+    changeViewer
   });
 
   // Expansions and opened bundles: new elements join the live drawing around the node they hang on (an opened
@@ -263,7 +264,8 @@ export const GraphComponent: React.FC<ComponentRenderProps> = ({ component, edit
     hiddenNodes,
     hiddenOutcomes,
     legendFilter,
-    isolateId
+    isolateId,
+    changeViewer
   });
 
   const toggleGroup = useCallback((group: string) => {

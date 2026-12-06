@@ -6,6 +6,7 @@ import { useWorkspaces } from '../../hooks/useWorkspaces';
 import { PageHeader, Tabs } from '../ui';
 import { fetchSettings, settingsError, WorkspaceSettings } from './workspaceSettingsApi';
 import GeneralTab from './GeneralTab';
+import ThemeTab from './ThemeTab';
 import MembersTab from './MembersTab';
 import ContentTab from './ContentTab';
 import GlobalTab from './GlobalTab';
@@ -13,7 +14,7 @@ import ExportImportTab from './ExportImportTab';
 import '../Workspaces/Workspaces.css';
 import './workspaceSettings.css';
 
-const TABS = ['general', 'members', 'content', 'global', 'transfer'] as const;
+const TABS = ['general', 'theme', 'members', 'content', 'global', 'transfer'] as const;
 type TabId = typeof TABS[number];
 
 /*
@@ -50,6 +51,7 @@ const WorkspaceSettingsPage: React.FC = () => {
 
   const tabs = [
     { id: 'general', label: t('workspaceSettings.tab.general', { defaultValue: 'General' }) },
+    { id: 'theme', label: t('workspaceSettings.tab.theme', { defaultValue: 'Theme' }) },
     { id: 'members', label: t('workspaceSettings.tab.members', { defaultValue: 'Members' }) },
     { id: 'content', label: t('workspaceSettings.tab.content', { defaultValue: 'Content' }) },
     { id: 'global', label: t('workspaceSettings.tab.global', { defaultValue: 'Global' }) },
@@ -77,6 +79,7 @@ const WorkspaceSettingsPage: React.FC = () => {
           />
           <div role="tabpanel" id="wss-panel" aria-labelledby={`wss-tab-${tab}`} className="wss-panel">
             {tab === 'general' && <GeneralTab settings={settings} onSaved={reload} />}
+            {tab === 'theme' && <ThemeTab settings={settings} onSaved={reload} />}
             {tab === 'members' && <MembersTab settings={settings} onSaved={reload} />}
             {tab === 'content' && <ContentTab settings={settings} />}
             {tab === 'global' && <GlobalTab settings={settings} />}

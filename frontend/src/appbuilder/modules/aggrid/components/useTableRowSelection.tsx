@@ -12,6 +12,7 @@ import { setPageParam, PAGE_PARAM_NAME } from '../../../utils/pageParams';
 import { getPageParams } from '../../../utils/textResolve';
 import { parseRowActions, rowActionsColumn, type RowActionHandler } from './RowActions';
 import { openDrawer } from '../../../utils/drawerContext';
+import { onlyRowToSelect } from './autoSelectRow';
 
 interface UseTableRowSelectionOptions {
   component: ContainerComponent;
@@ -53,16 +54,20 @@ export function useTableRowSelection({
     },
     [editMode, selectionParam, selectionParamField]
   );
+  // autoSelectSingleRow: a grid that shows exactly one row selects it, so forms and links bound to it work at once
+  const autoSelect = !editMode && ['true', true].includes(component.properties?.autoSelectSingleRow);
   const restoreSelectionParam = useCallback(
     (api: any) => {
-      if (editMode || !selectionParam || !api || api.isDestroyed?.()) return;
-      const wanted = getPageParams()[selectionParam];
-      if (!wanted || api.getSelectedNodes?.().some((n: any) => String(n.data?.[selectionParamField]) === wanted)) return;
-      api.forEachNode?.((node: any) => {
-        if (node.data && String(node.data[selectionParamField]) === wanted) node.setSelected(true, true);
-      });
+      if (editMode || !api || api.isDestroyed?.()) return;
+      const wanted = selectionParam ? getPageParams()[selectionParam] : '';
+      if (wanted && !api.getSelectedNodes?.().some((n: any) => String(n.data?.[selectionParamField]) === wanted)) {
+        api.forEachNode?.((node: any) => {
+          if (node.data && String(node.data[selectionParamField]) === wanted) node.setSelected(true, true);
+        });
+      }
+      onlyRowToSelect(api, autoSelect)?.setSelected(true, true);
     },
-    [editMode, selectionParam, selectionParamField]
+    [editMode, selectionParam, selectionParamField, autoSelect]
   );
 
   /*

@@ -6,6 +6,7 @@ import { vizToolbarVars } from '../../viz/VizToolbar';
 import { resolveI18n } from '../../utils/textResolve';
 import type { GraphEdge } from './graphModel';
 import { edgeColor } from './graphVisuals';
+import { inheritedTypeOf } from './graphCategoryColors';
 import { fillTone, strokeTone } from './graphPresets';
 
 /** The colour a legend shows for a type: the drawn tone of the style (classic keeps the raw colour). */
@@ -60,6 +61,8 @@ export function GraphLegendChips({
   const legendTone = (raw: string) => graphLegendTone(preset, theme, raw);
   const outcomeColor = (value: string) =>
     edgeColor({ id: '', source: '', target: '', data: {}, colorValues: [value] } as GraphEdge, edgeColors, edgeOrder, edgeColorItems);
+  // Outcomes that only repeat a node type in its colour are already explained by the type chip
+  const shown = outcomes.filter(o => !inheritedTypeOf(o.value, groups, outcomeColor(o.value), groupColor));
   const outcomeLabel = (value: string) => {
     const item = edgeColorItems.find(i => String(i.sourceValue || '').toLowerCase() === value.toLowerCase());
     return item ? resolveI18n(item.textValue || item.displayValue || value, t) : value;
@@ -88,8 +91,8 @@ export function GraphLegendChips({
           </button>
         );
       })}
-      {groups.length > 0 && outcomes.length > 0 && <span className="apb-vtb__chip-sep" aria-hidden />}
-      {outcomes.map(o => {
+      {groups.length > 0 && shown.length > 0 && <span className="apb-vtb__chip-sep" aria-hidden />}
+      {shown.map(o => {
         const off = hiddenOutcomes.has(o.key);
         const color = outcomeColor(o.value) || theme.ink.muted;
         return (

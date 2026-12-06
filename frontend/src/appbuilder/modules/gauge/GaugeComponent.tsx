@@ -159,6 +159,7 @@ export const GaugeComponent: React.FC<ComponentRenderProps> = ({ component, edit
   const max = pick(String(props.maxField || ''), props.max, 100) ?? 100;
   const target = pick(String(props.targetField || ''), props.target, 80);
 
+  const legendLine = !['false', 'off'].includes(String(props.legendLine ?? ''));
   const thresholds = useMemo<{ list: Threshold[]; error: string | null }>(() => {
     const raw = String(props.thresholds || '').trim();
     if (!raw) return { list: [], error: null };
@@ -402,8 +403,8 @@ export const GaugeComponent: React.FC<ComponentRenderProps> = ({ component, edit
             )}
           </svg>
 
-          {/* Status never as colour alone: marker plus word */}
-          <div
+          {/* Status never as colour alone: marker plus word (legendLine 'false' leaves it to the tooltip) */}
+          {legendLine && <div
             style={{
               display: 'flex',
               flexWrap: 'wrap',
@@ -426,7 +427,7 @@ export const GaugeComponent: React.FC<ComponentRenderProps> = ({ component, edit
               {t('widget.gauge.utilisationOf', { defaultValue: 'Utilisation {{value}}', value: formatPercent(fraction, 0) })}
             </span>
             <span style={{ fontVariantNumeric: 'tabular-nums' }}>{t('widget.gauge.limitOf', { defaultValue: 'Limit {{value}}', value: axisTick(max) })}</span>
-          </div>
+          </div>}
         </div>
       </ChartFrame>
 

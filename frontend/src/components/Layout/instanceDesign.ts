@@ -2,6 +2,7 @@ import { useEffect, useState } from 'react';
 import axios from 'axios';
 import { isHexColor, normalizeHex } from '../../appbuilder/utils/theme';
 import { contrastRatio, textOnBackground, toRgb, luminance } from '../../appbuilder/utils/contrast';
+import { shellMode, shellOverrides, type WorkspaceTheme } from './workspaceTheme';
 
 /* Derive dark colours from the saved light palette unless dark overrides are provided. Use a readable text colour when contrast falls below 4.5:1. */
 
@@ -127,8 +128,8 @@ const fetchDesign = () => {
   return pending;
 };
 
-/** The instance colours for the mode the user is in right now. */
-export const useInstanceDesign = (): InstanceDesign => {
+/** The instance colours for the mode the user is in right now, with the open workspace's theme laid over them. */
+export const useInstanceDesign = (workspaceTheme?: WorkspaceTheme | null): InstanceDesign => {
   const mode = useColorMode();
   const [raw, setRaw] = useState<Record<string, unknown>>({});
   useEffect(() => {
@@ -148,16 +149,19 @@ export const useInstanceDesign = (): InstanceDesign => {
       document.removeEventListener('instance-design-preview', preview);
     };
   }, []);
-  const tokens = resolveInstanceDesign(raw, mode);
+  const merged = { ...raw, ...shellOverrides(workspaceTheme) };
+  const tokens = resolveInstanceDesign(merged, shellMode(workspaceTheme, mode));
+  // The accent follows the user's mode, also under a dark workspace shell
+  const accent = resolveInstanceDesign(merged, mode).accent;
   // The accent also has to reach dialogs and menus rendered outside the shell (into <body>).
   useEffect(() => {
     const root = document.documentElement.style;
-    const vars = { ...accentVariables(tokens.accent, mode), ...stateInkVariables() };
+    const vars = { ...accentVariables(accent, mode), ...stateInkVariables() };
     for (const [name, value] of Object.entries(vars)) root.setProperty(name, value);
     return () => {
       for (const name of Object.keys(vars)) root.removeProperty(name);
     };
-  }, [tokens.accent, mode]);
+  }, [accent, mode]);
   return tokens;
 };
 
@@ -198,5 +202,13 @@ export const instanceDesignStyle = (value: InstanceDesign, mode: ColorMode = val
     '--apb-shell-border': value.shellBorder,
     '--apb-nav-surface': value.navigationSurface,
     '--apb-nav-hover': value.navigationHover,
+    // The active item and the application card keep their house colours unless the rail is dark in light mode
+    '--apb-nav-active-text': railActiveText(value.navigationSurface, mode),
+    '--apb-rail-card-bg': mode === 'dark' ? 'rgba(255, 255, 255, .025)' : lum(value.sidebarBackground) < 0.2 ? 'rgba(255, 255, 255, .06)' : '#ffffff',
     ...accentVariables(value.accent, mode)
   }) as React.CSSProperties;
+
+const railActiveText = (surface: string, mode: ColorMode): string => {
+  const house = mode === 'dark' ? '#ffffff' : '#0f294a';
+  return (contrastRatio(house, surface) || 0) >= 4.5 ? house : textOnBackground(surface) || house;
+};

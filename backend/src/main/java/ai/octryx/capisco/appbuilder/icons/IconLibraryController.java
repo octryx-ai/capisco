@@ -10,12 +10,9 @@ import org.springframework.web.bind.annotation.*;
 import org.springframework.web.multipart.MultipartFile;
 
 import java.io.IOException;
-import java.security.MessageDigest;
-import java.security.NoSuchAlgorithmException;
 import java.time.Clock;
 import java.time.Instant;
 import java.util.Base64;
-import java.util.HexFormat;
 import java.util.LinkedHashMap;
 import java.util.List;
 import java.util.Map;
@@ -71,7 +68,7 @@ public class IconLibraryController {
         icon.setContentType(type);
         icon.setBytes(bytes);
         icon.setSizeBytes(bytes.length);
-        icon.setSha256(sha256(bytes));
+        icon.setSha256(IconFiles.sha256(bytes));
         icon.setUpdatedAt(Instant.now(clock));
         icon.setUpdatedBy(authentication != null ? authentication.getName() : "system");
         IconAsset saved = repository.save(icon);
@@ -110,13 +107,5 @@ public class IconLibraryController {
         out.put("updatedBy", icon.getUpdatedBy() == null ? "" : icon.getUpdatedBy());
         out.put("dataUrl", "data:" + icon.getContentType() + ";base64," + Base64.getEncoder().encodeToString(icon.getBytes()));
         return out;
-    }
-
-    private static String sha256(byte[] bytes) {
-        try {
-            return HexFormat.of().formatHex(MessageDigest.getInstance("SHA-256").digest(bytes));
-        } catch (NoSuchAlgorithmException e) {
-            throw new IllegalStateException(e);
-        }
     }
 }

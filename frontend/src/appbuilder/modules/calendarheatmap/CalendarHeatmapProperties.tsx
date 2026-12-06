@@ -6,6 +6,7 @@ import { FieldMappingPanel } from '../../components/props';
 import type { FieldItem } from '../../components/props';
 import { VizInteractionSection } from '../vizkit';
 import { aggField, chartQueryNote, formatField } from '../vizkit/fields';
+import { paletteField } from '../vizkit/paletteField';
 
 /** Calendar heatmap: the day column, the value and how several rows of a day fold. */
 export const CalendarHeatmapProperties: React.FC<ComponentPropertiesProps> = panel => {
@@ -27,7 +28,8 @@ export const CalendarHeatmapProperties: React.FC<ComponentPropertiesProps> = pan
         defaultValue: '3 to 9 classes of equal width from 0 (or the smallest negative value) to the largest value; the legend names them.'
       })
     },
-    chartQueryNote(t)
+    chartQueryNote(t),
+    paletteField(t)
   ];
   return (
     <FieldMappingPanel

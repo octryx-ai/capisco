@@ -17,6 +17,16 @@ export const pinnedColor = (theme: VizTheme, map: Record<string, string>, value:
   return pinned ? (theme.status as Record<string, string>)[pinned] || pinned : undefined;
 };
 
+/** A category's colour: pinned by the colorMap when it names the value, else its palette slot. */
+export const valueColor = (
+  theme: VizTheme,
+  map: Record<string, string>,
+  value: string,
+  index: number,
+  stable = false,
+  pageId?: number | null
+): string => pinnedColor(theme, map, value) ?? categoryColor(theme, value, index, stable, pageId);
+
 /** #rrggbb + alpha -> rgba(); anything else is returned unchanged. */
 export const withAlpha = (hex: string, alpha: number): string => {
   const m = /^#([0-9a-f]{2})([0-9a-f]{2})([0-9a-f]{2})$/i.exec(hex.trim());

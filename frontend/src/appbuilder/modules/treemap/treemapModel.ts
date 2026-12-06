@@ -1,4 +1,5 @@
 import { seriesColor, sequentialStep, toNumber } from '../../viz';
+import { pinnedColor } from '../vizkit/colors';
 import type { VizTheme } from '../../viz';
 import { uiLocale } from '../../../utils/intlLocale';
 
@@ -23,6 +24,8 @@ export interface TreemapFields {
   groupFields: string[];
   colorField: string;
   dataLimit: number;
+  /** Group value -> colour or status token (colorMap); groups without an entry keep their slot. */
+  colorMap?: Record<string, string>;
 }
 
 /** groupField is a comma list of up to three columns, outermost first. */
@@ -108,7 +111,8 @@ export const prepareTreemap = (rows: any[], f: TreemapFields, theme: VizTheme) =
     }
     if (f.groupFields.length === 0) return sequentialStep(theme, e.value / (max || 1));
     const idx = colorOrder.indexOf(e.group);
-    return e.group === OTHER ? theme.deemphasis : seriesColor(theme, idx < 0 ? 0 : idx);
+    if (e.group === OTHER) return theme.deemphasis;
+    return pinnedColor(theme, f.colorMap || {}, e.group) ?? seriesColor(theme, idx < 0 ? 0 : idx);
   };
   const leaves: Leaf[] = grouped.map(e => ({ ...e, fill: fillOf(e) }));
   const data = nest(leaves, 0, f.groupFields.length, [...colorOrder, OTHER]);

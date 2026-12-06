@@ -21,3 +21,15 @@ export const edgeColorsWithCategories = (
   });
   return { ...merged, ...edgeColors };
 };
+
+/** The node type an edge value inherits its colour from (same name, same colour); null when it has its own. */
+export const inheritedTypeOf = (
+  value: string,
+  types: string[],
+  color: string | undefined,
+  typeColor: (type: string) => string
+): string | null => {
+  const key = value.trim().toLowerCase();
+  const type = types.find(g => g.trim().toLowerCase() === key);
+  return type && color !== undefined && color === typeColor(type) ? type : null;
+};

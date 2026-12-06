@@ -22,6 +22,8 @@ final class ImportKinds {
             "languages", "translation-namespaces", "translations",
             // Workspaces after the applications they list by name and the pages their start path routes to.
             "applications", "pages", StagingWorkspaces.FOLDER, "workflows", "mapping-lists", "themes",
+            // Uploaded icons stand on their own: pages and reference lists only name their keys.
+            StagingIcons.FOLDER,
             // After the reference lists and after tenants and groups: a list column names the vocabulary it draws
             // from, and a release names a tenant. Both are matched by name, so both have to be here first.
             "list-definitions",

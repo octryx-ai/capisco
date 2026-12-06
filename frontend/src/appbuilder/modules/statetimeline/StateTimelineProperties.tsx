@@ -167,20 +167,22 @@ export const StateTimelineProperties: React.FC<ComponentPropertiesProps> = ({ co
           valueSuggestions={STATUS_TOKENS}
         />
       </PropSection>
-      {events && (
-        <PropSection
-          id="statetimeline.link"
-          icon={<Link2 />}
-          title={t('props.statetimeline.sectionLink', { defaultValue: 'Dot opens page' })}
-          summary={pageLinkSummary(props.link) || t('props.panel.none', { defaultValue: 'None' })}
-        >
-          <PageLinkEditor
-            label={t('props.statetimeline.linkTarget', { defaultValue: 'Target page' })}
-            value={props.link || ''}
-            onChange={json => updateProperty('link', json)}
-          />
-        </PropSection>
-      )}
+      <PropSection
+        id="statetimeline.link"
+        icon={<Link2 />}
+        title={
+          events
+            ? t('props.statetimeline.sectionLink', { defaultValue: 'Dot opens page' })
+            : t('props.statetimeline.sectionSegmentLink', { defaultValue: 'Segment opens page' })
+        }
+        summary={pageLinkSummary(props.link) || t('props.panel.none', { defaultValue: 'None' })}
+      >
+        <PageLinkEditor
+          label={t('props.statetimeline.linkTarget', { defaultValue: 'Target page' })}
+          value={props.link || ''}
+          onChange={json => updateProperty('link', json)}
+        />
+      </PropSection>
     </>
   );
 };

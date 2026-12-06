@@ -8,12 +8,15 @@ import { useRecordSource } from '../../hooks/useRecordSource';
 import { resolveI18n } from '../../utils/textResolve';
 import { internalPageLink } from './linkModel';
 import { useAuthorizedPages } from './useAuthorizedPages';
+import { useFollowedParam } from './useFollowedParam';
 import { PageIdentityContext } from '../../hooks/PageIdentityContext';
 import { ContextLinksProperties, readLinks } from './ContextLinksProperties';
 export function ContextLinksComponent({ component, editMode }: ComponentRenderProps) {
   const { t } = useTranslation();
   const links = useMemo(() => readLinks(component.properties?.links), [component.properties?.links]);
-  const { row } = useRecordSource(component, editMode, {});
+  const { row: selectedRow } = useRecordSource(component, editMode, {});
+  const paramRow = useFollowedParam(component.properties?.followParam);
+  const row = paramRow ?? selectedRow;
   const pageId = useContext(PageIdentityContext);
   const source = component.properties?.listenTo || 'capiscoSelectedRow';
   const [scope, setScope] = useState<{
@@ -46,7 +49,7 @@ export function ContextLinksComponent({ component, editMode }: ComponentRenderPr
     !editMode
   );
   const visible =
-    row && (editMode || (scope.pageId === pageId && scope.single))
+    row && (editMode || paramRow || (scope.pageId === pageId && scope.single))
       ? links.map(link => ({ ...link, href: internalPageLink(link, row) })).filter(l => l.href && (editMode || allowed.includes(Number(l.pageId))))
       : [];
   return (

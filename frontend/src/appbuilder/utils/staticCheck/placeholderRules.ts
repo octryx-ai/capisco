@@ -43,7 +43,8 @@ export const rulePlaceholders = (
   queries: FoundQuery[],
   all: Tile[],
   findings: Finding[],
-  headerNames: string[] = []
+  headerNames: string[] = [],
+  crossFilterOn = false
 ): void => {
   // the page's own "time range & filters" (settings.pageFilters) fills ${filter.x} as a filter bar does
   const filterNames = new Set<string>(headerNames.map(n => n.toLowerCase()));
@@ -69,6 +70,8 @@ export const rulePlaceholders = (
     const missingNames: string[] = [];
     for (const raw of placeholderNames(query.rawSql)) {
       const small = raw.toLowerCase();
+      // With cross-filtering on, ${filter.cf.x} is the page's cross-filter (empty until a chart is clicked)
+      if (crossFilterOn && small.startsWith('filter.cf.')) continue;
       if (small.startsWith('filter.') && !filterNames.has(small.slice(7))) missingNames.push(raw);
       else if (small.startsWith('input.') && !inputNames.has(small.slice(6))) missingNames.push(raw);
     }

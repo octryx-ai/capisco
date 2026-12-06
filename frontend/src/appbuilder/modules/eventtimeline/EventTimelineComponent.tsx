@@ -35,7 +35,7 @@ import { useTimelineDomain } from './useTimelineDomain';
 import { useTimelineMarkers } from './useTimelineMarkers';
 import { CategorySwatch } from './EventTimelineLegend';
 
-import { EventTimelineLegend } from './EventTimelineLegend';
+import { EventTimelineLegend, toneChipsMode } from './EventTimelineLegend';
 import { EventTimelineToolbar } from './EventTimelineToolbar';
 /**
  * Event timeline: events of one record on a horizontal time axis. Four drawings (timelineStyle, see
@@ -413,6 +413,7 @@ export const EventTimelineComponent: React.FC<ComponentRenderProps> = ({ compone
         t={t}
         theme={theme}
         styled={styled}
+        chips={toneChipsMode(p.toneChips)}
         categories={categories}
         colors={colors}
         lookOf={lookOf}

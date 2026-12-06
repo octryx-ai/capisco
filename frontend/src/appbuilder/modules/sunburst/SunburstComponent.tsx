@@ -26,7 +26,7 @@ export const arcPath = (a0: number, a1: number, r0: number, r1: number): string 
 };
 
 export const SunburstComponent: React.FC<ComponentRenderProps> = ({ component, editMode, pageId }) => {
-  const theme = useVizTheme();
+  const theme = useVizTheme(component.properties?.palette);
   const v = useHierarchyView(component, editMode, pageId, theme, 'sunburst', 'Sunburst');
   const { t } = v;
   const { ref, size } = useBoxSize();

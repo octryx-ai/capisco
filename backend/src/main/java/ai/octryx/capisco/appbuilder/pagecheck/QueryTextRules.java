@@ -54,6 +54,8 @@ final class QueryTextRules {
      */
     static void placeholders(CheckInput in, List<Finding> out) {
         Set<String> filterNames = new HashSet<>(headerFilterNames(in.layout()));
+        // With cross-filtering on, ${filter.cf.x} is the page's cross-filter (empty until a chart is clicked)
+        boolean crossFilterOn = in.layout() != null && "on".equals(in.layout().path("settings").path("crossFilter").asText(""));
         Set<String> inputNames = new HashSet<>();
         for (Tile k : in.tiles()) {
             if (k.type().equals("filterbar")) {
@@ -76,6 +78,7 @@ final class QueryTextRules {
             Set<String> missing = new LinkedHashSet<>();
             for (String raw : placeholderNames(query.rawSql())) {
                 String small = Js.lower(raw);
+                if (crossFilterOn && small.startsWith("filter.cf.")) continue;
                 if (small.startsWith("filter.") && !filterNames.contains(small.substring(7))) missing.add(raw);
                 else if (small.startsWith("input.") && !inputNames.contains(small.substring(6))) missing.add(raw);
             }

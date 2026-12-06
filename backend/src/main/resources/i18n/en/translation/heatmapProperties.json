@@ -19,5 +19,7 @@
   "props.heatmap.orderAuto": "Automatic",
   "props.heatmap.orderNatural": "Natural (A–Z, 2 before 10)",
   "props.heatmap.orderQuery": "Query order",
-  "props.heatmap.orderHint": "Automatic: numbers and labels starting with a number (\"1 Mon\", \"2 Tue\") ascending, other labels in the query's order. A sort field (numeric column, smallest value per category) takes precedence."
+  "props.heatmap.orderHint": "Automatic: numbers and labels starting with a number (\"1 Mon\", \"2 Tue\") ascending, other labels in the query's order. A sort field (numeric column, smallest value per category) takes precedence.",
+  "props.heatmap.valueFormat": "Number format",
+  "props.heatmap.valueFormatHint": "Cell labels, scale and tooltip, e.g. integer, decimal:1, percent:0, currency:GBP:0. Empty: as delivered."
 }

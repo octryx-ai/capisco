@@ -87,7 +87,7 @@ const parseMeasures = (raw: any): Measure[] => {
 
 export const PivotComponent: React.FC<ComponentRenderProps> = ({ component, editMode }) => {
   const { t } = useTranslation();
-  const theme = useVizTheme();
+  const theme = useVizTheme(component.properties?.palette);
   const props = component.properties || {};
 
   const rowFields = useMemo(() => parseList(props.rows), [props.rows]);

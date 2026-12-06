@@ -33,6 +33,10 @@
       }
     },
     {
+      "name": "followParam", "in": "properties", "type": "string", "default": "", "setByCreateNew": false, "required": false,
+      "description": "Page parameter name: while it has a value the links read the page parameters (params map link parameters to parameter names) and show without a selected row."
+    },
+    {
       "name": "selectionComponentId", "in": "properties", "type": "string", "default": "", "setByCreateNew": false, "required": false,
       "description": "Optional id of the grid whose selection counts (window.capiscoSelectedRowOwner must match). Empty = any widget on the page."
     },

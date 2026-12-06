@@ -87,7 +87,7 @@ const LEGEND_H = 32;
 
 export const ChoroplethComponent: React.FC<ComponentRenderProps> = ({ component, editMode, pageId }) => {
   const { t, i18n } = useTranslation();
-  const theme = useVizTheme();
+  const theme = useVizTheme(component.properties?.palette);
   const props = component.properties || {};
   const opts = vizOptions(props);
   // mapLevel 'regions': first-level regions of one country (Natural Earth admin-1, assets/admin1, lazy per country)

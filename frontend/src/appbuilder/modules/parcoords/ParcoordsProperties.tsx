@@ -3,6 +3,8 @@ import { useTranslation } from 'react-i18next';
 import { Spline } from 'lucide-react';
 import { ComponentPropertiesProps } from '../registry';
 import { FieldItem, FieldMappingPanel, specSummary } from '../../components/props';
+import { paletteField } from '../vizkit/paletteField';
+import { colorMapField } from '../vizkit/colorMapField';
 
 /** Parallel coordinates: one polyline per row across the value-field axes. */
 export const ParcoordsProperties: React.FC<ComponentPropertiesProps> = panel => {
@@ -21,7 +23,9 @@ export const ParcoordsProperties: React.FC<ComponentPropertiesProps> = panel => 
       hint: t('props.parcoords.colorFieldHint', {
         defaultValue: 'Categorical colour slots (max. 8, the rest "Other"). Leave empty for a single hue at low opacity.'
       })
-    }
+    },
+    paletteField(t),
+    colorMapField(t, 'colorField')
   ];
   return (
     <FieldMappingPanel

@@ -353,7 +353,28 @@ export const BUILTIN_ALIASES: Record<string, string> = {
   city: 'location',
   country: 'location',
   warning: 'alert',
-  alerted: 'alert'
+  alerted: 'alert',
+  plant: 'factory',
+  site: 'factory',
+  gear: 'cog',
+  equipment: 'cog',
+  'production-line': 'line',
+  production_line: 'line',
+  conveyor: 'line',
+  depot: 'warehouse',
+  maintenance: 'wrench',
+  sensor: 'gauge',
+  power: 'energy',
+  electricity: 'energy',
+  thermometer: 'temperature',
+  lighting: 'lamp',
+  light: 'lamp',
+  flame: 'candle',
+  seasonal: 'gift',
+  present: 'gift',
+  sofa: 'furniture',
+  book: 'books',
+  candy: 'sweets'
 };
 
 const encodeSvg = (text: string): string => 'data:image/svg+xml;charset=utf-8,' + encodeURIComponent(text);

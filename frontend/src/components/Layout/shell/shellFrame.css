@@ -8,12 +8,12 @@
   --cs-chrome-input-hover: #eaeef3;
   --cs-rail: var(--apb-sidebar-bg, #f6f8fa);
   --cs-rail-text: var(--apb-nav-text, #24292f);
-  --cs-rail-active-text: #0f294a;
+  --cs-rail-active-text: var(--apb-nav-active-text, #0f294a);
   --cs-rail-hover: var(--apb-nav-hover, #eaeef2);
   --cs-rail-active: var(--apb-nav-surface, #e4eefc);
   --cs-line: var(--apb-shell-border, #d8dee6);
   --cs-muted: #5c7080;
-  --cs-app-card-bg: #ffffff;
+  --cs-app-card-bg: var(--apb-rail-card-bg, #ffffff);
   --cs-scroll-thumb: #c5cdd6;
   display: flex;
   flex-direction: column;
@@ -33,12 +33,12 @@
   --cs-chrome-input-hover: rgba(255, 255, 255, .08);
   --cs-rail: var(--apb-sidebar-bg, #181d23);
   --cs-rail-text: var(--apb-nav-text, #dfe3e8);
-  --cs-rail-active-text: #ffffff;
+  --cs-rail-active-text: var(--apb-nav-active-text, #ffffff);
   --cs-rail-hover: var(--apb-nav-hover, #1f252d);
   --cs-rail-active: var(--apb-nav-surface, #262d36);
   --cs-line: var(--apb-shell-border, #2b333d);
   --cs-muted: #8b949e;
-  --cs-app-card-bg: rgba(255, 255, 255, .025);
+  --cs-app-card-bg: var(--apb-rail-card-bg, rgba(255, 255, 255, .025));
   --cs-scroll-thumb: #39424d;
 }
 

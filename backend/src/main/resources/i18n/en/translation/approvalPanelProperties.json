@@ -6,5 +6,7 @@
   "props.approvalpanel.summaryNoRefresh": "no auto refresh",
   "props.approvalpanel.summaryMax": "max. {{count}}",
   "props.approvalpanel.refreshEvery": "Auto refresh",
-  "props.approvalpanel.refreshOffHint": "0 = off"
+  "props.approvalpanel.refreshOffHint": "0 = off",
+  "props.approvalpanel.summaryLimit": "Summary fields",
+  "props.approvalpanel.summaryLimitHint": "Empty = all the workflow lists (up to 12)"
 }

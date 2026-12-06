@@ -14,5 +14,6 @@
   "props.statetimeline.summaryByValue": "By value of {{field}}",
   "props.statetimeline.colorField": "Colour by value (numeric field, optional)",
   "props.statetimeline.colorFieldHint": "Colours segments and dots on a sequential scale from the smallest to the largest value; the state colours below then do not apply.",
-  "props.statetimeline.colorFieldPlaceholder": "e.g. utilisation"
+  "props.statetimeline.colorFieldPlaceholder": "e.g. utilisation",
+  "props.statetimeline.sectionSegmentLink": "Segment opens page"
 }

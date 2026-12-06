@@ -9,6 +9,8 @@ import { usePageQuery } from '../../hooks/usePageData';
 import { resolveI18n } from '../../utils/textResolve';
 import { ChartFrame, tooltipStyle, useVizTheme, MARKS, seriesColor, formatNumber, formatCompact, toNumber, tabularNums } from '../../viz';
 import type { TableColumn } from '../../viz';
+import { pinnedColor } from '../vizkit/colors';
+import { textMap } from '../vizkit/options';
 import { serverError } from '../../utils/serverError';
 import { sqlFor, datasetFetch } from '../../utils/registeredQuery';
 import { fieldLabel } from '../../utils/fieldLabels';
@@ -89,7 +91,7 @@ const findCycle = (nodeCount: number, links: FlowLink[]): number[] => {
 
 export const SankeyComponent: React.FC<ComponentRenderProps> = ({ component, editMode }) => {
   const { t } = useTranslation();
-  const theme = useVizTheme();
+  const theme = useVizTheme(component.properties?.palette);
   const props = component.properties || {};
   const plotMinHeight = usePlotMinHeight(component);
 
@@ -168,7 +170,11 @@ export const SankeyComponent: React.FC<ComponentRenderProps> = ({ component, edi
   }, [rows, sourceField, targetField, valueField, dataLimit]);
 
   // Node colour: fixed slot by first appearance, never by rank
-  const colorOf = useCallback((index: number): string => seriesColor(theme, index), [theme]);
+  const colorMap = useMemo(() => textMap(props.colorMap), [props.colorMap]);
+  const colorOf = useCallback(
+    (index: number): string => pinnedColor(theme, colorMap, String(model.nodes[index]?.name ?? '')) ?? seriesColor(theme, index),
+    [theme, colorMap, model.nodes]
+  );
 
   const { ref: boxRef, size } = useBoxSize();
 

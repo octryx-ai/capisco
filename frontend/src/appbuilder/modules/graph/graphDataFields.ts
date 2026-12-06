@@ -114,6 +114,46 @@ export function graphDataFields(ctx: GraphFieldContext) {
       ]
     },
     {
+      kind: 'row',
+      items: [
+        {
+          key: 'sizeField',
+          label: t('props.graph.sizeField', { defaultValue: 'Node size by value (column)' }),
+          placeholder: t('props.graph.sizeFieldPlaceholder', { defaultValue: 'e.g. revenue' })
+        },
+        {
+          key: 'targetSizeField',
+          label: t('props.graph.targetSizeField', { defaultValue: 'Size column for target nodes' }),
+          placeholder: t('props.graph.sizeFieldPlaceholder', { defaultValue: 'e.g. revenue' })
+        },
+        {
+          kind: 'select',
+          key: 'sizeScale',
+          label: t('props.graph.sizeScale', { defaultValue: 'Size scale' }),
+          fallback: 'sqrt',
+          options: [
+            { value: 'sqrt', label: t('props.graph.sizeScaleSqrt', { defaultValue: 'Area (square root)' }) },
+            { value: 'linear', label: t('props.graph.sizeScaleLinear', { defaultValue: 'Linear' }) },
+            { value: 'log', label: t('props.graph.sizeScaleLog', { defaultValue: 'Logarithmic' }) }
+          ]
+        }
+      ]
+    },
+    {
+      kind: 'row',
+      items: [
+        { kind: 'number', key: 'captionSize', min: 8, max: 24, label: t('props.graph.captionSize', { defaultValue: 'Caption size (px)' }), placeholder: '11' },
+        {
+          kind: 'number',
+          key: 'captionMaxWidth',
+          min: 40,
+          max: 400,
+          label: t('props.graph.captionMaxWidth', { defaultValue: 'Caption width (px)' }),
+          placeholder: '110'
+        }
+      ]
+    },
+    {
       kind: 'number',
       key: 'groupReferenceListId',
       min: 1,

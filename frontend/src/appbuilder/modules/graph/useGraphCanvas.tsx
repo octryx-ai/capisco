@@ -22,11 +22,13 @@ import {
   GRAPH_IMAGE_CLASS,
   GRAPH_NEAR_CLASS,
   GRAPH_STATUS_CLASS,
-  graphStylesheet
+  graphStylesheet,
+  type GraphStyleOptions
 } from './graphStyle';
 import { GraphViewerState } from './GraphControls';
 import { isBundleId } from './graphBundles';
 import { runGraphLayout } from './graphLayout';
+import { readableGrowth } from './graphReadableFit';
 import type { ElementLook } from './graphElementLook';
 
 interface UseGraphCanvasOptions {
@@ -37,14 +39,7 @@ interface UseGraphCanvasOptions {
   looksRef: React.MutableRefObject<{ nodes: Map<string, ElementLook>; edges: Map<string, ElementLook> }>;
   cyRef: React.MutableRefObject<cytoscape.Core>;
   theme: VizTheme;
-  styleRef: React.MutableRefObject<{
-    curve: 'straight' | 'curved';
-    nodeLabels: boolean;
-    edgeLabels: boolean;
-    focusColor: string;
-    large: boolean;
-    preset: GraphStyleName;
-  }>;
+  styleRef: React.MutableRefObject<GraphStyleOptions>;
   t: TFunc;
   viewerRef: React.MutableRefObject<GraphViewerState>;
   layoutName: string;
@@ -67,6 +62,7 @@ interface UseGraphCanvasOptions {
   tipsRef: React.MutableRefObject<{ nodeTips: FieldSpec[]; edgeTips: FieldSpec[] }>;
   visibilityRef: React.MutableRefObject<{ groups: ReadonlySet<string>; nodes: Set<string>; edges: ReadonlySet<string> }>;
   setCyVersion: React.Dispatch<React.SetStateAction<number>>;
+  changeViewer: (patch: Partial<GraphViewerState>) => void;
 }
 
 export function useGraphCanvas({
@@ -99,7 +95,8 @@ export function useGraphCanvas({
   pillRef,
   tipsRef,
   visibilityRef,
-  setCyVersion
+  setCyVersion,
+  changeViewer
 }: UseGraphCanvasOptions) {
   const [containerSized, setContainerSized] = useState(false);
   useEffect(() => {
@@ -369,6 +366,7 @@ export function useGraphCanvas({
             cy.resize();
             if (firstResize) {
               cy.fit(undefined, 20);
+              changeViewer({ fitGrowth: readableGrowth(cy.zoom(), current.nodes.length) });
               firstResize = false;
             }
           });

@@ -17,5 +17,8 @@
   "comment.props.query": "History query (external system, optional)",
   "comment.saveNoteError": "Failed to save note: ",
   "props.comment.sectionObject": "Referenced object",
-  "props.comment.sectionHistory": "External history"
+  "props.comment.sectionHistory": "External history",
+  "comment.props.sourceField": "Source column",
+  "comment.props.sourceFieldHint": "Names where an entry comes from (e.g. Workflow, Import); empty rows use the source label",
+  "comment.props.sourceLabel": "Source label"
 }

@@ -1,9 +1,10 @@
 import React from 'react';
 import { useTranslation } from 'react-i18next';
-import { PanelLeft, Database, Activity, Variable } from 'lucide-react';
+import { PanelLeft, Database, Activity } from 'lucide-react';
 import { Dataset } from '../../types';
 import { useAppBuilderStore } from '../../store';
 import { PageQueriesSection } from './PageQueriesSection';
+import { PageParameterTypes } from './PageParameterTypes';
 
 interface DataExplorerPanelProps {
   datasets: Dataset[];
@@ -97,28 +98,8 @@ export const DataExplorerPanel: React.FC<DataExplorerPanelProps> = ({
           </div>
         )}
 
-        {/* Active URL / Page Parameters */}
-        {pageParams.length > 0 && (
-          <div className="ab-cat">
-            <h4 className="ab-cat-head">
-              <span style={{ display: 'inline-flex', alignItems: 'center', gap: 5 }}>
-                <Variable size={11} />
-                {t('editor.pageParameters', { defaultValue: 'Page parameters' })}
-              </span>
-              <span className="ab-cat-count">{pageParams.length}</span>
-            </h4>
-            {pageParams.map(([key, val]) => (
-              <div key={key} className="ab-data-card">
-                <div className="ab-data-card-head">
-                  <span className="ab-data-name">{`\${param.${key}}`}</span>
-                  <span style={{ fontSize: '11px', color: 'var(--apb-muted)', fontFamily: 'ui-monospace, SFMono-Regular, Menlo, monospace' }}>
-                    {String(val ?? '')}
-                  </span>
-                </div>
-              </div>
-            ))}
-          </div>
-        )}
+        {/* URL page parameters and their declared types */}
+        <PageParameterTypes values={pageParams} />
 
         {/* Full Page Queries Editor */}
         <PageQueriesSection datasets={datasets} />

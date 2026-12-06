@@ -175,7 +175,7 @@ class ConnectorOpenApiImportTest {
         assertEquals("/owner/id", columns.get(5).get("pointer"));
         @SuppressWarnings("unchecked") var params = (List<Map<String, Object>>) list.operation().get("params");
         assertEquals(List.of("open", "closed"), params.getFirst().get("options"));
-        assertTrue(list.warnings().stream().anyMatch(w -> w.contains("header parameter X-Trace")));
+        assertEquals(Map.of("X-Trace", "{X_Trace}"), list.operation().get("headers"), "a plain header is sent per call");
 
         var one = byId.get("get-tickets-ticket-key");
         assertTrue(one.importable(), String.valueOf(one.warnings()));

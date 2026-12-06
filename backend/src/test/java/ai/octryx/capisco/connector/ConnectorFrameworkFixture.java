@@ -37,6 +37,8 @@ abstract class ConnectorFrameworkFixture {
 
     final List<String> bodies = new CopyOnWriteArrayList<>();
 
+    final List<String> idempotencyKeys = new CopyOnWriteArrayList<>();
+
     final List<String> audit = new CopyOnWriteArrayList<>();
 
     Path token;
@@ -71,6 +73,7 @@ abstract class ConnectorFrameworkFixture {
         calls.add(ex.getRequestMethod() + " " + path + (query == null ? "" : "?" + query));
         auth.add(String.valueOf(ex.getRequestHeaders().getFirst("Authorization")));
         bodies.add(new String(ex.getRequestBody().readAllBytes(), StandardCharsets.UTF_8));
+        idempotencyKeys.add(String.valueOf(ex.getRequestHeaders().getFirst("Idempotency-Key")));
         int status = 200;
         String type = "application/json";
         String body;

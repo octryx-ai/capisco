@@ -73,6 +73,10 @@ public class PooledDataSourceProvider {
 
     private final Map<Long, Entry> readPools = new ConcurrentHashMap<>();
 
+    /** Time zone of every new connection where the engine takes one (see {@link SessionTimeZone}); blank or jvm = none. */
+    @Value("${app.datasource.session-time-zone:UTC}")
+    private String sessionTimeZone = "UTC";
+
     /**
      * Connections for the read paths: flagged read-only and, where the database has transactions, inside a
      * rolled-back READ ONLY transaction. ClickHouse gets a pool of its own with the readonly setting.
@@ -180,6 +184,8 @@ public class PooledDataSourceProvider {
         // then only the next access fails.
         k.setMaxLifetime(600_000);
         k.setReadOnly(reading);
+        String zone = SessionTimeZone.initSql(ds.getDriverClass(), url, sessionTimeZone);
+        if (zone != null) k.setConnectionInitSql(zone);
         logger.info("Connection pool for data source '{}' built (max {}, {} warm)",
                 ds.getName(), max, warm);
         return new HikariDataSource(k);

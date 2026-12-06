@@ -31,6 +31,12 @@ export default function ScriptNodePanel({ ctx }) {
         <div className="text-xs text-gray-500 dark:text-gray-400 mt-1 px-1">
           {translate('componentProps.workflow.editor.registeredScriptDesc', 'Use an existing script from the Script Management system')}
         </div>
+        <p className="text-xs text-gray-500 dark:text-gray-400 mt-2 px-1" data-testid="script-input-help">
+          {translate(
+            'componentProps.workflow.editor.scriptInputHelp',
+            'The script reads the run\'s variables as input, for example input.amount or input.<node id>.rows. It answers with return { ... } or by setting fields on output; each key becomes a run variable.'
+          )}
+        </p>
       </div>
 
       {/* Add information about the script language if available */}

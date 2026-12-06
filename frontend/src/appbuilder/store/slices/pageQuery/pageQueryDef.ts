@@ -30,6 +30,8 @@ export interface PageQueryDef {
    * String values may carry placeholders.
    */
   params?: Record<string, string | number | boolean | null>;
+  /** For kind=provider: the provider's required parameters, noted when it was chosen; without it the catalogue decides. */
+  requiredParams?: string[];
   /** For kind=chart only: the chart description. */
   chart?: ChartSpec;
   /** Rerun automatically every n ms while the page is visible (any kind, min 5000). */

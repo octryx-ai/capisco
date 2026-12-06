@@ -91,7 +91,7 @@ final class ConnectorSurfaces {
         @Override
         public PageProviderContract.Rows read(Map<String, String> params, int limit) {
             try {
-                var rows = registry.read(b.id(), params, limit);
+                var rows = registry.read(b.id(), params, limit, "page");
                 return new PageProviderContract.Rows(rows.rows(), rows.hasMore(), rows.description());
             } catch (ConnectorException e) {
                 throw new PageProviderException(HttpStatus.valueOf(e.status()), "pageProvider.connector." + e.code(), e.getMessage());

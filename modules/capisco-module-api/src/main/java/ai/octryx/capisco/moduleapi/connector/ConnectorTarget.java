@@ -32,4 +32,14 @@ public interface ConnectorTarget {
      * target's login: {@code ""} = none (e.g. a token exchange that carries its credentials in the body).
      */
     ConnectorResponse send(String method, String pathAndQuery, byte[] body, String authorization);
+
+    /**
+     * Like {@link #send(String, String, byte[])}, with extra request headers of the operation (e.g. an idempotency
+     * key). The host refuses headers that carry the login, the framing or the content negotiation; a host without
+     * support refuses any non-empty map.
+     */
+    default ConnectorResponse sendWithHeaders(String method, String pathAndQuery, byte[] body, Map<String, String> headers) {
+        if (headers != null && !headers.isEmpty()) throw ConnectorException.misconfigured("Extra headers are not supported");
+        return send(method, pathAndQuery, body);
+    }
 }

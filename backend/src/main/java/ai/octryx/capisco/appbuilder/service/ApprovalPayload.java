@@ -16,14 +16,18 @@ final class ApprovalPayload {
     private ApprovalPayload() {
     }
 
-    /** {@code workflowInput} is the captured run input of a workflow button, null for other actions. */
+    /**
+     * {@code workflowInput} is the captured run input of a workflow button; other actions keep the page parameters
+     * and filters of the request ({@code page}) for their ${param.x} and ${filter.x}.
+     */
     static String write(List<Map<String, Object>> rows, Map<String, Object> inputs,
-                        Map<String, Object> workflowInput) {
+                        Map<String, Object> workflowInput, ApprovalActionExecutor.PageValues page) {
         try {
             Map<String, Object> payload = new LinkedHashMap<>();
             payload.put("rows", rows != null ? rows : List.of());
             payload.put("inputs", inputs != null ? inputs : Map.of());
             if (workflowInput != null) payload.put("workflowInput", workflowInput);
+            else if (page != null) payload.put("page", Map.of("params", page.params(), "filters", page.filters()));
             return MAPPER.writeValueAsString(payload);
         } catch (Exception e) {
             throw new IllegalArgumentException("Payload not serialisable: " + e.getMessage());
@@ -59,6 +63,20 @@ final class ApprovalPayload {
         } catch (Exception ignored) {
         }
         return null;
+    }
+
+    /** Page parameters and filters stored with a non-workflow request; none for older requests. */
+    @SuppressWarnings("unchecked")
+    static ApprovalActionExecutor.PageValues pageValues(AppBuilderActionApproval a) {
+        try {
+            JsonNode page = read(a).path("page");
+            if (page.isObject()) {
+                return new ApprovalActionExecutor.PageValues(MAPPER.convertValue(page.path("params"), Map.class),
+                        MAPPER.convertValue(page.path("filters"), Map.class));
+            }
+        } catch (Exception ignored) {
+        }
+        return ApprovalActionExecutor.PageValues.NONE;
     }
 
     private static JsonNode read(AppBuilderActionApproval a) throws Exception {

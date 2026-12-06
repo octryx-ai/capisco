@@ -1,6 +1,7 @@
 package ai.octryx.capisco.workflow.controller;
 
 import ai.octryx.capisco.workflow.model.WorkflowApproval;
+import ai.octryx.capisco.workflow.service.ApprovalMembership;
 import ai.octryx.capisco.workflow.service.ApprovalService;
 import ai.octryx.capisco.workflow.service.TenantResolver;
 import org.slf4j.Logger;
@@ -10,6 +11,7 @@ import org.springframework.security.access.prepost.PreAuthorize;
 import org.springframework.security.core.Authentication;
 import org.springframework.web.bind.annotation.*;
 
+import ai.octryx.capisco.tenant.ApprovalTenantRule;
 import ai.octryx.capisco.tenant.TenantContextService;
 import ai.octryx.capisco.tenant.TenantScopeSnapshot;
 import com.fasterxml.jackson.databind.ObjectMapper;
@@ -18,8 +20,6 @@ import org.springframework.security.access.AccessDeniedException;
 import java.util.LinkedHashMap;
 import java.util.List;
 import java.util.Map;
-import java.util.Optional;
-import java.util.Set;
 
 /**
  * REST API for workflow approvals: list pending/actionable approvals,
@@ -41,22 +41,23 @@ public class WorkflowApprovalController {
         this.tenants = tenants;
     }
 
+    private ApprovalMembership membership;
+
+    /** Optional so that plain unit tests can build the controller; without it only the tenant rule shows requests. */
+    @org.springframework.beans.factory.annotation.Autowired(required = false)
+    void setMembership(ApprovalMembership membership) {
+        this.membership = membership;
+    }
+
     /**
-     * Visible only when every tenant the run could address lies within the caller's visible tenants; the
-     * client-sent tenantId separates nothing. Unrestricted runs are for callers who reach every tenant.
+     * A run held to tenants is visible when the caller covers them all. A run held to none is for approvers of its
+     * workspace; an unrestricted run only where the installation has at most one tenant ({@link ApprovalTenantRule}).
      */
     private boolean visible(WorkflowApproval approval) {
         if (approval == null) return false;
-        Optional<Set<Long>> mine;
-        try {
-            mine = tenants.visibleTenantIds();
-        } catch (AccessDeniedException noScope) {
-            return false;
-        }
-        if (mine.isEmpty()) return true;                       // reaches every tenant
-        TenantScopeSnapshot run = runScope(approval);
-        if (run.unrestricted() || run.tenantIds().isEmpty()) return false;
-        return mine.get().containsAll(run.tenantIds());
+        var reach = ApprovalTenantRule.reach(tenants.visibleTenantIdsOrNone(), runScope(approval), tenants::tenantCount);
+        return reach == ApprovalTenantRule.Reach.VISIBLE
+                || reach == ApprovalTenantRule.Reach.MEMBERS && membership != null && membership.belongs(approval);
     }
 
     @SuppressWarnings("unchecked")

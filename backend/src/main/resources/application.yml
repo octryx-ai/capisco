@@ -126,7 +126,7 @@ spring:
     cors:
       allowed-origins: ${CORS_ALLOWED_ORIGINS:http://localhost:3000,http://127.0.0.1:3000}
       allowed-methods: GET,POST,PUT,DELETE,OPTIONS,PATCH
-      allowed-headers: Authorization,Content-Type,X-Requested-With,X-Tenant-Id
+      allowed-headers: Authorization,Content-Type,X-Requested-With,X-Tenant-Id,X-Capisco-Page
       allow-credentials: true
       max-age: 3600  # Cache preflight requests for 1 hour (in seconds)
 
@@ -239,9 +239,19 @@ app:
   connectors:
     # Egress policy as JSON (README, "Outbound HTTP"). Empty: public https targets only; private networks
     # need {"allowPrivateNetworks":true} or the host in internalHosts/allowedHosts; metadata is never reachable.
+    # Loopback targets only when listed: {"loopbackHosts":["127.0.0.1:8080"]} (README, "Outbound HTTP").
     policy-json: ${CONNECTOR_POLICY_JSON:}
     timeout-ms: ${CONNECTOR_TIMEOUT_MS:10000}
     max-response-bytes: ${CONNECTOR_MAX_RESPONSE_BYTES:2097152}
+    # Connector READs in the audit trail: off, all, or sampled (one entry per operation, user and outcome per interval).
+    read-audit: ${CONNECTOR_READ_AUDIT:sampled}
+    read-audit-interval-seconds: ${CONNECTOR_READ_AUDIT_INTERVAL_SECONDS:300}
+
+  # --- Data source connections ---
+  datasource:
+    # Time zone of every new connection (PostgreSQL, MySQL/MariaDB, H2), so page SQL does not follow the server's zone.
+    # "jvm" keeps the driver's default.
+    session-time-zone: ${APP_DATASOURCE_SESSION_TIME_ZONE:UTC}
 
   # --- Server directories an administrator may name (README, "Trust model"); empty = the feature is off ---
   staging:

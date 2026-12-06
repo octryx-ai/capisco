@@ -177,7 +177,10 @@ export const KeyValueComponent: React.FC<ComponentRenderProps> = ({ component, e
   const loading = useNamed ? pageQuery.loading : ownLoading;
   const error = useNamed ? pageQuery.error : ownError;
   const title = resolveI18n(component.content, t);
-  const emptyText = resolveI18n(props.emptyText, t) || t('widget.keyvalue.noRecord', { defaultValue: 'No record selected' });
+  const needsInput = useNamed && pageQuery.needsInput && pageQuery.needsInput.length > 0
+    ? t('pageQuery.needsInputHint', { defaultValue: 'Fill in {{fields}} to load the data.', fields: pageQuery.needsInput.join(', ') })
+    : '';
+  const emptyText = needsInput || resolveI18n(props.emptyText, t) || t('widget.keyvalue.noRecord', { defaultValue: 'No record selected' });
 
   const rows = fields
     .map(def => {

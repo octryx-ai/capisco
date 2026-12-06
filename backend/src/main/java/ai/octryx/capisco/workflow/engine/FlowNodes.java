@@ -3,6 +3,7 @@ package ai.octryx.capisco.workflow.engine;
 import ai.octryx.capisco.workflow.model.Workflow;
 import ai.octryx.capisco.workflow.model.WorkflowVersion;
 import ai.octryx.capisco.workflow.service.RoleAuthorizationService;
+import org.springframework.security.concurrent.DelegatingSecurityContextCallable;
 
 import java.util.ArrayList;
 import java.util.Collections;
@@ -103,11 +104,12 @@ final class FlowNodes {
                 final RunState branch = state.childForBranch();
                 states.add(branch);
                 final Map<String, Object> before = new HashMap<>(branch.vars);
-                runs.add(executor.submit(() -> {
+                // Branches act as the run's user, like the step that forks them.
+                runs.add(executor.submit(new DelegatingSecurityContextCallable<Void>(() -> {
                     branch.queue.add((String) edge.get("target"));
                     results.add(runBranch(graph, branch, number, edge, before, errors));
                     return null;
-                }));
+                })));
             }
             for (Future<?> run : runs) {
                 try {

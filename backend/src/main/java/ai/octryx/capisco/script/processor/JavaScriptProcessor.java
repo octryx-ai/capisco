@@ -175,13 +175,17 @@ public class JavaScriptProcessor implements ScriptProcessor {
         });
         bindings.putMember("console", console);
 
-        Value result = context.eval(Source.create("js", "var output = {};\n" + scriptContent + "\n;output;"));
+        // The script is a function body: "return {...}" answers, otherwise the keys set on output do.
+        Value result = context.eval(Source.create("js",
+                "(function () {\nvar output = {};\n" + scriptContent + "\n;return output;\n})()"));
 
         Map<String, Object> converted = new HashMap<>();
-        if (result.hasMembers() && JsValueConverter.toJava(result) instanceof Map<?, ?> map) {
+        if (result.hasMembers() && !result.hasArrayElements() && JsValueConverter.toJava(result) instanceof Map<?, ?> map) {
             @SuppressWarnings("unchecked")
             Map<String, Object> resultMap = (Map<String, Object>) map;
             converted = resultMap;
+        } else if (!result.isNull()) {
+            converted.put("result", JsValueConverter.toJava(result));
         }
         if (converted.isEmpty()) {
             Value output = bindings.getMember("output");

@@ -57,6 +57,7 @@ public class ConnectorRegistry implements PageDataProviderSource, PageActionSour
     private final ConnectorTargets targets;
 
     private LabelTexts texts = LabelTexts.AS_WRITTEN;
+    private volatile ConnectorReadAudit readAudit = ConnectorReadAudit.off();
     private volatile ConnectorTargets.Snapshot snapshot;
     private volatile String fingerprint;
     private volatile long checkedAt;
@@ -69,12 +70,20 @@ public class ConnectorRegistry implements PageDataProviderSource, PageActionSour
                              @Value("${app.connectors.test-loopback-enabled:false}") boolean loopback,
                              @Value("${app.connectors.timeout-ms:10000}") long timeoutMs,
                              @Value("${app.connectors.max-response-bytes:2097152}") int maxResponseBytes,
+                             @Value("${app.connectors.read-audit:sampled}") String readAuditMode,
+                             @Value("${app.connectors.read-audit-interval-seconds:300}") long readAuditSeconds,
                              ai.octryx.capisco.audit.service.AuditTrailService trail,
                              ConnectorDefinitionStore store, ConnectorServiceConnections connections) {
         this(withModules(connectors, modules), parse(targetsJson, new TypeReference<List<TargetConfig>>() {}),
                 parse(credentialsJson, new TypeReference<List<CredentialConfig>>() {}), ConnectorPolicy.parse(policyJson, loopback),
                 new ConnectorHttp(Duration.ofMillis(Math.min(timeoutMs, 5000)), Duration.ofMillis(timeoutMs), maxResponseBytes),
                 (action, id, details) -> trail.record(action, "CONNECTOR_OPERATION", id, details), store, connections);
+        this.readAudit = ConnectorReadAudit.of(readAuditMode, readAuditSeconds);
+    }
+
+    /** Which READs are audited; tests and the simpler constructors start with none. */
+    void readAudit(ConnectorReadAudit readAudit) {
+        this.readAudit = readAudit;
     }
 
     /** Deployment targets only, open policy (tests and the original, simpler shape). */
@@ -244,11 +253,34 @@ public class ConnectorRegistry implements PageDataProviderSource, PageActionSour
         return ConnectorSurfaces.catalogue(connectors.values(), current(), texts, policy);
     }
 
-    /** Runs a READ for the current user (rights checked). Shared by page provider and workflow node. */
+    /** Runs a READ for the current user (rights checked), audited as configured. */
     public ConnectorRows read(String id, Map<String, String> params, int limit) {
+        return read(id, params, limit, "read");
+    }
+
+    /** As above; {@code via} names the caller in the audit trail (page, workflow). */
+    public ConnectorRows read(String id, Map<String, String> params, int limit, String via) {
         var b = require(id, OperationKind.READ);
         requireRole(b.target().config().readRoles(), "denied");
-        return b.operation().read(new ConnectorCall(b.target(), params, limit));
+        try {
+            var rows = b.operation().read(new ConnectorCall(b.target(), params, limit));
+            auditRead(b, params, via, null);
+            return rows;
+        } catch (RuntimeException e) {
+            auditRead(b, params, via, e);
+            throw e;
+        }
+    }
+
+    private void auditRead(Bound b, Map<String, String> params, String via, RuntimeException failure) {
+        var auth = SecurityContextHolder.getContext().getAuthentication();
+        long calls = readAudit.admit(b.id(), auth == null ? "" : auth.getName(), failure != null);
+        if (calls == 0) return;
+        String details = "target=" + b.target().targetRef() + " via=" + via + " params=" + new TreeSet<>(params.keySet())
+                + (calls > 1 ? " calls=" + calls : "");
+        if (failure == null) audit.record("CONNECTOR_READ", b.id(), details);
+        else audit.record("CONNECTOR_READ_FAILED", b.id(), details + " error="
+                + (failure instanceof ConnectorException ce ? ce.code() : "failed"));
     }
 
     /**

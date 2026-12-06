@@ -24,25 +24,30 @@ final class ApprovalResumer {
     private final ObjectMapper objectMapper;
     private final WorkflowGraphEngine graphEngine;
     private final Supplier<WorkflowService> history;
+    private final ApprovalRunIdentity identity;
 
     ApprovalResumer(WorkflowVersionRepository versionRepository, ObjectMapper objectMapper,
-                    WorkflowGraphEngine graphEngine, Supplier<WorkflowService> history) {
+                    WorkflowGraphEngine graphEngine, Supplier<WorkflowService> history, ApprovalRunIdentity identity) {
         this.versionRepository = versionRepository;
         this.objectMapper = objectMapper;
         this.graphEngine = graphEngine;
         this.history = history;
+        this.identity = identity;
     }
 
-    /** Runs asynchronously so the approve/reject call is not blocked; handle is approved, rejected or expired. */
-    void resumeAsync(WorkflowApproval approval, String handle) {
-        CompletableFuture.runAsync(() -> {
+    /**
+     * Runs asynchronously so the approve/reject call is not blocked; handle is approved, rejected or expired.
+     * The run continues as its initiator, so connector rights and audit entries refer to that person.
+     */
+    CompletableFuture<Void> resumeAsync(WorkflowApproval approval, String handle) {
+        return CompletableFuture.runAsync(() -> identity.runAs(approval, handle, () -> {
             try {
                 resume(approval, handle);
             } catch (Exception e) {
                 logger.error("Failed to resume workflow after approval {} ({}): {}",
                         approval.getApprovalId(), handle, e.getMessage(), e);
             }
-        });
+        }));
     }
 
     private void resume(WorkflowApproval approval, String handle) throws Exception {

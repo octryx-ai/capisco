@@ -107,7 +107,7 @@ abstract class ApprovalServiceFixture {
             @Override
             public Map<String, Object> execute(JsonNode button, Map<String, Object> row,
                                                Map<String, Object> inputs, Map<String, Object> workflowInput,
-                                               Long pageId) {
+                                               Long pageId, PageValues page) {
                 if (executorFailure != null) throw executorFailure;
                 executedButton = button;
                 executedRow = row;

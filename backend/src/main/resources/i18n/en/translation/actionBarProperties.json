@@ -25,5 +25,7 @@
   "props.actionbar.writeValuesList": "Values to write",
   "props.actionbar.templateValuesHint": "Values may use ${field} and ${input.x} placeholders.",
   "props.actionbar.colColumn": "Column",
-  "props.actionbar.writeWhereList": "Rows to change (WHERE column = value)"
+  "props.actionbar.writeWhereList": "Rows to change (WHERE column = value)",
+  "props.actionbar.retired": "retired",
+  "props.actionbar.retiredHint": "Buttons start a workflow. Move this call into a workflow (HTTP request, data write or key/value node) and choose Workflow here; until then it keeps running, after approval with ${param.x} and ${filter.x}."
 }

@@ -16,7 +16,7 @@ public class WebConfig implements WebMvcConfigurer {
     @Value("${spring.mvc.cors.allowed-methods:GET,POST,PUT,DELETE,OPTIONS,PATCH}")
     private String[] allowedMethods;
 
-    @Value("${spring.mvc.cors.allowed-headers:Authorization,Content-Type,X-Requested-With,X-Tenant-Id}")
+    @Value("${spring.mvc.cors.allowed-headers:Authorization,Content-Type,X-Requested-With,X-Tenant-Id,X-Capisco-Page}")
     private String[] allowedHeaders;
 
     @Value("${spring.mvc.cors.allow-credentials:true}")

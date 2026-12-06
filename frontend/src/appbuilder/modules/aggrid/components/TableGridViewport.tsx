@@ -125,6 +125,7 @@ export function TableGridViewport({
          */
         noRowsOverlayComponent={NoRows}
         noRowsOverlayComponentParams={{
+          needsInput: pageQuery.needsInput,
           filtered: activeFilters.length > 0,
           onClearFilters: activeFilters.length > 0 ? handleClearAllFilters : undefined
         }}

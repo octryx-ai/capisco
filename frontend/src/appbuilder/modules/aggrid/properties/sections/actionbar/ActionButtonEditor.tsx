@@ -18,6 +18,7 @@ export const ActionButtonEditor: React.FC<{
 }> = ({ button, dialogs, onChange }) => {
   const { t } = useTranslation();
   const type = button.actionType || 'workflow';
+  const retired = t('props.actionbar.retired', { defaultValue: 'retired' });
   return (
     <>
       <PropField label={t('editor.buttonLabel', { defaultValue: 'Label' })}>
@@ -39,12 +40,23 @@ export const ActionButtonEditor: React.FC<{
       <ActionAvailability action={button} onChange={onChange} />
 
       <PropGroup title={t('props.aggrid.whatRuns', { defaultValue: 'What the button runs' })}>
-        <PropField label={t('props.aggrid.actionType', { defaultValue: 'Action type' })}>
+        {/* A button starts a workflow; http, write and kv stay selectable only on buttons that already use them. */}
+        <PropField
+          label={t('props.aggrid.actionType', { defaultValue: 'Action type' })}
+          hint={
+            type === 'workflow'
+              ? undefined
+              : t('props.actionbar.retiredHint', {
+                  defaultValue:
+                    'Buttons start a workflow. Move this call into a workflow (HTTP request, data write or key/value node) and choose Workflow here; until then it keeps running, after approval with ${param.x} and ${filter.x}.'
+                })
+          }
+        >
           <select value={type} onChange={e => onChange({ actionType: e.target.value as ActionButtonConfig['actionType'] })}>
             <option value="workflow">{t('editor.workflow', { defaultValue: 'Workflow' })}</option>
-            <option value="http">{t('props.actionbar.typeHttp', { defaultValue: 'HTTP service' })}</option>
-            <option value="write">{t('props.actionbar.typeDatasetWrite', { defaultValue: 'Dataset write (server side, only with approval)' })}</option>
-            <option value="kv">{t('props.actionbar.typeKvWrite', { defaultValue: 'Key/value write Redis/DynamoDB (server side, only with approval)' })}</option>
+            {type === 'http' && <option value="http">{t('props.actionbar.typeHttp', { defaultValue: 'HTTP service' })} ({retired})</option>}
+            {type === 'write' && <option value="write">{t('props.actionbar.typeDatasetWrite', { defaultValue: 'Dataset write (server side, only with approval)' })} ({retired})</option>}
+            {type === 'kv' && <option value="kv">{t('props.actionbar.typeKvWrite', { defaultValue: 'Key/value write Redis/DynamoDB (server side, only with approval)' })} ({retired})</option>}
           </select>
         </PropField>
         <PropField label={t('editor.workflow', { defaultValue: 'Workflow' })}>

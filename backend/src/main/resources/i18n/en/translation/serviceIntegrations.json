@@ -73,5 +73,8 @@
   "serviceIntegrations.testTitle": "Test a read operation",
   "serviceIntegrations.title": "Integrations",
   "serviceIntegrations.write": "Write",
-  "serviceIntegrations.writeRoles": "May write (roles, empty = ADMIN only)"
+  "serviceIntegrations.writeRoles": "May write (roles, empty = ADMIN only)",
+  "serviceIntegrations.headers": "Headers (name=value per line, {param} allowed, e.g. Idempotency-Key={key})",
+  "serviceIntegrations.paramTypes": "Value types (name=integer, number or boolean per line; others are text)",
+  "serviceIntegrations.policyLoopback": "loopback {{hosts}}"
 }

@@ -31,6 +31,14 @@ final class OpenApiSchemas {
         if (!options.isEmpty() && options.size() <= 100) p.put("options", options.stream().map(String::valueOf).toList());
         Object max = schema.get("maxLength");
         p.put("maxLength", max instanceof Number n ? Math.max(1, Math.min(n.intValue(), 2000)) : 200);
+        String type = type(schema);
+        if (Set.of("integer", "number", "boolean").contains(type)) {
+            p.put("type", type);
+            if (!"boolean".equals(type)) {
+                if (schema.get("minimum") instanceof Number low) p.put("minimum", low);
+                if (schema.get("maximum") instanceof Number high) p.put("maximum", high);
+            }
+        }
         return p;
     }
 
@@ -49,6 +57,17 @@ final class OpenApiSchemas {
         c.put("type", type);
         c.put("label", name);
         return c;
+    }
+
+    /** Lower-case names of headers that carry an API key of the document's security schemes. */
+    Set<String> loginHeaders() {
+        var out = new HashSet<String>();
+        for (var scheme : map(map(doc.get("components")).get("securitySchemes")).values()) {
+            var s = map(resolve(scheme));
+            if ("apiKey".equals(text(s.get("type"))) && "header".equals(text(s.get("in"))))
+                out.add(text(s.get("name")).toLowerCase(Locale.ROOT));
+        }
+        return out;
     }
 
     /** The JSON schema of a request body or response object (application/json or *+json). */

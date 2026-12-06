@@ -141,4 +141,25 @@ final class RegisteredStatements {
         String text = node == null ? "" : node.asText("").trim();
         return text.matches("\\d{1,18}") ? Long.valueOf(text) : null;
     }
+
+    /**
+     * The page's declared parameter types, page setting {@code paramTypes} as JSON text or object, e.g.
+     * {@code {"customer_id": "text"}}; unknown types are ignored.
+     */
+    static java.util.Map<String, SqlTemplateFiller.ParamType> paramTypes(JsonNode layout) {
+        var out = new java.util.HashMap<String, SqlTemplateFiller.ParamType>();
+        JsonNode declared = layout.path("settings").path("paramTypes");
+        if (declared.isTextual()) {
+            try {
+                declared = JSON.readTree(declared.asText());
+            } catch (Exception unreadable) {
+                return out;
+            }
+        }
+        declared.fields().forEachRemaining(e -> {
+            String type = e.getValue().asText("").trim().toUpperCase(java.util.Locale.ROOT);
+            if (type.equals("TEXT") || type.equals("NUMBER")) out.put(e.getKey(), SqlTemplateFiller.ParamType.valueOf(type));
+        });
+        return out;
+    }
 }

@@ -1,7 +1,8 @@
 import type { TFunc } from '../../utils/translateFunction';
 /** Connector administration model: the form drafts, their conversion to and from server JSON, and error texts. */
 export type Kind = 'READ' | 'WRITE';
-export type ParamRow = { name: string; required: boolean; pattern: string; label: string };
+/** A parameter row; type is integer, number or boolean ('' = text), extra keeps other declared keys (options, maxLength ...). */
+export type ParamRow = { name: string; required: boolean; pattern: string; label: string; type?: string; extra?: Record<string, unknown> };
 export type ColumnRow = { name: string; pointer: string; type: string; label: string };
 export type Pair = { name: string; value: string };
 export type OperationDraft = {
@@ -11,7 +12,10 @@ export type OperationDraft = {
   method: string;
   path: string;
   query: Pair[];
+  headers: Pair[];
   params: ParamRow[];
+  /** "name=type" lines as typed; applied to the parameters when saving. */
+  paramTypes: string;
   rows: string;
   responseChecks: string;
   columns: ColumnRow[];
@@ -54,7 +58,14 @@ export type TargetView = {
   serviceConnection: string | null;
   active: boolean;
 };
-export type Policy = { allowExternal: boolean; allowHttpExternal: boolean; allowedHosts: string[]; deniedHosts: string[]; internalHosts: string[] };
+export type Policy = {
+  allowExternal: boolean;
+  allowHttpExternal: boolean;
+  allowedHosts: string[];
+  deniedHosts: string[];
+  internalHosts: string[];
+  loopbackHosts?: string[];
+};
 export type FixedOperation = { id: string; kind: Kind; label: string };
 export type ConnectorType = { id: string; label: string; authModes: string[]; fixedOperations: FixedOperation[] };
 export type Catalogue = {
@@ -116,7 +127,9 @@ export const blankOperation = (): OperationDraft => ({
   method: 'GET',
   path: '/',
   query: [],
+  headers: [],
   params: [],
+  paramTypes: '',
   rows: '',
   responseChecks: '',
   columns: [{ name: '', pointer: '', type: 'string', label: '' }],
@@ -156,18 +169,21 @@ export const mergeImported = (current: OperationDraft[], imported: Record<string
 export const text = (v: unknown) => (v === undefined || v === null ? '' : String(v));
 
 /** Server JSON (REST schema) -> form rows. */
-export const toDraftOperation = (o: Record<string, unknown>): OperationDraft => ({
+export const toDraftOperation = (o: Record<string, unknown>): OperationDraft => withTypeText({
   id: text(o.id),
   kind: o.kind === 'WRITE' ? 'WRITE' : 'READ',
   label: text(o.label),
   method: text(o.method) || (o.kind === 'WRITE' ? 'POST' : 'GET'),
   path: text(o.path) || '/',
   query: Object.entries((o.query as Record<string, unknown>) || {}).map(([name, value]) => ({ name, value: text(value) })),
-  params: ((o.params as Record<string, unknown>[]) || []).map(p => ({
-    name: text(p.name),
-    required: p.required === true,
-    pattern: text(p.pattern),
-    label: text(p.label)
+  headers: Object.entries((o.headers as Record<string, unknown>) || {}).map(([name, value]) => ({ name, value: text(value) })),
+  params: ((o.params as Record<string, unknown>[]) || []).map(({ name, required, pattern, label, type, ...extra }) => ({
+    name: text(name),
+    required: required === true,
+    pattern: text(pattern),
+    label: text(label),
+    type: text(type),
+    extra
   })),
   rows: text(o.rows),
   responseChecks: o.responseChecks === undefined ? '' : JSON.stringify(o.responseChecks, null, 2),
@@ -180,6 +196,8 @@ export const toDraftOperation = (o: Record<string, unknown>): OperationDraft => 
   body: o.body === undefined || o.body === null ? '' : JSON.stringify(o.body, null, 2),
   result: Object.entries((o.result as Record<string, unknown>) || {}).map(([name, value]) => ({ name, value: text(value) }))
 });
+
+const withTypeText = (o: Omit<OperationDraft, 'paramTypes'>): OperationDraft => ({ ...o, paramTypes: paramTypeLines(o.params) });
 
 export const parseResponseChecks = (value: string): Record<string, unknown> => {
   let parsed: unknown;
@@ -217,13 +235,17 @@ export const toServerOperation = (o: OperationDraft): Record<string, unknown> =>
   if (o.label.trim()) out.label = o.label.trim();
   const query = o.query.filter(q => q.name.trim());
   if (query.length) out.query = Object.fromEntries(query.map(q => [q.name.trim(), q.value]));
-  const params = o.params.filter(p => p.name.trim());
+  const headers = (o.headers || []).filter(h => h.name.trim());
+  if (headers.length) out.headers = Object.fromEntries(headers.map(h => [h.name.trim(), h.value]));
+  const params = withParamTypes(o.params, o.paramTypes || '').filter(p => p.name.trim());
   if (params.length)
     out.params = params.map(p => ({
+      ...(p.extra || {}),
       name: p.name.trim(),
       required: p.required,
       ...(p.pattern.trim() ? { pattern: p.pattern.trim() } : {}),
-      ...(p.label.trim() ? { label: p.label.trim() } : {})
+      ...(p.label.trim() ? { label: p.label.trim() } : {}),
+      ...(p.type && p.type !== 'string' && p.type !== 'text' ? { type: p.type } : {})
     }));
   if (o.kind === 'READ') {
     if (o.rows.trim()) out.rows = o.rows.trim();
@@ -243,6 +265,24 @@ export const toServerOperation = (o: OperationDraft): Record<string, unknown> =>
   }
   return out;
 };
+
+/** "name=value" lines as pairs; a line without "=" is a name with an empty value. */
+export const pairsOf = (value: string): Pair[] =>
+  value.split('\n').map(line => {
+    const i = line.indexOf('=');
+    return i < 0 ? { name: line, value: '' } : { name: line.slice(0, i), value: line.slice(i + 1) };
+  });
+
+export const pairLines = (pairs: Pair[]) => pairs.map(p => `${p.name}=${p.value}`).join('\n');
+
+/** "name=type" lines onto the parameters (integer, number or boolean; no line is text); the server checks the type. */
+export const withParamTypes = (params: ParamRow[], value: string): ParamRow[] => {
+  const types = new Map(pairsOf(value).map(p => [p.name.trim(), p.value.trim().toLowerCase()]));
+  return params.map(p => ({ ...p, type: types.get(p.name.trim()) || '' }));
+};
+
+export const paramTypeLines = (params: ParamRow[]) =>
+  params.filter(p => p.type && p.type !== 'string').map(p => `${p.name}=${p.type}`).join('\n');
 
 export const roles = (value: string) =>
   value

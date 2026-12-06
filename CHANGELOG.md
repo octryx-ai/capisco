@@ -1,5 +1,52 @@
 # Changelog
 
+## Unreleased
+
+### Connectors
+
+- A connector step after an approval runs as the user who started the workflow, with that person's connector rights,
+  and is audited (`CONNECTOR_WRITE`); audit entries of the resumed run name the initiator and add
+  `approvedBy=<approver> approval=<id>`. Before, the resumed run had no sign-in and connector steps were refused.
+  Parallel branches act as the run's user too.
+- REST operations send per-call headers (`"headers": {"Idempotency-Key": "{key}"}`); the OpenAPI import maps
+  header parameters except API-key, cookie and content headers.
+- Typed parameters (`type`: integer, number, boolean; `minimum`, `maximum`): checked before the call, and a body
+  field that is one typed placeholder is sent as that JSON type instead of text. The import takes types from the
+  schema; the operations editor has fields for headers and value types and keeps imported parameter details.
+- Connector reads are audited (`CONNECTOR_READ`, `CONNECTOR_READ_FAILED`), sampled by default
+  (`CONNECTOR_READ_AUDIT`: sampled, all, off). The page data provider `audit.connector-calls` lists connector calls
+  for administrators and the owners of the workspaces a connector is assigned to.
+- Loopback targets are allowed per policy entry: `{"loopbackHosts":["127.0.0.1:8080"]}` (with a port only that port).
+
+### Approvals
+
+- Workflow approvals of runs that carry no tenant-scoped data are visible to approvers of the workflow's workspace,
+  also without a tenant of their own (approver role on the node, if set, plus workspace membership or an
+  application of the workspace). Unrestricted runs follow this rule in installations with at most one tenant; runs
+  held to tenants keep the tenant check. Button approvals apply the same rule with access to the page.
+- Approved `http`, `write` and `kv` button actions fill `${param.x}` and `${filter.x}` from the request.
+
+### Pages and workflows
+
+- Buttons start workflows: grid action buttons offer only Workflow; existing `http`, `write` and `kv` buttons keep
+  running and are marked as retired in the editor. See docs/page-queries.md.
+- Page parameters can be declared `text` or `number` (page setting `paramTypes`, Data panel): a text parameter stays
+  a string literal even with digits only, a number parameter must be a number.
+- Data source connections run in `APP_DATASOURCE_SESSION_TIME_ZONE` (default UTC) for PostgreSQL, MySQL/MariaDB and
+  H2 instead of the server's zone.
+- A provider query with an empty required parameter is not sent; grids and key-value panels show "Needs input".
+- A failing named query shows its error text in a grid; before, a column load could clear it.
+- The grid's workflow result dialog shows the response node's answer and counts writes to connected systems.
+- Script nodes may `return` their answer; the node and the script templates explain `input` and `output`.
+
+### Upgrade notes
+
+- Page SQL on PostgreSQL, MySQL/MariaDB and H2 data sources now runs in UTC. Set
+  `APP_DATASOURCE_SESSION_TIME_ZONE` to a zone id, or `jvm` for the previous behaviour.
+- Header parameters of OpenAPI documents are now mapped on import; re-import to add them to existing operations.
+- Connector reads now add audit entries (sampled); set `CONNECTOR_READ_AUDIT=off` to keep the trail as before.
+- `app.connectors.test-loopback-enabled` stays for tests only; use `loopbackHosts` instead.
+
 ## v0.0.4 (2026-12-06)
 
 ### Workspaces

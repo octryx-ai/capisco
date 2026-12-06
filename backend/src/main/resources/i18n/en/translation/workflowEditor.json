@@ -74,5 +74,6 @@
   "componentProps.workflow.test.totalTime": "Total Time",
   "componentProps.workflow.test.version": "Version to Test",
   "componentProps.workflow.test.version.draft": "draft",
-  "componentProps.workflow.test.version.published": "published"
+  "componentProps.workflow.test.version.published": "published",
+  "componentProps.workflow.editor.scriptInputHelp": "The script reads the run's variables as input, for example input.amount or input.<node id>.rows. It answers with return { ... } or by setting fields on output; each key becomes a run variable."
 }

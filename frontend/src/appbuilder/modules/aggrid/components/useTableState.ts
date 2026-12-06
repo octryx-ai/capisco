@@ -53,7 +53,9 @@ export function useTableState({ component, editMode, pageId, containerId }: Comp
   const [ownLoading, setLoading] = useState<boolean>(false);
   const loading = component.properties?.queryName ? pageQuery.loading : ownLoading;
   const loadingRef = useRef<boolean>(false);
-  const [error, setError] = useState<string | null>(null);
+  const [ownError, setError] = useState<string | null>(null);
+  // A failing named query stays visible even when a later column load clears the table's own error.
+  const error = ownError || (component.properties?.queryName && pageQuery.exists ? pageQuery.error : null);
   const presentation = usePagePresentation();
   const gridRef = useRef<AgGridReact>(null);
   const gridLocale = useGridLocale(i18n?.resolvedLanguage || i18n?.language || i18next.language, gridRef);

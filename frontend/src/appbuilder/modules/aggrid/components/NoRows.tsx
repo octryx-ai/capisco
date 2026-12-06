@@ -1,6 +1,6 @@
 import React from 'react';
 import { useTranslation } from 'react-i18next';
-import { Inbox, FilterX } from 'lucide-react';
+import { Inbox, FilterX, PenLine } from 'lucide-react';
 import { EmptyState, Button } from '../../../../components/ui';
 
 /**
@@ -12,10 +12,21 @@ export interface NoRowsProps {
   filtered?: boolean;
   /** Removes every filter. Only offered when there is one to remove. */
   onClearFilters?: () => void;
+  /** Required inputs of the query that are still empty: it has not run yet. */
+  needsInput?: string[];
 }
 
-export const NoRows: React.FC<NoRowsProps> = ({ filtered, onClearFilters }) => {
+export const NoRows: React.FC<NoRowsProps> = ({ filtered, onClearFilters, needsInput }) => {
   const { t } = useTranslation();
+  if (needsInput && needsInput.length > 0) {
+    return (
+      <EmptyState
+        icon={PenLine}
+        title={t('pageQuery.needsInput', { defaultValue: 'Needs input' })}
+        description={t('pageQuery.needsInputHint', { defaultValue: 'Fill in {{fields}} to load the data.', fields: needsInput.join(', ') })}
+      />
+    );
+  }
   if (filtered) {
     return (
       <EmptyState

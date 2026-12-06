@@ -72,6 +72,12 @@
   submit or workflow reports changed data (forms now send the data-changed event after a successful run).
 - Grids: `autoSelectSingleRow`. Context links: `followParam`. Parameter forms mark a required input only after it
   was touched. The page check accepts `${filter.cf.x}` when cross-filtering is on.
+- New widget **Conversation** (`conversation`) for record pages: received and sent messages as cards, tinted
+  internal notes, events as one-liners, day separators, filter chips, order switch and jump to latest. Reply, Reply
+  all, Forward, Add note and New message open an inline composer whose Send starts the configured workflow with a
+  mapped input, then reloads the queries. Bodies are plain text or Markdown through the shared sanitiser;
+  `hideInternalForRoles` hides internal entries on screen, the page query stays the security boundary. See
+  docs/conversation-widget.md.
 
 ### Workspaces
 

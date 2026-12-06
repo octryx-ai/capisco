@@ -73,13 +73,14 @@ public class RestConnector implements Connector {
         final String method;
         final String path;
         final Map<String, String> query = new LinkedHashMap<>();
+        final Map<String, String> headers = new LinkedHashMap<>();
         final JsonNode body;
         final String rowsPointer;
         final List<ColumnMap> columns = new ArrayList<>();
         final Map<String, String> result = new LinkedHashMap<>();
         final Map<String, JsonNode> responseChecks = new LinkedHashMap<>();
         final List<ConnectorParam> params = new ArrayList<>();
-        final Map<String, Pattern> patterns = new HashMap<>();
+        final RestParamRules rules = new RestParamRules();
         final String label, description;
 
         RestOperation(JsonNode n) {
@@ -125,19 +126,20 @@ public class RestConnector implements Connector {
                                 p.path("label").asText(name),
                                 options,
                                 max));
-                if (p.hasNonNull("pattern")) {
-                    try {
-                        patterns.put(name, Pattern.compile(p.path("pattern").asText()));
-                    } catch (Exception e) {
-                        throw config("Invalid pattern for " + name);
-                    }
-                }
+                rules.declare(name, p);
             }
             var it = n.path("query").fields();
             while (it.hasNext()) {
                 var e = it.next();
                 if (!e.getValue().isValueNode()) throw config("query values are text templates");
                 query.put(e.getKey(), e.getValue().asText());
+            }
+            var hs = n.path("headers").fields();
+            while (hs.hasNext()) {
+                var e = hs.next();
+                if (!e.getValue().isValueNode()) throw config("header values are text templates");
+                if (!headerAllowed(e.getKey())) throw config("Header " + e.getKey() + " is not allowed");
+                headers.put(e.getKey(), e.getValue().asText());
             }
             body = n.has("body") ? n.get("body") : null;
             if (body != null && kind == OperationKind.READ) throw config("READ calls have no body");
@@ -193,6 +195,10 @@ public class RestConnector implements Connector {
                 for (String name : placeholders(v))
                     if (!declared.contains(name))
                         throw config("Unknown placeholder {" + name + "} in query");
+            for (var v : headers.values())
+                for (String name : placeholders(v))
+                    if (!declared.contains(name))
+                        throw config("Unknown placeholder {" + name + "} in a header");
             if (body != null)
                 for (String name : placeholders(body.toString()))
                     if (!declared.contains(name))
@@ -208,8 +214,8 @@ public class RestConnector implements Connector {
 
         @Override
         public ConnectorRows read(ConnectorCall call) {
-            checkPatterns(call.params());
-            var response = call.target().send(method, url(call.params()), null);
+            rules.check(call.params());
+            var response = call.target().sendWithHeaders(method, url(call.params()), null, headers(headers, call.params()));
             requireOk(response);
             if (!response.json())
                 throw new ConnectorException(
@@ -244,11 +250,13 @@ public class RestConnector implements Connector {
 
         @Override
         public Map<String, Object> write(ConnectorCall call) {
-            checkPatterns(call.params());
+            rules.check(call.params());
             byte[] payload = null;
             if (body != null) {
                 try {
-                    payload = JSON.writeValueAsBytes(fill(body.deepCopy(), call.params()));
+                    payload = JSON.writeValueAsBytes(fill(body.deepCopy(), call.params(), rules));
+                } catch (ConnectorException e) {
+                    throw e;
                 } catch (Exception e) {
                     throw new ConnectorException(
                             HttpStatus.BAD_REQUEST.value(),
@@ -256,7 +264,7 @@ public class RestConnector implements Connector {
                             "Body could not be built");
                 }
             }
-            var response = call.target().send(method, url(call.params()), payload);
+            var response = call.target().sendWithHeaders(method, url(call.params()), payload, headers(headers, call.params()));
             requireOk(response);
             var out = new LinkedHashMap<String, Object>();
             out.put("status", response.status());
@@ -270,19 +278,6 @@ public class RestConnector implements Connector {
                 result.forEach((name, pointer) -> out.put(name, cell(root.at(pointer), ColumnType.string)));
             }
             return out;
-        }
-
-        private void checkPatterns(Map<String, String> values) {
-            patterns.forEach(
-                    (name, pattern) -> {
-                        String v = values.get(name);
-                        if (v != null && !pattern.matcher(v).matches()) {
-                            throw new ConnectorException(
-                                    HttpStatus.BAD_REQUEST.value(),
-                                    "invalidParams",
-                                    "Parameter " + name + " has an invalid format");
-                        }
-                    });
         }
 
         /** Path with encoded segments plus the declared query; an optional placeholder left empty drops its query entry. */

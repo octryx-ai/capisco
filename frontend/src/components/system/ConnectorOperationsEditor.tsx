@@ -1,5 +1,5 @@
 import React from 'react';
-import { blankOperation, editorError, toDraftOperation, toServerOperation } from './connectorModel';
+import { blankOperation, editorError, pairLines, pairsOf, toDraftOperation, toServerOperation } from './connectorModel';
 import type { Draft, FixedOperation, ImportPreview, Kind, OperationDraft } from './connectorModel';
 import type { TFunc } from '../../utils/translateFunction';
 
@@ -280,15 +280,17 @@ export function ConnectorOperationsEditor({
                     <textarea
                       rows={2}
                       disabled={busy}
-                      value={op.query.map(q => `${q.name}=${q.value}`).join('\n')}
-                      onChange={e =>
-                        updateOp(index, {
-                          query: e.target.value.split('\n').map(line => {
-                            const i = line.indexOf('=');
-                            return i < 0 ? { name: line, value: '' } : { name: line.slice(0, i), value: line.slice(i + 1) };
-                          })
-                        })
-                      }
+                      value={pairLines(op.query)}
+                      onChange={e => updateOp(index, { query: pairsOf(e.target.value) })}
+                    />
+                  </label>
+                  <label>
+                    {t('serviceIntegrations.headers', { defaultValue: 'Headers (name=value per line, {param} allowed, e.g. Idempotency-Key={key})' })}
+                    <textarea
+                      rows={2}
+                      disabled={busy}
+                      value={pairLines(op.headers || [])}
+                      onChange={e => updateOp(index, { headers: pairsOf(e.target.value) })}
                     />
                   </label>
                   <label>
@@ -296,7 +298,7 @@ export function ConnectorOperationsEditor({
                     <textarea
                       rows={2}
                       disabled={busy}
-                      value={op.params.map(p => [p.name, p.required ? 'pflicht' : '', p.pattern].join(';').replace(/;+$/, '')).join('\n')}
+                      value={op.params.map(p => [p.name, p.required ? 'required' : '', p.pattern].join(';').replace(/;+$/, '')).join('\n')}
                       onChange={e =>
                         updateOp(index, {
                           params: e.target.value.split('\n').map(line => {
@@ -306,11 +308,22 @@ export function ConnectorOperationsEditor({
                               name,
                               required: /^(isRequired|required|true|x|yes)$/i.test(required.trim()),
                               pattern: pattern.join(';'),
-                              label: old?.label || ''
+                              label: old?.label || '',
+                              type: old?.type || '',
+                              extra: old?.extra
                             };
                           })
                         })
                       }
+                    />
+                  </label>
+                  <label>
+                    {t('serviceIntegrations.paramTypes', { defaultValue: 'Value types (name=integer, number or boolean per line; others are text)' })}
+                    <textarea
+                      rows={2}
+                      disabled={busy}
+                      value={op.paramTypes || ''}
+                      onChange={e => updateOp(index, { paramTypes: e.target.value })}
                     />
                   </label>
                   {op.kind === 'READ' ? (
@@ -369,15 +382,8 @@ export function ConnectorOperationsEditor({
                         <textarea
                           rows={2}
                           disabled={busy}
-                          value={op.result.map(r => `${r.name}=${r.value}`).join('\n')}
-                          onChange={e =>
-                            updateOp(index, {
-                              result: e.target.value.split('\n').map(line => {
-                                const i = line.indexOf('=');
-                                return i < 0 ? { name: line, value: '' } : { name: line.slice(0, i), value: line.slice(i + 1) };
-                              })
-                            })
-                          }
+                          value={pairLines(op.result)}
+                          onChange={e => updateOp(index, { result: pairsOf(e.target.value) })}
                         />
                       </label>
                     </>

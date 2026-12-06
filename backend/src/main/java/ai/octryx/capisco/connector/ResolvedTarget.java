@@ -49,4 +49,9 @@ public record ResolvedTarget(ConnectorContract.TargetConfig config, URI baseUri,
     public ConnectorResponse send(String method, String pathAndQuery, byte[] body, String authorization) {
         return http.send(this, method, pathAndQuery, body, authorization);
     }
+
+    @Override
+    public ConnectorResponse sendWithHeaders(String method, String pathAndQuery, byte[] body, Map<String, String> headers) {
+        return http.send(this, method, pathAndQuery, body, null, headers);
+    }
 }

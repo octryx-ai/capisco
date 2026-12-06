@@ -20,5 +20,6 @@
   "pageProvider.connector.policyDenied": "This target is not reachable under this installation's policy.",
   "pageProvider.connector.noTenant": "No tenant is assigned to you – no monitoring data is visible.",
   "pageProvider.connector.tooManySeries": "The query returns too many series.",
-  "pageProvider.connector.notSingle": "The query returns more than one value."
+  "pageProvider.connector.notSingle": "The query returns more than one value.",
+  "pageProvider.connectorCalls.denied": "Only administrators and workspace owners see connector calls."
 }

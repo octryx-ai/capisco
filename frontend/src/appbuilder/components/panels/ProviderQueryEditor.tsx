@@ -1,6 +1,6 @@
 import React, { useEffect, useState } from 'react';
 import { useTranslation } from 'react-i18next';
-import { getBackendUrl, getAuthHeaders } from '../../utils/backend';
+import { loadProviderCatalogue, type ProviderDescriptor } from '../../utils/providerCatalogue';
 import type { PageQueryDef } from '../../store/slices/pageQuerySlice';
 import { PropField } from '../props';
 
@@ -11,46 +11,8 @@ import { PropField } from '../props';
  * editor.
  */
 
-export interface ProviderColumn {
-  name: string;
-  type: string;
-  label?: string;
-}
-export interface ProviderParam {
-  name: string;
-  type: string;
-  required?: boolean;
-  label?: string;
-  options?: string[] | null;
-}
-export interface ProviderDescriptor {
-  id: string;
-  label: string;
-  description?: string;
-  available: boolean;
-  unavailableReason?: string | null;
-  columns: ProviderColumn[];
-  params: ProviderParam[];
-  minRefreshMs?: number;
-}
-
-let catalogue: Promise<ProviderDescriptor[]> | null = null;
-/** One catalogue request per editor session; a failed request is retried next time. */
-export const loadProviderCatalogue = (): Promise<ProviderDescriptor[]> => {
-  if (!catalogue) {
-    catalogue = fetch(`${getBackendUrl()}/api/page-providers`, { headers: getAuthHeaders(), credentials: 'include' })
-      .then(r => (r.ok ? r.json() : Promise.reject(new Error(`HTTP ${r.status}`))))
-      .then(d => (Array.isArray(d) ? (d as ProviderDescriptor[]) : []))
-      .catch(error => {
-        catalogue = null;
-        throw error;
-      });
-  }
-  return catalogue;
-};
-export const resetProviderCatalogue = () => {
-  catalogue = null;
-};
+export type { ProviderColumn, ProviderParam, ProviderDescriptor } from '../../utils/providerCatalogue';
+export { loadProviderCatalogue, resetProviderCatalogue } from '../../utils/providerCatalogue';
 
 interface Props {
   query: PageQueryDef;
@@ -112,7 +74,17 @@ export const ProviderQueryEditor: React.FC<Props> = ({ query, onChange }) => {
         hint={providers === null ? t('pageQueries.providersLoading', { defaultValue: 'Loading providers…' }) : selected?.description || undefined}
         error={warning || undefined}
       >
-        <select value={query.providerId || ''} onChange={e => onChange({ providerId: e.target.value || undefined, params: {} })}>
+        <select
+          value={query.providerId || ''}
+          onChange={e => {
+            const chosen = providers?.find(p => p.id === e.target.value);
+            onChange({
+              providerId: e.target.value || undefined,
+              params: {},
+              requiredParams: chosen ? chosen.params.filter(p => p.required).map(p => p.name) : undefined
+            });
+          }}
+        >
           <option value="">{t('pageQueries.selectProvider', { defaultValue: '-- Select provider --' })}</option>
           {(providers || []).map(p => (
             <option key={p.id} value={p.id}>

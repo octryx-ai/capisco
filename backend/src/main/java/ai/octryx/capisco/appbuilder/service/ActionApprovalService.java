@@ -63,24 +63,19 @@ public class ActionApprovalService {
     }
 
     /**
-     * Tenant scope of a request: a decider held to a subset of the tenants decides only requests of
-     * people whose whole scope lies within the decider's visible tenants - a parent for its sub-tenant, never the
-     * reverse and never across. Without the scope services (unit tests) nothing is narrowed.
+     * Tenant scope of a request: a decider held to tenants decides requests of people whose whole scope lies within
+     * them. A requester held to no tenant, or unrestricted in an installation with at most one tenant, carries no
+     * tenant-scoped data: then viewing the page is enough ({@link ai.octryx.capisco.tenant.ApprovalTenantRule}).
      */
     private boolean withinScope(AppBuilderActionApproval a) {
         if (tenants == null || users == null || !tenants.restrictedCaller()) return true;
-        java.util.Optional<java.util.Set<Long>> mine;
-        try {
-            mine = tenants.visibleTenantIds();
-        } catch (AccessDeniedException noScope) {
-            return false;
-        }
-        if (mine.isEmpty()) return true;
         var requester = users.findByUsername(a.getRequestedBy())
                 .map(tenants::scopeOf)
                 .orElse(ai.octryx.capisco.tenant.TenantScopeSnapshot.nobody());
-        return !requester.unrestricted() && !requester.tenantIds().isEmpty()
-                && mine.get().containsAll(requester.tenantIds());
+        var reach = ai.octryx.capisco.tenant.ApprovalTenantRule.reach(tenants.visibleTenantIdsOrNone(), requester,
+                tenants::tenantCount);
+        return reach == ai.octryx.capisco.tenant.ApprovalTenantRule.Reach.VISIBLE
+                || reach == ai.octryx.capisco.tenant.ApprovalTenantRule.Reach.MEMBERS && access.can(a.getPageId(), Permission.VIEW);
     }
 
     /**
@@ -117,7 +112,8 @@ public class ActionApprovalService {
         a.setActionType(actionType);
         a.setApproverRole(button.path("approverRole").asText(null));
         a.setRequestedBy(user);
-        a.setPayloadJson(ApprovalPayload.write(rows, inputs, workflowInput));
+        a.setPayloadJson(ApprovalPayload.write(rows, inputs, workflowInput,
+                new ApprovalActionExecutor.PageValues(params, filters)));
         AppBuilderActionApproval saved = approvalRepo.save(a);
         log.info("Approval request {} created: page {}, button '{}', by '{}', role '{}'",
                 saved.getId(), pageId, buttonId, user, saved.getApproverRole());
@@ -204,7 +200,8 @@ public class ActionApprovalService {
         try {
             // Only an approved execution lets write and kv actions pass the endpoint-side policies.
             ApprovalExecutionContext.open(a.getId());
-            Map<String, Object> result = executor.execute(button, row, inputs, workflowInput, a.getPageId());
+            Map<String, Object> result = executor.execute(button, row, inputs, workflowInput, a.getPageId(),
+                    ApprovalPayload.pageValues(a));
             a.setStatus(Status.EXECUTED);
             a.setResultJson(ApprovalPayload.json(result));
             log.info("Approval {} executed by '{}' (requested by '{}')", id, user, a.getRequestedBy());

@@ -202,6 +202,22 @@ public class TenantContextService implements ai.octryx.capisco.moduleapi.TenantC
                 .map(Tenant::getId).filter(java.util.Objects::nonNull).toList());
     }
 
+    /** How many tenants the installation has; one or none means tenants separate nothing. */
+    @Transactional(readOnly = true)
+    public long tenantCount() {
+        return tenantRepository.count();
+    }
+
+    /** Like {@link #visibleTenantIds()}, but null instead of a refusal for a caller without any tenant. */
+    @Transactional(readOnly = true)
+    public Optional<Set<Long>> visibleTenantIdsOrNone() {
+        try {
+            return visibleTenantIds();
+        } catch (AccessDeniedException noScope) {
+            return null;
+        }
+    }
+
     /** Ids of the visible tenants; empty Optional = unrestricted (see {@link #visibleTenants()}). */
     @Transactional(readOnly = true)
     public Optional<Set<Long>> visibleTenantIds() {

@@ -299,6 +299,9 @@ export function IntegrationConnectors({ language }: { language: string }) {
           {policy.allowedHosts.length
             ? ` · ${t('serviceIntegrations.policyOnly', { defaultValue: 'only {{hosts}}', hosts: policy.allowedHosts.join(', ') })}`
             : ''}
+          {policy.loopbackHosts?.length
+            ? ` · ${t('serviceIntegrations.policyLoopback', { defaultValue: 'loopback {{hosts}}', hosts: policy.loopbackHosts.join(', ') })}`
+            : ''}
           {policy.deniedHosts.length
             ? ` · ${t('serviceIntegrations.policyExcluded', { defaultValue: 'excluded {{hosts}}', hosts: policy.deniedHosts.join(', ') })}`
             : ''}

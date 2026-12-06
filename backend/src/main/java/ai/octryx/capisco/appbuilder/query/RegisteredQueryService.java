@@ -162,6 +162,7 @@ public class RegisteredQueryService {
     private Object execute(Long pageId, JsonNode layout, RunRequest r) {
         RegisteredStatements.Statement st = RegisteredStatements.statement(layout, r.template(), r.datasetId(), r.dataSourceKey());
         String language = language(r.values());
+        var types = RegisteredStatements.paramTypes(layout);
         String sql;
         ai.octryx.capisco.datamanagement.datasource.model.DataSource external = null;
         if (st.dataSourceKey() != null) {
@@ -169,7 +170,7 @@ public class RegisteredQueryService {
             external = requireExternalReadable(st.dataSourceKey());
             sql = SqlTemplateFiller.fill(st.sql(), r.values(),
                     SqlTemplateFiller.Dialect.of(external.getDriverClass(), external.getConnectionUrl()),
-                    name -> serverValue(name, language));
+                    name -> serverValue(name, language), types);
         } else if (st.graph() != null) {
             // Cypher: no quote, backslash or $ in a value - none of them can be written safely into the $$ block
             for (Object v : r.values() == null ? List.of() : r.values().values()) {
@@ -178,13 +179,13 @@ public class RegisteredQueryService {
                 }
             }
             sql = RegisteredStatements.cypher(SqlTemplateFiller.fill(st.sql(), r.values(), SqlTemplateFiller.Dialect.BACKSLASH,
-                    name -> serverValue(name, language)), st.graph(), st.columns());
+                    name -> serverValue(name, language), types), st.graph(), st.columns());
         } else {
             Dataset dataset = datasets.findById(st.datasetId())
                     .orElseThrow(() -> new EntityNotFoundException("Dataset " + st.datasetId() + " not found"));
             SqlTemplateFiller.Dialect dialect = SqlTemplateFiller.Dialect.ofDriver(
                     dataset.getDataSource() != null ? dataset.getDataSource().getDriverClass() : null);
-            sql = SqlTemplateFiller.fill(st.sql(), r.values(), dialect, name -> serverValue(name, language));
+            sql = SqlTemplateFiller.fill(st.sql(), r.values(), dialect, name -> serverValue(name, language), types);
         }
         if (r.wrapper() != null && !r.wrapper().isBlank()) {
             WrapperGrammar.validate(r.wrapper());

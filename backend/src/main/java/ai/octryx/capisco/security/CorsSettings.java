@@ -32,9 +32,10 @@ public class CorsSettings {
         configuration.setAllowedOrigins(allowedOrigins);
         configuration.setAllowedMethods(List.of(HttpMethod.GET.name(), HttpMethod.POST.name(), HttpMethod.PUT.name(),
                 HttpMethod.DELETE.name(), HttpMethod.PATCH.name(), HttpMethod.OPTIONS.name()));
+        // X-Capisco-Page names the page a workflow run starts from (WorkflowRunScope).
         configuration.setAllowedHeaders(List.of("Authorization", "Content-Type", "X-Tenant-Id",
                 "X-Requested-With", "Accept", "Origin", "Access-Control-Request-Method",
-                "Access-Control-Request-Headers", "Cache-Control"));
+                "Access-Control-Request-Headers", "Cache-Control", "X-Capisco-Page"));
         configuration.setExposedHeaders(List.of("Authorization", "Content-Type", "Access-Control-Allow-Origin",
                 "Access-Control-Allow-Credentials"));
         configuration.setAllowCredentials(true);

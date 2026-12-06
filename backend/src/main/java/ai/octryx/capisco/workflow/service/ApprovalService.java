@@ -48,6 +48,10 @@ public class ApprovalService {
     @Lazy
     private WorkflowService workflowServiceForHistory;
 
+    @Autowired(required = false)
+    @Lazy
+    private ai.octryx.capisco.security.RepositoryUserDetailsService users;
+
     @Autowired
     public ApprovalService(WorkflowApprovalRepository approvalRepository,
                            ObjectMapper objectMapper,
@@ -56,7 +60,7 @@ public class ApprovalService {
         this.approvalRepository = approvalRepository;
         this.objectMapper = objectMapper;
         this.resumer = new ApprovalResumer(versionRepository, objectMapper, graphEngine,
-                () -> workflowServiceForHistory);
+                () -> workflowServiceForHistory, new ApprovalRunIdentity(() -> users));
     }
 
     /** Runs in its own transaction so the suspension record survives a failing caller transaction. */

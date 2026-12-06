@@ -70,6 +70,8 @@ export interface QueryState {
    * result and must not filter over it silently.
    */
   truncated?: boolean;
+  /** kind=provider: required parameters without a value - the query was not sent and waits for input. */
+  needsInput?: string[];
   /** The limit the data was loaded with (null = the server's limit). */
   limit?: number | null;
   /** kind=chart only: what each answer column is, the resolved time range and the server time. */

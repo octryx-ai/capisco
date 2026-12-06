@@ -1,5 +1,6 @@
 const TYPESCRIPT_TEMPLATE = `// TypeScript script
-// Use "input" to access input data and set "output" to specify the result
+// "input" holds the run's variables (in a workflow input.<node id> is a step's result).
+// Answer with return { ... } or set "output"; each key becomes a run variable.
 
 interface ProcessedResult {
   processed: boolean;
@@ -24,7 +25,8 @@ try {
 }`;
 
 const JAVASCRIPT_TEMPLATE = `// JavaScript script
-// Use "input" to access input data and set "output" to specify the result
+// "input" holds the run's variables (in a workflow input.<node id> is a step's result).
+// Answer with return { ... } or set "output"; each key becomes a run variable.
 
 try {
   // Example transformation

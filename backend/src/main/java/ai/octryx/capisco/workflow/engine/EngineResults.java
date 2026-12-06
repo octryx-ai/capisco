@@ -87,7 +87,7 @@ final class EngineResults {
         }
 
         // Loop iterations share one variable set, so writes are counted per iteration result.
-        long[] counter = new long[]{0, 0}; // [writing, changed]
+        long[] counter = new long[]{0, 0, 0}; // [writing, changed, connector writes]
         List<?> loopResults = output != null && output.get("loopResults") instanceof List<?> l ? l : null;
         if (loopResults != null && !loopResults.isEmpty()) {
             for (Object entry : loopResults) {
@@ -105,12 +105,14 @@ final class EngineResults {
         }
         int writing = (int) counter[0];
         long modified = counter[1];
+        long connectorWrites = counter[2];
 
         Map<String, Object> brief = new LinkedHashMap<>();
         brief.put("steps", steps.size());
         brief.put("failedSteps", failed.size());
         brief.put("writes", writing);
         brief.put("changed", modified);
+        brief.put("connectorWrites", connectorWrites);
         if (iterations != null) brief.put("iterations", iterations);
 
         // The code lets the UI translate; the English message is the fallback.
@@ -133,6 +135,7 @@ final class EngineResults {
             StringBuilder text = new StringBuilder("Finished");
             if (iterations != null) text.append(", ").append(iterations).append(" iteration(s)");
             if (writing > 0) text.append(", ").append(modified).append(" record(s) changed");
+            if (connectorWrites > 0) text.append(", ").append(connectorWrites).append(" write(s) to connected systems");
             brief.put("message", text.toString());
         }
         return brief;
@@ -143,6 +146,8 @@ final class EngineResults {
             if (value instanceof Map<?, ?> m && m.get("updateCount") instanceof Number count) {
                 counter[0]++;
                 counter[1] += count.longValue();
+            } else if (value instanceof Map<?, ?> m && Boolean.TRUE.equals(m.get("connectorWrite"))) {
+                counter[2]++;
             }
         }
     }

@@ -107,8 +107,10 @@ that password. Capisco then asks for a new password (at least
   `CONNECTOR_POLICY_JSON` sets the egress policy: by default only public https targets; private networks (RFC 1918,
   CGNAT, IPv6 ULA, cluster names) need `{"allowPrivateNetworks":true}` or the host in `internalHosts`/`allowedHosts`
   (targets the operator configures in `app.connectors.targets-json` may use them); plain http to public hosts needs
-  `allowHttpExternal`; `{"allowExternal":false}` limits an installation to private networks. Loopback, link-local
-  and cloud metadata addresses (also as IPv4-mapped, NAT64 or 6to4 IPv6) are never reachable. With a service
+  `allowHttpExternal`; `{"allowExternal":false}` limits an installation to private networks. Loopback targets
+  only where the operator lists them in `loopbackHosts` (`"127.0.0.1:8080"`, `"localhost"`; with a port only that
+  port), e.g. mock services on one machine. Link-local and cloud metadata addresses (also as IPv4-mapped, NAT64 or
+  6to4 IPv6) are never reachable. See docs/connectors.md for headers, typed values and the audit of connector calls. With a service
   connection an HTTP node may only give a path, never a full URL, and flow values are URL-encoded. An approved button
   action calls absolute http(s) addresses only, takes placeholders only after the host and never forwards the
   approver's sign-in. Staging git remotes use

@@ -15,6 +15,7 @@ import { sendPageQuery } from './pageQuery/pageQueryRequest';
 import { abandonQuery, cache, clearInputTimer, controllers, inFlight, inFlightSql, inputTimers } from './pageQuery/queryRequestRegistry';
 import { createQuerySnapshots } from './pageQuery/querySnapshots';
 import { statementOf } from './pageQuery/queryStatement';
+import { missingProviderInput } from './pageQuery/providerRequiredInput';
 import { templateOf, triggersOf } from './pageQuery/queryTriggers';
 
 export type { QueryTrigger, QueryKind, PageQueryDef } from './pageQuery/pageQueryDef';
@@ -193,10 +194,22 @@ export const createPageQuerySlice: AppBuilderStateCreator<PageQuerySlice> = (set
         return [];
       }
 
+      const selectedRow = contextRow ?? (window as any).capiscoSelectedRow;
+      const waits = hasUnresolvedVars(templateOf(def), selectedRow);
+      // A provider whose required parameter is still empty says so; the catalogue is only asked for a query that would be sent.
+      if (isProvider && (!waits || Array.isArray(def.requiredParams))) {
+        const needsInput = await missingProviderInput(def, selectedRow);
+        if (get().pageQueries[name] !== def) return [];
+        if (needsInput.length > 0) {
+          abandonQuery(name);
+          publish(name, { data: [], isLoading: false, error: null, lastRun: null, phase: 'complete', needsInput });
+          return [];
+        }
+      }
+
       // Placeholders without a value: do NOT send, or "WHERE ID = ${id}" reaches the database as a syntax error.
       // Nothing selected yet is a state, not an error: show empty and wait.
-      const selectedRow = contextRow ?? (window as any).capiscoSelectedRow;
-      if (hasUnresolvedVars(templateOf(def), selectedRow)) {
+      if (waits) {
         abandonQuery(name);
         publish(name, { data: [], isLoading: false, error: null, lastRun: null });
         return [];

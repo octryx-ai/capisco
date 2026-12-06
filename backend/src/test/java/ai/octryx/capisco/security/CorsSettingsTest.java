@@ -29,6 +29,17 @@ class CorsSettingsTest {
     }
 
     @Test
+    @DisplayName("A frontend on another origin may send the page a workflow run starts from")
+    void thePageHeaderPassesThePreflight() {
+        runner.withPropertyValues("spring.mvc.cors.allowed-origins=https://app.example").run(ctx -> {
+            var request = new MockHttpServletRequest("OPTIONS", "/api/workflows/1/execute");
+            var config = ctx.getBean(CorsConfigurationSource.class).getCorsConfiguration(request);
+            assertEquals(List.of("authorization", "content-type", "X-Capisco-Page"),
+                    config.checkHeaders(List.of("authorization", "content-type", "X-Capisco-Page")));
+        });
+    }
+
+    @Test
     @DisplayName("Without a setting only the local development origins are allowed")
     void localDefault() {
         runner.run(ctx -> assertEquals(List.of("http://localhost:3000", "http://127.0.0.1:3000"),

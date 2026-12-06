@@ -353,5 +353,11 @@
   "editor.yamlCanonicalHint": "YAML view — automatically persisted as canonical JSON on Apply",
   "editor.pageFallbackName": "Page {{id}}",
   "editor.stackedPreviewNote": "Phone layout: tiles stack in reading order. Move and resize them at desktop width.",
-  "editor.openFocusEditorShortcut": "Focus Editor (Shift+F)"
+  "editor.openFocusEditorShortcut": "Focus Editor (Shift+F)",
+  "editor.pageParameterType": "Type of {{name}}",
+  "editor.pageParameterAuto": "Auto (digits = number)",
+  "editor.pageParameterText": "Text",
+  "editor.pageParameterNumber": "Number",
+  "editor.pageParameterAdd": "Parameter name",
+  "editor.pageParameterDeclare": "Declare as text"
 }

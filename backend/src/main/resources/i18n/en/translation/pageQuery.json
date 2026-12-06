@@ -10,5 +10,7 @@
   "pageQuery.derivedCycle": "Cyclic query dependency: {{name}}",
   "pageQuery.derivedMissing": "Source query missing: {{name}}",
   "pageQuery.invalidProvider": "Invalid data provider: \"{{provider}}\"",
-  "pageQuery.providerMissing": "data provider not found."
+  "pageQuery.providerMissing": "data provider not found.",
+  "pageQuery.needsInput": "Needs input",
+  "pageQuery.needsInputHint": "Fill in {{fields}} to load the data."
 }

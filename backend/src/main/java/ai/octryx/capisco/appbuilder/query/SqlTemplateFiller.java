@@ -38,8 +38,18 @@ public final class SqlTemplateFiller {
         }
     }
 
-    /** A placeholder's value and whether the caller named it at all (a named null is SQL NULL). */
-    public record Value(Object value, boolean present) { }
+    /**
+     * A placeholder's value and whether the caller named it at all (a named null is SQL NULL); {@code text} keeps a
+     * bare value a string literal even when it reads like a number.
+     */
+    public record Value(Object value, boolean present, boolean text) {
+        public Value(Object value, boolean present) {
+            this(value, present, false);
+        }
+    }
+
+    /** Declared type of a page parameter ({@code paramTypes} of the page layout). */
+    public enum ParamType { TEXT, NUMBER }
 
     /** Where a placeholder stands in the template. */
     enum Place { CODE, WHOLE_LITERAL, IN_LITERAL, IN_DOLLAR, IN_COMMENT, IN_NAME }
@@ -54,6 +64,15 @@ public final class SqlTemplateFiller {
      */
     public static String fill(String template, Map<String, Object> values, Dialect dialect,
                               Function<String, String> serverValue) {
+        return fill(template, values, dialect, serverValue, Map.of());
+    }
+
+    /**
+     * As above, with declared page parameter types: a TEXT parameter is always a string literal, a NUMBER parameter
+     * must be a number. Undeclared parameters keep the old rule (digits alone become a number).
+     */
+    public static String fill(String template, Map<String, Object> values, Dialect dialect,
+                              Function<String, String> serverValue, Map<String, ParamType> paramTypes) {
         return fill(template, PLACEHOLDER, m -> {
             String name = m.group(1) != null ? "{{" + m.group(1).trim() + "}}" : m.group(2) != null ? m.group(2).trim() : "tabParam";
             String fromServer = m.group(2) != null ? serverValue.apply(name) : null;
@@ -62,7 +81,13 @@ public final class SqlTemplateFiller {
             if (value != null && !(value instanceof String || value instanceof Number || value instanceof Boolean)) {
                 throw new IllegalArgumentException("A placeholder value must be text, a number or a boolean.");
             }
-            return new Value(value, values != null && values.containsKey(name));
+            boolean present = values != null && values.containsKey(name);
+            ParamType type = name.startsWith("param.") ? paramTypes.get(name.substring(6)) : null;
+            if (type == ParamType.NUMBER && value != null && !String.valueOf(value).isBlank()
+                    && !NUMBER.matcher(String.valueOf(value).trim()).matches()) {
+                throw new IllegalArgumentException("The page parameter " + name.substring(6) + " must be a number.");
+            }
+            return new Value(value, present, type == ParamType.TEXT);
         }, dialect, SqlTemplateFiller::pageLiteral);
     }
 
@@ -152,7 +177,7 @@ public final class SqlTemplateFiller {
             return value.present() ? "NULL" : "";
         }
         String text = checked(String.valueOf(value.value()));
-        if (NUMBER.matcher(text.trim()).matches()) return text.trim();
+        if (!value.text() && NUMBER.matcher(text.trim()).matches()) return text.trim();
         String hex = hexLiteral(text, dialect);
         return hex != null ? hex : "'" + escape(text, dialect) + "'";
     }

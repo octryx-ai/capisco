@@ -12,8 +12,8 @@ import java.util.regex.Matcher;
 import java.util.regex.Pattern;
 
 /**
- * Fills ${field} (selected row) and ${input.x} (dialog inputs) into the templates of an action button. Every
- * placeholder becomes exactly one URL component or one JSON value, so a value can never add keys or structure.
+ * Fills ${field} (selected row), ${input.x} (dialog inputs), ${param.x} and ${filter.x} (page) into the templates of an
+ * action button. Every placeholder becomes exactly one URL component or one JSON value, so a value cannot add structure.
  */
 final class ActionTemplate {
 
@@ -26,6 +26,11 @@ final class ActionTemplate {
 
     /** For addresses: each value is URL-encoded, and placeholders may only stand in the path, query or fragment. */
     static String url(String template, Map<String, Object> row, Map<String, Object> inputs) {
+        return url(template, key -> lookup(key, row, inputs));
+    }
+
+    /** Like {@link #url(String, Map, Map)}, with the value of each placeholder name taken from {@code values}. */
+    static String url(String template, Function<String, Object> values) {
         Matcher m = PLACEHOLDER.matcher(template);
         if (m.find() && m.start() < pathStart(template)) {
             throw new IllegalArgumentException("A placeholder may not stand in the scheme or host of an address: "
@@ -34,7 +39,7 @@ final class ActionTemplate {
         m.reset();
         StringBuilder sb = new StringBuilder();
         while (m.find()) {
-            String text = asText(lookup(m.group(1), row, inputs));
+            String text = asText(values.apply(m.group(1)));
             m.appendReplacement(sb, Matcher.quoteReplacement(URLEncoder.encode(text, StandardCharsets.UTF_8)));
         }
         m.appendTail(sb);
@@ -87,6 +92,14 @@ final class ActionTemplate {
             i++;
         }
         return out.toString();
+    }
+
+    /** Row, dialog inputs and the page's parameters and filters of the request as one lookup. */
+    static Function<String, Object> values(Map<String, Object> row, Map<String, Object> inputs,
+                                           Map<String, String> params, Map<String, String> filters) {
+        return key -> key.startsWith("param.") ? params.get(key.substring("param.".length()))
+                : key.startsWith("filter.") ? filters.get(key.substring("filter.".length()))
+                : lookup(key, row, inputs);
     }
 
     private static Object lookup(String key, Map<String, Object> row, Map<String, Object> inputs) {

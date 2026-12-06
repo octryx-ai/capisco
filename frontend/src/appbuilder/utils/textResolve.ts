@@ -3,6 +3,7 @@ import * as referenceResolver from './referenceResolver';
 import { getAppBuilderStore } from '../store/storeRegistry';
 import { tenantDisplay } from './tenants';
 import { escapeHtml } from './safeHtml';
+import { pageParamTypes } from './pageParamTypes';
 import type { TFunc } from '../../utils/translateFunction';
 
 const asText = (text: string) => text;
@@ -237,7 +238,10 @@ export const substituteVarsSql = (
     // quoted. Without this every UUID and every text fails with "trailing junk
     // after numeric literal"; with blind quoting every number on a numeric or
     // time column fails instead.
-    const isNumeric = typeof v === 'number' || (/^-?\d+(\.\d+)?$/.test(String(v).trim()) && String(v).trim() !== '');
+    // A page parameter declared as text stays text, even when it holds digits only (page setting paramTypes).
+    const name = String(rawName).trim();
+    const declaredText = name.startsWith('param.') && pageParamTypes()[name.slice('param.'.length)] === 'text';
+    const isNumeric = !declaredText && (typeof v === 'number' || (/^-?\d+(\.\d+)?$/.test(String(v).trim()) && String(v).trim() !== ''));
     return isNumeric ? escaped : `'${escaped}'`;
   });
 };

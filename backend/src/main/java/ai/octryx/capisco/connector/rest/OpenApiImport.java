@@ -149,16 +149,19 @@ public final class OpenApiImport {
         var params = new ArrayList<Map<String, Object>>();
         var names = new HashMap<String, String>();
         var query = new LinkedHashMap<String, Object>();
+        var headers = new LinkedHashMap<String, Object>();
         String path = rawPath;
         for (var p : byKey.values()) {
             String in = text(p.get("in")), name = text(p.get("name"));
-            if (!"path".equals(in) && !"query".equals(in)) {
+            boolean header = "header".equals(in) && RestRequestTemplates.headerAllowed(name)
+                    && !schemas.loginHeaders().contains(name.toLowerCase(Locale.ROOT));
+            if (!"path".equals(in) && !"query".equals(in) && !header) {
                 if (!name.isEmpty())
                     notes.add(
                             in
                                     + " parameter "
                                     + name
-                                    + " is not mapped (logins belong to the service connection)");
+                                    + " is not mapped (logins and content headers belong to the service connection)");
                 continue;
             }
             String local = paramName(name, names);
@@ -171,6 +174,7 @@ public final class OpenApiImport {
                             map(schemas.resolve(p.get("schema"))),
                             text(p.get("description"))));
             if ("path".equals(in)) path = path.replace("{" + name + "}", "{" + local + "}");
+            else if (header) headers.put(name, "{" + local + "}");
             else query.put(name, "{" + local + "}");
         }
         // A path placeholder the spec forgot to declare becomes a required parameter.
@@ -200,6 +204,7 @@ public final class OpenApiImport {
             operation.put("description", shortText);
         }
         if (!query.isEmpty()) operation.put("query", query);
+        if (!headers.isEmpty()) operation.put("headers", headers);
 
         var answer =
                 schemas.jsonSchema(

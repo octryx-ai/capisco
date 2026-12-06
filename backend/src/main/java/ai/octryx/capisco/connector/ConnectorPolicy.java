@@ -19,7 +19,8 @@ import java.util.Set;
 /**
  * Where connectors and workflow HTTP nodes may go - the installation's egress policy, set by the operator
  * ({@code app.connectors.policy-json}), never in the platform UI. Default: public https targets; private
- * networks only when allowed or listed; loopback only with the test flag; link-local and metadata never.
+ * networks only when allowed or listed; loopback only for hosts listed in {@code loopbackHosts} (or the test flag);
+ * link-local and metadata never.
  */
 public final class ConnectorPolicy {
 
@@ -34,7 +35,8 @@ public final class ConnectorPolicy {
 
     /** What the admin page shows: the rules, so a refusal is understandable. */
     public record View(boolean allowExternal, boolean allowHttpExternal, List<String> allowedHosts,
-                       List<String> deniedHosts, List<String> internalHosts, boolean allowPrivateNetworks) {}
+                       List<String> deniedHosts, List<String> internalHosts, boolean allowPrivateNetworks,
+                       List<String> loopbackHosts) {}
 
     private final boolean allowExternal;
     private final boolean allowHttpExternal;
@@ -43,16 +45,18 @@ public final class ConnectorPolicy {
     private final List<String> deniedHosts;
     private final List<String> internalHosts;
     private final boolean loopback;
+    private final List<String> loopbackHosts;
     private final Resolver resolver;
 
     public ConnectorPolicy(boolean allowExternal, boolean allowHttpExternal, List<String> allowedHosts,
                            List<String> deniedHosts, List<String> internalHosts, boolean loopback) {
         this(allowExternal, allowHttpExternal, !allowExternal, allowedHosts, deniedHosts, internalHosts, loopback,
-                InetAddress::getAllByName);
+                List.of(), InetAddress::getAllByName);
     }
 
     ConnectorPolicy(boolean allowExternal, boolean allowHttpExternal, boolean allowPrivate, List<String> allowedHosts,
-                    List<String> deniedHosts, List<String> internalHosts, boolean loopback, Resolver resolver) {
+                    List<String> deniedHosts, List<String> internalHosts, boolean loopback, List<String> loopbackHosts,
+                    Resolver resolver) {
         this.allowExternal = allowExternal;
         this.allowHttpExternal = allowHttpExternal;
         this.allowPrivate = allowPrivate;
@@ -60,6 +64,7 @@ public final class ConnectorPolicy {
         this.deniedHosts = lower(deniedHosts);
         this.internalHosts = lower(internalHosts);
         this.loopback = loopback;
+        this.loopbackHosts = lower(loopbackHosts);
         this.resolver = resolver;
     }
 
@@ -76,7 +81,8 @@ public final class ConnectorPolicy {
             boolean external = n.path("allowExternal").asBoolean(true);
             return new ConnectorPolicy(external, n.path("allowHttpExternal").asBoolean(false),
                     n.path("allowPrivateNetworks").asBoolean(!external), list(n.path("allowedHosts")),
-                    list(n.path("deniedHosts")), list(n.path("internalHosts")), loopback, InetAddress::getAllByName);
+                    list(n.path("deniedHosts")), list(n.path("internalHosts")), loopback,
+                    list(n.path("loopbackHosts")), InetAddress::getAllByName);
         } catch (Exception e) {
             log.error("Connector policy is not valid JSON - connectors are limited to cluster-internal hosts");
             return new ConnectorPolicy(false, false, List.of(), List.of(), List.of(), loopback);
@@ -86,17 +92,18 @@ public final class ConnectorPolicy {
     /** The same rules with another name lookup (tests). */
     public ConnectorPolicy withResolver(Resolver other) {
         return new ConnectorPolicy(allowExternal, allowHttpExternal, allowPrivate, allowedHosts, deniedHosts,
-                internalHosts, loopback, other);
+                internalHosts, loopback, loopbackHosts, other);
     }
 
     /** The same rules with private networks open (operator-configured targets); metadata stays closed. */
     public ConnectorPolicy withPrivateNetworks() {
         return new ConnectorPolicy(allowExternal, allowHttpExternal, true, allowedHosts, deniedHosts,
-                internalHosts, loopback, resolver);
+                internalHosts, loopback, loopbackHosts, resolver);
     }
 
     public View view() {
-        return new View(allowExternal, allowHttpExternal, allowedHosts, deniedHosts, internalHosts, allowPrivate);
+        return new View(allowExternal, allowHttpExternal, allowedHosts, deniedHosts, internalHosts, allowPrivate,
+                loopbackHosts);
     }
 
     public boolean loopback() {
@@ -131,8 +138,11 @@ public final class ConnectorPolicy {
         String scheme = uri.getScheme() == null ? "" : uri.getScheme().toLowerCase(Locale.ROOT);
         if (!scheme.equals("https") && !scheme.equals("http")) throw denied("Only http and https are allowed");
         host = host.toLowerCase(Locale.ROOT);
+        if (!loopback && listedForLoopback(host) && !loopbackPortListed(host, port(uri, scheme))) {
+            throw denied("The port is not listed for this host in loopbackHosts");
+        }
         if (host.equals("localhost") || host.endsWith(".localhost")) {
-            if (!loopback) throw denied("Loopback addresses are for tests only");
+            if (!loopback && !listedForLoopback(host)) throw denied("Loopback targets must be listed in loopbackHosts");
             return uri;
         }
         if (METADATA_HOSTS.contains(host)) throw denied("Link-local and metadata addresses are never reachable");
@@ -180,7 +190,7 @@ public final class ConnectorPolicy {
     private void check(String host, InetAddress a) {
         switch (NetworkAddresses.classify(a)) {
             case LOOPBACK -> {
-                if (!loopback) throw denied("The target resolves to a loopback address");
+                if (!loopback && !listedForLoopback(host)) throw denied("The target resolves to a loopback address");
             }
             case BLOCKED -> throw denied("The target resolves to a link-local, metadata or reserved address");
             case PRIVATE -> {
@@ -190,6 +200,35 @@ public final class ConnectorPolicy {
                 if (!allowExternal) throw denied("The target resolves to a public address");
             }
         }
+    }
+
+    /** A {@code loopbackHosts} entry names this host, with or without a port. */
+    private boolean listedForLoopback(String host) {
+        String bare = bare(host);
+        return loopbackHosts.stream().anyMatch(e -> bare(hostOf(e)).equals(bare));
+    }
+
+    /** True when an entry for the host has no port or names exactly this one. */
+    private boolean loopbackPortListed(String host, int port) {
+        String bare = bare(host);
+        return loopbackHosts.stream().filter(e -> bare(hostOf(e)).equals(bare))
+                .anyMatch(e -> hostOf(e).equals(e) || e.endsWith(":" + port));
+    }
+
+    /** "host:port", "[::1]:port" or a bare host: the host part. */
+    private static String hostOf(String entry) {
+        int colon = entry.lastIndexOf(':');
+        boolean bracketed = entry.startsWith("[");
+        if (colon < 0 || (!bracketed && entry.indexOf(':') != colon) || (bracketed && colon < entry.indexOf(']'))) return entry;
+        return entry.substring(0, colon);
+    }
+
+    private static String bare(String host) {
+        return host.startsWith("[") && host.endsWith("]") ? host.substring(1, host.length() - 1) : host;
+    }
+
+    private static int port(URI uri, String scheme) {
+        return uri.getPort() >= 0 ? uri.getPort() : scheme.equals("https") ? 443 : 80;
     }
 
     /** Private targets: allowed installation-wide, or the host is listed as internal or allowed. */

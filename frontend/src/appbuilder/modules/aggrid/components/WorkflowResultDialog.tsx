@@ -5,6 +5,7 @@ import { resolveI18n } from '../../../utils/textResolve';
 import { translate } from '../../../utils/translate';
 import { followInWindow } from '../../../utils/pageWindow';
 import { appUrl } from '../../../../basePath';
+import { responseFields } from './workflowResponseView';
 
 interface WorkflowResultDialogProps {
   result: {
@@ -14,7 +15,9 @@ interface WorkflowResultDialogProps {
     workflow: string;
     errorLevel?: 'info' | 'warning' | 'error';
     /** Key figures from the workflow's summary. */
-    stats?: { iterations?: number; changed?: number; failedSteps?: number; writes?: number };
+    stats?: { iterations?: number; changed?: number; failedSteps?: number; writes?: number; connectorWrites?: number };
+    /** What the workflow's response node answered; its sentence is the message, its plain fields are listed. */
+    response?: unknown;
     /** The action's own label: the title says what the user did, not which workflow ran. */
     title?: string;
     /** Where the result can be seen (e.g. the record page with the analysis) - one row only. */
@@ -139,15 +142,31 @@ export const WorkflowResultDialog: React.FC<WorkflowResultDialogProps> = ({
               <span><strong>{result.stats.iterations}</strong>{' '}
                 {translate('workflow.result.iterations', 'row(s) processed')}</span>
             )}
-            {typeof result.stats.changed === 'number' && (
+            {typeof result.stats.changed === 'number' && (result.stats.changed > 0 || !result.stats.connectorWrites) && (
               <span><strong>{result.stats.changed}</strong>{' '}
                 {translate('workflow.result.changed', 'record(s) changed')}</span>
+            )}
+            {typeof result.stats.connectorWrites === 'number' && result.stats.connectorWrites > 0 && (
+              <span><strong>{result.stats.connectorWrites}</strong>{' '}
+                {translate('workflow.result.connectorWrites', 'write(s) to connected systems')}</span>
             )}
             {typeof result.stats.failedSteps === 'number' && result.stats.failedSteps > 0 && (
               <span style={{ color: 'color-mix(in srgb, var(--cs-warn) 70%, var(--apb-heading))' }}><strong>{result.stats.failedSteps}</strong>{' '}
                 {translate('workflow.result.failedSteps', 'step(s) failed')}</span>
             )}
           </div>
+        )}
+
+        {responseFields(result.response).length > 0 && (
+          <dl data-testid="workflow-response" style={{ display: 'grid', gridTemplateColumns: 'max-content 1fr', gap: '4px 12px',
+                       margin: '0 0 16px', fontSize: '14px' }}>
+            {responseFields(result.response).map(([key, value]) => (
+              <React.Fragment key={key}>
+                <dt style={{ color: 'var(--apb-muted)' }}>{key}</dt>
+                <dd style={{ margin: 0, color: 'var(--apb-heading)', overflowWrap: 'anywhere' }}>{value}</dd>
+              </React.Fragment>
+            ))}
+          </dl>
         )}
 
         {result.link && (

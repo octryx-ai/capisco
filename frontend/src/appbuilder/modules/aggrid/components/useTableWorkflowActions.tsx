@@ -9,6 +9,7 @@ import { getBackendUrl, getAuthHeaders } from '../../../utils/backend';
 import { substituteVars, resolveI18n, getPageParams } from '../../../utils/textResolve';
 import { pausedRunText } from '../../../utils/workflowPause';
 import { fixedWorkflowValues } from './workflowActionInput';
+import { responseMessage } from './workflowResponseView';
 
 interface UseTableWorkflowActionsOptions {
   component: ContainerComponent;
@@ -308,6 +309,7 @@ export function useTableWorkflowActions({ component, t, resolvedPageId }: UseTab
             message:
               pausedText ||
               (ok && action.successMessage ? resolveI18n(action.successMessage, t) : '') ||
+              (ok ? responseMessage(result.response) : '') ||
               short.message ||
               result.error ||
               (ok
@@ -316,11 +318,13 @@ export function useTableWorkflowActions({ component, t, resolvedPageId }: UseTab
             data: JSON.stringify(result, null, 2),
             workflow: action.workflow,
             errorLevel: pausedText && severity === 'success' ? 'info' : severity === 'success' ? undefined : severity,
+            response: ok && !pausedText ? result.response : undefined,
             stats: {
               iterations: short.iterations,
               changed: short.changed,
               failedSteps: short.failedSteps,
-              writes: short.writes
+              writes: short.writes,
+              connectorWrites: short.connectorWrites
             }
           });
         } catch (err) {

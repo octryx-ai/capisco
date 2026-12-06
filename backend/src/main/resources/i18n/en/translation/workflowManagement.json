@@ -161,5 +161,6 @@
   "workflow.result.failedSteps": "step(s) failed",
   "workflow.result.iterations": "row(s) processed",
   "workflow.result.title": "Workflow result",
-  "workflow.startRoleDenied": "This workflow may only be started by the roles named on its start node."
+  "workflow.startRoleDenied": "This workflow may only be started by the roles named on its start node.",
+  "workflow.result.connectorWrites": "write(s) to connected systems"
 }

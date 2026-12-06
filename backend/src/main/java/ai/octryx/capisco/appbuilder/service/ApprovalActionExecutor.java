@@ -18,6 +18,7 @@ import java.time.Duration;
 import java.util.HashMap;
 import java.util.LinkedHashMap;
 import java.util.Map;
+import java.util.function.Function;
 
 /**
  * Executes an approved action on the server with configuration from the stored layout. HTTP actions go through
@@ -51,6 +52,16 @@ public class ApprovalActionExecutor {
         this.outbound = outbound;
     }
 
+    /** Page parameters and filters of the request, for ${param.x} and ${filter.x} in http, write and kv templates. */
+    public record PageValues(Map<String, String> params, Map<String, String> filters) {
+        public static final PageValues NONE = new PageValues(Map.of(), Map.of());
+
+        public PageValues {
+            params = params == null ? Map.of() : Map.copyOf(params);
+            filters = filters == null ? Map.of() : Map.copyOf(filters);
+        }
+    }
+
     /** As below, for a button without a page (no workspace decides). */
     public Map<String, Object> execute(JsonNode button, Map<String, Object> row, Map<String, Object> inputs,
                                        Map<String, Object> workflowInput) throws Exception {
@@ -66,14 +77,21 @@ public class ApprovalActionExecutor {
      */
     public Map<String, Object> execute(JsonNode button, Map<String, Object> row, Map<String, Object> inputs,
                                        Map<String, Object> workflowInput, Long pageId) throws Exception {
+        return execute(button, row, inputs, workflowInput, pageId, PageValues.NONE);
+    }
+
+    /** As above; {@code page} fills ${param.x} and ${filter.x} of http, write and kv templates like a workflow input. */
+    public Map<String, Object> execute(JsonNode button, Map<String, Object> row, Map<String, Object> inputs,
+                                       Map<String, Object> workflowInput, Long pageId, PageValues page) throws Exception {
         String actionType = text(button, "actionType", "workflow");
+        var values = ActionTemplate.values(row, inputs, page.params(), page.filters());
         switch (actionType) {
             case "http":
-                return executeHttp(button, row, inputs);
+                return executeHttp(button, values);
             case "write":
-                return executeWrite(button, row, inputs);
+                return executeWrite(button, values);
             case "kv":
-                return executeKv(button, row, inputs);
+                return executeKv(button, values);
             case "workflow":
                 return executeWorkflow(button, row, inputs, workflowInput, pageId);
             default:
@@ -85,21 +103,19 @@ public class ApprovalActionExecutor {
 
     /** Direct service call, so the execution carries the ApprovalExecutionContext for the KV_WRITE policy. */
     @SuppressWarnings("unchecked")
-    private Map<String, Object> executeKv(JsonNode button, Map<String, Object> row,
-                                          Map<String, Object> inputs) throws Exception {
+    private Map<String, Object> executeKv(JsonNode button, Function<String, Object> values) throws Exception {
         long datasourceId = button.path("kvDatasourceId").asLong(0);
         String bodyTemplate = text(button, "kvBodyTemplate", null);
         if (datasourceId <= 0 || bodyTemplate == null) {
             throw new IllegalArgumentException("A kv action needs kvDatasourceId and kvBodyTemplate");
         }
-        Map<String, Object> request = mapper.readValue(ActionTemplate.json(bodyTemplate, row, inputs), Map.class);
+        Map<String, Object> request = mapper.readValue(ActionTemplate.json(bodyTemplate, values), Map.class);
         return keyValueService.write(datasourceId, request);
     }
 
     // ------------------------------------------------------------------ http
 
-    private Map<String, Object> executeHttp(JsonNode button, Map<String, Object> row,
-                                            Map<String, Object> inputs) {
+    private Map<String, Object> executeHttp(JsonNode button, Function<String, Object> values) {
         String urlTemplate = text(button, "httpUrl", null);
         if (urlTemplate == null || urlTemplate.isBlank()) {
             throw new IllegalArgumentException("The button has no httpUrl");
@@ -109,7 +125,7 @@ public class ApprovalActionExecutor {
                     + "use a write, kv or workflow action for operations of this server");
         }
         String method = text(button, "httpMethod", "GET").toUpperCase();
-        String url = ActionTemplate.url(urlTemplate.trim(), row, inputs);
+        String url = ActionTemplate.url(urlTemplate.trim(), values);
 
         Map<String, String> headers = new LinkedHashMap<>();
         headers.put("Accept", "application/json");
@@ -117,7 +133,7 @@ public class ApprovalActionExecutor {
         String bodyTemplate = text(button, "httpBodyTemplate", null);
         if (bodyTemplate != null && !"GET".equals(method)) {
             headers.put("Content-Type", "application/json");
-            body = ActionTemplate.json(bodyTemplate, row, inputs).getBytes(StandardCharsets.UTF_8);
+            body = ActionTemplate.json(bodyTemplate, values).getBytes(StandardCharsets.UTF_8);
         }
 
         ConnectorResponse answer;
@@ -158,24 +174,22 @@ public class ApprovalActionExecutor {
 
     // ------------------------------------------------------------------ write
 
-    private Map<String, Object> executeWrite(JsonNode button, Map<String, Object> row,
-                                             Map<String, Object> inputs) throws Exception {
+    private Map<String, Object> executeWrite(JsonNode button, Function<String, Object> values) throws Exception {
         long datasetId = button.path("writeDatasetId").asLong(0);
         String table = text(button, "writeTable", null);
         String operation = text(button, "writeOperation", "UPDATE");
         if (datasetId <= 0 || table == null || table.isBlank()) {
             throw new IllegalArgumentException("A write action needs writeDatasetId and writeTable");
         }
-        Map<String, Object> values = resolveTemplateMap(text(button, "writeValuesTemplate", null), row, inputs);
-        Map<String, Object> where = resolveTemplateMap(text(button, "writeWhereTemplate", null), row, inputs);
+        Map<String, Object> set = resolveTemplateMap(text(button, "writeValuesTemplate", null), values);
+        Map<String, Object> where = resolveTemplateMap(text(button, "writeWhereTemplate", null), values);
         // The local-only rule and the identifier whitelist live in DatasetWriteService
-        return datasetWriteService.write(datasetId, operation, table, values, where);
+        return datasetWriteService.write(datasetId, operation, table, set, where);
     }
 
-    private Map<String, Object> resolveTemplateMap(String template, Map<String, Object> row,
-                                                   Map<String, Object> inputs) throws Exception {
+    private Map<String, Object> resolveTemplateMap(String template, Function<String, Object> values) throws Exception {
         if (template == null || template.isBlank()) return new LinkedHashMap<>();
-        JsonNode node = mapper.readTree(ActionTemplate.json(template, row, inputs));
+        JsonNode node = mapper.readTree(ActionTemplate.json(template, values));
         Map<String, Object> out = new LinkedHashMap<>();
         node.fields().forEachRemaining(e -> out.put(e.getKey(),
                 e.getValue().isValueNode() ? (e.getValue().isNumber() ? e.getValue().numberValue()

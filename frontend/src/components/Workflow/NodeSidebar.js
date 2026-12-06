@@ -82,7 +82,7 @@ const nodeTypes = [
   {
     type: 'scriptNode',
     name: 'Script',
-    description: 'Execute a custom script',
+    description: 'Run a registered script: it reads the run\'s variables as input and answers with return { ... } or output',
     icon: <FileCode className="text-node-logic-600" />,
     category: 'advanced'
   },
@@ -277,7 +277,7 @@ const nodeTypes = [
   {
     type: 'connectorNode',
     name: 'Connector',
-    description: 'Run a configured connector operation (read or write)',
+    description: 'Run a configured connector operation (read or write) with the rights of the user the run acts for; after an approval that is the user who started it',
     icon: <Plug className="text-node-data-600" />,
     category: 'advanced'
   },

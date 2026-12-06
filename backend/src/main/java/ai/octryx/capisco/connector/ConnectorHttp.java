@@ -80,6 +80,15 @@ public class ConnectorHttp {
      * Origin, policy, timeout and size limits are the same.
      */
     public ConnectorResponse send(ResolvedTarget target, String method, String pathAndQuery, byte[] body, String authorization) {
+        return send(target, method, pathAndQuery, body, authorization, Map.of());
+    }
+
+    /**
+     * As above, plus the operation's own headers. They may not replace a header the call already sets (login,
+     * content negotiation) nor be a framing, cookie or authorization header.
+     */
+    public ConnectorResponse send(ResolvedTarget target, String method, String pathAndQuery, byte[] body, String authorization,
+                                  Map<String, String> extra) {
         if (pathAndQuery == null || !pathAndQuery.startsWith("/") || pathAndQuery.startsWith("//") || pathAndQuery.contains("/../")) {
             throw new ConnectorException(HttpStatus.BAD_REQUEST.value(), "invalidParams", "Invalid path");
         }
@@ -102,6 +111,16 @@ public class ConnectorHttp {
             }
         } else if (target.service() != null) authorize(target.service(), headers);
         else authorize(target.credential(), headers);
+        if (extra != null) {
+            var taken = new java.util.HashSet<String>();
+            headers.keySet().forEach(h -> taken.add(h.toLowerCase(java.util.Locale.ROOT)));
+            extra.forEach((name, value) -> {
+                if (!validHeaderName(name) || "authorization".equalsIgnoreCase(name) || !taken.add(name.toLowerCase(java.util.Locale.ROOT))) {
+                    throw ConnectorException.misconfigured("Header " + name + " is not allowed");
+                }
+                headers.put(name, value);
+            });
+        }
         return execute(target.policy(), method, uri, headers, body, limit);
     }
 

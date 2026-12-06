@@ -60,7 +60,7 @@ public class AuditTrailService {
             entry.setAction(action);
             entry.setEntityType(entityType);
             entry.setEntityId(entityId);
-            entry.setDetails(truncate(details));
+            entry.setDetails(truncate(ai.octryx.capisco.security.ApprovalDecision.annotate(details)));
             entry.setTenantId(TenantResolver.resolveTenant());
             entry.setOutcome("SUCCESS");
             chain.append(entry);
@@ -99,7 +99,7 @@ public class AuditTrailService {
         entry.setAction(action);
         entry.setEntityType(entityType);
         entry.setEntityId(entityId);
-        entry.setDetails(truncate(details));
+        entry.setDetails(truncate(ai.octryx.capisco.security.ApprovalDecision.annotate(details)));
         entry.setTenantId(tenantId != null ? tenantId : TenantResolver.resolveTenant());
         entry.setOutcome(outcome != null ? outcome : "SUCCESS");
         entry.setWorkflowId(workflowId);

@@ -237,6 +237,8 @@ export interface PageQueryHandle {
   truncated: boolean;
   /** kind=chart only: what each answer column is (role, label, format), the resolved range, the server time. */
   chart?: QueryState['chart'];
+  /** kind=provider: required parameters still empty; the query waits for them instead of running. */
+  needsInput?: string[];
 }
 
 /**
@@ -293,7 +295,8 @@ export const usePageQuery = (name?: string | null): PageQueryHandle => {
     exists,
     run,
     truncated: queryState?.truncated === true,
-    chart: queryState?.chart
+    chart: queryState?.chart,
+    needsInput: queryState?.needsInput
   };
 };
 

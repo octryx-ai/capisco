@@ -203,7 +203,7 @@
   "componentProps.workflow.validation.keyValue.ttl": "TTL seconds must be > 0 for EXPIRE.",
   "componentProps.workflow.validation.keyValue.value": "Value is required for SET.",
   "componentProps.workflow.sidebar.node.connector": "Connector",
-  "componentProps.workflow.sidebar.node.connector.description": "Run a configured connector operation (read or write)",
+  "componentProps.workflow.sidebar.node.connector.description": "Run a configured connector operation (read or write) with the rights of the user the run acts for; after an approval that is the user who started it",
   "componentProps.workflow.connector.unavailable": "Connector catalogue could not be loaded (administrators only).",
   "componentProps.workflow.connector.operation": "Operation",
   "componentProps.workflow.connector.choose": "Choose",
@@ -255,5 +255,7 @@
   "componentProps.workflow.listEntry.tenantKeyPropertyUnknown": "not defined",
   "componentProps.workflow.sidebar.node.listEntry": "List entry",
   "addParam": "Add parameter",
-  "configured": "Configured"
+  "configured": "Configured",
+  "componentProps.workflow.sidebar.node.script": "Script",
+  "componentProps.workflow.sidebar.node.script.description": "Run a registered script: it reads the run's variables as input and answers with return { ... } or output"
 }

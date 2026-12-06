@@ -59,4 +59,5 @@ final class EngineServices {
     TenantPropertyNodeService tenantPropertyNodeService;
     WorkflowIdempotencyService idempotencyService;
     UpsertNodeService upsertNodeService;
+    ai.octryx.capisco.workflow.extension.ExtensionNodeRunner extensionNodes;
 }

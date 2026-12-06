@@ -257,5 +257,9 @@
   "addParam": "Add parameter",
   "configured": "Configured",
   "componentProps.workflow.sidebar.node.script": "Script",
-  "componentProps.workflow.sidebar.node.script.description": "Run a registered script: it reads the run's variables as input and answers with return { ... } or output"
+  "componentProps.workflow.sidebar.node.script.description": "Run a registered script: it reads the run's variables as input and answers with return { ... } or output",
+  "componentProps.workflow.sidebar.category.extensions": "Extensions",
+  "componentProps.workflow.validation.extension.type": "The node type is missing.",
+  "componentProps.workflow.validation.extension.required": "Required: {{fields}}",
+  "componentProps.workflow.extension.unknown": "This node type is not installed here."
 }

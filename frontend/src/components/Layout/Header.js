@@ -54,7 +54,8 @@ const STATIC_TITLES = {
   objects: 'Objects',
   taxonomies: 'Taxonomies',
   'system/banners': 'Banners',
-  'system/help': 'Help Pages'
+  'system/help': 'Help Pages',
+  'system/messaging': 'Messaging'
 };
 
 // App Builder sub-pages: shown as "App Builder › <page>" instead of only "App Builder".

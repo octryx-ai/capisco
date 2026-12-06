@@ -124,7 +124,7 @@ public class PageProviderService {
             throw new PageProviderException(HttpStatus.SERVICE_UNAVAILABLE, reason.get(), "Data provider unavailable");
         }
         long start = System.currentTimeMillis();
-        var read = provider.read(params, limit);
+        var read = provider.read(params, limit, request.pageId());
         // Reads can wait on an external service. Revoked VIEW or publication
         // must take effect before any returned data leaves this request.
         access.require(request.pageId(), Permission.VIEW);

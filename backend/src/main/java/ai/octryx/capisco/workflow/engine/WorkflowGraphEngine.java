@@ -119,6 +119,12 @@ public class WorkflowGraphEngine {
         services.upsertNodeService = service;
     }
 
+    /** Node types registered by the core and by modules (graph type {@code extensionNode}). */
+    @Autowired(required = false)
+    public void setExtensionNodes(@Lazy ai.octryx.capisco.workflow.extension.ExtensionNodeRunner runner) {
+        services.extensionNodes = runner;
+    }
+
     /**
      * Runs the graph from its start node.
      *

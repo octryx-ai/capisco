@@ -5,6 +5,7 @@ import 'reactflow/dist/style.css';
 import './workflowStudio.css';
 
 import NodeSidebar from './NodeSidebar';
+import { extensionNodeData } from './editor/useWorkflowExtensionNodes';
 import useDynamicTranslation from '../../hooks/useDynamicTranslation';
 import { useAuth } from '../../context/AuthContext';
 import { useConfirm } from '../../context/ConfirmContext';
@@ -78,8 +79,9 @@ const WorkflowEditor = () => {
           existingNodes={nodes}
           collapsed={sidebarCollapsed}
           onToggleCollapse={() => setSidebarCollapsed((v) => !v)}
-          onDragStart={(event, nodeType) => {
+          onDragStart={(event, nodeType, extension) => {
             event.dataTransfer.setData('application/reactflow', nodeType);
+            if (extension) event.dataTransfer.setData('application/capisco-extension', JSON.stringify(extensionNodeData(extension)));
             event.dataTransfer.effectAllowed = 'move';
           }}
         />

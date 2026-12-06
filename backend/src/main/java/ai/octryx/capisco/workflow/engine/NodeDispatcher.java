@@ -104,6 +104,10 @@ final class NodeDispatcher {
                 return locks.lock(configuration, nodeId, state);
             case "errorHandlerNode":
                 return flow.errorHandler(configuration, nodeId, state);
+            case "extensionNode":
+                if (services.extensionNodes == null) return NodeOutcome.fail("Extension nodes are not available");
+                return simple(type, nodeId, state,
+                        services.extensionNodes.run(nodeId, data, configuration, state.vars, state.context));
             default:
                 logger.warn("Unsupported node type '{}' - passing through", type);
                 state.addStep(type, nodeId, "success", "Unsupported node type - passed through");

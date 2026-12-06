@@ -30,6 +30,13 @@ filter chips with counts (All, Messages, Notes, Events), the order switch (oldes
 
 ## How to set it up
 
+Conversations stored in Capisco (see [conversations.md](conversations.md)) need no SQL: add a page query of kind
+**Provider**, choose **Conversation entries** and map its `conversation` parameter (or `recordKind`, `recordType`,
+`recordKey`) to page parameters. The server leaves internal entries out for readers outside the team, and the rows
+already use the column names below. For the composer pick a workflow with the node **Add message** or **Add note**.
+
+For entries kept in your own tables:
+
 1. Add a page query that returns one row per entry of the record, e.g. for a page opened with `?record_id=4711`:
 
    ```sql

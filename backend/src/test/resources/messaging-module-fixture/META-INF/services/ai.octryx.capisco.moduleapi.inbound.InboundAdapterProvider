@@ -1,0 +1,4 @@
+# Test-only: loaded by ModuleContributionsTest through its own class loader, so no other test sees them.
+ai.octryx.capisco.messaging.fixture.FixtureInboundProvider
+ai.octryx.capisco.messaging.fixture.BrokenInboundProvider
+ai.octryx.capisco.messaging.fixture.DoesNotExistProvider

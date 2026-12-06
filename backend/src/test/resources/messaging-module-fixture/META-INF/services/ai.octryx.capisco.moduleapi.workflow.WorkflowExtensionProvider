@@ -1,0 +1,2 @@
+# Test-only: loaded by ModuleContributionsTest through its own class loader.
+ai.octryx.capisco.messaging.fixture.FixtureWorkflowProvider

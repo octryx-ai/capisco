@@ -30,6 +30,8 @@ import {
 } from 'lucide-react';
 
 import useDynamicTranslation from '../../hooks/useDynamicTranslation';
+import ExtensionPaletteGroup, { extensionMatches } from './ExtensionPaletteGroup';
+import useWorkflowExtensionNodes from './editor/useWorkflowExtensionNodes';
 import { Database, Plug, Building2, ListPlus } from 'lucide-react';
 import { Box } from 'lucide-react';
 import { Grid } from 'lucide-react';
@@ -355,7 +357,9 @@ const NodeSidebar = ({ onDragStart, existingNodes = [], collapsed = false, onTog
     setCollapsedGroups(prev => ({ ...prev, [category]: !prev[category] }));
   };
 
-  const totalVisible = Object.values(filteredGrouped).reduce((sum, list) => sum + list.length, 0);
+  const extensionNodes = useWorkflowExtensionNodes();
+  const totalVisible = Object.values(filteredGrouped).reduce((sum, list) => sum + list.length, 0)
+    + extensionMatches(extensionNodes, query).length;
 
   return (
     <aside className={`wf-palette${collapsed ? ' wf-palette--collapsed' : ''}`}>
@@ -440,6 +444,12 @@ const NodeSidebar = ({ onDragStart, existingNodes = [], collapsed = false, onTog
               </div>
             );
           })}
+          <ExtensionPaletteGroup
+            nodes={extensionNodes}
+            query={query}
+            title={translate('componentProps.workflow.sidebar.category.extensions', 'Extensions')}
+            onDragStart={onDragStart}
+          />
           {totalVisible === 0 && (
             <div style={{ padding: '16px 8px', textAlign: 'center', fontSize: 12, color: 'var(--apb-muted)' }}>
               {translate('help.noResults', 'Nothing found')}

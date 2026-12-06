@@ -78,8 +78,8 @@
       "description": "JSON string: state value -> colour. Status tokens good / warning / serious / critical use the theme's reserved status colours (light and dark); any other value is used as CSS colour. States not listed keep the categorical palette (order of first appearance). Works in both displays."
     },
     {
-      "name": "link", "in": "properties", "type": "json-object", "default": null, "setByCreateNew": false, "required": false,
-      "description": "events only: JSON string {pageId, params:{paramName: column}} - clicking a dot opens that page with values of the dot's row (same format as recordsummary field links)."
+      "name": "link", "in": "properties", "type": "json-object", "default": "", "setByCreateNew": false, "required": false,
+      "description": "JSON string {pageId, params:{paramName: column}} - clicking a dot (events display) or a segment (segments display) opens that page with values of its row (same format as recordsummary field links)."
     },
     {
       "name": "showSummary", "in": "properties", "type": "boolean", "default": false, "setByCreateNew": false, "required": false,

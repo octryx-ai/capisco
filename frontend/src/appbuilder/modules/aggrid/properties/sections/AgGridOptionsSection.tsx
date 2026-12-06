@@ -82,6 +82,8 @@ export const AgGridOptionsSection: React.FC<AgGridOptionsSectionProps> = ({ comp
             onChange={e => set('selectionParamField', e.target.value.trim())} />
         </PropField>
       </PropRow>
+      <ToggleField label={t('props.aggrid.autoSelectSingleRow', { defaultValue: 'Select the only row by itself' })}
+        checked={props.autoSelectSingleRow === 'true'} onChange={checked => set('autoSelectSingleRow', checked ? 'true' : 'false')} />
     </PropGroup>
   </>;
 };

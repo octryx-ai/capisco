@@ -13,6 +13,8 @@ final class ApprovalTexts {
 
     static final String DEFAULT_TITLE = "Workflow Approval Required";
     static final int MAX_SUMMARY_ITEMS = 5;
+    /** Fields a workflow lists itself (summaryFields) are all shown, up to this many. */
+    static final int MAX_LISTED_SUMMARY_ITEMS = 12;
     private static final int MAX_TITLE_LENGTH = 255;
     private static final int MAX_VALUE_LENGTH = 120;
 
@@ -34,8 +36,8 @@ final class ApprovalTexts {
     }
 
     /**
-     * {@code summaryFields} lists paths ({@code "order.id"}) or {@code {label, path}} entries; without it the
-     * first scalar inputs are shown. Each entry is {@code {label, value}}.
+     * {@code summaryFields} lists paths ({@code "order.id"}) or {@code {label, path}} entries (up to 12); without it
+     * the first five scalar inputs are shown. Each entry is {@code {label, value}}.
      */
     static List<Map<String, String>> summary(Map<String, Object> configuration, Map<String, Object> vars,
                                              Map<String, Object> input) {
@@ -47,7 +49,7 @@ final class ApprovalTexts {
                 String label = field instanceof Map<?, ?> m && text(m.get("label")) != null
                         ? text(m.get("label")) : path.substring(path.lastIndexOf('.') + 1);
                 Object value = WorkflowValueResolver.value(vars, stripPlaceholder(path));
-                if (value != null && items.size() < MAX_SUMMARY_ITEMS) {
+                if (value != null && items.size() < MAX_LISTED_SUMMARY_ITEMS) {
                     items.add(item(label, value));
                 }
             }

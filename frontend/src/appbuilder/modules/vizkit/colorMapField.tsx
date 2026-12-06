@@ -4,10 +4,10 @@ import type { FieldItem } from '../../components/props';
 import type { TFunc } from '../../../utils/translateFunction';
 
 
-/** Panel editor of colorMap (series value -> colour), shown once the widget has a group column. */
-export const colorMapField = (t: TFunc, groupKey: string): FieldItem => ({
+/** Panel editor of colorMap (series value -> colour), shown once the widget has a group column (always without one). */
+export const colorMapField = (t: TFunc, groupKey?: string): FieldItem => ({
   kind: 'custom',
-  when: props => !!props[groupKey],
+  when: props => !groupKey || !!props[groupKey],
   render: (props, set) => (
     <KeyValueEditor
       label={t('props.visualization.colorMap', { defaultValue: 'Fixed colours per value' })}

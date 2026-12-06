@@ -6,6 +6,8 @@ import { FieldMappingPanel } from '../../components/props';
 import type { FieldItem } from '../../components/props';
 import { VizInteractionSection } from '../vizkit';
 import { chartQueryNote } from '../vizkit/fields';
+import { paletteField } from '../vizkit/paletteField';
+import { colorMapField } from '../vizkit/colorMapField';
 
 /** Gantt: row label, start and end, lane and colour columns. */
 export const GanttProperties: React.FC<ComponentPropertiesProps> = (panel) => {
@@ -26,7 +28,9 @@ export const GanttProperties: React.FC<ComponentPropertiesProps> = (panel) => {
       { key: 'maxRows', label: t('props.timeSeriesTable.maxRows', { defaultValue: 'Rows shown' }), placeholder: '200' }
     ] },
     { kind: 'toggle', key: 'showToday', defaultOn: true, label: t('props.gantt.showToday', { defaultValue: 'Line for now' }) },
-    chartQueryNote(t)
+    chartQueryNote(t),
+    paletteField(t),
+    colorMapField(t)
   ];
   return (
     <FieldMappingPanel panel={panel} type="gantt" icon={<GanttChart />} fields={fields}

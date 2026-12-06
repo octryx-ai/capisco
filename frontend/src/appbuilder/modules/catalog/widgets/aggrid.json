@@ -293,7 +293,7 @@
     },
     {
       "name": "selectionParamField", "in": "properties", "type": "string", "default": null, "setByCreateNew": false, "required": false,
-      "description": "Row field whose value is written to selectionParam. Empty = same name as selectionParam. If the row has no such field nothing is written."
+      "description": "Row field whose value is written to selectionParam. Empty = same name as selectionParam. If the row has no such field nothing is written. autoSelectSingleRow 'true' (property) selects the only row of the grid by itself, as a click would."
     },
     {
       "name": "rowClickEventName", "in": "properties", "type": "string", "default": null, "setByCreateNew": false, "required": false,

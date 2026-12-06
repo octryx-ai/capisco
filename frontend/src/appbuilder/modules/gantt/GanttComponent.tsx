@@ -6,7 +6,7 @@ import type { LegendEntry, TableColumn } from '../../viz';
 import { formatDateTime } from '../../viz/format';
 import { resolveI18n } from '../../utils/textResolve';
 import { fieldLabel } from '../../utils/fieldLabels';
-import { HoverTip, VizCard, categoryColor, emitPoint, fieldOr, intProp, labelOf, useBoxSize, useCrossHighlight, useWidgetRows, vizOptions } from '../vizkit';
+import { HoverTip, VizCard, emitPoint, fieldOr, intProp, labelOf, textMap, useBoxSize, useCrossHighlight, useWidgetRows, valueColor, vizOptions } from '../vizkit';
 import { timeAxisLabels, timeAxisUnit } from '../statetimeline/timeAxis';
 import { buildGantt, timeTicks } from './ganttModel';
 import type { GanttBar } from './ganttModel';
@@ -50,7 +50,7 @@ const durationText = (ms: number): string => {
 
 export const GanttComponent: React.FC<ComponentRenderProps> = ({ component, editMode, pageId }) => {
   const { t } = useTranslation();
-  const theme = useVizTheme();
+  const theme = useVizTheme(component.properties?.palette);
   const props = component.properties || {};
   const opts = vizOptions(props);
   const data = useWidgetRows(component, editMode, SAMPLE);
@@ -89,7 +89,8 @@ export const GanttComponent: React.FC<ComponentRenderProps> = ({ component, edit
   });
 
   const colorKeys = useMemo(() => [...new Set(model.lanes.flatMap(l => l.rows.flatMap(r => r.bars.map(b => b.colorKey))))].sort(), [model]);
-  const colorOf = (key: string) => categoryColor(theme, key, Math.max(0, colorKeys.indexOf(key)), opts.stableColors, pageId);
+  const colorMap = useMemo(() => textMap(props.colorMap), [props.colorMap]);
+  const colorOf = (key: string) => valueColor(theme, colorMap, key, Math.max(0, colorKeys.indexOf(key)), opts.stableColors, pageId);
 
   const labelW = Math.min(size.w * 0.3, Math.max(60, ...lines.filter(l => l.kind === 'row').map(l => textWidth((l as any).label, 12) + 16)));
   const plotW = Math.max(40, size.w - labelW - 8);

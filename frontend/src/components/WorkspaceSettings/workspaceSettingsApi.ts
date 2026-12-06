@@ -14,6 +14,8 @@ export interface WorkspaceSettings {
   color: string;
   startPath?: string | null;
   builtIn?: boolean;
+  /** The workspace's look in the shell (see components/Layout/workspaceTheme). */
+  theme?: Record<string, string>;
   owners: string[];
   builders: string[];
   rights: { manage: boolean; build: boolean; admin: boolean };
@@ -60,6 +62,9 @@ export const fetchSettings = async (base: string, headers: Headers, key: string)
 
 export const saveGeneral = async (base: string, headers: Headers, key: string, fields: GeneralFields) =>
   (await axios.put(`${settingsUrl(base, key)}/general`, fields, { headers })).data;
+
+export const saveTheme = async (base: string, headers: Headers, key: string, theme: Record<string, string>) =>
+  (await axios.put(`${settingsUrl(base, key)}/theme`, theme, { headers })).data as WorkspaceSettings;
 
 export const saveMembers = async (base: string, headers: Headers, key: string, owners: string[], builders: string[]) =>
   (await axios.put(`${settingsUrl(base, key)}/members`, { owners, builders }, { headers })).data as

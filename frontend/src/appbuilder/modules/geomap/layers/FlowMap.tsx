@@ -7,7 +7,9 @@ import type { LegendEntry, TableColumn } from '../../../viz';
 import type { VizTheme } from '../../../viz/theme';
 import { resolveI18n } from '../../../utils/textResolve';
 import { fieldLabel } from '../../../utils/fieldLabels';
-import { aggOf, categoryColor, emitPoint, fieldOr, formatOf, labelOf, useCrossHighlight, useWidgetRows, valueText, vizOptions } from '../../vizkit';
+import { aggOf, emitPoint, fieldOr, formatOf, labelOf, useCrossHighlight, useWidgetRows, valueText, vizOptions } from '../../vizkit';
+import { pinnedColor, valueColor } from '../../vizkit/colors';
+import { textMap } from '../../vizkit/options';
 import { countryName } from '../../countrycontext/countryModel';
 import type { CountryShape } from '../../countrycontext/countryModel';
 import { DEFAULT_TILE_URL, LayerFrame, unionBounds } from './LayerFrame';
@@ -39,8 +41,9 @@ const MAX_CATEGORIES = 8;
 
 export const FlowMap: React.FC<ComponentRenderProps> = ({ component, editMode, pageId }) => {
   const { t, i18n } = useTranslation();
-  const theme = useVizTheme();
+  const theme = useVizTheme(component.properties?.palette);
   const props = component.properties || {};
+  const colorMap = useMemo(() => textMap(props.colorMap), [props.colorMap]);
   const opts = vizOptions(props);
   const data = useWidgetRows(component, editMode, SAMPLE);
   const lang = i18n?.resolvedLanguage || i18n?.language || 'en';
@@ -108,7 +111,7 @@ export const FlowMap: React.FC<ComponentRenderProps> = ({ component, editMode, p
   const colorOf = (f: Flow): string => {
     if (!fields.colorField) return theme.categorical[0];
     const i = categories.indexOf(f.category);
-    return i < 0 ? theme.deemphasis : categoryColor(theme, f.category, i, opts.stableColors, pageId);
+    return i < 0 ? pinnedColor(theme, colorMap, f.category) ?? theme.deemphasis : valueColor(theme, colorMap, f.category, i, opts.stableColors, pageId);
   };
   const endName = (e: FlowEnd): string => (e.place ? `${countryName(e.place.shape, lang)} (${e.place.iso2})` : e.key.replace(',', ', '));
 
@@ -181,7 +184,7 @@ export const FlowMap: React.FC<ComponentRenderProps> = ({ component, editMode, p
     () => [...model.flows, ...model.domestic].map(f => ({ from: endName(f.from), to: endName(f.to), category: f.category, value: f.value })),
     [model, lang]
   );
-  const legend: LegendEntry[] = fields.colorField ? categories.map((c, i) => ({ label: c, color: categoryColor(theme, c, i, opts.stableColors, pageId) })) : [];
+  const legend: LegendEntry[] = fields.colorField ? categories.map((c, i) => ({ label: c, color: valueColor(theme, colorMap, c, i, opts.stableColors, pageId) })) : [];
 
   const view: LayerView = {
     summary: [

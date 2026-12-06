@@ -186,6 +186,7 @@ public class AppWorkspaceService {
         d.put("sortOrder", ws.getSortOrder());
         d.put("builtIn", ws.isBuiltIn());
         d.put("startPath", ws.getStartPath());
+        d.put("theme", WorkspaceTheme.read(ws.getTheme()));
         d.put("builders", new ArrayList<>(ws.getBuilders()));
         d.put("owners", new ArrayList<>(ws.getOwners()));
         if (apps != null) d.put("applications", apps);

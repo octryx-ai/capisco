@@ -11,5 +11,6 @@
   "props.gauge.thresholdsHint": "max in PERCENT of the bound, ascending. status: good | warning | serious | critical. The status always appears as a word next to the dial, never as colour alone.",
   "props.gauge.titlePlaceholder": "e.g. utilisation",
   "props.gauge.unitPlaceholder": "e.g. %",
-  "props.gauge.valuePlaceholder": "e.g. utilisation"
+  "props.gauge.valuePlaceholder": "e.g. utilisation",
+  "props.gauge.legendLine": "Status, utilisation and limit below the gauge"
 }

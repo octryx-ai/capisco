@@ -6,6 +6,7 @@ import { approvalSummary } from '../../../services/approvalSummary';
 import { resolveI18n } from '../../utils/textResolve';
 import { showNotification } from '../../utils/notification';
 import { ComponentRenderProps } from '../registry';
+import { refreshPageData } from '../../utils/pageDataRefresh';
 
 interface ApprovalItem {
   approvalId: string;
@@ -35,6 +36,7 @@ export const ApprovalPanelComponent: React.FC<ComponentRenderProps> = ({ compone
 
   const refreshSeconds = Number(component.properties?.refreshSeconds ?? 60);
   const maxItems = Number(component.properties?.maxItems ?? 10);
+  const summaryLimit = Number(component.properties?.summaryLimit) || undefined;
   const title = resolveI18n(component.content, t) || t('widget.approval.title', { defaultValue: 'Open approvals' });
 
   const load = useCallback(async () => {
@@ -70,6 +72,8 @@ export const ApprovalPanelComponent: React.FC<ComponentRenderProps> = ({ compone
       setDecision(null);
       setComment('');
       load();
+      // The grids and queries beside the panel show the decision; the resumed workflow may write a moment later
+      void refreshPageData(component.id, 1500);
     } catch (error: any) {
       showNotification(error?.response?.data?.error || t('widget.approval.decisionFailed', { defaultValue: 'The decision failed' }), 'error');
     }
@@ -162,9 +166,9 @@ export const ApprovalPanelComponent: React.FC<ComponentRenderProps> = ({ compone
             >
               <div style={{ fontSize: '12px', fontWeight: 600, color: 'var(--apb-heading)' }}>{approval.title}</div>
               {approval.description && <div style={{ fontSize: '12px', color: 'var(--apb-text)', marginTop: '2px' }}>{approval.description}</div>}
-              {approvalSummary(approval).length > 0 && (
+              {approvalSummary(approval, summaryLimit).length > 0 && (
                 <div data-testid="approval-summary" style={{ display: 'flex', flexWrap: 'wrap', gap: '4px 10px', marginTop: '4px', fontSize: '11px' }}>
-                  {approvalSummary(approval).map(item => (
+                  {approvalSummary(approval, summaryLimit).map(item => (
                     <span key={item.label} style={{ color: 'var(--apb-text)' }}>
                       <span style={{ color: 'var(--apb-muted)' }}>{item.label}:</span> {item.value}
                     </span>

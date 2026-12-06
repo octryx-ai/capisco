@@ -8,7 +8,8 @@ import { CountryValue } from '../../components/country/CountryValue';
 import type { GraphNode } from './graphModel';
 import { parseFieldList, tooltipRows } from './graphVisuals';
 import { GraphNodeCard, NodeCardAction } from './GraphNodeCard';
-import { actionsFor, parseNodeActions } from './graphNodeActions';
+import { actionsFor, nodeActionRow, parseNodeActions } from './graphNodeActions';
+import { GraphNodeWorkflowAction } from './GraphNodeWorkflowAction';
 
 interface GraphNodeCardHostProps {
   node: GraphNode;
@@ -52,9 +53,25 @@ export function GraphNodeCardHost({
   const type = typeLabel(node.group);
   const label = (text: string) => resolveI18n(text, t);
   const rows = tooltipRows(detailTips.length ? detailTips : nodeTips, node.data, node.side, label);
+  const row = nodeActionRow(node);
   const actions: NodeCardAction[] = actionsFor(nodeActions, node).map((a, i) => ({
     key: `${a.kind}-${i}`,
     icon: a.icon || a.kind,
+    ...(a.kind === 'link' ? { href: a.href } : {}),
+    ...(a.kind === 'workflow'
+      ? {
+          element: (
+            <GraphNodeWorkflowAction
+              id={`graph-node-${node.id}-workflow-${i}`}
+              label={label(a.label)}
+              icon={a.icon}
+              workflow={a.workflow!}
+              refreshQueries={a.refreshQueries}
+              row={row}
+            />
+          )
+        }
+      : {}),
     label: a.label
       ? label(a.label)
       : a.kind === 'isolate'

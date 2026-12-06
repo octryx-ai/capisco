@@ -137,5 +137,6 @@
   "props.aggrid.typeBooleanShort": "Yes/no",
   "props.linkColumns.hint": "Cell values become links that open a page with parameters taken from the row.",
   "props.aggrid.objectLinks": "Link object keys to their object page",
-  "props.aggrid.objectLinksHint": "Columns of the dataset that hold keys of an ontology object type open that object. A configured link column wins."
+  "props.aggrid.objectLinksHint": "Columns of the dataset that hold keys of an ontology object type open that object. A configured link column wins.",
+  "props.aggrid.autoSelectSingleRow": "Select the only row by itself"
 }

@@ -23,7 +23,27 @@ export interface GraphStyleOptions {
   large: boolean;
   /** The graph style; absent = classic. */
   preset?: GraphStyleName;
+  /** Node caption font size and width in px (captionSize, captionMaxWidth); absent = the style's own. */
+  captionSize?: number;
+  captionWidth?: number;
 }
+
+/** A caption setting in px within bounds; anything else leaves the style's own value. */
+export const captionPixels = (raw: unknown, min: number, max: number): number | undefined => {
+  const n = Number(raw);
+  return raw === '' || raw === null || raw === undefined || !Number.isFinite(n) ? undefined : Math.max(min, Math.min(max, Math.round(n)));
+};
+
+/** Caption size and width from the properties, grown with the nodes after a readable fit (growth > 1). */
+export const captionOptions = (size: unknown, width: unknown, preset: GraphStyleName, growth = 1): Pick<GraphStyleOptions, 'captionSize' | 'captionWidth'> => {
+  const px = captionPixels(size, 8, 24);
+  const w = captionPixels(width, 40, 400);
+  if (growth <= 1) return { captionSize: px, captionWidth: w };
+  return {
+    captionSize: Math.round((px ?? (preset === 'classic' ? MARKS.labelFontSize : 11)) * growth),
+    captionWidth: Math.round((w ?? (preset === 'classic' ? 90 : 110)) * growth)
+  };
+};
 
 export const GRAPH_IMAGE_CLASS = 'apb-graph-img';
 export const GRAPH_ICON_CLASS = 'apb-graph-icon';
@@ -46,12 +66,12 @@ export const graphStylesheet = (theme: VizTheme, o: GraphStyleOptions): any[] =>
       height: 'data(size)',
       label: o.nodeLabels ? 'data(label)' : '',
       'font-family': MARKS.fontFamily,
-      'font-size': MARKS.labelFontSize,
+      'font-size': o.captionSize ?? MARKS.labelFontSize,
       // The label carries an ink token, not the node colour
       color: theme.ink.primary,
       'text-valign': 'bottom',
       'text-margin-y': 4,
-      'text-max-width': '90px',
+      'text-max-width': `${o.captionWidth ?? 90}px`,
       'text-wrap': 'ellipsis',
       // Label below the node on a surface plate, so edges running under it do not cut the text
       'text-background-color': theme.surface,
@@ -117,7 +137,7 @@ export const graphStylesheet = (theme: VizTheme, o: GraphStyleOptions): any[] =>
   },
   {
     selector: `node.${GRAPH_FOCUS_CLASS}`,
-    style: { 'outline-width': 3, 'outline-color': o.focusColor, 'outline-offset': 3, 'outline-opacity': 0.9 }
+    style: { 'outline-width': 3, 'outline-color': 'data(focusColor)', 'outline-offset': 3, 'outline-opacity': 0.9 }
   },
   {
     // No glow: the highlighted node gets a ring in its status colour
@@ -158,11 +178,11 @@ const presetRules = (theme: VizTheme, o: GraphStyleOptions): any[] => {
       selector: 'node',
       style: {
         'font-family': GRAPH_FONT,
-        'font-size': 11,
+        'font-size': o.captionSize ?? 11,
         'font-weight': 500,
         color: theme.ink.primary,
         'text-margin-y': 5,
-        'text-max-width': '110px',
+        'text-max-width': `${o.captionWidth ?? 110}px`,
         'text-background-opacity': 0.92,
         'text-background-padding': '2px',
         'min-zoomed-font-size': o.large ? 9 : 7,
@@ -208,7 +228,7 @@ const presetRules = (theme: VizTheme, o: GraphStyleOptions): any[] => {
     {
       // The focus entity: the accent, a stronger ring and a stronger caption - no halo
       selector: `node.${GRAPH_FOCUS_CLASS}`,
-      style: { 'border-color': accent, 'border-width': card ? 2 : 3, 'font-weight': 600, 'outline-width': 0 }
+      style: { 'border-color': 'data(focusColor)', 'border-width': card ? 2 : 3, 'font-weight': 600, 'outline-width': 0 }
     },
     {
       selector: `node.${GRAPH_FOCUS_CLASS}.${GRAPH_STATUS_CLASS}`,

@@ -80,7 +80,15 @@ export function ParameterFormComponent({ component, editMode }: ComponentRenderP
             : !!p.queryName && (query.truncated || !query.exists)
               ? 'incomplete'
               : '';
-  const update = (field: string, value: string) => setDraft({ key: contextKey, values: { ...values, [field]: value } });
+  // A required input that nobody touched yet is not an error: it is marked once it was edited or left
+  const [touched, setTouched] = useState<{ key: string; names: string[] }>({ key: '', names: [] });
+  const touchedNames = touched.key === contextKey ? touched.names : [];
+  const touch = (field: string) =>
+    !touchedNames.includes(field) && setTouched({ key: contextKey, names: [...touchedNames, field] });
+  const update = (field: string, value: string) => {
+    setDraft({ key: contextKey, values: { ...values, [field]: value } });
+    touch(field);
+  };
   const prefix = `parameter-${component.id}`;
   return (
     <section className="apb-parameter-form" aria-label={resolveI18n(p.label, t) || t('parameterform.title')}>
@@ -98,7 +106,8 @@ export function ParameterFormComponent({ component, editMode }: ComponentRenderP
         !notice && (
           <div className="apb-parameter-grid">
             {fields.map(field => {
-              const issue = checked.issues[field.name];
+              const found = checked.issues[field.name];
+              const issue = found === 'required' && !touchedNames.includes(field.name) ? undefined : found;
               const id = `${prefix}-${field.name}`;
               const common = {
                 id,
@@ -107,7 +116,8 @@ export function ParameterFormComponent({ component, editMode }: ComponentRenderP
                 disabled: editMode || unavailable,
                 'aria-invalid': !!issue,
                 'aria-describedby': issue ? `${id}-error` : undefined,
-                onChange: (event: React.ChangeEvent<HTMLInputElement | HTMLSelectElement>) => update(field.name, event.target.value)
+                onChange: (event: React.ChangeEvent<HTMLInputElement | HTMLSelectElement>) => update(field.name, event.target.value),
+                onBlur: () => touch(field.name)
               };
               return (
                 <div key={field.name}>

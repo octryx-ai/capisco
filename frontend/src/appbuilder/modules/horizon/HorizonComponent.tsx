@@ -1,4 +1,4 @@
-import React, { useMemo, useState } from 'react';
+import React, { useId, useMemo, useState } from 'react';
 import { useTranslation } from 'react-i18next';
 import type { ComponentRenderProps } from '../registry';
 import { useVizTheme, MARKS } from '../../viz';
@@ -24,7 +24,7 @@ import {
 } from '../vizkit';
 import { timeAxisLabels, timeAxisUnit } from '../statetimeline/timeAxis';
 import { timeTicks } from '../gantt/ganttModel';
-import { buildHorizon, layerPath, meanOf } from './horizonModel';
+import { buildHorizon, layerPath, meanOf, rowLabelMetrics } from './horizonModel';
 import type { HSeries } from './horizonModel';
 import { showSummary } from '../widgetSummary';
 
@@ -87,6 +87,7 @@ export const HorizonComponent: React.FC<ComponentRenderProps> = ({ component, ed
   const xOf = (ms: number) => (t1 === t0 ? plotW / 2 : ((ms - t0) / (t1 - t0)) * plotW);
   const xs = model.times.map(xOf);
   const svgH = shown.length * rowH + AXIS_H;
+  const clipId = `apb-horizon-${useId().replace(/[^a-zA-Z0-9_-]/g, '')}`;
   const ticks = timeTicks(t0, t1, Math.max(2, Math.floor(plotW / 100)));
   const tickLabels = timeAxisLabels(ticks, timeAxisUnit(t1 - t0, ticks));
 
@@ -234,8 +235,14 @@ export const HorizonComponent: React.FC<ComponentRenderProps> = ({ component, ed
               const step = (sharedScale ? sharedMax : dev(s)) / bands;
               const y = r * rowH;
               const label = labelOfSeries(s);
+              const name = rowLabelMetrics(rowH, 12);
+              const last = rowLabelMetrics(rowH, 11);
+              const clip = `${clipId}-${r}`;
               return (
                 <g key={s.key} transform={`translate(0,${y})`} opacity={rowOpacity(s)}>
+                  <clipPath id={clip}>
+                    <rect x={0} y={0} width={plotW} height={rowH - 1} />
+                  </clipPath>
                   <rect x={0} y={0} width={plotW} height={rowH - 1} fill={theme.plane} />
                   {Array.from({ length: bands }, (_, k) => (
                     <React.Fragment key={k}>
@@ -245,27 +252,29 @@ export const HorizonComponent: React.FC<ComponentRenderProps> = ({ component, ed
                   ))}
                   <text
                     x={6}
-                    y={Math.min(rowH / 2, 14)}
+                    y={name.y}
                     dominantBaseline="central"
-                    fontSize={Math.min(12, rowH - 3)}
+                    fontSize={name.fontSize}
                     fontWeight={600}
                     fill={theme.ink.primary}
                     stroke={theme.surface}
-                    strokeWidth={3}
+                    strokeWidth={rowH < 20 ? 2 : 3}
                     paintOrder="stroke"
+                    clipPath={`url(#${clip})`}
                   >
                     {label}
                   </text>
                   <text
                     x={plotW - 6}
-                    y={Math.min(rowH / 2, 14)}
+                    y={last.y}
                     textAnchor="end"
                     dominantBaseline="central"
-                    fontSize={Math.min(11, rowH - 3)}
+                    fontSize={last.fontSize}
                     fill={theme.ink.primary}
                     stroke={theme.surface}
-                    strokeWidth={3}
+                    strokeWidth={rowH < 20 ? 2 : 3}
                     paintOrder="stroke"
+                    clipPath={`url(#${clip})`}
                     style={{ fontVariantNumeric: 'tabular-nums' }}
                   >
                     {valueText(s.last, format)}

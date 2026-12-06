@@ -1,7 +1,8 @@
 import React, { useState, useEffect, useCallback, useRef } from 'react';
 import { Outlet, useLocation } from 'react-router-dom';
 import Sidebar from './Sidebar';
-import { useInstanceDesign, instanceDesignStyle } from './instanceDesign';
+import { useInstanceDesign, instanceDesignStyle, useColorMode } from './instanceDesign';
+import { workspacePageStyle } from './workspaceTheme';
 import { AssistantProvider } from '../../assistant/AssistantProvider';
 import Header from './Header';
 import Footer from './Footer';
@@ -33,7 +34,10 @@ const readCollapsed = () => {
 };
 
 const Layout = () => {
-  const instanceDesign = useInstanceDesign();
+  const workspace = useWorkspaces();
+  const workspaceTheme = workspace.active?.theme;
+  const instanceDesign = useInstanceDesign(workspaceTheme);
+  const colorMode = useColorMode();
   const [sidebarOpen, setSidebarOpen] = useState(() => !readCollapsed());
   const [paletteOpen, setPaletteOpen] = useState(false);
   const [presentation, setPresentation] = useState({ preset: '', brand: '' });
@@ -45,7 +49,6 @@ const Layout = () => {
   const [activeMenu, setActiveMenu] = useState('');
   const { user, logout } = useAuth();
   const location = useLocation();
-  const workspace = useWorkspaces();
 
   const isHome = location.pathname === '/' || location.pathname === '';
   const isStudio = /^\/appbuilder\/\d+\/edit(?:\/|$)/.test(location.pathname);
@@ -110,7 +113,7 @@ const Layout = () => {
   return (
     <AssistantProvider><HelpProvider>
       <div
-        style={{ ...presentation.themeStyle, ...instanceDesignStyle(instanceDesign) }}
+        style={{ ...presentation.themeStyle, ...instanceDesignStyle(instanceDesign), ...workspacePageStyle(workspaceTheme, colorMode) }}
         className={`cs-shell ${presentation.preset === 'workbench' ? 'apb-workbench-shell' : ''}`}
         data-studio={isStudio ? 'true' : undefined}
       >

@@ -59,5 +59,19 @@
   "iconLibrary.builtin.address": "Address",
   "iconLibrary.builtin.jewelry": "Jewellery",
   "iconLibrary.builtin.flagged": "Flagged",
-  "iconLibrary.builtin.shop": "Shop"
+  "iconLibrary.builtin.shop": "Shop",
+  "iconLibrary.builtin.factory": "Factory (site)",
+  "iconLibrary.builtin.cog": "Cog (equipment)",
+  "iconLibrary.builtin.line": "Line (process step)",
+  "iconLibrary.builtin.warehouse": "Warehouse",
+  "iconLibrary.builtin.wrench": "Wrench (maintenance)",
+  "iconLibrary.builtin.gauge": "Gauge (sensor)",
+  "iconLibrary.builtin.energy": "Energy",
+  "iconLibrary.builtin.temperature": "Temperature",
+  "iconLibrary.builtin.lamp": "Lamp (lighting)",
+  "iconLibrary.builtin.candle": "Candle (flame)",
+  "iconLibrary.builtin.gift": "Gift (seasonal)",
+  "iconLibrary.builtin.furniture": "Furniture",
+  "iconLibrary.builtin.books": "Books",
+  "iconLibrary.builtin.sweets": "Sweets"
 }

@@ -10,6 +10,7 @@ import { fillTone, strokeTone } from './graphPresets';
 import { nodeCaption } from './graphModel';
 import type { FindableNode } from './GraphControls';
 import { graphLegendTone } from './GraphLegendChips';
+import { inheritedTypeOf } from './graphCategoryColors';
 
 interface GraphLegendInput {
   groups: string[];
@@ -58,6 +59,8 @@ export function graphLegendEntries({
       .forEach(v => {
         const color = edgeColor({ id: '', source: '', target: '', data: {}, colorValues: [v] } as GraphEdge, edgeColors, edgeOrder, edgeColorItems);
         const item = edgeColorItems.find(i => String(i.sourceValue || '').toLowerCase() === v.toLowerCase());
+        // A value that is also a node type and inherits its colour is listed once, as the type
+        if (inheritedTypeOf(v, groups, color, groupColor)) return;
         if (color) entries.push({ label: item ? resolveI18n(item.textValue || item.displayValue || v, t) : v, color });
       });
   }

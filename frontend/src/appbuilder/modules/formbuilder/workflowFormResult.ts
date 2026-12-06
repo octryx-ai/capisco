@@ -1,5 +1,6 @@
 import type { TFunc } from '../../../utils/translateFunction';
 import { refreshPageQueries } from '../../utils/pageParams';
+import { DATA_CHANGED_EVENT } from '../../utils/pageDataRefresh';
 import { closeDrawer } from '../../utils/drawerContext';
 import { showToast } from '../../utils/toast';
 import type { FormSchema } from './types';
@@ -117,6 +118,8 @@ export async function applyWorkflowFormResult({
         }
       }
     }
+    // Grids and widgets with their own queries (comments, lists) reload like after a button's workflow run
+    document.dispatchEvent(new CustomEvent(DATA_CHANGED_EVENT, { detail: { source: 'formbuilder', queries: schema.refreshQueries || [] } }));
     clearCommand();
     // After the reload of context + refreshQueries, so the page behind already shows the change.
     if (drawerTarget) closeDrawer(drawerTarget);

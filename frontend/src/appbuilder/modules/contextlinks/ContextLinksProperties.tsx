@@ -81,13 +81,17 @@ export function ContextLinksProperties(p: ComponentPropertiesProps) {
         id="contextlinks.selection"
         icon={<MousePointerClick />}
         title={t('contextLinks.editor.selection')}
-        summary={[props.selectionComponentId, listenTo].filter(Boolean).join(' · ')}
+        summary={[props.selectionComponentId, listenTo, props.followParam && `\${param.${props.followParam}}`].filter(Boolean).join(' · ')}
       >
         <PropField label={t('contextLinks.editor.selectionComponentId')}>
           <input type="text" value={props.selectionComponentId || ''} onChange={e => set('selectionComponentId', e.target.value)} />
         </PropField>
         <PropField label={t('contextLinks.editor.listenTo')}>
           <input type="text" value={listenTo} onChange={e => set('listenTo', e.target.value)} />
+        </PropField>
+        <PropField label={t('contextLinks.editor.followParam', { defaultValue: 'Or follow page parameter' })}
+          hint={t('contextLinks.editor.followParamHint', { defaultValue: 'While this parameter has a value the links read the page parameters, no selection needed' })}>
+          <input type="text" value={props.followParam || ''} placeholder="case_id" onChange={e => set('followParam', e.target.value.trim())} />
         </PropField>
       </PropSection>
     </>

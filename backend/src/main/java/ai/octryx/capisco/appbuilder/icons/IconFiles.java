@@ -3,6 +3,9 @@ package ai.octryx.capisco.appbuilder.icons;
 import ai.octryx.capisco.security.SvgAllowList;
 
 import java.nio.charset.StandardCharsets;
+import java.security.MessageDigest;
+import java.security.NoSuchAlgorithmException;
+import java.util.HexFormat;
 import java.util.Locale;
 import java.util.regex.Pattern;
 
@@ -29,6 +32,15 @@ public final class IconFiles {
             throw new IllegalArgumentException("An icon key is 1-64 lowercase letters, digits, '.', '_' or '-', starting with a letter or digit.");
         }
         return key;
+    }
+
+    /** The SHA-256 of stored bytes as lowercase hex. */
+    public static String sha256(byte[] bytes) {
+        try {
+            return HexFormat.of().formatHex(MessageDigest.getInstance("SHA-256").digest(bytes));
+        } catch (NoSuchAlgorithmException e) {
+            throw new IllegalStateException(e);
+        }
     }
 
     /** The picture to store (PNG, WebP, JPEG, GIF, or a cleaned SVG); IllegalArgumentException otherwise. */

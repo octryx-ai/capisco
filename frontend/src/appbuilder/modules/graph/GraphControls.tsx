@@ -27,6 +27,8 @@ export interface GraphViewerState {
   distance: number;
   spread: number;
   nodeScale: number;
+  /** Growth after an auto-fit that zoomed out too far to read icons (graphReadableFit); absent = 1. */
+  fitGrowth?: number;
 }
 
 export type ToolbarMode = 'full' | 'basic' | 'off';

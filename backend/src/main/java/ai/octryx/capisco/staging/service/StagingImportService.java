@@ -96,6 +96,14 @@ public class StagingImportService {
         this.ontology = ontology;
     }
 
+    /** Uploaded icons by key; absent in tests that build the service by hand. */
+    private StagingIcons icons;
+
+    @Autowired(required = false)
+    public void setIcons(StagingIcons icons) {
+        this.icons = icons;
+    }
+
     public StagingImportService(PlatformTransactionManager transactions) {
         this(transactions, List.of());
     }
@@ -146,8 +154,9 @@ public class StagingImportService {
         run.adoptedMenus.set(surplus.menuAdoptions(files));
         try {
             List<Difference> differences = new ArrayList<>(comparison.compareAll(files, mirror));
-            if (workspaces != null) differences.addAll(workspaceDifferences(files));
-            if (ontology != null) differences.addAll(ontologyDifferences(files));
+            if (workspaces != null) differences.addAll(folderDifferences(files, StagingWorkspaces.FOLDER, workspaces::compare));
+            if (ontology != null) differences.addAll(folderDifferences(files, StagingOntology.FOLDER, ontology::compare));
+            if (icons != null) differences.addAll(folderDifferences(files, StagingIcons.FOLDER, icons::compare));
             return differences;
         } finally {
             run.renamedSources.remove();
@@ -345,29 +354,16 @@ public class StagingImportService {
                 .setParameter("w", scope.workspaceId()).setParameter("a", applicationId).executeUpdate();
     }
 
-    private List<Difference> workspaceDifferences(Map<String, String> files) {
+    /** The differences of the files in one folder, each judged by {@code compare}. */
+    private List<Difference> folderDifferences(Map<String, String> files, String folder,
+                                               java.util.function.Function<JsonNode, Difference> compare) {
         List<Difference> out = new ArrayList<>();
         for (var e : files.entrySet()) {
-            if (!e.getKey().startsWith(StagingWorkspaces.FOLDER + "/")) continue;
+            if (!e.getKey().startsWith(folder + "/")) continue;
             try {
-                out.add(workspaces.compare(MAPPER.readTree(e.getValue())));
+                out.add(compare.apply(MAPPER.readTree(e.getValue())));
             } catch (Exception ex) {
-                out.add(new Difference(StagingWorkspaces.FOLDER, e.getKey(), e.getKey(), "unreadable", List.of(),
-                        "unreadable", ex.getMessage()));
-            }
-        }
-        return out;
-    }
-
-    private List<Difference> ontologyDifferences(Map<String, String> files) {
-        List<Difference> out = new ArrayList<>();
-        for (var e : files.entrySet()) {
-            if (!e.getKey().startsWith(StagingOntology.FOLDER + "/")) continue;
-            try {
-                out.add(ontology.compare(MAPPER.readTree(e.getValue())));
-            } catch (Exception ex) {
-                out.add(new Difference(StagingOntology.FOLDER, e.getKey(), e.getKey(), "unreadable", List.of(),
-                        "unreadable", ex.getMessage()));
+                out.add(new Difference(folder, e.getKey(), e.getKey(), "unreadable", List.of(), "unreadable", ex.getMessage()));
             }
         }
         return out;
@@ -381,6 +377,9 @@ public class StagingImportService {
         if (path.startsWith(StagingOntology.FOLDER + "/")) {
             ImportOwnerScope scope = run.scope.get();
             return ontology == null ? "skipped" : ontology.apply(content, hints, scope == null ? null : scope.workspaceId());
+        }
+        if (path.startsWith(StagingIcons.FOLDER + "/")) {
+            return icons == null ? "skipped" : icons.apply(content, hints);
         }
         if (path.startsWith("environment/")) {
             return connections.variable(content);

@@ -1,4 +1,6 @@
 import { OBJECT_LINE_ICONS } from './objectLineIcons';
+import { EQUIPMENT_LINE_ICONS } from './equipmentLineIcons';
+import { GOODS_LINE_ICONS } from './goodsLineIcons';
 
 /**
  * The default built-in icons: one family of Lucide line glyphs (ISC licence) on a 24 grid, copied as SVG text because
@@ -19,6 +21,8 @@ export const LINE_STROKE = 1.75;
 
 export const LINE_ICONS: Record<string, LineIcon> = {
   ...OBJECT_LINE_ICONS,
+  ...EQUIPMENT_LINE_ICONS,
+  ...GOODS_LINE_ICONS,
   card: { label: 'Card', group: 'entity', glyph: '<rect width="20" height="14" x="2" y="5" rx="2"/><line x1="2" x2="22" y1="10" y2="10"/>' }, // credit-card
   shop: {
     label: 'Shop',

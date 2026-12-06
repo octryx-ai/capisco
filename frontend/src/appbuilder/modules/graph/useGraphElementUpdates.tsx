@@ -1,4 +1,3 @@
-import type { GraphStyleName } from './graphPresets';
 import type { VizTheme } from '../../viz/theme';
 import React, { useEffect, useRef } from 'react';
 import cytoscape, { ElementDefinition } from 'cytoscape';
@@ -13,11 +12,13 @@ import {
   GRAPH_IMAGE_CLASS,
   GRAPH_NEAR_CLASS,
   GRAPH_STATUS_CLASS,
-  graphStylesheet
+  graphStylesheet,
+  type GraphStyleOptions
 } from './graphStyle';
 import { GraphViewerState } from './GraphControls';
 import { isBundleId } from './graphBundles';
 import { runGraphLayout } from './graphLayout';
+import { readableGrowth } from './graphReadableFit';
 import type { ElementLook } from './graphElementLook';
 
 interface UseGraphElementUpdatesOptions {
@@ -29,7 +30,7 @@ interface UseGraphElementUpdatesOptions {
   openBundle: (id: string) => void;
   looks: { nodes: Map<string, ElementLook>; edges: Map<string, ElementLook> };
   theme: VizTheme;
-  styleOptions: { curve: 'straight' | 'curved'; nodeLabels: boolean; edgeLabels: boolean; focusColor: string; large: boolean; preset: GraphStyleName };
+  styleOptions: GraphStyleOptions;
   viewer: GraphViewerState;
   layoutKeyRef: React.MutableRefObject<string>;
   visibilityRef: React.MutableRefObject<{ groups: ReadonlySet<string>; nodes: Set<string>; edges: ReadonlySet<string> }>;
@@ -38,6 +39,7 @@ interface UseGraphElementUpdatesOptions {
   hiddenOutcomes: ReadonlySet<string>;
   legendFilter: boolean;
   isolateId: string;
+  changeViewer: (patch: Partial<GraphViewerState>) => void;
 }
 
 export function useGraphElementUpdates({
@@ -57,7 +59,8 @@ export function useGraphElementUpdates({
   hiddenNodes,
   hiddenOutcomes,
   legendFilter,
-  isolateId
+  isolateId,
+  changeViewer
 }: UseGraphElementUpdatesOptions) {
   const pendingFindRef = useRef('');
   useEffect(() => {
@@ -208,6 +211,7 @@ export function useGraphElementUpdates({
     if (viewer.layout === 'manual') return;
     runGraphLayout(cy, viewer.layout, { distance: viewer.distance, spread: viewer.spread, nodes: graphRef.current.nodes.length });
     cy.fit(undefined, 20);
+    if (typeof cy.zoom === 'function') changeViewer({ fitGrowth: readableGrowth(cy.zoom(), graphRef.current.nodes.length) });
   }, [viewer.layout, viewer.distance, viewer.spread]);
 
   // Hide/show: only display changes on the live instance - no re-creation, no layout run

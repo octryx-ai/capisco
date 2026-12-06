@@ -22,6 +22,8 @@ public class AppWorkspace {
     @Column(name = "built_in", nullable = false) private boolean builtIn = false;
     /** Where opening the workspace leads (a page or route such as /appbuilder/12/view); null = the start page. */
     @Column(name = "start_path", length = 255) private String startPath;
+    /** The workspace's look in the shell as JSON (see WorkspaceTheme); null = the instance design. */
+    @Column(columnDefinition = "TEXT") private String theme;
 
     @ElementCollection(fetch = FetchType.EAGER)
     @CollectionTable(name = "workspace_applications", joinColumns = @JoinColumn(name = "workspace_id"))
@@ -63,6 +65,8 @@ public class AppWorkspace {
     public void setBuiltIn(boolean builtIn) { this.builtIn = builtIn; }
     public String getStartPath() { return startPath; }
     public void setStartPath(String startPath) { this.startPath = startPath; }
+    public String getTheme() { return theme; }
+    public void setTheme(String theme) { this.theme = theme; }
     public List<Long> getApplicationIds() { return applicationIds; }
     public void setApplicationIds(List<Long> applicationIds) { this.applicationIds = new ArrayList<>(applicationIds); }
 }

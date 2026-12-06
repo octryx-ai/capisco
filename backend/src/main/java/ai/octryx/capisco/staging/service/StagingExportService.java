@@ -64,6 +64,14 @@ public class StagingExportService {
         this.ontology = ontology;
     }
 
+    /** Uploaded icons of the icon library; absent in hand-built tests. */
+    private StagingIcons icons;
+
+    @Autowired(required = false)
+    public void setIcons(StagingIcons icons) {
+        this.icons = icons;
+    }
+
     /** Runs each part of the export in a read-only transaction of its own; absent when built by hand. */
     private TransactionTemplate parts;
 
@@ -143,6 +151,7 @@ public class StagingExportService {
         part("schema-models", failed, () -> connections.collectSchemaModels(files, failed));
         if (workspaces != null) part("workspaces", failed, () -> workspaces.collect(files, failed));
         if (ontology != null) part(StagingOntology.FOLDER, failed, () -> ontology.collect(files, failed));
+        if (icons != null) part(StagingIcons.FOLDER, failed, () -> icons.collect(files, failed));
         for (ModuleConfiguration module : moduleConfigurations) {
             part(ExportModules.folderOf(module), failed, () -> modules.collectModule(module, files));
         }

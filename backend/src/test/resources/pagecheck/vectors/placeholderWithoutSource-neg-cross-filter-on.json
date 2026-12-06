@@ -1,0 +1,28 @@
+{
+  "name": "placeholderWithoutSource-neg-cross-filter-on",
+  "layout": {
+    "version": "1.0",
+    "settings": {
+      "crossFilter": "on"
+    },
+    "containers": [
+      {
+        "id": "c1",
+        "type": "container",
+        "components": [
+          {
+            "id": "main_grid",
+            "type": "aggrid",
+            "content": "All Orders",
+            "dataset": "7",
+            "properties": {
+              "query": "SELECT * FROM orders WHERE ('${filter.cf.customer}' = '' OR customer = '${filter.cf.customer}')"
+            }
+          }
+        ]
+      }
+    ]
+  },
+  "context": {},
+  "expected": []
+}

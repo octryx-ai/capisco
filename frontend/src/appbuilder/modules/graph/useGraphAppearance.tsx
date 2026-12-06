@@ -8,7 +8,8 @@ import { graphGroupSlot, graphGroupReference } from './graphGroups';
 import { useCallback, useMemo, useRef } from 'react';
 import { resolveI18n } from '../../utils/textResolve';
 import { seriesColor, sequentialStep } from '../../viz/theme';
-import { GraphData, GraphNode, graphGroups, nodeCaption, nodeSize } from './graphModel';
+import { GraphData, GraphNode, graphGroups, nodeCaption } from './graphModel';
+import { nodeBaseSizes, nodeSizeScale } from './graphNodeSizing';
 import { flagIconUrl, iconGlyph, iconUrl } from '../../icons/iconLibrary';
 import { builtinIconInfo } from '../../icons/builtinIcons';
 import { countryAlpha2 } from '../../components/country/CountryValue';
@@ -49,6 +50,7 @@ import { bundleLabelFor, fillBundleLabel, parseBundleLabel } from './graphBundle
 import { isOn } from './graphViewOptions';
 import { edgeColorsWithCategories } from './graphCategoryColors';
 import { cachedPicture, type ElementLook } from './graphElementLook';
+import { captionOptions } from './graphStyle';
 
 interface UseGraphAppearanceOptions {
   graph: GraphData;
@@ -84,7 +86,7 @@ export function useGraphAppearance({
   iconVersion
 }: UseGraphAppearanceOptions) {
   const groups = useMemo(() => graphGroups(graph.nodes), [graph.nodes]);
-  const maxDegree = useMemo(() => graph.nodes.reduce((m, n) => Math.max(m, n.degree), 0), [graph.nodes]);
+  const baseSizes = useMemo(() => nodeBaseSizes(graph.nodes, nodeSizeScale(props.sizeScale)), [graph.nodes, props.sizeScale]);
   const maxWeight = useMemo(() => graph.edges.reduce((m, e) => Math.max(m, e.weight ?? 1), 0), [graph.edges]);
 
   const nodeColors = useMemo(() => parseMapping(props.nodeColors), [props.nodeColors]);
@@ -122,6 +124,12 @@ export function useGraphAppearance({
   // The old glow only on request (highlightEffect = 'glow', classic style); otherwise a ring in the status colour
   const glowOn = preset === 'classic' && props.highlightEffect === 'glow';
   const focusColor = safeColor(props.focusColor) || (preset === 'classic' ? theme.categorical[0] : accentColor(theme));
+  // A focus node whose type has a nodeColors entry keeps that colour for its ring (as the legend shows it)
+  const typedFocus = useCallback(
+    (group: string | undefined, drawn: string) =>
+      !safeColor(props.focusColor) && group && safeColor(nodeColors[group.trim().toLowerCase()]) ? drawn : focusColor,
+    [props.focusColor, nodeColors, focusColor]
+  );
   // The same category is one colour on nodes and on edges (see graphCategoryColors).
   const edgeColors = useMemo(
     () => edgeColorsWithCategories(parseMapping(props.edgeColors), edgeColorItems, [...groups, ...Object.keys(nodeColors)], groupColor),
@@ -143,7 +151,9 @@ export function useGraphAppearance({
   );
 
   /** Data and classes of every element as it should look now. */
+  const fitGrowth = viewer.fitGrowth ?? 1;
   const looks = useMemo(() => {
+    const grow = viewer.nodeScale * fitGrowth;
     const nodes = new Map<string, ElementLook>();
     const edges = new Map<string, ElementLook>();
     const rings =
@@ -157,7 +167,7 @@ export function useGraphAppearance({
     const mapped = Object.keys(highlightMap).length > 0;
     graph.nodes.forEach(n => {
       const color = groupColor(n.group);
-      const base = nodeSize(n.degree, maxDegree);
+      const base = baseSizes.get(n.id) ?? 18;
       const ring = rings ? { ring: rings.get(n.id) ?? 0 } : {};
       if (preset === 'classic') {
         const icon = pickIcon(nodeIconCandidates(n, iconRules), (key, c) => iconUrl(key, c || color, iconSet), color);
@@ -171,11 +181,12 @@ export function useGraphAppearance({
           ? cachedPicture(`bundle|${n.bundle.count}|${color}|${theme.surface}`, () => countBadgeSvg(n.bundle!.count, color, theme.surface))
           : nodeBadge(n, badgeKind, { flagUrl: roundFlag, iconUrl: key => iconUrl(key, color, iconSet) });
         const layers = nodeLayers(glowOn && statusColor ? glowUrl(statusColor, !!icon) : null, icon?.url || null, badge);
-        const size = Math.round((icon ? Math.max(base + 8, 34) : base) * viewer.nodeScale * (layers?.box ?? 1));
+        const size = Math.round((icon ? Math.max(base + 8, 34) : base) * grow * (layers?.box ?? 1));
         nodes.set(n.id, {
           data: {
             color,
             size,
+            focusColor: typedFocus(n.group, color),
             glow: glowOn && statusColor ? statusColor : '',
             statusColor: statusColor || '',
             ...ring,
@@ -218,8 +229,8 @@ export function useGraphAppearance({
       const status = !!statusColor;
       const badge = !n.bundle && badgeKind !== 'icon' && badgeValue ? badgeValue : undefined;
       if (preset === 'card') {
-        const w = Math.round(CARD_SIZE.width * viewer.nodeScale);
-        const h = Math.round(CARD_SIZE.height * viewer.nodeScale);
+        const w = Math.round(CARD_SIZE.width * grow);
+        const h = Math.round(CARD_SIZE.height * grow);
         const reference = n.group ? graphGroupReference(n.group, groupReferences) : null;
         const category = builtinIconInfo(String(n.attrs?.icon ?? ''));
         const sub =
@@ -252,6 +263,7 @@ export function useGraphAppearance({
             w,
             h,
             statusColor,
+            focusColor: typedFocus(n.group, strokeTone(color, mode)),
             ...ring,
             bgImages: [url],
             bgW: ['100%'],
@@ -271,12 +283,13 @@ export function useGraphAppearance({
       }
       // A bundle: the count where the status mark sits (upper right), its status mark - if any - lower right
       const layers = n.bundle ? presetLayers(glyph, mark, chip, true) : presetLayers(glyph, chip, mark, badgeKind !== 'text');
-      const size = Math.round(Math.max(base + 10, 34) * viewer.nodeScale * (isFocus ? 1.3 : n.bundle ? 1.15 : 1));
+      const size = Math.round(Math.max(base + 10, 34) * grow * (isFocus ? 1.3 : n.bundle ? 1.15 : 1));
       nodes.set(n.id, {
         data: {
           color: tone,
           size,
           statusColor,
+          focusColor: typedFocus(n.group, strokeTone(color, mode)),
           ...ring,
           ...(n.bundle ? { label: bundleCaption(n) } : {}),
           ...(layers ? { bgImages: layers.images, bgW: layers.widths, bgH: layers.heights, bgX: layers.xs, bgY: layers.ys } : {})
@@ -338,9 +351,10 @@ export function useGraphAppearance({
     highlightMap,
     highlightDefault,
     badgeKind,
-    maxDegree,
+    baseSizes,
     maxWeight,
     viewer.nodeScale,
+    fitGrowth,
     viewer.layout,
     focus,
     props.edgeColorField,
@@ -357,7 +371,8 @@ export function useGraphAppearance({
     layoutName,
     groupReferences,
     t,
-    bundleCaption
+    bundleCaption,
+    typedFocus
   ]);
   const looksRef = useRef(looks);
   looksRef.current = looks;
@@ -370,9 +385,10 @@ export function useGraphAppearance({
       edgeLabels: viewer.edgeLabels,
       focusColor,
       large,
-      preset
+      preset,
+      ...captionOptions(props.captionSize, props.captionMaxWidth, preset, fitGrowth)
     }),
-    [viewer.curve, viewer.nodeLabels, viewer.edgeLabels, focusColor, large, preset]
+    [viewer.curve, viewer.nodeLabels, viewer.edgeLabels, focusColor, large, preset, props.captionSize, props.captionMaxWidth, fitGrowth]
   );
   const styleRef = useRef(styleOptions);
   styleRef.current = styleOptions;

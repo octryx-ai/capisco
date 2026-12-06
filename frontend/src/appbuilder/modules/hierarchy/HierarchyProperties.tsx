@@ -6,6 +6,8 @@ import { FieldMappingPanel } from '../../components/props';
 import type { FieldItem } from '../../components/props';
 import { VizInteractionSection } from '../vizkit';
 import { chartHeightField, chartQueryNote, formatField } from '../vizkit/fields';
+import { paletteField } from '../vizkit/paletteField';
+import { colorMapField } from '../vizkit/colorMapField';
 
 /** Sunburst and partition: the level columns (outermost first) and the value. */
 export const HierarchyProperties: React.FC<ComponentPropertiesProps & { type: 'sunburst' | 'partition' }> = ({ type, ...panel }) => {
@@ -33,7 +35,9 @@ export const HierarchyProperties: React.FC<ComponentPropertiesProps & { type: 's
       ]
     },
     chartHeightField(t),
-    chartQueryNote(t)
+    chartQueryNote(t),
+    paletteField(t),
+    colorMapField(t)
   ];
   return (
     <FieldMappingPanel

@@ -59,5 +59,21 @@
   "workspaceSettings.transfer.import": "Import",
   "workspaceSettings.transfer.importHint": "Only this workspace changes. Same-named objects of other workspaces stay untouched; nothing is deleted.",
   "workspaceSettings.transfer.ownersOnly": "Only owners of this workspace and administrators export and import it.",
-  "workspaceSettings.transfer.run": "Import into this workspace"
+  "workspaceSettings.transfer.run": "Import into this workspace",
+  "workspaceSettings.tab.theme": "Theme",
+  "workspaceSettings.theme.lead": "Colours this workspace brings to the header, the sidebar and its pages while it is open. Empty fields keep the instance design.",
+  "workspaceSettings.theme.accent": "Accent",
+  "workspaceSettings.theme.pageBackground": "Page background",
+  "workspaceSettings.theme.headerBackground": "Header background",
+  "workspaceSettings.theme.headerText": "Header text",
+  "workspaceSettings.theme.sidebarBackground": "Sidebar background",
+  "workspaceSettings.theme.sidebarText": "Sidebar text",
+  "workspaceSettings.theme.shellBorder": "Shell border",
+  "workspaceSettings.theme.navigationSurface": "Active navigation item",
+  "workspaceSettings.theme.navigationHover": "Navigation hover",
+  "workspaceSettings.theme.mode": "Shell",
+  "workspaceSettings.theme.modeFollow": "Follows light and dark mode",
+  "workspaceSettings.theme.modeDark": "Always dark",
+  "workspaceSettings.theme.reset": "Use the instance design",
+  "workspaceSettings.theme.picker": "Pick a colour"
 }

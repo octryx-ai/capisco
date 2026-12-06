@@ -39,7 +39,8 @@ export const checkStatic = (layout: unknown, environment: Environment = {}): Fin
     }
   }
 
-  rulePlaceholders(queries, all, findings, headerFilterNames(parsePageFilters(isObject(layout.settings) ? layout.settings : null)));
+  const settings = isObject(layout.settings) ? layout.settings : null;
+  rulePlaceholders(queries, all, findings, headerFilterNames(parsePageFilters(settings)), settings?.crossFilter === 'on');
   ruleTemplate(queries, findings);
   ruleTileWithoutQuery(all, new Set(namedQueryNames.keys()), findings);
   ruleFieldMapping(all, namedQueryNames, findings);

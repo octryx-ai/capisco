@@ -94,3 +94,9 @@ export const layerPath = (xs: number[], values: (number | null)[], base: number,
   flush();
   return d;
 };
+
+/** Font size and middle of a row's labels: they stay inside the row's band, so the next band is never struck through. */
+export const rowLabelMetrics = (rowH: number, largest: number): { fontSize: number; y: number } => {
+  const band = Math.max(1, rowH - 1);
+  return { fontSize: Math.max(7, Math.min(largest, Math.floor(band * 0.7))), y: band / 2 };
+};

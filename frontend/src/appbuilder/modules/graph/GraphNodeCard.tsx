@@ -2,7 +2,7 @@ import React from 'react';
 import { useTranslation } from 'react-i18next';
 import { ArrowUpRight, Copy, EyeOff, FileText, Focus, Folder, Search, User, X } from 'lucide-react';
 import type { VizTheme } from '../../viz/theme';
-import { GRAPH_FONT } from './graphPresets';
+import { GRAPH_FONT, accentColor } from './graphPresets';
 
 /**
  * The card of a clicked node: what it is (title, type, country), its facts (nodeDetailFields, a value may be copied)
@@ -19,6 +19,10 @@ export interface NodeCardAction {
   label: string;
   icon?: string;
   onClick: () => void;
+  /** A page link: drawn as a link to this address, not as a button. */
+  href?: string;
+  /** A workflow action brings its own button (GraphNodeWorkflowAction). */
+  element?: React.ReactNode;
 }
 
 const ICONS: Record<string, React.ComponentType<{ size?: number; 'aria-hidden'?: boolean }>> = {
@@ -44,6 +48,8 @@ export const GraphNodeCard: React.FC<{
   onClose: () => void;
 }> = ({ theme, title, sub, badge, rows, actions, corner, onCopy, onClose }) => {
   const { t } = useTranslation();
+  const links = actions.filter(a => a.href && !a.element);
+  const tools = actions.filter(a => !a.href || a.element);
   const button: React.CSSProperties = {
     display: 'inline-flex',
     alignItems: 'center',
@@ -141,9 +147,32 @@ export const GraphNodeCard: React.FC<{
           ))}
         </dl>
       )}
-      {actions.length > 0 && (
-        <div style={{ display: 'flex', flexWrap: 'wrap', gap: 6, marginTop: 10 }}>
-          {actions.map(a => {
+      {links.length > 0 && (
+        <ul style={{ listStyle: 'none', margin: '10px 0 0', padding: 0, display: 'grid', rowGap: 4 }}>
+          {links.map(a => (
+            <li key={a.key}>
+              <a
+                href={a.href}
+                onClick={event => {
+                  if (event.metaKey || event.ctrlKey || event.shiftKey || event.button !== 0) return;
+                  event.preventDefault();
+                  a.onClick();
+                }}
+                className="apb-graph-node-link"
+                style={{ display: 'inline-flex', alignItems: 'center', gap: 4, color: accentColor(theme), fontSize: 12, textUnderlineOffset: 2 }}
+                data-node-action={a.key}
+              >
+                {a.label}
+                <ArrowUpRight size={12} aria-hidden />
+              </a>
+            </li>
+          ))}
+        </ul>
+      )}
+      {tools.length > 0 && (
+        <div style={{ display: 'flex', flexWrap: 'wrap', gap: 6, marginTop: 10, alignItems: 'center' }}>
+          {tools.map(a => {
+            if (a.element) return <React.Fragment key={a.key}>{a.element}</React.Fragment>;
             const Icon = ICONS[String(a.icon || '').toLowerCase()] || ArrowUpRight;
             return (
               <button key={a.key} type="button" onClick={a.onClick} style={button} data-node-action={a.key}>

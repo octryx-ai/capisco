@@ -96,6 +96,10 @@ export const uploadedIcons = (): UploadedIcon[] => Array.from(uploaded?.values()
 /** Every key a page can name: uploaded ones and the built-in pictures (for suggestions). */
 export const knownIconKeys = (): string[] => Array.from(new Set([...uploadedIcons().map(i => i.key), ...BUILTIN_ICON_KEYS])).sort();
 
+/** The root <svg> with its own size and position replaced by `attrs`: a repeated attribute makes the picture invalid. */
+export const placeSvgRoot = (markup: string, attrs: string): string =>
+  markup.replace(/^<svg\b([^>]*)>/, (_whole, rest: string) => `<svg ${attrs}${rest.replace(/\s(?:width|height|x|y)="[^"]*"/g, '')}>`);
+
 const glyphCacheKey = (spec: string, color: string, bare = false) => `${spec}\u0000${color}${bare ? '\u0000bare' : ''}`;
 
 /**
@@ -123,10 +127,10 @@ const renderGlyph = (spec: string, color: string, bare = false): void => {
       );
       if (bare) {
         // Only the glyph, sized like the built-in line icons
-        glyphs.set(id, svgDataUrl(inner.replace(/^<svg\b/, '<svg width="128" height="128"').replace(/currentColor/g, ink)));
+        glyphs.set(id, svgDataUrl(placeSvgRoot(inner, 'width="128" height="128"').replace(/currentColor/g, ink)));
         return;
       }
-      const placed = inner.replace(/^<svg\b/, '<svg x="16" y="16" width="32" height="32"').replace(/currentColor/g, '#ffffff');
+      const placed = placeSvgRoot(inner, 'x="16" y="16" width="32" height="32"').replace(/currentColor/g, '#ffffff');
       glyphs.set(
         id,
         svgDataUrl(

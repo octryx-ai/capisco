@@ -1,6 +1,8 @@
 package ai.octryx.capisco.staging.service;
 
 import ai.octryx.capisco.workspace.AppWorkspaceRules;
+import ai.octryx.capisco.workspace.WorkspaceTheme;
+import com.fasterxml.jackson.core.type.TypeReference;
 import com.fasterxml.jackson.databind.JsonNode;
 import org.slf4j.Logger;
 import org.slf4j.LoggerFactory;
@@ -39,7 +41,7 @@ public class StagingWorkspaces {
     void collect(Map<String, String> files, Set<String> failed) {
         try {
             for (Map<String, Object> row : jdbc.queryForList("SELECT id, workspace_key, name, description, icon, color, "
-                    + "sort_order, start_path FROM workspaces WHERE NOT built_in ORDER BY workspace_key")) {
+                    + "sort_order, start_path, theme FROM workspaces WHERE NOT built_in ORDER BY workspace_key")) {
                 Map<String, Object> object = new TreeMap<>();
                 object.put("key", row.get("workspace_key"));
                 object.put("name", row.get("name"));
@@ -48,6 +50,8 @@ public class StagingWorkspaces {
                 object.put("color", row.get("color"));
                 object.put("sortOrder", ((Number) row.get("sort_order")).intValue());
                 object.put("startPath", stablePath((String) row.get("start_path")));
+                Map<String, String> theme = WorkspaceTheme.read((String) row.get("theme"));
+                if (!theme.isEmpty()) object.put("theme", theme);
                 object.put("applications", applicationNames(((Number) row.get("id")).longValue()));
                 files.put(FOLDER + "/" + fileName(row.get("workspace_key")) + ".json", MAPPER.writeValueAsString(object));
             }
@@ -73,23 +77,23 @@ public class StagingWorkspaces {
             else applicationIds.add(ids.get(0));
         }
         Object[] values = {name, text(content, "description"), textOr(content, "icon", "LayoutGrid"),
-                textOr(content, "color", DEFAULT_COLOR), content.path("sortOrder").asInt(50), startPath(content)};
+                textOr(content, "color", DEFAULT_COLOR), content.path("sortOrder").asInt(50), startPath(content), theme(content)};
         Set<String> unknownPages = LayoutReferences.unknownAppbuilderPages((String) values[5], Map.of());
         if (!unknownPages.isEmpty()) {
             hints.add(FOLDER + "/" + key + ".json: start path routes to a page not found here " + unknownPages);
         }
         if (present.isEmpty()) {
             jdbc.update("INSERT INTO workspaces (workspace_key, name, description, icon, color, sort_order, start_path, "
-                    + "built_in) VALUES (?, ?, ?, ?, ?, ?, ?, false)",
-                    key, values[0], values[1], values[2], values[3], values[4], values[5]);
+                    + "theme, built_in) VALUES (?, ?, ?, ?, ?, ?, ?, ?, false)",
+                    key, values[0], values[1], values[2], values[3], values[4], values[5], values[6]);
             Long id = jdbc.queryForObject("SELECT id FROM workspaces WHERE workspace_key = ?", Long.class, key);
             writeApplications(id, applicationIds);
             return "created";
         }
         long id = ((Number) present.get(0).get("id")).longValue();
         if (differences(id, content, applicationIds).isEmpty()) return "unchanged";
-        jdbc.update("UPDATE workspaces SET name = ?, description = ?, icon = ?, color = ?, sort_order = ?, start_path = ? "
-                + "WHERE id = ?", values[0], values[1], values[2], values[3], values[4], values[5], id);
+        jdbc.update("UPDATE workspaces SET name = ?, description = ?, icon = ?, color = ?, sort_order = ?, start_path = ?, "
+                + "theme = ? WHERE id = ?", values[0], values[1], values[2], values[3], values[4], values[5], values[6], id);
         writeApplications(id, applicationIds);
         return "changed";
     }
@@ -111,7 +115,8 @@ public class StagingWorkspaces {
 
     private List<String> differences(long id, JsonNode content, List<Long> applicationIds) {
         Map<String, Object> here = jdbc.queryForMap(
-                "SELECT name, description, icon, color, sort_order, start_path FROM workspaces WHERE id = ?", id);
+                "SELECT name, description, icon, color, sort_order, start_path, theme FROM workspaces WHERE id = ?", id);
+        here.put("theme", WorkspaceTheme.write(WorkspaceTheme.read((String) here.get("theme"))));
         Map<String, Object> wanted = new LinkedHashMap<>();
         wanted.put("name", text(content, "name"));
         wanted.put("description", text(content, "description"));
@@ -119,6 +124,7 @@ public class StagingWorkspaces {
         wanted.put("color", textOr(content, "color", DEFAULT_COLOR));
         wanted.put("sort_order", content.path("sortOrder").asInt(50));
         wanted.put("start_path", startPath(content));
+        wanted.put("theme", theme(content));
         List<String> differing = new ArrayList<>();
         wanted.forEach((column, value) -> {
             Object current = here.get(column) instanceof Number n ? (Object) n.intValue() : here.get(column);
@@ -160,6 +166,12 @@ public class StagingWorkspaces {
      * Only an address inside the application is taken over; anything else counts as none. A page route comes by
      * page uuid and is stored with this installation's page id, as menu entries are.
      */
+    /** The theme of the file as stored text (cleaned like a theme saved in the settings); null without one. */
+    private static String theme(JsonNode content) {
+        JsonNode theme = content.path("theme");
+        return theme.isObject() ? WorkspaceTheme.write(MAPPER.convertValue(theme, new TypeReference<Map<String, Object>>() { })) : null;
+    }
+
     private String startPath(JsonNode content) {
         String path = AppWorkspaceRules.normalizeStartPath(text(content, "startPath"));
         if (path == null || !path.contains("/appbuilder/")) return path;

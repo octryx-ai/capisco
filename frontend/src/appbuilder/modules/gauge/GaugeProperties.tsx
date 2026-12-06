@@ -62,7 +62,13 @@ export const GaugeProperties: React.FC<ComponentPropertiesProps> = ({ component,
       subtitle: t('props.gauge.subtitlePlaceholder', { defaultValue: 'e.g. current hour' })
     }),
     numberFormatRow(t, ['decimal', 'integer', 'compact'], 'decimal', '0'),
-    { key: 'unit', label: t('props.common.unit', { defaultValue: 'Unit' }), placeholder: t('props.gauge.unitPlaceholder', { defaultValue: 'e.g. %' }) }
+    { key: 'unit', label: t('props.common.unit', { defaultValue: 'Unit' }), placeholder: t('props.gauge.unitPlaceholder', { defaultValue: 'e.g. %' }) },
+    {
+      kind: 'toggle',
+      key: 'legendLine',
+      defaultOn: true,
+      label: t('props.gauge.legendLine', { defaultValue: 'Status, utilisation and limit below the gauge' })
+    }
   ];
   const thresholds: FieldItem[] = [
     {

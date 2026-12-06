@@ -17,6 +17,7 @@ import { findMappingItem } from '../../services/mappingListCache';
 import type { GraphEdge, GraphNode } from './graphModel';
 import { svgDataUrl } from '../../icons/builtinIcons';
 import { uiLocale, uiDateLocale } from '../../../utils/intlLocale';
+import { formatBySpec, parseFormatSpec } from '../../viz/seriesFormat';
 
 // ------------------------------------------------------------------ parsing
 
@@ -304,10 +305,14 @@ export const edgeColor = (edge: GraphEdge, colors: Record<string, string>, order
 };
 
 export type ValueFormat = 'text' | 'number' | 'integer' | 'currency' | 'compact' | 'percent' | 'date' | 'datetime';
+const VALUE_FORMATS = new Set<string>(['text', 'number', 'integer', 'currency', 'compact', 'percent', 'date', 'datetime']);
 
 /** A value for a caption or a tooltip, numbers in the UI language's format (uiLocale). */
 export const formatValue = (value: unknown, format: string | undefined, currency?: string): string => {
   if (value === null || value === undefined || value === '') return '';
+  // A series format text (currency:GBP:0, decimal:1, percent:0 ...) formats like the charts do
+  const spec = format && !VALUE_FORMATS.has(format) ? parseFormatSpec(format) : null;
+  if (spec) return formatBySpec(value, spec, () => String(value));
   const f = (format || 'text') as ValueFormat;
   const n = typeof value === 'number' ? value : Number(String(value).trim());
   const numeric = Number.isFinite(n) && String(value).trim() !== '';
@@ -354,13 +359,15 @@ export const formatValue = (value: unknown, format: string | undefined, currency
 };
 
 const NUMERIC_FORMATS = new Set(['number', 'integer', 'currency', 'compact', 'percent']);
+const NUMERIC_SPECS = new Set(['integer', 'decimal', 'percent', 'percent_raw', 'compact', 'delta', 'currency']);
 
 /**
  * The caption of an edge. Numeric formats show the SUM over the merged rows
  * (aggregate mode: three orders of 50 read "150"); text shows the first row's value.
  */
 export const edgeCaption = (edge: GraphEdge, format: string | undefined, currency?: string): string => {
-  if (NUMERIC_FORMATS.has(format || '') && edge.labelSum !== undefined) return formatValue(edge.labelSum, format, currency ?? edge.currency);
+  const numeric = NUMERIC_FORMATS.has(format || '') || NUMERIC_SPECS.has(parseFormatSpec(format)?.kind || '');
+  if (numeric && edge.labelSum !== undefined) return formatValue(edge.labelSum, format, currency ?? edge.currency);
   return format && format !== 'text' ? formatValue(edge.label, format, currency ?? edge.currency) : edge.label || '';
 };
 

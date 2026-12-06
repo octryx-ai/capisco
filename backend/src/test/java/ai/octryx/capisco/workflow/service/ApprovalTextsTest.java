@@ -101,6 +101,22 @@ class ApprovalTextsTest {
     }
 
     @Test
+    @DisplayName("A workflow that lists more than five summary fields gets all of them, up to twelve")
+    void listedSummaryShowsMoreThanFive() {
+        Map<String, Object> vars = new LinkedHashMap<>();
+        List<String> paths = new java.util.ArrayList<>();
+        for (int i = 0; i < 14; i++) {
+            vars.put("f" + i, "v" + i);
+            paths.add("f" + i);
+        }
+
+        List<Map<String, String>> summary = ApprovalTexts.summary(Map.of("summaryFields", paths), vars, Map.of());
+
+        assertEquals(ApprovalTexts.MAX_LISTED_SUMMARY_ITEMS, summary.size());
+        assertEquals(Map.of("label", "f7", "value", "v7"), summary.get(7));
+    }
+
+    @Test
     @DisplayName("An empty title after filling falls back to the default")
     void emptyTitleFallsBack() {
         assertEquals(ApprovalTexts.DEFAULT_TITLE, ApprovalTexts.title(Map.of("title", "${missing}"), Map.of("x", 1)));

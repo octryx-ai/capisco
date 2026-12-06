@@ -189,6 +189,10 @@
       "description": "Text without events (t: allowed)."
     },
     {
+      "name": "toneChips", "in": "properties", "type": "string", "default": "counts", "setByCreateNew": false, "required": false,
+      "description": "Category chips of the legend: counts (default, with the number of events) | plain (without counts) | off (no chips; marker keys and the time zone stay)."
+    },
+    {
       "name": "titleIcon", "in": "properties", "type": "string", "default": null, "setByCreateNew": false, "required": false,
       "description": "Optional icon name before the title."
     },

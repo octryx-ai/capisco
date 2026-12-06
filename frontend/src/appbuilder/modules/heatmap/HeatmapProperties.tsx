@@ -5,6 +5,7 @@ import { ComponentPropertiesProps } from '../registry';
 import { DataSourceSection, FieldItem, SpecFields, SpecSection } from '../../components/props';
 import { aggregationOptions } from '../../components/props/fields/specs/analyticsA';
 import { chartHeightField } from '../vizkit/fields';
+import { paletteField } from '../vizkit/paletteField';
 
 /** Heatmap: the two categories and the value per cell, the cell limit and the colour scale. */
 export const HeatmapProperties: React.FC<ComponentPropertiesProps> = ({ component, containerId, onUpdateComponent, datasets = [] }) => {
@@ -88,6 +89,13 @@ export const HeatmapProperties: React.FC<ComponentPropertiesProps> = ({ componen
           })
         }
       ]
+    },
+    paletteField(t),
+    {
+      key: 'valueFormat',
+      label: t('props.heatmap.valueFormat', { defaultValue: 'Number format' }),
+      placeholder: 'decimal:1',
+      hint: t('props.heatmap.valueFormatHint', { defaultValue: 'Cell labels, scale and tooltip, e.g. integer, decimal:1, percent:0, currency:GBP:0. Empty: as delivered.' })
     }
   ];
   const display: FieldItem[] = [

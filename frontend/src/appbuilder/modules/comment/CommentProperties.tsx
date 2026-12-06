@@ -78,6 +78,13 @@ export const CommentProperties: React.FC<ComponentPropertiesProps> = ({ componen
           true
         )}
         {field(t('comment.props.dataset', { defaultValue: 'Dataset for the history' }), 'dataset', '2')}
+        {field(
+          t('comment.props.sourceField', { defaultValue: 'Source column' }),
+          'sourceField',
+          'source',
+          t('comment.props.sourceFieldHint', { defaultValue: 'Names where an entry comes from (e.g. Workflow, Import); empty rows use the source label' })
+        )}
+        {field(t('comment.props.sourceLabel', { defaultValue: 'Source label' }), 'sourceLabel', t('comment.externalSource', { defaultValue: 'External system' }))}
       </PropSection>
     </>
   );

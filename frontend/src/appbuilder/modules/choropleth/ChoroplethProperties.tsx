@@ -7,6 +7,7 @@ import type { FieldItem } from '../../components/props';
 import { VizInteractionSection } from '../vizkit';
 import { aggField, chartQueryNote, formatField } from '../vizkit/fields';
 import { regionCountries } from './regions';
+import { paletteField } from '../vizkit/paletteField';
 
 const countryOptions = (lang: string) => {
   let names: Intl.DisplayNames | null = null;
@@ -92,7 +93,8 @@ export const ChoroplethProperties: React.FC<ComponentPropertiesProps> = panel =>
         { key: 'colorSteps', label: t('props.calendar.colorSteps', { defaultValue: 'Colour classes' }), placeholder: '5' }
       ]
     },
-    chartQueryNote(t)
+    chartQueryNote(t),
+    paletteField(t)
   ];
   return (
     <FieldMappingPanel

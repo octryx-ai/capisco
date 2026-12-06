@@ -32,6 +32,14 @@
       "description": "Dataset id for the external history query. NOTE: lives in properties.dataset (NOT component-level dataset)."
     },
     {
+      "name": "sourceField", "in": "properties", "type": "string", "default": "source", "setByCreateNew": false, "required": false,
+      "description": "Column of the history query that names where an entry comes from (e.g. Workflow, Import); shown as the chip of an imported entry. Rows without it use sourceLabel."
+    },
+    {
+      "name": "sourceLabel", "in": "properties", "type": "string", "default": "", "setByCreateNew": false, "required": false,
+      "description": "Chip text of imported entries without a source column value (t: allowed). Default: External system. The history reloads when a form or workflow on the page reports changed data."
+    },
+    {
       "name": "query", "in": "properties", "type": "string", "default": "", "setByCreateNew": false, "required": false,
       "description": "Optional SQL for read-only legacy comments, with ${param.x}/${column} placeholders (SQL-escaped); not run while placeholders are unresolved. Alias columns to text, author, timestamp (or commenttext, loginname, createdon)."
     }

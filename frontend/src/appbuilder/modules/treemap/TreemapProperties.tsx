@@ -4,6 +4,8 @@ import { LayoutDashboard } from 'lucide-react';
 import { ComponentPropertiesProps } from '../registry';
 import { FieldItem, FieldMappingPanel, specSummary } from '../../components/props';
 import { chartHeightField } from '../vizkit/fields';
+import { paletteField } from '../vizkit/paletteField';
+import { colorMapField } from '../vizkit/colorMapField';
 
 /** Treemap: one tile per row, sized by value, optionally grouped up to three levels and coloured by a value. */
 export const TreemapProperties: React.FC<ComponentPropertiesProps> = panel => {
@@ -41,7 +43,9 @@ export const TreemapProperties: React.FC<ComponentPropertiesProps> = panel => {
         defaultValue: 'Colours the tiles on a sequential scale from the smallest to the largest value instead of by group; the area stays the value field.'
       })
     },
-    chartHeightField(t)
+    chartHeightField(t),
+    paletteField(t),
+    colorMapField(t, 'groupField')
   ];
   return (
     <FieldMappingPanel

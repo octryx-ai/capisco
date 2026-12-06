@@ -2,6 +2,7 @@ import { createContext, useContext, useEffect, useMemo, useState } from 'react';
 import { detectVizMode, getVizTheme, VizMode, VizTheme } from './theme';
 import { parseChartPalette } from '../utils/theme';
 import {usePagePresentation} from '../utils/usePagePresentation';
+import { paletteTheme } from './widgetPalette';
 
 /**
  * The current chart theme, following the light/dark switch by observing the "dark" class on <html>; dark is its own
@@ -14,7 +15,8 @@ import {usePagePresentation} from '../utils/usePagePresentation';
  */
 export const VizThemeOverrideContext = createContext<{ mode?: VizMode; categorical?: string[] } | null>(null);
 
-export const useVizTheme = (): VizTheme => {
+/** `palette`: the widget's own palette property (see widgetPalette); absent = the page's theme. */
+export const useVizTheme = (palette?: unknown): VizTheme => {
   const [appMode, setMode] = useState<VizMode>(() => detectVizMode());
   const override = useContext(VizThemeOverrideContext);
   const mode = override?.mode ?? appMode;
@@ -33,9 +35,9 @@ export const useVizTheme = (): VizTheme => {
 
   return useMemo(() => {
     const base = getVizTheme(mode);
-    const palette = override?.categorical?.length ? override.categorical : parseChartPalette(activeTokens?.chartPalette);
-    return palette.length > 0 ? { ...base, categorical: palette } : base;
-  }, [mode, activeTokens, override]);
+    const pagePalette = override?.categorical?.length ? override.categorical : parseChartPalette(activeTokens?.chartPalette);
+    return paletteTheme(pagePalette.length > 0 ? { ...base, categorical: pagePalette } : base, palette);
+  }, [mode, activeTokens, override, palette]);
 };
 
 export default useVizTheme;

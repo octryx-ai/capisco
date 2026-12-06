@@ -60,7 +60,7 @@
 .apb-assistant-action { display: flex; align-items: center; gap: 8px; border: 1px solid var(--apb-border,#bfd2eb); border-radius: 6px;
   background: var(--apb-surface,#fff); color: var(--apb-primary,#1759cc)!important; padding: 6px 12px; font-size: 13px; line-height: 20px; }
 .apb-workbench-shell .apb-shell-header>div { padding: 8px 16px; min-height: 52px; }
-.apb-workbench-shell main { padding: 12px 14px; background: var(--apb-page,#f5f7fa); }
+.apb-workbench-shell main { padding: 12px 14px; background: var(--apb-workspace-page-bg, var(--apb-page,#f5f7fa)); }
 .apb-workbench-shell .apb-shell-sidebar.w-64 { width: 190px; }
 .apb-workbench-shell .apb-shell-sidebar .py-4 { padding-block: 12px; }
 .apb-workbench-canvas .preview-mode.full-width-container, .apb-workbench-canvas .preview-mode.columns-container { padding: 5px 0; }

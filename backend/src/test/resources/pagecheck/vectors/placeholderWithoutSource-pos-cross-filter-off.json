@@ -1,0 +1,39 @@
+{
+  "name": "placeholderWithoutSource-pos-cross-filter-off",
+  "layout": {
+    "version": "1.0",
+    "settings": {},
+    "containers": [
+      {
+        "id": "c1",
+        "type": "container",
+        "components": [
+          {
+            "id": "main_grid",
+            "type": "aggrid",
+            "content": "All Orders",
+            "dataset": "7",
+            "properties": {
+              "query": "SELECT * FROM orders WHERE ('${filter.cf.customer}' = '' OR customer = '${filter.cf.customer}')"
+            }
+          }
+        ]
+      }
+    ]
+  },
+  "context": {},
+  "expected": [
+    {
+      "rule": "placeholderWithoutSource",
+      "severity": "error",
+      "key": "placeholder:containers[0].components[0].properties.query",
+      "textKey": "pageCheck.static.placeholderWithoutSource",
+      "tileId": "main_grid",
+      "tileType": "aggrid",
+      "values": {
+        "tile": "main_grid (aggrid) · query",
+        "placeholder": "filter.cf.customer"
+      }
+    }
+  ]
+}

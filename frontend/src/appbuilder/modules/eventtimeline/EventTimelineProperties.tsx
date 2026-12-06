@@ -225,6 +225,13 @@ export const EventTimelineProperties: React.FC<ComponentPropertiesProps> = ({ co
             <input type="number" min={1} max={20} value={p.maxLabelRows || ''} placeholder="6" onChange={e => set('maxLabelRows', e.target.value)} />
           </PropField>
         </PropRow>
+        <PropField label={t('props.eventtimeline.toneChips', { defaultValue: 'Category chips' })}>
+          <select value={p.toneChips || 'counts'} onChange={e => set('toneChips', e.target.value === 'counts' ? '' : e.target.value)}>
+            <option value="counts">{t('props.eventtimeline.toneChipsCounts', { defaultValue: 'With counts' })}</option>
+            <option value="plain">{t('props.eventtimeline.toneChipsPlain', { defaultValue: 'Without counts' })}</option>
+            <option value="off">{t('props.eventtimeline.toneChipsOff', { defaultValue: 'Hidden' })}</option>
+          </select>
+        </PropField>
         <PropField label={t('props.eventtimeline.emptyText', { defaultValue: 'Text without events' })}>
           <input
             type="text"

@@ -90,6 +90,10 @@
       "description": "Selection variable for own-query ${field} (createNew ''; empty -> 'capiscoSelectedRow')."
     },
     {
+      "name": "legendLine", "in": "properties", "type": "string", "default": "true", "setByCreateNew": false, "required": false,
+      "description": "false = no line under the gauge (status word, utilisation, limit); the values stay in the tooltip and the table."
+    },
+    {
       "name": "dataset", "in": "component", "type": "string", "default": null, "setByCreateNew": false, "required": false,
       "description": "Dataset id (as string, e.g. '5') for the widget's own query. Only used when queryName is empty or unknown. Not set by createNew."
     }

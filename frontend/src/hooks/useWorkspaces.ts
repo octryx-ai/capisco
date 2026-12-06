@@ -36,6 +36,8 @@ export interface Workspace {
   startPath?: string | null;
   /** The signed-in user's part in this workspace: owner, builder or none. */
   myRole?: 'owner' | 'builder' | null;
+  /** The workspace's own look in the shell (accent, page background, header and sidebar colours, mode). */
+  theme?: Record<string, string>;
   /** The trailing "Applications" group of unassigned applications; it has no settings. */
   virtual?: boolean;
   applications: WorkspaceApplication[];

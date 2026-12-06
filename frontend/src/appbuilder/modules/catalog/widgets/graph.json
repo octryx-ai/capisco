@@ -169,7 +169,7 @@
     },
     {
       "name": "typeIcons", "in": "properties", "type": "json-object", "default": "", "setByCreateNew": false, "required": false,
-      "description": "Fallback icon per node type (group), JSON text, e.g. {\"Supplier\":\"account\",\"Warehouse\":\"location\"}. Not needed when the type already names a library key.",
+      "description": "Fallback icon per node type (group), JSON text, e.g. {\"Supplier\":\"account\",\"Warehouse\":\"location\"}. Not needed when the type already names a library key. Icon picker names (Lucide, e.g. Factory, Lightbulb) work too.",
       "structure": {"<node type>":"<icon key>"}
     },
     {
@@ -262,6 +262,26 @@
       "description": "Node size factor 0.5..2.5 (viewer slider starts here). Icon nodes are at least 34 px before scaling."
     },
     {
+      "name": "sizeField", "in": "properties", "type": "string", "default": "", "setByCreateNew": false, "required": false,
+      "description": "Column with a numeric value per node that sets its diameter instead of the degree (e.g. revenue). Read for source nodes, and for target nodes unless targetSizeField is set. Nodes without a value get the smallest size."
+    },
+    {
+      "name": "targetSizeField", "in": "properties", "type": "string", "default": "", "setByCreateNew": false, "required": false,
+      "description": "Size column for target nodes when it differs from sizeField (edge lists name source and target columns separately)."
+    },
+    {
+      "name": "sizeScale", "in": "properties", "type": "string", "default": "sqrt", "setByCreateNew": false, "required": false,
+      "description": "How a size value maps to the diameter: sqrt (area proportional, default) | linear | log (long tails)."
+    },
+    {
+      "name": "captionSize", "in": "properties", "type": "number", "default": "", "setByCreateNew": false, "required": false,
+      "description": "Node caption font size in px (8..24). Empty = the style default (11)."
+    },
+    {
+      "name": "captionMaxWidth", "in": "properties", "type": "number", "default": "", "setByCreateNew": false, "required": false,
+      "description": "Node caption width in px before it is cut with an ellipsis (40..400). Empty = the style default (90 classic, 110 other styles)."
+    },
+    {
       "name": "nodeTooltipFields", "in": "properties", "type": "json-array", "default": "", "setByCreateNew": false, "required": false,
       "description": "Tooltip lines for nodes (hover). Each {field, targetField?, label?, format?, currency?}: target nodes read targetField when given; label may be a t:key; format as edgeLabelFormat; currency = ISO code or a column name. No list = no tooltip.",
       "structure": [{"field":"source_country","targetField":"target_country","label":"t:graph.country","format":"text"}]
@@ -281,7 +301,7 @@
     },
     {
       "name": "nodeDetailFields", "in": "properties", "type": "json-array", "default": "", "setByCreateNew": false, "required": false,
-      "description": "Lines of the node card (a click on a node): same structure as nodeTooltipFields plus copy (true = a copy button next to the value). Empty = the tooltip lines. The card opens when nodeDetailFields or nodeActions is set (or nodeCard 'true'); a click on the canvas or its X closes it.",
+      "description": "Lines of the node card (a click on a node): same structure as nodeTooltipFields plus copy (true = a copy button next to the value). Empty = the tooltip lines. The card opens when nodeDetailFields or nodeActions is set (or nodeCard 'true'); a click on the canvas or its X closes it. format also takes a series format text (currency:GBP:0, decimal:1, percent:0).",
       "structure": [
         {"field":"created_at","targetField":"created_at","label":"t:graph.createdAt"},
         {"field":"supplier_name","targetField":"supplier_name","label":"t:graph.value","copy":true}
@@ -289,16 +309,13 @@
     },
     {
       "name": "nodeActions", "in": "properties", "type": "json-array", "default": "", "setByCreateNew": false, "required": false,
-      "description": "Buttons of the node card (max 12). A page link {label, icon?, link: {pageId, params: {urlParam: column of the node's row}, constParams?, requiredParams?, openIn?: 'window'}} - left out when a required parameter is empty for the node; or a built-in {action: 'isolate'} (only the node and its neighbours stay, a chip shows everything again), {action: 'hide'}, {action: 'copy', field}. groups (node types, case-insensitive) and side ('source' | 'target') limit a button. icon: user | search | document | folder (else an arrow). label 't:' allowed.",
+      "description": "Actions of the node card (max 12). A page link {label, icon?, link: {pageId, params: {urlParam: column of the node's row}, constParams?, requiredParams?, openIn?: 'window'}} - drawn as a link and left out when a required parameter is empty for the node; the row also carries nodeId, nodeLabel and nodeGroup, so params {item: 'nodeId'} pass the node's own id on either side. A workflow {label, icon? (Lucide name), workflow: {workflowName | workflowId, confirmationRequired?, requestFields?, additionalPayload?, inputVariableName?}, refreshQueries?} runs like a button with the node's row as selectedRow. Or a built-in {action: 'isolate'} (only the node and its neighbours stay, a chip shows everything again), {action: 'hide'}, {action: 'copy', field}. groups (node types, case-insensitive) and side ('source' | 'target') limit an action. icon of a built-in: user | search | document | folder (else an arrow). label 't:' allowed.",
       "structure": [
         {
           "label": "t:graph.openPerson", "icon": "user", "groups": ["customer"],
-          "link": {"pageId":12,"params":{"customer":"customer_key"},"requiredParams":["customer"]}
+          "link": {"pageId":12,"params":{"customer":"nodeId"},"requiredParams":["customer"]}
         },
-        {
-          "label": "t:graph.allOrders", "icon": "search", "side": "target",
-          "link": {"pageId":13,"params":{"node_type":"kind","node_key":"key"},"requiredParams":["node_key"]}
-        },
+        {"label":"t:graph.flag","icon":"Flag","workflow":{"workflowName":"Flag record","confirmationRequired":true},"refreshQueries":true},
         {"action":"isolate"}, {"action":"hide"}
       ]
     },

@@ -6,8 +6,9 @@ import ai.octryx.capisco.ontology.model.*;
 import java.util.*;
 
 /**
- * Suggests is-a links: a table whose primary key is also a foreign key to another table's key extends that table's
- * type, and tables sharing most of their columns under the same key name get an abstract common super type.
+ * Suggests is-a links: a table whose key also references another table's key (by foreign key, or by name where the
+ * database declares none) extends that table's type, and tables sharing most columns under one key name get an abstract
+ * common super type.
  */
 public final class HierarchyDetection {
 
@@ -27,20 +28,22 @@ public final class HierarchyDetection {
     private HierarchyDetection() {
     }
 
-    public static Result detect(SchemaSnapshot snapshot, Map<SchemaSnapshot.Table, ObjectType> types,
+    /** {@code references} are foreign keys first, then references found by name, which count with a lower score. */
+    public static Result detect(List<TableReference> references, Map<SchemaSnapshot.Table, ObjectType> types,
                                 String dataSourceName, Set<String> hiddenColumns) {
         List<Specialization> links = new ArrayList<>();
         Set<String> sharedKeys = new HashSet<>();
         Set<String> keys = new HashSet<>();
         Set<SchemaSnapshot.Table> subtypes = new HashSet<>();
-        for (SchemaSnapshot.ForeignKey fk : snapshot.foreignKeys()) {
-            ObjectType sub = types.get(fk.source());
-            ObjectType sup = types.get(fk.target());
-            if (sub == null || sup == null || sub == sup || subtypes.contains(fk.source())) continue;
-            if (!List.of(fk.sourceColumn()).equals(fk.source().primaryKey()) || !fk.targetColumn().equalsIgnoreCase(sup.keyColumn())) continue;
-            links.add(link(sub.key(), sup.key(), keys, "shared-key", 0.9));
-            sharedKeys.add(id(fk.source(), fk.sourceColumn(), fk.target()));
-            subtypes.add(fk.source());
+        for (TableReference r : references) {
+            ObjectType sub = types.get(r.source());
+            ObjectType sup = types.get(r.target());
+            if (sub == null || sup == null || sub == sup || subtypes.contains(r.source())) continue;
+            if (!r.sourceColumn().equalsIgnoreCase(sub.keyColumn()) || !r.targetColumn().equalsIgnoreCase(sup.keyColumn())) continue;
+            boolean declared = r.provenance().signals().contains("foreign-key");
+            links.add(link(sub.key(), sup.key(), keys, "shared-key", declared ? 0.9 : 0.7));
+            sharedKeys.add(id(r.source(), r.sourceColumn(), r.target()));
+            subtypes.add(r.source());
         }
         List<ObjectType> abstracts = new ArrayList<>();
         Set<String> typeKeys = new HashSet<>();

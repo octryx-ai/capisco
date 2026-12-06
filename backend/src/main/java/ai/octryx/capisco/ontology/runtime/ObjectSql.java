@@ -55,6 +55,11 @@ public final class ObjectSql {
         return where(dataset, columns, keyColumn, List.of(id), "");
     }
 
+    /** Every key of a dataset, for narrowing another dataset's rows to them. */
+    public static Statement keys(DatasetRef dataset, String keyColumn) {
+        return new Statement(select(List.of(keyColumn)) + " " + from(dataset), List.of());
+    }
+
     /** Objects whose title contains the term, or whose key is the term. */
     public static Statement search(DatasetRef dataset, String keyColumn, String titleColumn, String term) {
         return search(dataset, keyColumn, titleColumn, term, List.of(), List.of());

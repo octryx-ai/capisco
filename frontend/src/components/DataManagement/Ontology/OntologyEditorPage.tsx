@@ -1,7 +1,7 @@
 import React, { useEffect, useMemo, useState } from 'react';
 import { Link, useSearchParams } from 'react-router-dom';
 import { useTranslation } from 'react-i18next';
-import { Navigation, Save, Search, Send, Settings, Trash2 } from 'lucide-react';
+import { Navigation, Save, Search, Send, Settings, Share2, Trash2 } from 'lucide-react';
 import { useAuth } from '../../../context/AuthContext';
 import useWorkspaces from '../../../hooks/useWorkspaces';
 import { Button, PageHeader, Tabs } from '../../ui';
@@ -15,6 +15,7 @@ import { RelationsTab } from './RelationsTab';
 import { TaxonomiesTab, ReviewTarget } from './TaxonomiesTab';
 import { TimeEventsTab } from './TimeEventsTab';
 import { VersionsTab } from './VersionsTab';
+import { GlobalAssignmentPanel } from './GlobalAssignmentPanel';
 import { GLOBAL_SCOPE } from './ontologyTypes';
 import type { NavigationEntry, OntologyScope } from './ontologyTypes';
 import './ontology.css';
@@ -32,6 +33,7 @@ const OntologyEditorPage: React.FC = () => {
   const [tab, setTab] = useState<Tab>('types');
   const [review, setReview] = useState<ReviewTarget | null>(null);
   const [navigation, setNavigation] = useState<NavigationEntry[]>([]);
+  const [assigning, setAssigning] = useState(false);
   const backend = getBackendUrl();
   const headers = getApiHeaders();
   const headerKey = JSON.stringify(headers);
@@ -94,6 +96,12 @@ const OntologyEditorPage: React.FC = () => {
             {t('ontology.openObjects', { defaultValue: 'Objects' })}
           </Link>
         )}
+        {admin && workspace === GLOBAL_SCOPE && (
+          <Button size="sm" kind="ghost" aria-expanded={assigning} onClick={() => setAssigning(open => !open)}>
+            <Share2 className="h-3.5 w-3.5 mr-1" aria-hidden="true" />
+            {t('ontology.global.assign', { defaultValue: 'Assign to workspaces' })}
+          </Button>
+        )}
         {missingNavigation && (
           <Button size="sm" kind="ghost" disabled={editor.busy}
             onClick={() => workspace && api.addNavigation(workspace).then(setNavigation).catch(() => undefined)}>
@@ -126,6 +134,8 @@ const OntologyEditorPage: React.FC = () => {
           </ul>
         </div>
       )}
+
+      {assigning && admin && workspace === GLOBAL_SCOPE && <GlobalAssignmentPanel api={api} onClose={() => setAssigning(false)} />}
 
       {workspace && (
         <DetectionPanel api={api} workspace={workspace} admin={admin} job={editor.job} busy={editor.busy} onDetect={editor.detect} onCancel={editor.cancel} />

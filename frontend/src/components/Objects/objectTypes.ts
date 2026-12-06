@@ -118,3 +118,16 @@ export interface TaxonomyInfo {
   concepts: number;
   types: string[];
 }
+
+/** The signed-in user's explorer around one object: relation steps replayed on reload, and card positions. */
+export interface ExplorerStep {
+  from: string;
+  relation: string;
+  direction: string;
+}
+
+export interface ExplorerLayout {
+  limit: number;
+  steps: ExplorerStep[];
+  positions: Record<string, { x: number; y: number }>;
+}

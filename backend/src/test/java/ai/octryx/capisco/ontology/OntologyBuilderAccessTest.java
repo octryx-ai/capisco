@@ -1,5 +1,6 @@
 package ai.octryx.capisco.ontology;
 
+import ai.octryx.capisco.ontology.detect.DetectionJobStore;
 import ai.octryx.capisco.ontology.detect.DetectionJobs;
 import ai.octryx.capisco.workspace.ownership.OwnershipTestDb;
 import ai.octryx.capisco.workspace.ownership.WorkspaceAccessDenied;
@@ -57,7 +58,8 @@ class OntologyBuilderAccessTest {
         assertThrows(WorkspaceAccessDenied.class, () -> versions.publish(beta));
         assertThrows(WorkspaceAccessDenied.class, () -> versions.discardDraft(beta));
         assertThrows(WorkspaceAccessDenied.class, () -> versions.openDraft(global));
-        DetectionJobs jobs = new DetectionJobs(null, null, versions, test.db.ownership, null, null, null);
+        DetectionJobs jobs = new DetectionJobs(null, null, versions, test.db.ownership, null, null, null,
+                new DetectionJobStore(test.db.jdbc), new ai.octryx.capisco.instance.InstanceRole(), 60);
         assertThrows(WorkspaceAccessDenied.class, () -> jobs.start(beta, 1L));
         assertTrue(test.versions.rows.isEmpty());
         assertNull(test.scope("beta").ontologyId(), "nothing was created for the foreign workspace");

@@ -9,4 +9,11 @@ describe('card layout', () => {
     expect(apart).toBe(true);
     expect(c).toMatchObject({ x: 900, y: 900 });
   });
+
+  it('moves only the new card off a pinned one', () => {
+    const [kept, added] = separateCards([{ id: 'kept', x: 0, y: 0, w: 172, h: 44 }, { id: 'added', x: 30, y: 5, w: 172, h: 44 }],
+      30, new Set(['kept']));
+    expect(kept).toMatchObject({ x: 0, y: 0 });
+    expect(Math.abs(added.x) >= 172 + 18 - 0.01 || Math.abs(added.y) >= 44 + 18 - 0.01).toBe(true);
+  });
 });

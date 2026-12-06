@@ -80,13 +80,49 @@
   workbench preset no longer hides the page background. The theme and the uploaded icons the pages name travel with
   the export (`icons/<key>.json`, checked again on import).
 
-### Upgrade notes
 
+### Ontology
+
+- Detection runs are kept in the application database (`ontology_detection_jobs`): their state survives a restart, any
+  instance answers for them, one run per workspace holds across instances, and a cancel reaches the instance running
+  the run. That instance renews a lease (`app.ontology.detection-lease-seconds`, default 60); a run whose instance
+  stopped is marked interrupted and frees the workspace. Finished runs go after 90 days (housekeeping).
+- Abstract types may carry relations and time events of their own, which every subtype inherits. Publishing checks
+  their columns on each concrete subtype's dataset; the object page and the explorer read them from each subtype, and
+  grids link the columns on each subtype's dataset. In the editor a relation can start or end at an abstract type
+  (its key column is offered) and a time event can move along is-a links to a type above or below its own.
+- Detection on ClickHouse: a one-column sorting key that holds no value twice in a bounded sample counts as the table's
+  key; without declared foreign keys a key column named after another table gives an is-a link, and a column named
+  like a table counts as a reference once the value overlap confirms it. A relation every subtype of a detected
+  abstract type shares is suggested once, on the abstract type.
+- Object search: facets of a subtype titled only by its key (searched through its ancestor's title) now count its own
+  objects instead of leaving the subtype out.
+- Explorer: "Expand all" follows every relation of the selected object at once; the graph stops at 150 objects. The
+  steps and card positions are kept per user, workspace and start object on the server and replayed through the
+  runtime on the next visit; Reset forgets them.
+- The editor assigns the Global ontology to workspaces ("Assign to workspaces", administrators, on the Global
+  ontology), showing which workspaces use their own ontology instead.
+- The ontology file of a staging ZIP (`ontology/<workspace>.json`) is documented in docs/ontology-file.md and can be
+  written by hand, for example by a demo pack's installer: elements without a status count as accepted, names, labels
+  and keys left out are derived, and whatever would stop a publish in the editor is listed in the import's notes.
+
+### Fixes
+
+- Detection on ClickHouse failed at its first query: the catalog query used a correlated subquery that ClickHouse 24
+  refuses.
+- Grid object links failed with an error on every ontology that has an abstract type.
+
+### Upgrade notes
 - Page SQL on PostgreSQL, MySQL/MariaDB and H2 data sources now runs in UTC. Set
   `APP_DATASOURCE_SESSION_TIME_ZONE` to a zone id, or `jvm` for the previous behaviour.
 - Header parameters of OpenAPI documents are now mapped on import; re-import to add them to existing operations.
 - Connector reads now add audit entries (sampled); set `CONNECTOR_READ_AUDIT=off` to keep the trail as before.
 - `app.connectors.test-loopback-enabled` stays for tests only; use `loopbackHosts` instead.
+- Installations from before the ontology get Administration > Data Management > Ontology once at startup (recorded in
+  the new table `completed_migrations`); an entry an administrator removes afterwards stays removed.
+- New tables, created on first use: `ontology_detection_jobs`, `ontology_explorer_layouts`, `completed_migrations`.
+  Detection runs that were in progress during the upgrade are lost, as before.
+
 ## v0.0.4 (2026-12-06)
 
 ### Workspaces

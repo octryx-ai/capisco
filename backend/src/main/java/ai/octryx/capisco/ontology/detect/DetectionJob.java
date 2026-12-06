@@ -10,12 +10,12 @@ public class DetectionJob {
 
     public enum State { RUNNING, DONE, FAILED, CANCELLED }
 
-    private final String id = UUID.randomUUID().toString();
+    private final String id;
     private final String workspace;
     private final Long dataSourceId;
     private final String dataSourceName;
     private final String startedBy;
-    private final Instant startedAt = Instant.now();
+    private final Instant startedAt;
     private volatile State state = State.RUNNING;
     private volatile String phase = "starting";
     private volatile String message;
@@ -30,10 +30,37 @@ public class DetectionJob {
     private volatile boolean cancelRequested;
 
     public DetectionJob(String workspace, Long dataSourceId, String dataSourceName, String startedBy) {
+        this(UUID.randomUUID().toString(), workspace, dataSourceId, dataSourceName, startedBy, Instant.now());
+    }
+
+    DetectionJob(String id, String workspace, Long dataSourceId, String dataSourceName, String startedBy, Instant startedAt) {
+        this.id = id;
         this.workspace = workspace;
         this.dataSourceId = dataSourceId;
         this.dataSourceName = dataSourceName;
         this.startedBy = startedBy;
+        this.startedAt = startedAt;
+    }
+
+    /** The state as the job table holds it, for a job read back from there. */
+    void restore(State stored, String storedPhase, String text, Instant finished, int[] counts, boolean cancel) {
+        state = stored;
+        phase = storedPhase;
+        message = text;
+        finishedAt = finished;
+        queries = counts[0];
+        tables = counts[1];
+        newTypes = counts[2];
+        newRelations = counts[3];
+        newTimeEvents = counts[4];
+        newTaxonomies = counts[5];
+        newSpecializations = counts[6];
+        cancelRequested = cancel;
+    }
+
+    /** Queries, tables and the new element counts, in the order {@link #restore} reads them. */
+    int[] counts() {
+        return new int[]{queries, tables, newTypes, newRelations, newTimeEvents, newTaxonomies, newSpecializations};
     }
 
     void phase(String next, int queriesSoFar) {

@@ -23,9 +23,10 @@ public final class OntologyDraftEdits {
         List<ObjectType> types = types(stored, edited, user, now);
         Set<String> typeKeys = new HashSet<>();
         types.forEach(t -> typeKeys.add(t.key()));
-        return new OntologyModel(types, relations(stored, edited, user, now), timeEvents(stored, edited),
-                OntologyTaxonomyEdits.apply(stored.taxonomies(), edited.taxonomies(), user, now),
-                OntologyTaxonomyEdits.specializations(stored.specializations(), edited.specializations(), typeKeys, user, now));
+        List<Specialization> links = OntologyTaxonomyEdits.specializations(stored.specializations(),
+                edited.specializations(), typeKeys, user, now);
+        return new OntologyModel(types, relations(stored, edited, user, now), timeEvents(stored, edited, links),
+                OntologyTaxonomyEdits.apply(stored.taxonomies(), edited.taxonomies(), user, now), links);
     }
 
     private static List<ObjectType> types(OntologyModel stored, OntologyModel edited, String user, String now) {
@@ -115,16 +116,32 @@ public final class OntologyDraftEdits {
         return out;
     }
 
-    private static List<TimeEvent> timeEvents(OntologyModel stored, OntologyModel edited) {
+    /** An event keeps its table and columns; it may move to a type above or below its own along is-a links. */
+    private static List<TimeEvent> timeEvents(OntologyModel stored, OntologyModel edited, List<Specialization> links) {
         List<TimeEvent> out = new ArrayList<>();
         for (TimeEvent kept : stored.timeEvents()) {
             TimeEvent change = edited.timeEvents().stream().filter(e -> e.key().equals(kept.key())).findFirst()
                     .orElse(null);
+            String owner = change != null && change.objectType() != null
+                    && (above(kept.objectType(), change.objectType(), links) || above(change.objectType(), kept.objectType(), links))
+                    ? change.objectType() : kept.objectType();
             out.add(change == null ? kept : new TimeEvent(kept.key(), text(change.name(), kept.name()),
-                    kept.datasetKey(), kept.dataSourceName(), kept.table(), kept.timeColumn(), kept.objectType(),
+                    kept.datasetKey(), kept.dataSourceName(), kept.table(), kept.timeColumn(), owner,
                     kept.objectColumn(), kept.targetColumn(), change.titleColumn(), kept.status(), kept.provenance()));
         }
         return out;
+    }
+
+    /** Whether {@code ancestor} is a super type of {@code type} through is-a links that are not rejected. */
+    private static boolean above(String type, String ancestor, List<Specialization> links) {
+        Set<String> seen = new HashSet<>();
+        for (String next = type; next != null && seen.add(next); ) {
+            String current = next;
+            next = links.stream().filter(l -> l.subType().equals(current) && l.status() != SuggestionStatus.REJECTED)
+                    .map(Specialization::superType).findFirst().orElse(null);
+            if (ancestor.equals(next)) return true;
+        }
+        return false;
     }
 
     static boolean manual(Provenance p) {

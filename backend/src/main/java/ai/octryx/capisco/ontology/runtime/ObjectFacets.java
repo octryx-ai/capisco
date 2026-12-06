@@ -2,6 +2,7 @@ package ai.octryx.capisco.ontology.runtime;
 
 import ai.octryx.capisco.ontology.OntologyDatasets.DatasetRef;
 import ai.octryx.capisco.ontology.model.Concept;
+import ai.octryx.capisco.ontology.model.ObjectType;
 import ai.octryx.capisco.ontology.model.Taxonomy;
 import ai.octryx.capisco.ontology.runtime.ObjectViewModel.Facet;
 import ai.octryx.capisco.ontology.runtime.ObjectViewModel.FacetNode;
@@ -57,7 +58,13 @@ public class ObjectFacets {
                     DatasetRef dataset = ontology.dataset(target.source().datasetKey());
                     List<String> columns = SearchTargets.boundColumns(hierarchy, target, dataset, taxonomy.key());
                     List<ObjectSql.Filter> filters = SearchTargets.filters(ontology, hierarchy, target, dataset, others);
-                    if (columns.isEmpty() || filters == null || target.narrowTo() != null) continue;
+                    if (columns.isEmpty() || filters == null) continue;
+                    if (target.narrowTo() != null) {
+                        Optional<ObjectSql.Filter> narrow = narrowing(ontology, target);
+                        if (narrow.isEmpty()) continue;
+                        filters = new ArrayList<>(filters);
+                        filters.add(narrow.get());
+                    }
                     bound = true;
                     for (Map<String, Object> row : rows.read(dataset.id(), ObjectSql.facet(dataset, columns.get(0),
                             target.source().keyColumn(), target.titleColumn(), term, filters), MAX_GROUPS)) {
@@ -79,6 +86,25 @@ public class ObjectFacets {
             out.add(facet(taxonomy, byConcept, unmapped, allNodes));
         }
         return out;
+    }
+
+    /**
+     * Keeps a subtype searched through its ancestor's rows to its own keys, read from its dataset; empty when it has
+     * more than {@link #MAX_GROUPS} objects, which would make the key list unbounded.
+     */
+    private Optional<ObjectSql.Filter> narrowing(VisibleOntology ontology, Target target) {
+        ObjectType narrow = target.narrowTo();
+        DatasetRef own = ontology.dataset(narrow.datasetKey());
+        List<Object> keys = new ArrayList<>();
+        for (Map<String, Object> row : rows.read(own.id(), ObjectSql.keys(own, narrow.keyColumn()), MAX_GROUPS + 1)) {
+            Object key = row.get(narrow.keyColumn());
+            if (key != null) keys.add(key);
+        }
+        if (keys.size() > MAX_GROUPS) {
+            log.debug("Facets skip subtype {}: more than {} objects", narrow.key(), MAX_GROUPS);
+            return Optional.empty();
+        }
+        return Optional.of(new ObjectSql.Filter(target.source().keyColumn(), keys));
     }
 
     /** Counts rolled up the tree: a concept's total is its own count plus every narrower concept's. */

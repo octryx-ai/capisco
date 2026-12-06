@@ -10,3 +10,5 @@
 .obj-limit { display: inline-flex; align-items: center; gap: 0.375rem; font-size: 12px; color: var(--apb-muted, #4b5563); }
 .obj-limit select { border: 1px solid var(--apb-border, #d1d5db); border-radius: 6px; padding: 1px 4px; background: transparent; }
 @media (max-width: 1000px) { .obj-explorer { grid-template-columns: 1fr; } }
+.obj-explorer__steps-head { display: flex; align-items: center; justify-content: space-between; gap: 0.5rem; }
+.obj-explorer__capped { font-size: 12px; margin: 2px 0 4px; }

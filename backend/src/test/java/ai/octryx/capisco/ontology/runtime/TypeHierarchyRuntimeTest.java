@@ -111,6 +111,15 @@ class TypeHierarchyRuntimeTest {
         assertEquals(2L, totals(everything).get("transport"), "vehicles and trailers count through the abstract fleet item");
     }
 
+    @Test
+    void aSubtypeSearchedThroughItsAncestorsTitleHasFacetsOfItsOwnObjects() {
+        Facet machines = new ObjectFacets(null, db.rows()).facets(ontology, "", "machine", List.of(), false).get(0);
+        assertEquals(Map.of("equipment", 2L, "production", 1L), totals(machines), "machines 1 and 4; line 2 is no machine");
+        assertEquals(0, machines.unmapped(), "asset 5 is no machine");
+        Facet press = new ObjectFacets(null, db.rows()).facets(ontology, "press", "machine", List.of(), false).get(0);
+        assertEquals(Map.of("equipment", 1L, "production", 1L), totals(press), "machine 3 is a press of tenant B");
+    }
+
     private static Map<String, Long> totals(Facet facet) {
         return facet.nodes().stream().collect(Collectors.toMap(FacetNode::code, FacetNode::total));
     }

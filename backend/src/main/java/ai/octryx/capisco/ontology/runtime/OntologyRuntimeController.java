@@ -28,15 +28,17 @@ public class OntologyRuntimeController {
     private final ObjectViews views;
     private final ObjectLinks links;
     private final ObjectActions actions;
+    private final ExplorerLayouts layouts;
 
     public OntologyRuntimeController(OntologyRuntime runtime, ObjectSearch search, ObjectFacets facets,
-                                     ObjectViews views, ObjectLinks links, ObjectActions actions) {
+                                     ObjectViews views, ObjectLinks links, ObjectActions actions, ExplorerLayouts layouts) {
         this.runtime = runtime;
         this.search = search;
         this.facets = facets;
         this.views = views;
         this.links = links;
         this.actions = actions;
+        this.layouts = layouts;
     }
 
     @GetMapping("/types")
@@ -98,6 +100,30 @@ public class OntologyRuntimeController {
     @GetMapping("/links")
     public Map<String, LinkTarget> links(@RequestParam(required = false) String workspace, @RequestParam Long datasetId) {
         return links.forDataset(workspace, datasetId);
+    }
+
+    /** The signed-in user's explorer layout around this object, or 204 when there is none. */
+    @GetMapping("/explorer-layouts/{type}/{id}")
+    public ResponseEntity<ExplorerLayout> layout(@RequestParam(required = false) String workspace, @PathVariable String type,
+                                                 @PathVariable String id) {
+        return layouts.find(workspace, type, id).map(ResponseEntity::ok).orElse(ResponseEntity.noContent().build());
+    }
+
+    @PutMapping("/explorer-layouts/{type}/{id}")
+    public ExplorerLayout saveLayout(@RequestParam(required = false) String workspace, @PathVariable String type,
+                                     @PathVariable String id, @RequestBody ExplorerLayout layout) {
+        try {
+            return layouts.save(workspace, type, id, layout);
+        } catch (IllegalArgumentException refused) {
+            throw new ResponseStatusException(HttpStatus.BAD_REQUEST, refused.getMessage());
+        }
+    }
+
+    @DeleteMapping("/explorer-layouts/{type}/{id}")
+    public ResponseEntity<Void> forgetLayout(@RequestParam(required = false) String workspace, @PathVariable String type,
+                                             @PathVariable String id) {
+        layouts.delete(workspace, type, id);
+        return ResponseEntity.noContent().build();
     }
 
     private static Map<String, Object> describe(VisibleOntology ontology, Taxonomy taxonomy) {

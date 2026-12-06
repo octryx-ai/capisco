@@ -166,6 +166,12 @@ export interface OntologyScope {
   hasOntology?: boolean;
 }
 
+/** The workspaces the Global ontology is assigned to; one with its own ontology keeps using that. */
+export interface GlobalAssignment {
+  ontologyId: number | null;
+  workspaces: { id: number; key: string; name: string; assigned: boolean; ownOntology: boolean }[];
+}
+
 export interface OntologyOverview {
   scope: OntologyScope;
   draft: OntologyVersion | null;

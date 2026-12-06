@@ -11,7 +11,7 @@ import java.util.Set;
 
 /**
  * References no foreign key declares, found by column name and confirmed by value overlap of at least 90 percent.
- * With the overlap check switched off they are offered unconfirmed, with a lower score, for the review to decide.
+ * With the overlap check off they are offered unconfirmed with a lower score; a column merely named like a table is not.
  */
 public class NameMatchedReferences {
 
@@ -31,9 +31,13 @@ public class NameMatchedReferences {
         List<TableReference> out = new ArrayList<>();
         for (SchemaSnapshot.Table source : tables) {
             for (SchemaSnapshot.Column column : source.columns()) {
-                if (taken.contains(id(source, column.name())) || column.name().equalsIgnoreCase(keys.get(source))) continue;
+                // A key column naming another table ("asset_id" as the key of machines) is a reference too: a shared key.
+                if (taken.contains(id(source, column.name()))) continue;
                 String noun = NamePatterns.referencedNoun(column.name());
-                if (noun == null) continue;
+                // A column named like a table ("asset_class" for asset_classes) counts only when the overlap confirms it.
+                boolean bare = noun == null;
+                if (bare && (overlap == null || column.name().equalsIgnoreCase(keys.get(source)))) continue;
+                if (bare) noun = column.name().toLowerCase(java.util.Locale.ROOT);
                 for (Map.Entry<SchemaSnapshot.Table, String> target : keys.entrySet()) {
                     if (target.getKey().equals(source) || !NamePatterns.names(noun, target.getKey().name())) continue;
                     TableReference found = confirm(source, column.name(), target.getKey(), target.getValue());

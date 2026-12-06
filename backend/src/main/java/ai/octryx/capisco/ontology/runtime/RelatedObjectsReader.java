@@ -29,14 +29,16 @@ final class RelatedObjectsReader {
         return titles;
     }
 
+    /** An abstract type on the far end is read from each of its concrete subtypes, which the items then name. */
     RelatedObjects read(RelationType relation, boolean forward, Map<String, Object> row, int limit) {
         ObjectType other = ontology.type(forward ? relation.targetType() : relation.sourceType()).orElseThrow();
         String name = forward ? relation.forwardName() : relation.backwardName();
         String direction = forward ? "forward" : "backward";
         TypeInfo info = TypeInfo.of(other, hierarchy);
         try {
-            DatasetRef dataset = ontology.dataset(other.datasetKey());
-            List<ObjectProperty> keyProperties = KeyProperties.of(hierarchy, other, dataset);
+            List<ObjectType> targets = hierarchy.concrete(other.key());
+            if (targets.isEmpty()) return new RelatedObjects(relation.key(), name, direction, info, List.of(), false, false, 0, List.of());
+            List<ObjectProperty> keyProperties = KeyProperties.of(hierarchy, other, ontology.dataset(targets.get(0).datasetKey()));
             List<Column> columns = KeyProperties.columns(keyProperties);
             Object value = row.get(forward ? relation.sourceColumn() : relation.targetColumn());
             if (value == null) return new RelatedObjects(relation.key(), name, direction, info, List.of(), false, false, 0, columns);
@@ -52,21 +54,28 @@ final class RelatedObjectsReader {
             }
             if (values.isEmpty()) return new RelatedObjects(relation.key(), name, direction, info, List.of(), false, false, 0, columns);
             String match = forward ? relation.targetColumn() : relation.sourceColumn();
-            Set<String> wanted = new LinkedHashSet<>(List.of(other.keyColumn()));
-            wanted.addAll(titles.columns(other, relation.key()));
-            keyProperties.forEach(p -> wanted.add(p.column()));
-            List<Map<String, Object>> found = rows.read(dataset.id(), ObjectSql.whereIn(dataset, wanted, match, values), limit + 1);
-            List<Map<String, Object>> shown = found.subList(0, Math.min(limit, found.size()));
-            List<String> names = titles.titles(other, shown, relation.key());
             List<ObjectRef> items = new ArrayList<>();
-            for (int i = 0; i < shown.size(); i++) {
-                Map<String, Object> m = shown.get(i);
-                items.add(new ObjectRef(other.key(), ObjectViewModel.text(m.get(other.keyColumn())), names.get(i),
-                        KeyProperties.values(ontology, keyProperties, m)));
+            long total = 0;
+            boolean more = relation.manyToMany() && linked > limit;
+            for (ObjectType target : targets) {
+                DatasetRef dataset = ontology.dataset(target.datasetKey());
+                Set<String> wanted = new LinkedHashSet<>(List.of(target.keyColumn()));
+                wanted.addAll(titles.columns(target, relation.key()));
+                keyProperties.stream().filter(p -> dataset.knowsColumn(p.column())).forEach(p -> wanted.add(p.column()));
+                int room = limit - items.size();
+                List<Map<String, Object>> found = rows.read(dataset.id(), ObjectSql.whereIn(dataset, wanted, match, values), room + 1);
+                List<Map<String, Object>> shown = found.subList(0, Math.min(room, found.size()));
+                List<String> names = titles.titles(target, shown, relation.key());
+                for (int i = 0; i < shown.size(); i++) {
+                    Map<String, Object> m = shown.get(i);
+                    items.add(new ObjectRef(target.key(), ObjectViewModel.text(m.get(target.keyColumn())), names.get(i),
+                            KeyProperties.values(ontology, keyProperties, m)));
+                }
+                more |= found.size() > room;
+                total += found.size() > room ? count(dataset, match, values) : found.size();
             }
-            boolean more = found.size() > limit || (relation.manyToMany() && linked > limit);
-            long total = relation.manyToMany() ? linked : found.size() > limit ? count(dataset, match, values) : found.size();
-            return new RelatedObjects(relation.key(), name, direction, info, items, more, false, total, columns);
+            return new RelatedObjects(relation.key(), name, direction, info, items, more, false,
+                    relation.manyToMany() ? linked : total, columns);
         } catch (RuntimeException unavailable) {
             // A relation whose dataset refuses the read shows as unavailable; the object itself stays readable.
             log.debug("Relation {} unavailable: {}", relation.key(), unavailable.getMessage());

@@ -4,10 +4,13 @@ import { History } from 'lucide-react';
 import { EmptyState } from '../../ui';
 import { BulkDecisionBar } from './BulkDecisionBar';
 import { DecisionButtons, SuggestionBadge } from './SuggestionBadge';
-import { typeName } from './ontologyDraft';
+import { typeFamily, typeName } from './ontologyDraft';
 import type { OntologyEditor } from './useOntologyEditor';
 
-/** Tables of things that happen to objects, shown on the object page's timeline once accepted. */
+/**
+ * Tables of things that happen to objects, shown on the object page's timeline once accepted. An event can move to a
+ * super type, abstract ones included, whose subtypes then all show it.
+ */
 export const TimeEventsTab: React.FC<{ editor: OntologyEditor }> = ({ editor }) => {
   const { t } = useTranslation();
   const { model } = editor;
@@ -16,6 +19,9 @@ export const TimeEventsTab: React.FC<{ editor: OntologyEditor }> = ({ editor }) 
   }
   const rename = (key: string, name: string) =>
     editor.edit({ ...model, timeEvents: model.timeEvents.map(e => (e.key === key ? { ...e, name } : e)) });
+  const reassign = (key: string, objectType: string) =>
+    editor.edit({ ...model, timeEvents: model.timeEvents.map(e => (e.key === key ? { ...e, objectType } : e)) });
+
   return (
     <div className="ont-stack">
     <div className="ont-toolbar ont-toolbar--tight">
@@ -41,7 +47,12 @@ export const TimeEventsTab: React.FC<{ editor: OntologyEditor }> = ({ editor }) 
               <code>{e.table}</code>
             </td>
             <td>
-              {typeName(model, e.objectType)} (<code>{e.objectColumn}</code>)
+              {typeFamily(model, e.objectType).length > 1 ? (
+                <select aria-label={t('ontology.event.owner', { defaultValue: 'Object type of {{event}}', event: e.name })}
+                  value={e.objectType} onChange={ev => reassign(e.key, ev.target.value)}>
+                  {typeFamily(model, e.objectType).map(key => <option key={key} value={key}>{typeName(model, key)}</option>)}
+                </select>
+              ) : typeName(model, e.objectType)} (<code>{e.objectColumn}</code>)
             </td>
             <td>
               <code>{e.timeColumn}</code>

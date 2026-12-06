@@ -57,3 +57,26 @@ export const acceptedTypes = (model: OntologyModel): ObjectType[] => model.objec
 
 /** Whether a relation shows a missing element of the source again (detection marks it). */
 export const isMissing = (p: Provenance | null | undefined): boolean => Boolean(p?.signals.includes('missing-in-source'));
+
+/** The type and its super types through is-a links not rejected, nearest first; a cycle stops the chain. */
+export const typeChain = (model: OntologyModel, key: string): string[] => {
+  const chain: string[] = [];
+  for (let next: string | undefined = key; next && !chain.includes(next);) {
+    chain.push(next);
+    const current: string = next;
+    next = model.specializations.find(s => s.subType === current && s.status !== 'REJECTED')?.superType;
+  }
+  return chain;
+};
+
+/** The types an element of this type may move to: its super types and every type below it. */
+export const typeFamily = (model: OntologyModel, key: string): string[] => {
+  const family = typeChain(model, key);
+  const queue = [key];
+  while (queue.length) {
+    const parent = queue.shift();
+    model.specializations.filter(s => s.superType === parent && s.status !== 'REJECTED' && !family.includes(s.subType))
+      .forEach(s => { family.push(s.subType); queue.push(s.subType); });
+  }
+  return family;
+};

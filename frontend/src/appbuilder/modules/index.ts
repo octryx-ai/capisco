@@ -7,6 +7,7 @@ import { TextModule } from './text';
 import { HeadingModule } from './heading';
 import { DelimitedTableModule } from './delimitedtable';
 import { CommentModule } from './comment';
+import { ConversationModule } from './conversation';
 import { DocumentModule } from './document';
 import { AGGridModule } from './aggrid';
 import { ContentViewTableModule } from './contentviewtable';
@@ -151,6 +152,7 @@ const modules = [
   AGGridModule,
   DelimitedTableModule,
   CommentModule,
+  ConversationModule,
   DocumentModule,
   ChartModule,
   ContentViewTableModule,

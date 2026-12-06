@@ -1,0 +1,338 @@
+{
+  "type": "conversation",
+  "label": "Conversation",
+  "category": "Data",
+  "purpose": "The conversation of ONE record (ticket, case, request) as the centre of a record page: received and sent messages as cards, internal notes tinted, events as one-liners, with day separators, filter chips, order switch and jump to latest. Reply, Reply all, Forward, Add note and New message open an inline composer whose Send STARTS A WORKFLOW. Use comment for simple note threads stored in Capisco, timeline for read-only event history.",
+  "data": {
+    "needsQuery": true,
+    "queryProperty": "queryName",
+    "expects": "many rows",
+    "fields": [
+      {
+        "property": "bodyField",
+        "meaning": "message text",
+        "required": true
+      },
+      {
+        "property": "timeField",
+        "meaning": "entry time",
+        "required": true
+      },
+      {
+        "property": "kindField",
+        "meaning": "in/out/note/event",
+        "required": false
+      },
+      {
+        "property": "authorField",
+        "meaning": "author name",
+        "required": false
+      },
+      {
+        "property": "visibilityField",
+        "meaning": "public/internal",
+        "required": false
+      }
+    ],
+    "notes": "Only a named page query (no own SQL). Each row is one entry; column names are set per field and default to id, created_at, kind, author, author_address, recipients, subject, body, visibility, attachments, parent_id. The editor shows sample entries while the query has no rows."
+  },
+  "properties": [
+    {
+      "name": "content",
+      "in": "component",
+      "type": "string",
+      "default": "Conversation",
+      "setByCreateNew": true,
+      "required": false,
+      "description": "Widget title; 't:key' allowed. Empty = no title."
+    },
+    {
+      "name": "queryName",
+      "in": "properties",
+      "type": "string",
+      "default": "",
+      "setByCreateNew": true,
+      "required": true,
+      "description": "Named page query, one row per entry. THE SECURITY BOUNDARY: it must itself leave out internal rows for users who may not read them (e.g. with ${user.roles}); the browser filter (hideInternalForRoles) only hides them on screen."
+    },
+    {
+      "name": "idField",
+      "in": "properties",
+      "type": "string",
+      "default": "id",
+      "setByCreateNew": true,
+      "required": false,
+      "description": "Column with the entry id (used for replies, parent links and ${entry.id})."
+    },
+    {
+      "name": "timeField",
+      "in": "properties",
+      "type": "string",
+      "default": "created_at",
+      "setByCreateNew": true,
+      "required": false,
+      "description": "Column with the entry time: ISO text, 'YYYY-MM-DD HH:mm:ss', epoch seconds or milliseconds."
+    },
+    {
+      "name": "kindField",
+      "in": "properties",
+      "type": "string",
+      "default": "kind",
+      "setByCreateNew": true,
+      "required": false,
+      "description": "Column with the kind: in/inbound/received, out/outbound/sent, note/internal, event/system (more words via kindMap). Unknown values count as received messages."
+    },
+    {
+      "name": "authorField",
+      "in": "properties",
+      "type": "string",
+      "default": "author",
+      "setByCreateNew": true,
+      "required": false,
+      "description": "Column with the author's display name (avatar initials come from it)."
+    },
+    {
+      "name": "addressField",
+      "in": "properties",
+      "type": "string",
+      "default": "author_address",
+      "setByCreateNew": true,
+      "required": false,
+      "description": "Column with the author's address or role, shown next to the name and prefilled as recipient of a Reply to a received message."
+    },
+    {
+      "name": "recipientsField",
+      "in": "properties",
+      "type": "string",
+      "default": "recipients",
+      "setByCreateNew": true,
+      "required": false,
+      "description": "Column with the recipients: a JSON array, or text separated by commas or semicolons. Shown collapsed after two."
+    },
+    {
+      "name": "subjectField",
+      "in": "properties",
+      "type": "string",
+      "default": "subject",
+      "setByCreateNew": true,
+      "required": false,
+      "description": "Column with the optional subject; events show it as their text."
+    },
+    {
+      "name": "bodyField",
+      "in": "properties",
+      "type": "string",
+      "default": "body",
+      "setByCreateNew": true,
+      "required": false,
+      "description": "Column with the body text, shown as plain text or as cleaned Markdown (bodyFormat)."
+    },
+    {
+      "name": "visibilityField",
+      "in": "properties",
+      "type": "string",
+      "default": "visibility",
+      "setByCreateNew": true,
+      "required": false,
+      "description": "Column with public/internal (also private, true, 1, yes = internal). Notes are always internal."
+    },
+    {
+      "name": "attachmentsField",
+      "in": "properties",
+      "type": "string",
+      "default": "attachments",
+      "setByCreateNew": true,
+      "required": false,
+      "description": "Column with a JSON list of {name, url} (or plain url strings). Links only; unsafe schemes are dropped."
+    },
+    {
+      "name": "parentField",
+      "in": "properties",
+      "type": "string",
+      "default": "parent_id",
+      "setByCreateNew": true,
+      "required": false,
+      "description": "Column with the id of the entry this one answers; shows an 'In reply to' link that jumps to it."
+    },
+    {
+      "name": "bodyFormat",
+      "in": "properties",
+      "type": "enum",
+      "default": "text",
+      "setByCreateNew": true,
+      "required": false,
+      "description": "'text' = plain text (never HTML), 'markdown' = a small Markdown subset rendered through the shared sanitiser; HTML in the source is always escaped.",
+      "values": [
+        "text",
+        "markdown"
+      ]
+    },
+    {
+      "name": "sortOrder",
+      "in": "properties",
+      "type": "enum",
+      "default": "asc",
+      "setByCreateNew": true,
+      "required": false,
+      "description": "Initial order; the viewer can switch it in the toolbar.",
+      "values": [
+        "asc",
+        "desc"
+      ]
+    },
+    {
+      "name": "entryActions",
+      "in": "properties",
+      "type": "string",
+      "default": "reply,replyAll,forward,note",
+      "setByCreateNew": true,
+      "required": false,
+      "description": "Comma list of the actions under each message: reply, replyAll, forward, note. Notes only offer 'note'; events none."
+    },
+    {
+      "name": "newMessage",
+      "in": "properties",
+      "type": "boolean",
+      "default": true,
+      "setByCreateNew": true,
+      "required": false,
+      "description": "Real boolean: show the New message button at the top."
+    },
+    {
+      "name": "workflowId",
+      "in": "properties",
+      "type": "string",
+      "default": "",
+      "setByCreateNew": true,
+      "required": false,
+      "description": "Id of the workflow Send starts (the only thing Send does). Required for sending."
+    },
+    {
+      "name": "workflowInput",
+      "in": "properties",
+      "type": "json-object",
+      "default": "{\n  \"recordId\": \"${param.record_id}\",\n  \"action\": \"${composer.action}\",\n  \"entryId\": \"${entry.id}\",\n  \"visibility\": \"${composer.visibility}\",\n  \"text\": \"${composer.text}\",\n  \"recipients\": \"${composer.recipients}\",\n  \"subject\": \"${composer.subject}\"\n}",
+      "setByCreateNew": true,
+      "required": false,
+      "description": "JSON object sent as the workflow input. Parsed first, then each value filled: ${composer.text|visibility|recipients|subject|action}, ${entry.id|kind|author|address|subject|parentId|time} or ${entry.<query column>}, ${param.x}, ${filter.x}, ${input.x}, ${user.x}. A value that is only one placeholder keeps its type (recipients stay a list)."
+    },
+    {
+      "name": "refreshQueries",
+      "in": "properties",
+      "type": "boolean",
+      "default": true,
+      "setByCreateNew": true,
+      "required": false,
+      "description": "Real boolean: after a successful run rerun all page queries (else only the widget's own query); grids and widgets also get appbuilder-data-changed."
+    },
+    {
+      "name": "hideInternalForRoles",
+      "in": "properties",
+      "type": "string",
+      "default": "",
+      "setByCreateNew": true,
+      "required": false,
+      "description": "Comma list of roles (ROLE_ prefix ignored) that do not see internal entries, the notes filter or the Add note action, and can only send public messages. Display only - filter the page query too."
+    },
+    {
+      "name": "workflowName",
+      "in": "properties",
+      "type": "string",
+      "default": "",
+      "setByCreateNew": false,
+      "required": false,
+      "description": "Legacy alternative to workflowId: the workflow's name."
+    },
+    {
+      "name": "kindMap",
+      "in": "properties",
+      "type": "json-object",
+      "default": "",
+      "setByCreateNew": false,
+      "required": false,
+      "description": "Own kind words, e.g. {\"customer\":\"in\",\"agent\":\"out\"}; targets are in, out, note, event (or their known synonyms)."
+    },
+    {
+      "name": "collapseLines",
+      "in": "properties",
+      "type": "number",
+      "default": 12,
+      "setByCreateNew": false,
+      "required": false,
+      "description": "Bodies with more lines (or more than 100 characters per line in total) start folded with 'Show more'."
+    },
+    {
+      "name": "density",
+      "in": "properties",
+      "type": "enum",
+      "default": "standard",
+      "setByCreateNew": false,
+      "required": false,
+      "description": "compact = tighter cards.",
+      "values": [
+        "standard",
+        "compact"
+      ]
+    },
+    {
+      "name": "emptyText",
+      "in": "properties",
+      "type": "string",
+      "default": "",
+      "setByCreateNew": false,
+      "required": false,
+      "description": "Text without entries; 't:' allowed. Default: 'No entries yet'."
+    },
+    {
+      "name": "maxLength",
+      "in": "properties",
+      "type": "number",
+      "default": 20000,
+      "setByCreateNew": false,
+      "required": false,
+      "description": "Longest message the composer accepts (characters)."
+    }
+  ],
+  "events": {
+    "emits": [
+      "appbuilder-data-changed (after a successful send)"
+    ],
+    "listensTo": [
+      "named query updates"
+    ],
+    "eventHandlers": []
+  },
+  "minimalExample": {
+    "id": "request-conversation",
+    "type": "conversation",
+    "content": "Conversation",
+    "properties": {
+      "queryName": "requestEntries",
+      "workflowId": "12"
+    }
+  },
+  "fullExample": {
+    "id": "request-conversation",
+    "type": "conversation",
+    "content": "t:request.conversation",
+    "properties": {
+      "queryName": "requestEntries",
+      "timeField": "created_at",
+      "kindField": "direction",
+      "kindMap": "{\"customer\":\"in\",\"agent\":\"out\"}",
+      "bodyFormat": "markdown",
+      "sortOrder": "desc",
+      "entryActions": "reply,note",
+      "workflowId": "12",
+      "hideInternalForRoles": "CUSTOMER",
+      "workflowInput": "{\"requestId\":\"${param.request_id}\",\"answers\":\"${entry.id}\",\"visibility\":\"${composer.visibility}\",\"text\":\"${composer.text}\",\"to\":\"${composer.recipients}\"}"
+    }
+  },
+  "pitfalls": [
+    "Hiding internal entries by role is display only; a page query that returns internal rows to such a user still sends them to the browser.",
+    "Send does nothing but start the workflow: storing the entry, mailing recipients and checking rights belong into the workflow.",
+    "Without workflowId (or workflowName) Send shows 'No workflow selected'.",
+    "workflowInput must be a JSON object; an invalid one is reported at the composer and nothing runs.",
+    "Notes and the internal choice are hidden for roles in hideInternalForRoles."
+  ]
+}

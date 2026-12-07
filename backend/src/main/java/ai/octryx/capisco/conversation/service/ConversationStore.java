@@ -86,6 +86,34 @@ public class ConversationStore {
         return new OpenConversation(saved, ConversationAccess.FULL, participantsOf(saved.getId()));
     }
 
+    /**
+     * Links a conversation that is about no record yet (one a mail started, say) to a record. Linking it again to the
+     * same record changes nothing; a conversation about another record is refused. Needs full access.
+     */
+    @Transactional
+    public boolean link(String reference, String kind, String type, String key, ConversationViewer viewer) {
+        String k = kind == null ? "" : kind.trim().toUpperCase(Locale.ROOT);
+        if (!RECORD_KINDS.contains(k)) throw ConversationException.invalid("conversation.recordKind", "Record kind must be OBJECT or ROW");
+        if (type == null || type.isBlank() || key == null || key.isBlank()) {
+            throw ConversationException.invalid("conversation.recordMissing", "Name the record type and key");
+        }
+        OpenConversation open = open(reference, viewer);
+        if (!open.full()) throw ConversationException.notFound();
+        Conversation c = open.conversation();
+        String t = clip(type.strip(), 200);
+        String id = clip(key.strip(), 400);
+        if (k.equals(c.getRecordKind()) && t.equals(c.getRecordType()) && id.equals(c.getRecordKey())) return false;
+        if (c.getRecordKind() != null) {
+            throw ConversationException.invalid("conversation.recordLinked", "The conversation is about another record");
+        }
+        c.setRecordKind(k);
+        c.setRecordType(t);
+        c.setRecordKey(id);
+        c.setUpdatedAt(now());
+        conversations.save(c);
+        return true;
+    }
+
     /** Opens a conversation by its own or an old (merged) reference; nothing visible answers not found. */
     @Transactional(readOnly = true)
     public OpenConversation open(String reference, ConversationViewer viewer) {

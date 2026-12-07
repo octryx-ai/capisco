@@ -154,5 +154,10 @@
   "conversation.node.splitSubject": "Subject of the new conversation",
   "props.conversation.splitWorkflow": "Workflow of \"Move to new conversation\"",
   "props.conversation.splitWorkflowHint": "Optional. Gets conversation, entryIds and subject; use the node \"Split conversation\" in it.",
-  "props.conversation.noSplit": "Not offered"
+  "props.conversation.noSplit": "Not offered",
+  "conversation.node.linkRecord": "Link conversation to record",
+  "conversation.node.linkRecord.description": "Ties a conversation that is about no record yet, e.g. one a mail started, to an ontology object or a dataset row.",
+  "conversation.node.recordKind": "Record kind",
+  "conversation.node.recordType": "Object type or dataset",
+  "conversation.node.recordKey": "Object id or row key"
 }

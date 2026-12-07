@@ -6,6 +6,7 @@
 
 **Build**
 - [Workspaces](workspaces.md)
+- [App Builder](app-builder.md)
 - [Page queries and buttons](page-queries.md)
 - [Widgets](widgets.md)
 - [Design](design.md)

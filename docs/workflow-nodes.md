@@ -5,9 +5,9 @@ the core (listed here) and by modules (see [Modules](modules.md)) and appear in 
 group. Generated from the editor's palette and the core's node types; do not edit by hand. How the editor,
 runs, approvals and schedules work: [Workflows](workflows.md).
 
-31 built-in nodes, 11 core extension nodes.
+36 built-in nodes, 11 core extension nodes.
 
-## Built-in: basic
+## Basic nodes
 
 | Node | Type | What it does |
 | --- | --- | --- |
@@ -16,7 +16,40 @@ runs, approvals and schedules work: [Workflows](workflows.md).
 | Timer | `timerNode` | Wait for a specified time |
 | Action | `actionNode` | Execute a generic action step |
 
-## Built-in: advanced
+## Flow control
+
+| Node | Type | What it does |
+| --- | --- | --- |
+| Condition | `conditionalNode` | Branch based on a condition |
+| Approval | `approvalNode` | Wait for user approval |
+| Deadline | `deadlineNode` | Working-day deadlines from a business calendar (due date, days between, overdue) |
+| Parallel | `parallelNode` | Run branches at the same time and continue when all are done |
+| Wait for Event | `waitForEventNode` | Pause until an event arrives (matched by key) or the deadline passes |
+| Event | `eventNode` | Trigger or wait for an event |
+| Loop | `loopNode` | Repeat a sequence of steps |
+| Error Handler | `errorHandlerNode` | Catch errors and route handled/unhandled paths |
+| Cleanup | `compensationNode` | Register a cleanup action that always runs at the end, even after a failure |
+| Process once | `idempotencyNode` | Let each case pass only once - repeats leave via the duplicate path |
+| Lock key | `lockNode` | Hold a key exclusively for this run - waits if taken, releases at the end |
+| Batch | `batchNode` | Process large amounts page by page, with progress and a resume point |
+
+## Integration
+
+| Node | Type | What it does |
+| --- | --- | --- |
+| Audit Record | `auditNode` | Record who changed which object - tamper-evident, required for evidence |
+| HTTP Request | `httpRequestNode` | Call another server (REST/HTTP), optionally via a managed service connection |
+| Data Query | `dataQueryNode` | Execute SQL via a datasource |
+| Key-Value Read | `keyValueNode` | Read data from Redis/DynamoDB |
+| Queue | `queueNode` | Send a message to Kafka, ActiveMQ or SQS |
+
+## Security
+
+| Node | Type | What it does |
+| --- | --- | --- |
+| Authorization | `authorizationNode` | Check user roles and permissions |
+
+## Advanced
 
 | Node | Type | What it does |
 | --- | --- | --- |
@@ -35,35 +68,9 @@ runs, approvals and schedules work: [Workflows](workflows.md).
 | List entry | `listEntryNode` | Create, change or end one list entry for a tenant, checked and audited like List Management (as the flow user) |
 | Field mapping | `mappingNode` | Map fields from one data model to another, field by field |
 
-## Built-in: flow
+## Extensions of the core
 
-| Node | Type | What it does |
-| --- | --- | --- |
-| Condition | `conditionalNode` | Branch based on a condition |
-| Approval | `approvalNode` | Wait for user approval |
-| Event | `eventNode` | Trigger or wait for an event |
-| Loop | `loopNode` | Repeat a sequence of steps |
-| Error Handler | `errorHandlerNode` | Catch errors and route handled/unhandled paths |
-| Cleanup | `compensationNode` | Register a cleanup action that always runs at the end, even after a failure |
-| Process once | `idempotencyNode` | Let each case pass only once - repeats leave via the duplicate path |
-| Lock key | `lockNode` | Hold a key exclusively for this run - waits if taken, releases at the end |
-| Batch | `batchNode` | Process large amounts page by page, with progress and a resume point |
-
-## Built-in: security
-
-| Node | Type | What it does |
-| --- | --- | --- |
-| Authorization | `authorizationNode` | Check user roles and permissions |
-
-## Built-in: integration
-
-| Node | Type | What it does |
-| --- | --- | --- |
-| Data Query | `dataQueryNode` | Execute SQL via a datasource |
-| Key-Value Read | `keyValueNode` | Read data from Redis/DynamoDB |
-| Queue | `queueNode` | Send a message to Kafka, ActiveMQ or SQS |
-
-## Extension nodes of the core
+The palette's **Extensions** group; modules add more (the mail module's **Send mail**, for example).
 
 ### Add message (`conversation.add-message`)
 

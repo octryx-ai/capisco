@@ -83,5 +83,10 @@
   "messaging.detail": "Detail",
   "messaging.secretHintShort": "Variable, e.g. ${MAIL_PASSWORD}",
   "messaging.chooseWorkspace": "Choose a workspace",
-  "messaging.noSubscriptions": "No workflow is started yet"
+  "messaging.noSubscriptions": "No workflow is started yet",
+  "messaging.customEvent": "Custom event: {{name}}",
+  "messaging.ownWorkspace": "The workflow's workspace",
+  "messaging.eventName": "Event name",
+  "messaging.eventNameHelp": "The name the \"Emit event\" node uses, e.g. ticket.assigned: lower-case letters, digits, dots and hyphens.",
+  "messaging.eventNameInvalid": "Use lower-case letters, digits, dots and hyphens"
 }

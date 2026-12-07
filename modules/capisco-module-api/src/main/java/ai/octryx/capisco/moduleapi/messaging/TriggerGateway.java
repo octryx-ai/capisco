@@ -23,4 +23,8 @@ public interface TriggerGateway {
     default boolean insideWorkspaceHook() {
         return false;
     }
+
+    /** Starts the workspace's subscribed workflows for an event once the current change is saved; a repeated key starts nothing. */
+    default void publishWorkspaceEvent(String type, long workspace, Map<String, Object> payload, String key) {
+    }
 }

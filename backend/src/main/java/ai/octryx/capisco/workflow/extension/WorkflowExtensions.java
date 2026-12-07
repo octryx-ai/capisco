@@ -17,7 +17,7 @@ import java.util.Optional;
 import java.util.function.Supplier;
 
 /**
- * The registration point for workflow trigger and node types: the core's own node types (Spring beans) first, then
+ * The registration point for workflow trigger and node types: the core's own types first, then
  * those of every module {@link WorkflowExtensionProvider}. A module cannot take an id the core uses.
  */
 @Component
@@ -27,19 +27,30 @@ public class WorkflowExtensions {
     private final LazyContributions<WorkflowTriggerType> triggers;
 
     @Autowired
-    public WorkflowExtensions(List<WorkflowNodeType> coreNodes, ObjectProvider<MessagingHost> host) {
-        this(coreNodes, host::getObject, WorkflowExtensions.class.getClassLoader());
+    public WorkflowExtensions(List<WorkflowNodeType> coreNodes, ObjectProvider<CoreEventTypes> coreTriggers,
+                              ObjectProvider<MessagingHost> host) {
+        this(coreNodes, coreTriggers.getIfAvailable(() -> new CoreEventTypes(List.of())).types(), host::getObject,
+                WorkflowExtensions.class.getClassLoader());
     }
 
     public WorkflowExtensions(List<WorkflowNodeType> coreNodes, Supplier<MessagingHost> host, ClassLoader loader) {
+        this(coreNodes, List.of(), host, loader);
+    }
+
+    public WorkflowExtensions(List<WorkflowNodeType> coreNodes, List<WorkflowTriggerType> coreTriggers,
+                              Supplier<MessagingHost> host, ClassLoader loader) {
         this.nodes = new LazyContributions<>(() -> {
             Map<String, WorkflowNodeType> core = new LinkedHashMap<>();
             coreNodes.forEach(n -> ModuleContributions.add(core, n, WorkflowNodeType::id, "core"));
             return ModuleContributions.load(WorkflowExtensionProvider.class, loader, p -> p.nodeTypes(host.get()),
                     WorkflowNodeType::id, core);
         });
-        this.triggers = new LazyContributions<>(() -> ModuleContributions.load(WorkflowExtensionProvider.class, loader,
-                p -> p.triggerTypes(host.get()), WorkflowTriggerType::id, Map.of()));
+        this.triggers = new LazyContributions<>(() -> {
+            Map<String, WorkflowTriggerType> core = new LinkedHashMap<>();
+            coreTriggers.forEach(t -> ModuleContributions.add(core, t, WorkflowTriggerType::id, "core"));
+            return ModuleContributions.load(WorkflowExtensionProvider.class, loader, p -> p.triggerTypes(host.get()),
+                    WorkflowTriggerType::id, core);
+        });
     }
 
     public Map<String, WorkflowNodeType> nodeTypes() {

@@ -95,6 +95,7 @@ public class ConversationWriter {
         c.setUpdatedAt(store.now());
         conversations.save(c);
         Long outboxId = queue ? enqueue(c, saved, parent, recipients, viewer, channelPayload) : null;
+        if (store.events() != null) store.events().entryAdded(c, saved);
         return new Written(saved, outboxId);
     }
 

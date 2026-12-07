@@ -32,6 +32,7 @@ public class ConversationStore {
     private final ConversationAliasRepository aliases;
     private final ConversationReferences references;
     private Clock clock = Clock.systemUTC();
+    private ConversationEvents events;
 
     public ConversationStore(ConversationRepository conversations, ConversationEntryRepository entries,
                              ConversationParticipantRepository participants, ConversationAliasRepository aliases,
@@ -41,6 +42,15 @@ public class ConversationStore {
         this.participants = participants;
         this.aliases = aliases;
         this.references = references;
+    }
+
+    @org.springframework.beans.factory.annotation.Autowired(required = false)
+    void useEvents(ConversationEvents events) {
+        this.events = events;
+    }
+
+    ConversationEvents events() {
+        return events;
     }
 
     void useClock(Clock clock) {
@@ -150,7 +160,9 @@ public class ConversationStore {
             row.setRole(p.role() == null ? ParticipantRole.CC : p.role());
             row.setExternal(p.external());
             row.setAddedAt(now());
-            return participants.save(row);
+            ConversationParticipant saved = participants.save(row);
+            if (events != null) events.participantAdded(conversationId, saved);
+            return saved;
         });
     }
 

@@ -77,7 +77,7 @@ Two nodes in the editor's **Extensions** group write entries:
 A node acts for the workflow's workspace, within the tenants of the user the run acts for. With a **channel** a public
 sent message is queued in the outbox in the same transaction; without one it is only stored. Mail needs a sender
 identity and signature, so it is sent with the mail module's own node **Send mail** (see
-[mail-setup.md](mail-setup.md)); the `mail` channel refuses messages without an identity. Recipients left empty mean the conversation's external participants. From the widget's composer the
+[mail-setup.md](mail-setup.md)); the `mail` channel refuses messages without an identity. Recipients left empty mean the conversation's external participants. Entries a workflow writes, and its events, carry the first and last name of the user the run acts for. From the widget's composer the
 input `${entry.id}` and `${composer.text}` fit the settings `entryId` and `text`.
 
 ## Merge and split
@@ -145,7 +145,8 @@ at the cursor; **Manage snippets** creates and edits them. Every save keeps the 
 
 Placeholders: `{{requester.name}}`, `{{requester.address}}`, `{{conversation.reference}}`,
 `{{conversation.subject}}`, `{{me.name}}`, `{{me.address}}`, `{{today}}` and `{{prompt.<name>}}` for asked values.
-A text with any other placeholder is refused when saved. Filling needs full access to the conversation, so a snippet
+`{{me.name}}` is the writer's first and last name (the user name when none is set). A text with any other
+placeholder is refused when saved. Filling needs full access to the conversation, so a snippet
 never shows what its user could not read; outsiders see no snippets at all. The node **Fill snippet** gives a
 workflow the filled text, e.g. for an automatic answer.
 

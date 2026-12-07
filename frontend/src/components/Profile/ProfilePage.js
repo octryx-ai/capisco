@@ -5,6 +5,8 @@ import { Building2, Eye, Languages, ShieldCheck, UserCircle } from 'lucide-react
 import { useAuth } from '../../context/AuthContext';
 import McpGrants from '../Mcp/McpGrants';
 
+const PersonalModuleSections = React.lazy(() => import('../system/messaging/PersonalModuleSections'));
+
 /**
  * The account as the server sees it, read-only: it asks /api/auth/me because right after sign-in the AuthContext user
  * lacks the tenant. Changing the password is a write with its own rules and does not belong on this page.
@@ -213,6 +215,11 @@ const ProfilePage = () => {
         </p>
       </div>
       <McpGrants />
+      <div className="mt-4">
+        <React.Suspense fallback={null}>
+          <PersonalModuleSections />
+        </React.Suspense>
+      </div>
     </div>
   );
 };

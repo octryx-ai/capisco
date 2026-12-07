@@ -1,9 +1,10 @@
 import { useCallback, useEffect, useMemo, useRef, useState } from 'react';
-import { Plug, Plus, RefreshCw } from 'lucide-react';
+import { Plus, RefreshCw } from 'lucide-react';
 import { useTranslation } from 'react-i18next';
-import { Button } from '../ui/Button';
-import '../ui/capisco.css';
-import '../ui/capisco-forms.css';
+import { PageHeader } from '../ui/Layout';
+import { CxDialog, CxDialogSection, CxField, CxFieldGrid } from '../ui/CxDialog';
+import { CxEmpty, CxIconButton } from '../ui/CxTable';
+import { Notice } from '../ui/SettingsSection';
 import { useAuth } from '../../context/AuthContext';
 import { useConfirm } from '../../context/ConfirmContext';
 import './connectors.css';
@@ -43,6 +44,7 @@ export function IntegrationConnectors({ language }: { language: string }) {
   const [definitions, setDefinitions] = useState<Definition[]>([]);
   const [catalogue, setCatalogue] = useState<Catalogue | null>(null);
   const [connections, setConnections] = useState<ServiceConnection[]>([]);
+  const [search, setSearch] = useState('');
   const [draft, setDraft] = useState<Draft | null>(null);
   const [rawMode, setRawMode] = useState(false);
   const [raw, setRaw] = useState('');
@@ -250,44 +252,44 @@ export function IntegrationConnectors({ language }: { language: string }) {
   const policy = catalogue?.policy;
   const targetOf = (ref: string) => catalogue?.targets.find(target => target.targetRef === ref);
   const deployment = (catalogue?.targets || []).filter(target => target.source === 'DEPLOYMENT');
+  const query = search.trim().toLowerCase();
+  const visibleDefinitions = query ? definitions.filter(d => [label(d), d.targetRef, d.serviceConnection].some(value => value.toLowerCase().includes(query))) : definitions;
+  const visibleDeployment = query ? deployment.filter(target => [target.label, target.targetRef].some(value => value.toLowerCase().includes(query))) : deployment;
+  const visibleCount = visibleDefinitions.length + visibleDeployment.length;
   const savedOps = draft && draft.revision > 0 ? (catalogue?.operations || []).filter(o => o.targetRef === draft.targetRef && o.kind === 'READ') : [];
   const chosenTest = savedOps.find(o => o.id === testOp);
 
   return (
-    <section className="apb-control-page" aria-label={t('serviceIntegrations.title', { defaultValue: 'Integrations' })}>
-      <header>
-        <div>
-          <h2 className="apb-control-title">
-            <Plug size={22} />
-            {t('serviceIntegrations.title', { defaultValue: 'Integrations' })}
-          </h2>
-          <p className="apb-control-muted">
-            {t('serviceIntegrations.subtitle', {
-              defaultValue:
-                'Connect services through a service connection. Every operation becomes a Builder data source (read), a page action (write) and a workflow node.'
-            })}
-          </p>
-        </div>
-        <div className="apb-control-actions">
-          <Button onClick={load} disabled={busy}>
-            <RefreshCw size={16} />
-            {t('common.refresh', { defaultValue: 'Refresh' })}
-          </Button>
-          <Button
-            kind="primary"
-            disabled={busy}
-            onClick={() => {
-              setDraft(fresh());
-              setRawMode(false);
-              setNotice('');
-              setTestResult(null);
-            }}
-          >
-            <Plus size={16} />
-            {t('serviceConnections.typed.add', { defaultValue: 'Add connector' })}
-          </Button>
-        </div>
-      </header>
+    <section className="cx-form-page" aria-label={t('serviceIntegrations.title', { defaultValue: 'Integrations' })}>
+      <PageHeader
+        title={t('serviceIntegrations.title', { defaultValue: 'Integrations' })}
+        count={visibleCount}
+        search={{
+          value: search,
+          onChange: setSearch,
+          placeholder: t('serviceIntegrations.search', { defaultValue: 'Search connectors' })
+        }}
+        description={t('serviceIntegrations.subtitle', {
+          defaultValue:
+            'Connect services through a service connection. Every operation becomes a Builder data source (read), a page action (write) and a workflow node.'
+        })}
+      >
+        <CxIconButton label={t('common.refresh', { defaultValue: 'Refresh' })} icon={<RefreshCw size={13} />} onClick={load} disabled={busy} />
+        <button
+          type="button"
+          className="cx-btn cx-btn--primary"
+          disabled={busy}
+          onClick={() => {
+            setDraft(fresh());
+            setRawMode(false);
+            setNotice('');
+            setTestResult(null);
+          }}
+        >
+          <Plus size={13} aria-hidden="true" />
+          {t('serviceConnections.typed.add', { defaultValue: 'Add connector' })}
+        </button>
+      </PageHeader>
       {policy && (
         <p className="apb-control-muted" data-testid="connector-policy">
           {t('serviceIntegrations.policy', {
@@ -307,154 +309,153 @@ export function IntegrationConnectors({ language }: { language: string }) {
             : ''}
         </p>
       )}
-      {notice && (
-        <p role="status" className="apb-control-notice">
-          {notice}
-        </p>
-      )}
-      <ConnectorTable
-        t={t}
-        busy={busy}
-        catalogue={catalogue}
-        definitions={definitions}
-        deployment={deployment}
-        targetOf={targetOf}
-        label={label}
-        edit={edit}
-        remove={remove}
-      />
-      {!definitions.length && !deployment.length && (
-        <div className="apb-control-empty">
-          <h3>{t('serviceIntegrations.emptyTitle', { defaultValue: 'No connectors yet' })}</h3>
-          <p>
-            {t('serviceIntegrations.emptyText', {
-              defaultValue: 'First store the service address and login under "HTTP connections", then describe its operations here.'
-            })}
-          </p>
-        </div>
+      {notice && !draft && <Notice tone="info" role="status">{notice}</Notice>}
+      {visibleCount > 0 ? (
+        <ConnectorTable
+          t={t}
+          busy={busy}
+          catalogue={catalogue}
+          definitions={visibleDefinitions}
+          deployment={visibleDeployment}
+          targetOf={targetOf}
+          label={label}
+          edit={edit}
+          remove={remove}
+        />
+      ) : (
+        <CxEmpty>
+          {query
+            ? t('serviceIntegrations.noMatches', { defaultValue: 'No matching connectors' })
+            : t('serviceIntegrations.emptyTitle', { defaultValue: 'No connectors yet' })}
+        </CxEmpty>
       )}
 
       {draft && (
-        <article className="apb-control-card" aria-label={t('serviceIntegrations.edit', { defaultValue: 'Edit connector' })}>
-          <div className="apb-control-section-head">
-            <h3>{draft.revision ? `${draft.targetRef} · v${draft.revision}` : t('serviceIntegrations.new', { defaultValue: 'New connector' })}</h3>
-            <button disabled={busy} onClick={() => setDraft(null)}>
-              {t('common.close', { defaultValue: 'Close' })}
-            </button>
-          </div>
-          <div className="apb-control-fields">
-            <label>
-              {t('serviceIntegrations.technicalName', { defaultValue: 'Name (technical)' })}
-              <input
-                value={draft.targetRef}
-                disabled={draft.revision > 0 || busy}
-                maxLength={63}
-                onChange={e => setDraft({ ...draft, targetRef: e.target.value })}
-                placeholder="tracker"
-              />
-            </label>
-            <label>
-              {t('editor.type', { defaultValue: 'Type' })}
-              <select
-                value={draft.connector}
-                disabled={draft.revision > 0 || busy}
-                onChange={e =>
-                  setDraft({
-                    ...draft,
-                    connector: e.target.value,
-                    enabled: fixedOf(e.target.value)
-                      .filter(o => o.kind === 'READ')
-                      .map(o => o.id)
-                  })
-                }
-              >
-                {(types.length ? types : [{ id: 'rest', label: 'REST (JSON)', authModes: [], fixedOperations: [] }]).map(entry => (
-                  <option key={entry.id} value={entry.id}>
-                    {entry.label}
-                  </option>
-                ))}
-              </select>
-            </label>
-            <label>
-              {t('serviceIntegrations.serviceConnection', { defaultValue: 'Service connection' })}
-              <select value={draft.serviceConnection} disabled={busy} onChange={e => setDraft({ ...draft, serviceConnection: e.target.value })}>
-                <option value="">{t('serviceIntegrations.choose', { defaultValue: 'Choose' })}</option>
-                {connections.map(c => (
-                  <option key={c.id} value={c.name}>
-                    {c.name} · {c.authMode}
-                    {c.active ? '' : ` ${t('serviceIntegrations.inactive', { defaultValue: '(inactive)' })}`}
-                  </option>
-                ))}
-              </select>
-            </label>
-            <label>
-              {t('serviceIntegrations.label', { defaultValue: 'Label (English text or translation key)' })}
-              <input value={draft.label} disabled={busy} maxLength={200} onChange={e => setDraft({ ...draft, label: e.target.value })} />
-            </label>
-            <label>
-              {t('serviceIntegrations.readRoles', { defaultValue: 'May read (roles, empty = ADMIN only)' })}
-              <input value={draft.readRoles} disabled={busy} onChange={e => setDraft({ ...draft, readRoles: e.target.value })} placeholder="USER" />
-            </label>
-            <label>
-              {t('serviceIntegrations.writeRoles', { defaultValue: 'May write (roles, empty = ADMIN only)' })}
-              <input value={draft.writeRoles} disabled={busy} onChange={e => setDraft({ ...draft, writeRoles: e.target.value })} />
-            </label>
-          </div>
-          <label>
-            <span>
-              <input type="checkbox" checked={draft.active} disabled={busy} onChange={e => setDraft({ ...draft, active: e.target.checked })} />{' '}
+        <CxDialog
+          size="xl"
+          title={draft.revision
+            ? label(draft) || t('serviceIntegrations.edit', { defaultValue: 'Edit connector' })
+            : t('serviceIntegrations.new', { defaultValue: 'New connector' })}
+          subtitle={draft.revision ? t('serviceIntegrations.revision', { defaultValue: 'Revision {{revision}}', revision: draft.revision }) : undefined}
+          onClose={() => setDraft(null)}
+          closeDisabled={busy}
+          closeLabel={t('common.close', { defaultValue: 'Close' })}
+          footer={
+            <>
+              <button type="button" className="cx-btn" disabled={busy} onClick={() => setDraft(null)}>
+                {t('common.cancel', { defaultValue: 'Cancel' })}
+              </button>
+              <button type="button" className="cx-btn cx-btn--primary" disabled={busy || !draft.targetRef.trim() || !draft.serviceConnection} onClick={save}>
+                {t('common.save', { defaultValue: 'Save' })}
+              </button>
+            </>
+          }
+        >
+          {notice && <Notice tone="info" role="status">{notice}</Notice>}
+          <CxDialogSection>
+            <CxFieldGrid cols={3}>
+              <CxField htmlFor="connector-technical-name" label={t('serviceIntegrations.technicalName', { defaultValue: 'Name (technical)' })}>
+                <input
+                  id="connector-technical-name"
+                  className="cx-dlg-input"
+                  value={draft.targetRef}
+                  disabled={draft.revision > 0 || busy}
+                  maxLength={63}
+                  onChange={e => setDraft({ ...draft, targetRef: e.target.value })}
+                  placeholder="tracker"
+                />
+              </CxField>
+              <CxField htmlFor="connector-type" label={t('editor.type', { defaultValue: 'Type' })}>
+                <select
+                  id="connector-type"
+                  className="cx-dlg-input"
+                  value={draft.connector}
+                  disabled={draft.revision > 0 || busy}
+                  onChange={e =>
+                    setDraft({
+                      ...draft,
+                      connector: e.target.value,
+                      enabled: fixedOf(e.target.value)
+                        .filter(o => o.kind === 'READ')
+                        .map(o => o.id)
+                    })
+                  }
+                >
+                  {(types.length ? types : [{ id: 'rest', label: 'REST (JSON)', authModes: [], fixedOperations: [] }]).map(entry => (
+                    <option key={entry.id} value={entry.id}>
+                      {entry.label}
+                    </option>
+                  ))}
+                </select>
+              </CxField>
+              <CxField htmlFor="connector-connection" label={t('serviceIntegrations.serviceConnection', { defaultValue: 'Service connection' })} help={t('serviceIntegrations.addressHint', { defaultValue: 'Address and login live in the service connection and are never stored here.' })}>
+                <select id="connector-connection" className="cx-dlg-input" value={draft.serviceConnection} disabled={busy} onChange={e => setDraft({ ...draft, serviceConnection: e.target.value })}>
+                  <option value="">{t('serviceIntegrations.choose', { defaultValue: 'Choose' })}</option>
+                  {connections.map(c => (
+                    <option key={c.id} value={c.name}>
+                      {c.name} · {c.authMode}
+                      {c.active ? '' : ` ${t('serviceIntegrations.inactive', { defaultValue: '(inactive)' })}`}
+                    </option>
+                  ))}
+                </select>
+              </CxField>
+              <CxField htmlFor="connector-label" label={t('serviceIntegrations.label', { defaultValue: 'Label (English text or translation key)' })}>
+                <input id="connector-label" className="cx-dlg-input" value={draft.label} disabled={busy} maxLength={200} onChange={e => setDraft({ ...draft, label: e.target.value })} />
+              </CxField>
+              <CxField htmlFor="connector-read-roles" label={t('serviceIntegrations.readRoles', { defaultValue: 'May read (roles, empty = ADMIN only)' })}>
+                <input id="connector-read-roles" className="cx-dlg-input" value={draft.readRoles} disabled={busy} onChange={e => setDraft({ ...draft, readRoles: e.target.value })} placeholder="USER" />
+              </CxField>
+              <CxField htmlFor="connector-write-roles" label={t('serviceIntegrations.writeRoles', { defaultValue: 'May write (roles, empty = ADMIN only)' })}>
+                <input id="connector-write-roles" className="cx-dlg-input" value={draft.writeRoles} disabled={busy} onChange={e => setDraft({ ...draft, writeRoles: e.target.value })} />
+              </CxField>
+            </CxFieldGrid>
+            <label className="mt-3 flex items-center gap-2">
+              <input type="checkbox" checked={draft.active} disabled={busy} onChange={e => setDraft({ ...draft, active: e.target.checked })} />
               {t('serviceConnections.active', { defaultValue: 'Active' })}
-            </span>
-          </label>
-          <ConnectorOperationsEditor
-            t={t}
-            draft={draft}
-            setDraft={setDraft}
-            busy={busy}
-            fixedOf={fixedOf}
-            rawMode={rawMode}
-            setRawMode={setRawMode}
-            raw={raw}
-            setRaw={setRaw}
-            setNotice={setNotice}
-            importOpen={importOpen}
-            setImportOpen={setImportOpen}
-            preview={preview}
-            setPreview={setPreview}
-            specText={specText}
-            setSpecText={setSpecText}
-            specPath={specPath}
-            setSpecPath={setSpecPath}
-            chosen={chosen}
-            setChosen={setChosen}
-            loadSpec={loadSpec}
-            readFile={readFile}
-            takeOver={takeOver}
-            updateOp={updateOp}
-          />
-          <p className="apb-control-muted">
-            {t('serviceIntegrations.addressHint', { defaultValue: 'Address and login live in the service connection and are never stored here.' })}
-          </p>
-          <div className="apb-control-actions">
-            <button className="apb-control-primary" disabled={busy || !draft.targetRef.trim() || !draft.serviceConnection} onClick={save}>
-              {t('common.save', { defaultValue: 'Save' })}
-            </button>
+            </label>
+          </CxDialogSection>
+          <div className="apb-control-page" style={{ padding: 0 }}>
+            <ConnectorOperationsEditor
+              t={t}
+              draft={draft}
+              setDraft={setDraft}
+              busy={busy}
+              fixedOf={fixedOf}
+              rawMode={rawMode}
+              setRawMode={setRawMode}
+              raw={raw}
+              setRaw={setRaw}
+              setNotice={setNotice}
+              importOpen={importOpen}
+              setImportOpen={setImportOpen}
+              preview={preview}
+              setPreview={setPreview}
+              specText={specText}
+              setSpecText={setSpecText}
+              specPath={specPath}
+              setSpecPath={setSpecPath}
+              chosen={chosen}
+              setChosen={setChosen}
+              loadSpec={loadSpec}
+              readFile={readFile}
+              takeOver={takeOver}
+              updateOp={updateOp}
+            />
+            <ConnectorTestPanel
+              t={t}
+              busy={busy}
+              savedOps={savedOps}
+              chosenTest={chosenTest}
+              testOp={testOp}
+              setTestOp={setTestOp}
+              testParams={testParams}
+              setTestParams={setTestParams}
+              testResult={testResult}
+              setTestResult={setTestResult}
+              runTest={runTest}
+            />
           </div>
-
-          <ConnectorTestPanel
-            t={t}
-            busy={busy}
-            savedOps={savedOps}
-            chosenTest={chosenTest}
-            testOp={testOp}
-            setTestOp={setTestOp}
-            testParams={testParams}
-            setTestParams={setTestParams}
-            testResult={testResult}
-            setTestResult={setTestResult}
-            runTest={runTest}
-          />
-        </article>
+        </CxDialog>
       )}
     </section>
   );

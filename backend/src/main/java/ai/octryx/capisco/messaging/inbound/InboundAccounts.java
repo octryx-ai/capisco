@@ -114,7 +114,7 @@ public class InboundAccounts {
         return accounts.save(account);
     }
 
-    static Map<String, String> validated(List<SettingField> fields, Map<String, String> given) {
+    public static Map<String, String> validated(List<SettingField> fields, Map<String, String> given) {
         Map<String, String> input = given == null ? Map.of() : given;
         Map<String, SettingField> byName = new LinkedHashMap<>();
         fields.forEach(f -> byName.put(f.name(), f));
@@ -156,11 +156,22 @@ public class InboundAccounts {
                 }
             }
             case SELECT -> {
-                if (!field.options().contains(value)) {
+                if (field.options().stream().map(InboundAccounts::optionValue).noneMatch(value::equals)) {
                     throw new IllegalArgumentException("Setting " + field.name() + " is not an allowed value");
+                }
+            }
+            case WORKSPACE -> {
+                if (!value.matches("\\d{1,12}")) {
+                    throw new IllegalArgumentException("Setting " + field.name() + " must be a workspace");
                 }
             }
             default -> { }
         }
+    }
+
+    /** The stored value of an option written {@code value|label}; a plain option is its own value. */
+    static String optionValue(String option) {
+        int bar = option.indexOf('|');
+        return bar < 0 ? option : option.substring(0, bar);
     }
 }

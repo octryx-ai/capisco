@@ -1,9 +1,8 @@
 import { useCallback, useEffect, useState } from 'react';
 import { useTranslation } from 'react-i18next';
-import { Button } from '../../ui/Button';
-import { Field } from '../../ui/Field';
-import { EmptyState } from '../../ui/Layout';
-import { Table, TBody, TD, TH, THead, TR } from '../../ui/Table';
+import { Plus, Trash2 } from 'lucide-react';
+import { CxDialog, CxField, CxFieldGrid } from '../../ui/CxDialog';
+import { HeaderActions, IconAction, TableCard } from './messagingUi';
 import { useMessagingApi } from './useMessagingApi';
 
 interface TriggerType {
@@ -11,6 +10,7 @@ interface TriggerType {
   label: string;
   description: string;
   payloadFields: string[];
+  workspaceHook?: boolean;
 }
 
 interface Subscription {
@@ -36,6 +36,7 @@ export function TriggerSubscriptionsPanel() {
   const [accounts, setAccounts] = useState<Named[]>([]);
   const [draft, setDraft] = useState({ triggerType: '', workflowId: '', accountId: '' });
   const [notice, setNotice] = useState('');
+  const [adding, setAdding] = useState(false);
 
   const load = useCallback(async () => {
     try {
@@ -61,10 +62,11 @@ export function TriggerSubscriptionsPanel() {
         body: JSON.stringify({
           triggerType: draft.triggerType,
           workflowId: Number(draft.workflowId),
-          accountId: draft.accountId ? Number(draft.accountId) : null
+          accountId: draft.accountId && !chosen?.workspaceHook ? Number(draft.accountId) : null
         })
       });
       setDraft({ triggerType: '', workflowId: '', accountId: '' });
+      setAdding(false);
       setNotice('');
       await load();
     } catch (e) {
@@ -77,65 +79,74 @@ export function TriggerSubscriptionsPanel() {
     await load();
   };
 
-  if (types.length === 0) {
-    return <EmptyState title={t('messaging.noTriggers', { defaultValue: 'No module brings a trigger type yet' })} />;
-  }
+  const typeOf = (id: string) => types.find(x => x.id === id);
+  const chosen = typeOf(draft.triggerType);
 
   return (
-    <div className="msg-page">
-      <section className="msg-form" aria-label={t('messaging.newSubscription', { defaultValue: 'Start a workflow' })}>
-        <div className="msg-fields">
-          <Field id="msg-sub-type" label={t('messaging.triggerType', { defaultValue: 'When' })} required>
-            <select className="input" value={draft.triggerType} onChange={e => setDraft({ ...draft, triggerType: e.target.value })}>
-              <option value="">—</option>
-              {types.map(x => <option key={x.id} value={x.id}>{x.label}</option>)}
-            </select>
-          </Field>
-          <Field id="msg-sub-workflow" label={t('messaging.workflow', { defaultValue: 'Start workflow' })} required>
-            <select className="input" value={draft.workflowId} onChange={e => setDraft({ ...draft, workflowId: e.target.value })}>
-              <option value="">—</option>
-              {workflows.map(w => <option key={w.id} value={w.id}>{w.name}</option>)}
-            </select>
-          </Field>
-          <Field id="msg-sub-account" label={t('messaging.account', { defaultValue: 'Only for account' })}>
-            <select className="input" value={draft.accountId} onChange={e => setDraft({ ...draft, accountId: e.target.value })}>
-              <option value="">{t('messaging.allAccounts', { defaultValue: 'All accounts' })}</option>
-              {accounts.map(a => <option key={a.id} value={a.id}>{a.name}</option>)}
-            </select>
-          </Field>
-        </div>
-        <p className="msg-muted">
-          {types.find(x => x.id === draft.triggerType)?.description}
-          {draft.triggerType && ` ${t('messaging.payload', { defaultValue: 'Input' })}: ${types.find(x => x.id === draft.triggerType)?.payloadFields.join(', ')}`}
-        </p>
-        <div className="msg-form__actions">
-          <Button kind="primary" disabled={!draft.triggerType || !draft.workflowId} onClick={add}>
-            {t('messaging.subscribe', { defaultValue: 'Add' })}
-          </Button>
-        </div>
-      </section>
-      {notice && <p className="msg-notice msg-notice--error" role="alert">{notice}</p>}
-      {subs.length > 0 && (
-        <Table caption={t('messaging.subscriptions', { defaultValue: 'Started workflows' })}>
-          <THead>
-            <TR>
-              <TH>{t('messaging.triggerType', { defaultValue: 'When' })}</TH>
-              <TH>{t('messaging.workflow', { defaultValue: 'Start workflow' })}</TH>
-              <TH>{t('messaging.account', { defaultValue: 'Only for account' })}</TH>
-              <TH>{t('common.actions', { defaultValue: 'Actions' })}</TH>
-            </TR>
-          </THead>
-          <TBody>
-            {subs.map(s => (
-              <TR key={s.id}>
-                <TD>{types.find(x => x.id === s.triggerType)?.label || s.triggerType}</TD>
-                <TD>{s.workflowName || `#${s.workflowId}`}</TD>
-                <TD>{s.accountId ? accounts.find(a => a.id === s.accountId)?.name || `#${s.accountId}` : t('messaging.allAccounts', { defaultValue: 'All accounts' })}</TD>
-                <TD><Button kind="ghost" size="sm" onClick={() => remove(s.id)}>{t('common.delete', { defaultValue: 'Delete' })}</Button></TD>
-              </TR>
-            ))}
-          </TBody>
-        </Table>
+    <div className="msg-stack">
+      <HeaderActions>
+        <button type="button" className="cx-btn cx-btn--primary" disabled={types.length === 0} onClick={() => setAdding(true)}
+                title={types.length === 0 ? t('messaging.noTriggers', { defaultValue: 'No module brings a trigger type yet' }) : undefined}>
+          <Plus size={13} aria-hidden="true" /> {t('messaging.newSubscription', { defaultValue: 'Start a workflow' })}
+        </button>
+      </HeaderActions>
+      {notice && <div className="msg-alert" role="alert">{notice}</div>}
+      <TableCard caption={t('messaging.subscriptions', { defaultValue: 'Started workflows' })} hasRows={subs.length > 0}
+                 empty={types.length === 0
+                   ? t('messaging.noTriggers', { defaultValue: 'No module brings a trigger type yet' })
+                   : t('messaging.noSubscriptions', { defaultValue: 'No workflow is started yet' })}
+                 columns={[
+                   { label: t('messaging.triggerType', { defaultValue: 'When' }) },
+                   { label: t('messaging.workflow', { defaultValue: 'Start workflow' }) },
+                   { label: t('messaging.account', { defaultValue: 'Only for account' }) },
+                   { label: t('common.actions', { defaultValue: 'Actions' }), hidden: true, width: '60px' }
+                 ]}>
+        {subs.map(s => (
+          <tr key={s.id}>
+            <td><span className="cx-table__name">{typeOf(s.triggerType)?.label || s.triggerType}</span></td>
+            <td>{s.workflowName || `#${s.workflowId}`}</td>
+            <td>{typeOf(s.triggerType)?.workspaceHook ? '—' : s.accountId ? accounts.find(a => a.id === s.accountId)?.name || `#${s.accountId}` : t('messaging.allAccounts', { defaultValue: 'All accounts' })}</td>
+            <td>
+              <div className="cx-table__actions msg-row-actions">
+                <IconAction label={t('common.delete', { defaultValue: 'Delete' })} icon={<Trash2 size={13} />} danger onClick={() => remove(s.id)} />
+              </div>
+            </td>
+          </tr>
+        ))}
+      </TableCard>
+      {adding && (
+        <CxDialog title={t('messaging.newSubscription', { defaultValue: 'Start a workflow' })} size="md" onClose={() => setAdding(false)}
+                  onSubmit={(e: React.FormEvent) => { e.preventDefault(); add(); }}
+                  footer={(
+                    <>
+                      <button type="button" className="cx-btn" onClick={() => setAdding(false)}>{t('common.cancel', { defaultValue: 'Cancel' })}</button>
+                      <button type="submit" className="cx-btn cx-btn--primary" disabled={!draft.triggerType || !draft.workflowId}>
+                        {t('messaging.subscribe', { defaultValue: 'Add' })}
+                      </button>
+                    </>
+                  )}>
+          <CxFieldGrid cols={1}>
+            <CxField label={t('messaging.triggerType', { defaultValue: 'When' })} htmlFor="msg-sub-type" required
+                     help={chosen ? `${chosen.description} ${t('messaging.payload', { defaultValue: 'Input' })}: ${chosen.payloadFields.join(', ')}` : undefined}>
+              <select id="msg-sub-type" className="cx-dlg-input" value={draft.triggerType} onChange={e => setDraft({ ...draft, triggerType: e.target.value })}>
+                <option value="">—</option>
+                {types.map(x => <option key={x.id} value={x.id}>{x.label}</option>)}
+              </select>
+            </CxField>
+            <CxField label={t('messaging.workflow', { defaultValue: 'Start workflow' })} htmlFor="msg-sub-workflow" required>
+              <select id="msg-sub-workflow" className="cx-dlg-input" value={draft.workflowId} onChange={e => setDraft({ ...draft, workflowId: e.target.value })}>
+                <option value="">—</option>
+                {workflows.map(w => <option key={w.id} value={w.id}>{w.name}</option>)}
+              </select>
+            </CxField>
+            {!chosen?.workspaceHook && <CxField label={t('messaging.account', { defaultValue: 'Only for account' })} htmlFor="msg-sub-account">
+              <select id="msg-sub-account" className="cx-dlg-input" value={draft.accountId} onChange={e => setDraft({ ...draft, accountId: e.target.value })}>
+                <option value="">{t('messaging.allAccounts', { defaultValue: 'All accounts' })}</option>
+                {accounts.map(a => <option key={a.id} value={a.id}>{a.name}</option>)}
+              </select>
+            </CxField>}
+          </CxFieldGrid>
+        </CxDialog>
       )}
     </div>
   );

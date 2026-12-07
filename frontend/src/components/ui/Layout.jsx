@@ -81,31 +81,7 @@ export const Segmented = ({ options, value, onChange, ariaLabel = undefined }) =
   </div>
 );
 
-/** The strip above a table: search on the left, what acts on it on the right. */
-export const Toolbar = ({ children, right }) => (
-  <div className="flex items-center gap-3 flex-wrap" style={{ marginBottom: 'var(--apb-space-group)' }}>
-    <div className="flex items-center gap-2 flex-wrap flex-1">{children}</div>
-    {right && <div className="flex items-center gap-2">{right}</div>}
-  </div>
-);
 
-/**
- * What a table says when it has nothing to show: the title names the situation, the description
- * the reason and the slot the one action that resolves it. Never just "no data".
- */
-export const EmptyState = ({ title, description = undefined, children = undefined, icon: Icon = undefined }) => (
-  <div className="flex flex-col items-center text-center"
-       style={{ padding: 'calc(var(--apb-space-section) * 2) var(--apb-space-section)' }}>
-    {Icon && <Icon className="h-6 w-6" aria-hidden="true"
-                  style={{ color: 'var(--apb-muted)', marginBottom: 'var(--apb-space-related)' }} />}
-    <p style={{ fontSize: 'var(--apb-text-body)', fontWeight: 600, color: 'var(--apb-heading)' }}>{title}</p>
-    {description && (
-      <p style={{ fontSize: 'var(--apb-text-label)', color: 'var(--apb-muted)',
-                  marginTop: 'var(--apb-space-tight)', maxWidth: '46ch' }}>{description}</p>
-    )}
-    {children && <div style={{ marginTop: 'var(--apb-space-block)' }}>{children}</div>}
-  </div>
-);
 
 /**
  * Waiting, said once: an accent ring with an optional word beneath, for a whole page or a small
@@ -133,17 +109,3 @@ export const Loading = ({ label = undefined, inline = false }) => (
   </div>
 );
 
-/**
- * A flat panel: a hairline and a radius, no shadow. Shadows are reserved for the dialog and the
- * dropdown, which really float.
- */
-export const Panel = ({ children, style = {}, ...rest }) => (
-  <div {...rest} style={{
-    background: 'var(--apb-surface)',
-    border: '1px solid var(--apb-border)',
-    borderRadius: 'var(--apb-radius)',
-    ...style,
-  }}>
-    {children}
-  </div>
-);

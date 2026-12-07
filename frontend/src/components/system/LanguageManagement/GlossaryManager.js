@@ -1,10 +1,12 @@
 import React, { useCallback, useEffect, useMemo, useState } from 'react';
 import { useTranslation } from 'react-i18next';
-import { Plus, Pencil, Trash2, X } from 'lucide-react';
+import { Plus, Pencil, Trash2 } from 'lucide-react';
 import LanguageService from '../../../services/LanguageService';
 import { useConfirm } from '../../../context/ConfirmContext';
-import { Field, Loading } from '../../ui';
-import { CxEmpty, Notice, SettingsSection } from '../../ui/SettingsSection';
+import { Loading, PageHeader } from '../../ui/Layout';
+import { CxDialog, CxDialogSection, CxField, CxFieldGrid } from '../../ui/CxDialog';
+import { CxIconButton, CxTableCard } from '../../ui/CxTable';
+import { Notice } from '../../ui/SettingsSection';
 import i18nAdminApi, { errorText } from './i18nAdminApi';
 import { SOURCE_LANGUAGE } from './LanguageOverview';
 
@@ -25,6 +27,7 @@ const GlossaryManager = () => {
   const [loading, setLoading] = useState(true);
   const [busy, setBusy] = useState(false);
   const [error, setError] = useState(null);
+  const [search, setSearch] = useState('');
   const [form, setForm] = useState(null);
 
   const load = useCallback(async () => {
@@ -72,6 +75,7 @@ const GlossaryManager = () => {
   const submit = async e => {
     e.preventDefault();
     setBusy(true);
+    setError(null);
     try {
       await i18nAdminApi.saveGlossary({
         term: form.term.trim(),
@@ -108,34 +112,54 @@ const GlossaryManager = () => {
     }
   };
 
+  const query = search.trim().toLowerCase();
+  const visible = query ? terms.filter(term => term.term.toLowerCase().includes(query) || Object.values(term.cells).some(entry => entry.translation?.toLowerCase().includes(query))) : terms;
+  const errorMessage = error === LOAD_FAILED ? t('languageAdmin.glossary.error.load', { defaultValue: 'The glossary could not be loaded.' }) : error;
+
   return (
     <div className="space-y-3" style={{ paddingTop: '12px' }}>
-      {error && (
+      {error && !form && (
         <Notice tone="danger" role="alert">
-          {error === LOAD_FAILED ? t('languageAdmin.glossary.error.load', { defaultValue: 'The glossary could not be loaded.' }) : error}
+          {errorMessage}
         </Notice>
       )}
 
       {form && (
-        <SettingsSection
+        <CxDialog
           title={form.id ? t('languageAdmin.common.edit', { defaultValue: 'Edit' }) : t('languageAdmin.glossary.add', { defaultValue: 'Add term' })}
-          body="pad"
+          onClose={() => setForm(null)}
+          onSubmit={submit}
+          closeDisabled={busy}
+          closeLabel={t('languageAdmin.common.close', { defaultValue: 'Close' })}
+          error={errorMessage}
+          footer={
+            <>
+              <button type="button" className="cx-btn" disabled={busy} onClick={() => setForm(null)}>
+                {t('languageAdmin.common.cancel', { defaultValue: 'Cancel' })}
+              </button>
+              <button className="cx-btn cx-btn--primary" type="submit" disabled={busy}>
+                {busy ? t('languageAdmin.common.saving', { defaultValue: 'Saving…' }) : t('languageAdmin.common.save', { defaultValue: 'Save' })}
+              </button>
+            </>
+          }
         >
-          <form onSubmit={submit}>
-            <div className="cx-field-grid">
-              <Field label={t('languageAdmin.glossary.term', { defaultValue: 'Term (English)' })} required>
+          <CxDialogSection>
+            <CxFieldGrid>
+              <CxField htmlFor="language-admin-term" label={t('languageAdmin.glossary.term', { defaultValue: 'Term (English)' })} required>
                 <input
-                  className="cx-input"
+                  id="language-admin-term"
+                  className="cx-dlg-input"
                   value={form.term}
                   maxLength={200}
                   required
                   disabled={!!form.id}
                   onChange={e => setForm({ ...form, term: e.target.value })}
                 />
-              </Field>
-              <Field label={t('languageAdmin.glossary.language', { defaultValue: 'Language' })} required>
+              </CxField>
+              <CxField htmlFor="language-admin-language" label={t('languageAdmin.glossary.language', { defaultValue: 'Language' })} required>
                 <select
-                  className="cx-select"
+                  id="language-admin-language"
+                  className="cx-dlg-input"
                   value={form.languageCode}
                   required
                   disabled={!!form.id}
@@ -147,143 +171,113 @@ const GlossaryManager = () => {
                     </option>
                   ))}
                 </select>
-              </Field>
-              <Field label={t('languageAdmin.glossary.translation', { defaultValue: 'Translation' })} required>
+              </CxField>
+              <CxField htmlFor="language-admin-translation" label={t('languageAdmin.glossary.translation', { defaultValue: 'Translation' })} required>
                 <input
-                  className="cx-input"
+                  id="language-admin-translation"
+                  className="cx-dlg-input"
                   value={form.translation}
                   maxLength={200}
                   required
                   onChange={e => setForm({ ...form, translation: e.target.value })}
                 />
-              </Field>
-              <Field
+              </CxField>
+              <CxField
+                htmlFor="language-admin-note"
                 label={t('languageAdmin.glossary.note', { defaultValue: 'Note' })}
-                hint={t('languageAdmin.glossary.noteHint', { defaultValue: 'Optional, e.g. when the term applies' })}
+                help={t('languageAdmin.glossary.noteHint', { defaultValue: 'Optional, e.g. when the term applies' })}
               >
-                <input className="cx-input" value={form.note} onChange={e => setForm({ ...form, note: e.target.value })} />
-              </Field>
-            </div>
-            <div className="mt-3 flex justify-end gap-2">
-              <button type="button" className="cx-btn" onClick={() => setForm(null)}>
-                {t('languageAdmin.common.cancel', { defaultValue: 'Cancel' })}
-              </button>
-              <button className="cx-btn cx-btn--primary" type="submit" disabled={busy}>
-                {busy ? t('languageAdmin.common.saving', { defaultValue: 'Saving…' }) : t('languageAdmin.common.save', { defaultValue: 'Save' })}
-              </button>
-            </div>
-          </form>
-        </SettingsSection>
+                <input id="language-admin-note" className="cx-dlg-input" value={form.note} onChange={e => setForm({ ...form, note: e.target.value })} />
+              </CxField>
+            </CxFieldGrid>
+          </CxDialogSection>
+        </CxDialog>
       )}
 
-      <SettingsSection
+      <PageHeader
         title={t('languageAdmin.tab.glossary', { defaultValue: 'Glossary' })}
-        help={t('languageAdmin.glossary.intro', { defaultValue: 'The machine translator always uses these terms exactly as written here.' })}
-        body="flush"
-        actions={
-          <button type="button" className="cx-btn cx-btn--primary" onClick={() => (form ? setForm(null) : openNew())} disabled={!columns.length}>
-            {form ? <X size={13} /> : <Plus size={13} />}
-            {form ? t('languageAdmin.common.cancel', { defaultValue: 'Cancel' }) : t('languageAdmin.glossary.add', { defaultValue: 'Add term' })}
-          </button>
-        }
+        count={visible.length}
+        search={{
+          value: search,
+          onChange: setSearch,
+          placeholder: t('languageAdmin.translations.search', { defaultValue: 'Search' })
+        }}
+        description={t('languageAdmin.glossary.intro', { defaultValue: 'The machine translator always uses these terms exactly as written here.' })}
       >
-        {loading ? (
-          <Loading label={t('languageAdmin.glossary.loading', { defaultValue: 'Loading glossary…' })} />
-        ) : (
-          <div className="overflow-x-auto">
-            <table className="cx-table">
-              <caption className="sr-only">{t('languageAdmin.tab.glossary', { defaultValue: 'Glossary' })}</caption>
-              <thead>
-                <tr>
-                  <th scope="col">{t('languageAdmin.glossary.term', { defaultValue: 'Term (English)' })}</th>
-                  {columns.map(c => (
-                    <th scope="col" key={c.code}>
-                      {c.name} ({c.code})
-                    </th>
-                  ))}
-                </tr>
-              </thead>
-              <tbody>
-                {!terms.length && (
-                  <tr>
-                    <td colSpan={columns.length + 1}>
-                      <CxEmpty title={t('languageAdmin.glossary.none', { defaultValue: 'No terms yet.' })}>
-                        {t('languageAdmin.glossaryEmpty', { defaultValue: 'Add a term to make the machine translator write it the same way every time.' })}
-                      </CxEmpty>
+        <button type="button" className="cx-btn cx-btn--primary" onClick={openNew} disabled={!columns.length}>
+          <Plus size={13} aria-hidden="true" />
+          {t('languageAdmin.glossary.add', { defaultValue: 'Add term' })}
+        </button>
+      </PageHeader>
+      {loading ? (
+        <Loading label={t('languageAdmin.glossary.loading', { defaultValue: 'Loading glossary…' })} />
+      ) : (
+        <CxTableCard
+          caption={t('languageAdmin.tab.glossary', { defaultValue: 'Glossary' })}
+          columns={[
+            { label: t('languageAdmin.glossary.term', { defaultValue: 'Term (English)' }) },
+            ...columns.map(c => ({ label: c.name === c.code ? c.code : `${c.name} (${c.code})` }))
+          ]}
+          hasRows={visible.length > 0}
+          empty={query ? t('languageAdmin.common.noMatches', { defaultValue: 'No matches' }) : t('languageAdmin.glossary.none', { defaultValue: 'No terms yet.' })}
+        >
+          {visible.map(row => (
+            <tr key={row.term.toLowerCase()}>
+              <td>
+                <span className="cx-table__name">{row.term}</span>
+              </td>
+              {columns.map(c => {
+                const entry = row.cells[c.code];
+                if (!entry) {
+                  return (
+                    <td key={c.code}>
+                      <CxIconButton
+                        disabled={busy}
+                        onClick={() => setForm({ ...EMPTY, term: row.term, languageCode: c.code })}
+                        label={t('languageAdmin.glossary.addFor', { defaultValue: 'Add translation' })}
+                        icon={<Plus size={13} />}
+                      />
                     </td>
-                  </tr>
-                )}
-                {terms.map(row => (
-                  <tr key={row.term.toLowerCase()}>
-                    <td>
-                      <span className="cx-table__name">{row.term}</span>
-                    </td>
-                    {columns.map(c => {
-                      const entry = row.cells[c.code];
-                      if (!entry) {
-                        return (
-                          <td key={c.code}>
-                            <button
-                              type="button"
-                              className="cx-btn cx-btn--icon"
-                              disabled={busy}
-                              onClick={() => setForm({ ...EMPTY, term: row.term, languageCode: c.code })}
-                              title={t('languageAdmin.glossary.addFor', { defaultValue: 'Add translation' })}
-                              aria-label={t('languageAdmin.glossary.addFor', { defaultValue: 'Add translation' })}
-                            >
-                              <Plus size={13} />
-                            </button>
-                          </td>
-                        );
-                      }
-                      return (
-                        <td key={c.code}>
-                          <span className="inline-flex items-center gap-1">
-                            <span title={entry.note || undefined}>{entry.translation}</span>
-                            <button
-                              type="button"
-                              className="cx-btn cx-btn--icon"
-                              disabled={busy}
-                              onClick={() =>
-                                setForm({
-                                  id: entry.id,
-                                  term: entry.term,
-                                  languageCode: entry.languageCode,
-                                  translation: entry.translation || '',
-                                  note: entry.note || ''
-                                })
-                              }
-                              title={t('languageAdmin.common.edit', { defaultValue: 'Edit' })}
-                              aria-label={t('languageAdmin.common.edit', { defaultValue: 'Edit' })}
-                            >
-                              <Pencil size={13} />
-                            </button>
-                            <button
-                              type="button"
-                              className="cx-btn cx-btn--icon cx-btn--danger"
-                              disabled={busy}
-                              onClick={() => remove(entry)}
-                              title={t('languageAdmin.common.delete', { defaultValue: 'Delete' })}
-                              aria-label={t('languageAdmin.common.delete', { defaultValue: 'Delete' })}
-                            >
-                              <Trash2 size={13} />
-                            </button>
-                          </span>
-                          {entry.note && (
-                            <span className="cx-table__desc" style={{ maxWidth: '16rem' }}>
-                              {entry.note}
-                            </span>
-                          )}
-                        </td>
-                      );
-                    })}
-                  </tr>
-                ))}
-              </tbody>
-            </table>
-          </div>
-        )}
-      </SettingsSection>
+                  );
+                }
+                return (
+                  <td key={c.code}>
+                    <span className="inline-flex items-center gap-1">
+                      <span title={entry.note || undefined}>{entry.translation}</span>
+                      <CxIconButton
+                        disabled={busy}
+                        onClick={() =>
+                          setForm({
+                            id: entry.id,
+                            term: entry.term,
+                            languageCode: entry.languageCode,
+                            translation: entry.translation || '',
+                            note: entry.note || ''
+                          })
+                        }
+                        label={t('languageAdmin.common.edit', { defaultValue: 'Edit' })}
+                        icon={<Pencil size={13} />}
+                      />
+                      <CxIconButton
+                        disabled={busy}
+                        onClick={() => remove(entry)}
+                        label={t('languageAdmin.common.delete', { defaultValue: 'Delete' })}
+                        icon={<Trash2 size={13} />}
+                        danger
+                      />
+                    </span>
+                    {entry.note && (
+                      <span className="cx-table__desc" style={{ maxWidth: '16rem' }}>
+                        {entry.note}
+                      </span>
+                    )}
+                  </td>
+                );
+              })}
+            </tr>
+          ))}
+        </CxTableCard>
+      )}
     </div>
   );
 };

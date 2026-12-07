@@ -1,6 +1,6 @@
 import React, { useEffect, useState } from 'react';
 import { useTranslation } from 'react-i18next';
-import { Dialog } from '../../components/ui';
+import { CxDialog } from '../../components/ui';
 import type { ReportParameter, ResolvedParameters } from '../model/types';
 import { formFromParams, paramsFromForm, type ParamRequest } from '../params/reportParams';
 import { checkLayout, createPdf, type ReportCheck } from '../api/reportsApi';
@@ -31,12 +31,12 @@ export const ParamsDialog: React.FC<{
     if (ok) onClose();
   };
   return (
-    <Dialog
+    <CxDialog
       open={open}
       onClose={onClose}
-      width="32rem"
+      size="sm"
       title={t('reports.params.title', { defaultValue: 'Test parameters' })}
-      description={t('reports.params.description', { defaultValue: 'The pages show the report with these values - as a recipient would get it.' })}
+      subtitle={t('reports.params.description', { defaultValue: 'The pages show the report with these values - as a recipient would get it.' })}
       footer={
         <>
           <button type="button" className="rb-btn" onClick={onClose}>
@@ -71,7 +71,7 @@ export const ParamsDialog: React.FC<{
           </>
         )}
       </div>
-    </Dialog>
+    </CxDialog>
   );
 };
 
@@ -122,12 +122,12 @@ export const PdfDialog: React.FC<{
     };
   }, [open, pageId, JSON.stringify(values), published, language]);
   return (
-    <Dialog
+    <CxDialog
       open={open}
       onClose={onClose}
-      width="64rem"
+      size="lg"
       title={t('reports.pdf.title', { defaultValue: 'PDF preview' })}
-      description={t('reports.pdf.description', {
+      subtitle={t('reports.pdf.description', {
         defaultValue: 'The server renders the published version with the tested parameters - exactly the PDF a recipient gets.'
       })}
       footer={
@@ -165,7 +165,7 @@ export const PdfDialog: React.FC<{
         )}
         {url && <iframe className="rb-pdf" src={url} title={t('reports.pdf.title', { defaultValue: 'PDF preview' })} />}
       </div>
-    </Dialog>
+    </CxDialog>
   );
 };
 
@@ -200,12 +200,12 @@ export const CheckDialog: React.FC<{
   }, [open, pageId]);
   const tone = (v: boolean) => (v ? 'rb-ok' : 'rb-bad');
   return (
-    <Dialog
+    <CxDialog
       open={open}
       onClose={onClose}
-      width="44rem"
+      size="md"
       title={t('reports.check.title', { defaultValue: 'Check report' })}
-      description={t('reports.check.description', { defaultValue: 'Personal data and tenant scope of the report as it is on screen now.' })}
+      subtitle={t('reports.check.description', { defaultValue: 'Personal data and tenant scope of the report as it is on screen now.' })}
       footer={
         <button type="button" className="rb-btn" onClick={onClose}>
           {t('reports.common.close', { defaultValue: 'Close' })}
@@ -279,6 +279,6 @@ export const CheckDialog: React.FC<{
           </>
         )}
       </div>
-    </Dialog>
+    </CxDialog>
   );
 };

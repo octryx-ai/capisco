@@ -1,12 +1,14 @@
-import React, { useState, useEffect, useRef, useMemo } from 'react';
+import React, { useState, useEffect, useId, useRef, useMemo } from 'react';
 import AceEditor from "react-ace";
 import useDynamicTranslation from '../../hooks/useDynamicTranslation';
-import { Code, FileJson, Play, Terminal } from 'lucide-react';
+import { Play } from 'lucide-react';
 import axios from 'axios';
 
 // Import Ace editor configuration
 import '../../utils/aceConfig';
-import { Status } from '../ui';
+import { PageHeader, Segmented } from '../ui/Layout';
+import { CxBadge, CxCard, CxEmpty } from '../ui/CxTable';
+import { CxField, CxFieldGrid } from '../ui/CxDialog';
 import {
   aceMode, defaultInputValue, defaultScript, detectInputVariables, executeScriptOnBackend, formValuesToInput,
   guessVariableType
@@ -32,6 +34,7 @@ const ScriptBackendExecution = ({
   preferDraft = true
 }) => {
   const { translate } = useDynamicTranslation('componentScript');
+  const inputId = useId();
   const [editorValue, setEditorValue] = useState(value || defaultScript(language));
   const [testInput, setTestInput] = useState('{}');
   const [testResults, setTestResults] = useState(null);
@@ -181,78 +184,42 @@ const ScriptBackendExecution = ({
     ? theme
     : (isDark ? 'monokai' : 'tomorrow');
 
-  // Render the dynamic form
   const renderDynamicForm = () => {
     if (detectedVariables.length === 0) {
-      return (
-        <div className="py-6 text-center text-gray-500 dark:text-gray-400 flex flex-col items-center justify-center">
-          <Code size={18} className="text-gray-400 mb-2" />
-          <p className="text-xs font-medium text-gray-700 dark:text-gray-300">
-            {translate('componentProps.script.editor.noInputVarsDetected', 'No input variables detected in script.')}
-          </p>
-          <p className="text-xs mt-1 text-gray-500 dark:text-gray-400 max-w-xs">
-            {translate('componentProps.script.editor.inputVarExample', 'Example: Use "input.myVariable" in your script to create a form field.')}
-          </p>
-        </div>
-      );
+      return <CxEmpty>{translate('componentProps.script.editor.noInputVarsDetected', 'No input variables detected in script.')}</CxEmpty>;
     }
 
     return (
-      <div className="grid grid-cols-1 sm:grid-cols-2 gap-3">
-        {detectedVariables.map((varName) => {
+      <CxFieldGrid>
+        {detectedVariables.map((varName, index) => {
           const varType = guessVariableType(varName);
-
+          const fieldId = `${inputId}-${index}`;
           return (
-            <div key={varName} className="flex flex-col">
-              <label className="text-xs font-medium mb-1 text-gray-700 dark:text-gray-300 flex items-center justify-between gap-2">
-                <span className="font-mono truncate">{varName}</span>
-                <span className="text-[11px] font-mono text-gray-400 dark:text-gray-500 shrink-0">
-                  {varType}
-                </span>
-              </label>
-
+            <CxField key={varName} label={varName} htmlFor={fieldId} help={varType}>
               {varType === 'boolean' ? (
-                <select
+                <select id={fieldId} className="cx-dlg-input"
                   value={String(formValues[varName] ?? false)}
-                  onChange={(e) => handleFormValueChange(varName, e.target.value === 'true')}
-                  className="input input-sm w-full"
-                >
+                  onChange={e => handleFormValueChange(varName, e.target.value === 'true')}>
                   <option value="false">false</option>
                   <option value="true">true</option>
                 </select>
-              ) : varType === 'number' ? (
-                <input
-                  type="number"
-                  value={formValues[varName] ?? ''}
-                  onChange={(e) => handleFormValueChange(varName, e.target.value)}
-                  className="input input-sm w-full"
-                />
-              ) : varType === 'date' ? (
-                <input
-                  type="date"
-                  value={formValues[varName] ?? ''}
-                  onChange={(e) => handleFormValueChange(varName, e.target.value)}
-                  className="input input-sm w-full"
-                />
               ) : (
-                <input
-                  type="text"
+                <input id={fieldId} className="cx-dlg-input"
+                  type={varType === 'number' || varType === 'date' ? varType : 'text'}
                   value={formValues[varName] ?? ''}
-                  onChange={(e) => handleFormValueChange(varName, e.target.value)}
-                  className="input input-sm w-full"
-                />
+                  onChange={e => handleFormValueChange(varName, e.target.value)} />
               )}
-            </div>
+            </CxField>
           );
         })}
-      </div>
+      </CxFieldGrid>
     );
   };
 
   const sandboxTone = connectionStatus === 'connected'
     ? 'ok'
     : connectionStatus === 'error'
-      ? 'error'
+      ? 'danger'
       : 'idle';
 
   const sandboxLabel = connectionStatus === 'connected'
@@ -261,75 +228,32 @@ const ScriptBackendExecution = ({
       ? 'Sandbox offline'
       : 'Connecting...';
 
+  const inputLabel = translate('componentProps.script.editor.inputData', 'Input Data');
+
   return (
     <div className="flex flex-col h-full">
-      {/* Compact IDE Toolbar */}
-      <div
-        className="px-4 py-2 border-b flex flex-wrap items-center justify-between gap-3 shrink-0"
-        style={{ background: 'var(--apb-surface-sunken)', borderColor: 'var(--apb-border)' }}
-      >
-        <div className="flex items-center gap-3 text-xs">
-          <Status tone={sandboxTone}>{sandboxLabel}</Status>
-          <span className="h-3 w-px" style={{ background: 'var(--apb-border)' }} aria-hidden="true" />
-          <span className="font-mono text-gray-600 dark:text-gray-400">JavaScript (Server Sandbox)</span>
-          {scriptId && (
-            <>
-              <span className="h-3 w-px" style={{ background: 'var(--apb-border)' }} aria-hidden="true" />
-              <span className="font-mono tabular-nums text-gray-500 dark:text-gray-400">ID #{scriptId}</span>
-            </>
-          )}
-        </div>
-
+      <PageHeader title="JavaScript (Server Sandbox)"
+        description={translate('componentProps.script.backend.clickExecute', 'Click "Run" to execute this script in the server sandbox.')}
+        meta={<CxBadge tone={sandboxTone}>{sandboxLabel}</CxBadge>}>
         {!readOnly && (
-          <div className="flex items-center gap-2">
+          <>
             {scriptId && (
-              <div
-                className="inline-flex rounded border p-0.5 text-xs"
-                style={{ background: 'var(--apb-surface)', borderColor: 'var(--apb-border)' }}
-                role="group"
-                aria-label="Execution version"
-              >
-                <button
-                  type="button"
-                  onClick={() => setUseDraftVersion(false)}
-                  className={`px-2 py-0.5 rounded-sm transition-colors ${
-                    !useDraftVersion
-                      ? 'bg-blue-600 text-white font-medium'
-                      : 'text-gray-600 dark:text-gray-400 hover:text-gray-900 dark:hover:text-gray-200'
-                  }`}
-                >
-                  Active
-                </button>
-                <button
-                  type="button"
-                  onClick={() => setUseDraftVersion(true)}
-                  className={`px-2 py-0.5 rounded-sm transition-colors ${
-                    useDraftVersion
-                      ? 'bg-amber-600 text-white font-medium'
-                      : 'text-gray-600 dark:text-gray-400 hover:text-gray-900 dark:hover:text-gray-200'
-                  }`}
-                >
-                  Draft
-                </button>
-              </div>
+              <Segmented ariaLabel="Execution version" value={useDraftVersion ? 'draft' : 'active'}
+                options={[{ value: 'active', label: 'Active' }, { value: 'draft', label: 'Draft' }]}
+                onChange={version => setUseDraftVersion(version === 'draft')} />
             )}
-
-            <button
-              type="button"
-              onClick={handleExecuteScript}
-              disabled={isExecuting || connectionStatus !== 'connected'}
-              className="btn-primary btn-sm disabled:opacity-50"
-            >
-              <Play className="h-3.5 w-3.5 mr-1.5" />
+            <button type="button" className="cx-btn cx-btn--primary" onClick={handleExecuteScript}
+              disabled={isExecuting || connectionStatus !== 'connected'}>
+              <Play size={14} aria-hidden="true" />
               {isExecuting
                 ? translate('componentProps.script.editor.executing', 'Executing...')
                 : scriptId && useDraftVersion
                   ? translate('componentProps.script.backend.executeDraft', 'Run Draft')
                   : translate('componentProps.script.backend.execute', 'Run')}
             </button>
-          </div>
+          </>
         )}
-      </div>
+      </PageHeader>
 
       {/* Code Editor Canvas */}
       <div className="flex-1 min-h-0">
@@ -358,115 +282,40 @@ const ScriptBackendExecution = ({
         />
       </div>
 
-      {/* Bottom Test Workbench: Input + Console Output */}
       {!readOnly && (
-        <div
-          className="border-t grid grid-cols-1 lg:grid-cols-2 shrink-0"
-          style={{ borderColor: 'var(--apb-border)', background: 'var(--apb-surface)' }}
-        >
-          {/* Left: Test Input */}
-          <div className="flex flex-col border-b lg:border-b-0 lg:border-r" style={{ borderColor: 'var(--apb-border)' }}>
-            <div
-              className="px-4 py-2 border-b flex items-center justify-between gap-2"
-              style={{ background: 'var(--apb-surface-sunken)', borderColor: 'var(--apb-border)' }}
-            >
-              <span className="text-xs font-semibold text-gray-700 dark:text-gray-300">
-                {translate('componentProps.script.editor.inputData', 'Input Data')}
-              </span>
-              <div
-                className="inline-flex rounded border p-0.5 text-xs"
-                style={{ background: 'var(--apb-surface)', borderColor: 'var(--apb-border)' }}
-              >
-                <button
-                  type="button"
-                  onClick={() => setInputMode('form')}
-                  className={`px-2 py-0.5 rounded-sm inline-flex items-center gap-1 transition-colors ${
-                    inputMode === 'form'
-                      ? 'bg-blue-600 text-white font-medium'
-                      : 'text-gray-600 dark:text-gray-400 hover:text-gray-900 dark:hover:text-gray-200'
-                  }`}
-                >
-                  <Code size={12} />
-                  {translate('componentProps.script.editor.formMode', 'Form')}
-                </button>
-                <button
-                  type="button"
-                  onClick={() => setInputMode('json')}
-                  className={`px-2 py-0.5 rounded-sm inline-flex items-center gap-1 transition-colors ${
-                    inputMode === 'json'
-                      ? 'bg-blue-600 text-white font-medium'
-                      : 'text-gray-600 dark:text-gray-400 hover:text-gray-900 dark:hover:text-gray-200'
-                  }`}
-                >
-                  <FileJson size={12} />
-                  {translate('componentProps.script.editor.jsonMode', 'JSON')}
-                </button>
-              </div>
-            </div>
-
-            <div className="p-3 min-h-[190px] max-h-[240px] overflow-auto">
-              {inputMode === 'form' ? (
-                renderDynamicForm()
-              ) : (
-                <textarea
-                  value={testInput}
-                  onChange={(e) => setTestInput(e.target.value)}
-                  className="input w-full h-40 font-mono text-xs"
-                  placeholder="{}"
-                />
+        <div className="grid grid-cols-1 lg:grid-cols-2 gap-2 shrink-0">
+          <CxCard title={inputLabel} actions={
+            <Segmented ariaLabel={inputLabel} value={inputMode} onChange={setInputMode}
+              options={[
+                { value: 'form', label: translate('componentProps.script.editor.formMode', 'Form') },
+                { value: 'json', label: translate('componentProps.script.editor.jsonMode', 'JSON') }
+              ]} />
+          }>
+            <div className="min-h-[190px] max-h-[240px] overflow-auto">
+              {inputMode === 'form' ? renderDynamicForm() : (
+                <CxField>
+                  <textarea aria-label={inputLabel} value={testInput} onChange={e => setTestInput(e.target.value)}
+                    className="cx-dlg-input cx-dlg-input--mono" rows={7} placeholder="{}" />
+                </CxField>
               )}
             </div>
-          </div>
-
-          {/* Right: Execution Output Console */}
-          <div className="flex flex-col">
-            <div
-              className="px-4 py-2 border-b flex items-center justify-between gap-2"
-              style={{ background: 'var(--apb-surface-sunken)', borderColor: 'var(--apb-border)' }}
-            >
-              <div className="flex items-center gap-2">
-                <Terminal size={13} className="text-gray-500 dark:text-gray-400" />
-                <span className="text-xs font-semibold text-gray-700 dark:text-gray-300">
-                  {translate('componentProps.script.editor.testOutput', 'Test Output')}
-                </span>
-              </div>
-              {testResults && (
-                <div className="flex items-center gap-2 text-xs">
-                  <Status tone={testResults.success ? 'ok' : 'error'}>
-                    {testResults.success ? 'Succeeded' : 'Failed'}
-                  </Status>
-                  {testResults.output?._scriptVersion && (
-                    <span className="font-mono text-gray-500 dark:text-gray-400">
-                      v{testResults.output._scriptVersion}
-                    </span>
-                  )}
-                </div>
-              )}
-            </div>
-
-            <div
-              className="p-3 min-h-[190px] max-h-[240px] overflow-auto font-mono text-xs"
-              style={{ background: 'var(--apb-surface-sunken)' }}
-            >
+          </CxCard>
+          <CxCard title={translate('componentProps.script.editor.testOutput', 'Test Output')} actions={testResults && (
+            <>
+              <CxBadge tone={testResults.success ? 'ok' : 'danger'}>{testResults.success ? 'Succeeded' : 'Failed'}</CxBadge>
+              {testResults.output?._scriptVersion && <code>v{testResults.output._scriptVersion}</code>}
+            </>
+          )}>
+            <div className="min-h-[190px] max-h-[240px] overflow-auto">
               {testResults ? (
-                <pre
-                  className={`whitespace-pre-wrap break-words ${
-                    testResults.success
-                      ? 'text-gray-800 dark:text-gray-200'
-                      : 'text-red-700 dark:text-red-300'
-                  }`}
-                >
-                  {testResults.success
-                    ? JSON.stringify(testResults.output, null, 2)
-                    : `Error: ${testResults.error}`}
+                <pre className="whitespace-pre-wrap break-words text-xs">
+                  {testResults.success ? JSON.stringify(testResults.output, null, 2) : `Error: ${testResults.error}`}
                 </pre>
               ) : (
-                <div className="h-full min-h-[160px] flex items-center justify-center text-gray-500 dark:text-gray-400 font-sans text-xs">
-                  {translate('componentProps.script.backend.clickExecute', 'Click "Run" to execute this script in the server sandbox.')}
-                </div>
+                <CxEmpty>{translate('componentProps.script.editor.noOutput', 'No results yet')}</CxEmpty>
               )}
             </div>
-          </div>
+          </CxCard>
         </div>
       )}
     </div>

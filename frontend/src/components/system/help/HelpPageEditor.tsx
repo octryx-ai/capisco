@@ -1,9 +1,12 @@
 import React, { Suspense, useCallback, useEffect, useId, useMemo, useState } from 'react';
-import { Link, useParams } from 'react-router-dom';
+import { useNavigate, useParams } from 'react-router-dom';
 import { useTranslation } from 'react-i18next';
 import { toast } from 'react-toastify';
-import { ArrowLeft, Eye } from 'lucide-react';
-import { Button, Dialog, Field, Input, LanguageTabs, Loading, Panel, Status } from '../../ui';
+import { Eye } from 'lucide-react';
+import { CxDialog, CxField, CxFieldGrid } from '../../ui/CxDialog';
+import { CxBadge, CxCard, CxEmpty } from '../../ui/CxTable';
+import { Loading, PageHeader } from '../../ui/Layout';
+import { LanguageTabs } from '../../ui/Tabs';
 import { useConfirm } from '../../../context/ConfirmContext';
 import { useAuth } from '../../../context/AuthContext';
 import { useUnsavedChangesGuard } from '../../../hooks/useUnsavedChangesGuard';
@@ -23,7 +26,7 @@ import { useContentLanguages } from '../../../help/useContentLanguages';
 import HelpDocumentView from '../../../help/HelpDocumentView';
 import { SLUG, targetOptions } from './helpTargets';
 import type { EditorValue } from './editor/RichTextEditor';
-import HelpTranslationPanel, { languageWord, tabMarker } from './HelpTranslationPanel';
+import HelpTranslationPanel, { languageWord, tabMarker, translationDescription } from './HelpTranslationPanel';
 import { Assignments } from './HelpPageAssignments';
 import type { TFunc } from '../../../utils/translateFunction';
 
@@ -53,13 +56,16 @@ export function validateHelpPage(page: HelpPage, defaultCode: string | undefined
 
 export default function HelpPageEditor() {
   const { uuid = '' } = useParams();
+  const navigate = useNavigate();
   const { t } = useTranslation();
   const api = useHelpApi();
   const confirm = useConfirm() as (o: any) => Promise<boolean>;
   const { getBackendUrl, getApiHeaders } = useAuth() as any;
   const { languages, defaultLanguage } = useContentLanguages();
   const idBase = useId();
-  const titleInputId = useId();
+  const titleInputId = `${idBase}-title`;
+  const slugInputId = `${idBase}-slug`;
+  const back = { label: t('helpAdmin.title', { defaultValue: 'Help pages' }), onClick: () => navigate('/system/help') };
 
   const [page, setPage] = useState<HelpPage | null>(null);
   const [saved, setSaved] = useState('');
@@ -150,8 +156,8 @@ export default function HelpPageEditor() {
   if (missing) {
     return (
       <div>
-        <BackLink />
-        <p style={{ color: 'var(--apb-muted)' }}>{t('helpAdmin.notFound', { defaultValue: 'This help page no longer exists.' })}</p>
+        <PageHeader title={back.label} breadcrumb={[back]} />
+        <CxEmpty>{t('helpAdmin.notFound', { defaultValue: 'This help page no longer exists.' })}</CxEmpty>
       </div>
     );
   }
@@ -160,6 +166,7 @@ export default function HelpPageEditor() {
   // English is the one language that is written; the others are translated from it in the language management.
   const sourceCode = languages.some(l => l.code === SOURCE_LANGUAGE) ? SOURCE_LANGUAGE : defaultCode;
   const isSourceTab = tab === sourceCode;
+  const titleError = tab === defaultCode ? errors.title : undefined;
   const content = page.contents[tab] || { title: '', draftJson: null, draftHtml: '' };
   const setContent = (code: string, patch: Partial<typeof content>) =>
     setPage(
@@ -254,60 +261,59 @@ export default function HelpPageEditor() {
   const published = page.publishedRevision != null;
   const title = (defaultCode && page.contents[defaultCode]?.title) || page.slug;
 
+  const activeLanguage = languages.find(l => l.code === tab)?.name || tab.toUpperCase();
+  const description = isSourceTab
+    ? t('helpAdmin.translations.sideHint', {
+        defaultValue: 'Written in English only. Publishing translates the other languages; texts corrected by hand are kept.'
+      })
+    : translationDescription(status[tab], activeLanguage, Boolean(sourceCode && status[sourceCode]?.unpublishedChanges) || dirty, t);
+
   return (
     <div>
-      <BackLink />
-      <div className="flex flex-wrap items-start justify-between gap-4" style={{ marginBottom: 'var(--apb-space-section)' }}>
-        <div className="min-w-0">
-          <h1
-            className="truncate"
-            style={{ fontSize: 'var(--apb-text-page)', fontWeight: 600, color: 'var(--apb-heading)', letterSpacing: '-.012em', lineHeight: 1.25 }}
-          >
-            {title}
-          </h1>
-          <div className="flex items-center gap-3" style={{ marginTop: 'var(--apb-space-tight)' }}>
-            <Status tone={published ? 'ok' : 'idle'}>
+      <PageHeader
+        title={title}
+        breadcrumb={[back]}
+        description={description}
+        meta={
+          <span className="inline-flex items-center gap-2">
+            <CxBadge tone={published ? 'ok' : 'idle'}>
               {published ? t('helpAdmin.state.published', { defaultValue: 'Published' }) : t('helpAdmin.state.draft', { defaultValue: 'Draft' })}
-            </Status>
-            <span role="status" style={{ fontSize: '12px', color: 'var(--apb-muted)' }}>
+            </CxBadge>
+            <span role="status">
               {dirty ? t('helpAdmin.unsaved', { defaultValue: 'Unsaved changes' }) : t('helpAdmin.allSaved', { defaultValue: 'All changes saved' })}
             </span>
-          </div>
-        </div>
-        <div className="flex items-center gap-2">
-          {isSourceTab && (
-            <Button onClick={() => setPreview(true)}>
-              <Eye size={16} className="mr-2" />
-              {t('helpAdmin.preview', { defaultValue: 'Preview' })}
-            </Button>
-          )}
-          <Button onClick={saveDraft} disabled={!dirty || busy !== null}>
-            {t('helpAdmin.saveDraft', { defaultValue: 'Save draft' })}
-          </Button>
-          <Button kind="primary" onClick={publish} disabled={busy !== null}>
-            {t('helpAdmin.publish', { defaultValue: 'Publish' })}
-          </Button>
-        </div>
-      </div>
+          </span>
+        }
+      >
+        {isSourceTab && (
+          <button type="button" className="cx-btn" onClick={() => setPreview(true)}>
+            <Eye size={14} aria-hidden="true" />
+            {t('helpAdmin.preview', { defaultValue: 'Preview' })}
+          </button>
+        )}
+        <button type="button" className="cx-btn" onClick={saveDraft} disabled={!dirty || busy !== null}>
+          {t('helpAdmin.saveDraft', { defaultValue: 'Save draft' })}
+        </button>
+        <button type="button" className="cx-btn cx-btn--primary" onClick={publish} disabled={busy !== null}>
+          {t('helpAdmin.publish', { defaultValue: 'Publish' })}
+        </button>
+      </PageHeader>
 
-      {/* Side by side while the editor keeps a reading width, stacked when the help panel or a small screen takes the room. */}
-      <div className="flex flex-wrap items-start gap-6">
-        <Panel style={{ flex: '1 1 560px', minWidth: 0 }}>
-          <div style={{ padding: '0 24px' }}>
-            <LanguageTabs
-              idBase={idBase}
-              languages={languages}
-              active={tab}
-              onChange={setTab}
-              state={tabState}
-              labels={{
-                tabs: t('helpAdmin.languages', { defaultValue: 'Languages' }),
-                default: t('bannerAdmin.defaultLanguage', { defaultValue: 'default' }),
-                missing: t('bannerAdmin.missing', { defaultValue: 'missing' }),
-                stale: t('helpAdmin.stale', { defaultValue: 'outdated' })
-              }}
-            />
-          </div>
+      <div className="flex flex-wrap items-start gap-4">
+        <div className="min-w-0 flex-[1_1_560px]">
+          <LanguageTabs
+            idBase={idBase}
+            languages={languages}
+            active={tab}
+            onChange={setTab}
+            state={tabState}
+            labels={{
+              tabs: t('helpAdmin.languages', { defaultValue: 'Languages' }),
+              default: t('bannerAdmin.defaultLanguage', { defaultValue: 'default' }),
+              missing: t('bannerAdmin.missing', { defaultValue: 'missing' }),
+              stale: t('helpAdmin.stale', { defaultValue: 'outdated' })
+            }}
+          />
           <div role="tabpanel" id={`${idBase}-panel`} aria-labelledby={`${idBase}-tab-${tab}`}>
             {!isSourceTab ? (
               <HelpTranslationPanel
@@ -315,43 +321,34 @@ export default function HelpPageEditor() {
                 uuid={page.uuid}
                 slug={page.slug}
                 code={tab}
-                name={languages.find(l => l.code === tab)?.name || tab.toUpperCase()}
+                name={activeLanguage}
                 state={status[tab]}
                 translating={running}
-                englishUnpublished={Boolean(sourceCode && status[sourceCode]?.unpublishedChanges) || dirty}
                 onTranslate={force => startTranslation([tab], force)}
                 refreshKey={refreshKey}
               />
             ) : (
-              <>
-                <div style={{ padding: '16px 24px 4px' }}>
-                  <label htmlFor={titleInputId} className="sr-only">
-                    {t('helpAdmin.titleField', { defaultValue: 'Title' })}
-                  </label>
+              <CxCard>
+                <CxField
+                  label={<span id={`${titleInputId}-label`}>{t('helpAdmin.titleField', { defaultValue: 'Title' })}</span>}
+                  htmlFor={titleInputId}
+                  required={tab === defaultCode}
+                  error={titleError && <span id={`${titleInputId}-detail`}>{titleError}</span>}
+                  className="mb-3"
+                >
                   <input
                     id={titleInputId}
+                    className="cx-dlg-input"
+                    aria-labelledby={`${titleInputId}-label`}
                     value={content.title}
                     maxLength={TITLE_MAX}
                     onChange={e => setContent(tab, { title: e.target.value })}
                     placeholder={t('helpAdmin.titlePlaceholder', { defaultValue: 'Title' })}
-                    aria-invalid={tab === defaultCode && errors.title ? true : undefined}
-                    className="w-full bg-transparent focus:outline-none"
-                    style={{
-                      fontSize: 'var(--apb-text-group)',
-                      fontWeight: 600,
-                      color: 'var(--apb-heading)',
-                      background: 'transparent',
-                      border: 0,
-                      padding: 0,
-                      boxShadow: 'none'
-                    }}
+                    aria-required={tab === defaultCode}
+                    aria-invalid={Boolean(titleError)}
+                    aria-describedby={titleError ? `${titleInputId}-detail` : undefined}
                   />
-                  {tab === defaultCode && errors.title && (
-                    <p role="alert" className="text-red-700 dark:text-red-300" style={{ fontSize: '11px' }}>
-                      {errors.title}
-                    </p>
-                  )}
-                </div>
+                </CxField>
                 <Suspense fallback={<Loading inline />}>
                   <RichTextEditor
                     docKey={tab}
@@ -363,36 +360,40 @@ export default function HelpPageEditor() {
                     placeholder={t('helpAdmin.bodyPlaceholder', { defaultValue: 'Write what somebody on this screen needs to know…' })}
                   />
                 </Suspense>
-              </>
+              </CxCard>
             )}
           </div>
-        </Panel>
+        </div>
 
         <div className="flex flex-col gap-4" style={{ flex: '1 1 300px', maxWidth: '360px' }}>
-          <Panel style={{ padding: '16px' }}>
-            <h2 style={{ fontSize: '14px', fontWeight: 600, color: 'var(--apb-heading)', marginBottom: '12px' }}>
-              {t('helpAdmin.properties', { defaultValue: 'Properties' })}
-            </h2>
-            <div className="flex flex-col gap-3">
-              <Field label={t('helpAdmin.slug', { defaultValue: 'Address' })} error={errors.slug} hint={`/help/${page.slug || '…'}`}>
-                <Input value={page.slug} maxLength={80} onChange={(e: any) => set({ slug: e.target.value.toLowerCase() })} />
-              </Field>
-              <label className="inline-flex items-start gap-2 text-sm">
-                <input type="checkbox" className="mt-0.5" checked={page.isDefault} onChange={e => set({ isDefault: e.target.checked })} />
-                <span>
+          <CxCard title={t('helpAdmin.properties', { defaultValue: 'Properties' })}>
+            <CxFieldGrid cols={1}>
+              <CxField
+                label={t('helpAdmin.slug', { defaultValue: 'Address' })}
+                htmlFor={slugInputId}
+                error={errors.slug && <span id={`${slugInputId}-detail`}>{errors.slug}</span>}
+                help={<span id={`${slugInputId}-detail`}>/help/{page.slug || '…'}</span>}
+              >
+                <input
+                  id={slugInputId}
+                  className="cx-dlg-input"
+                  aria-invalid={Boolean(errors.slug)}
+                  aria-describedby={`${slugInputId}-detail`}
+                  value={page.slug}
+                  maxLength={80}
+                  onChange={e => set({ slug: e.target.value.toLowerCase() })}
+                />
+              </CxField>
+              <CxField help={t('helpAdmin.generalHint', { defaultValue: 'Shown where nothing more specific is assigned.' })}>
+                <label className="cx-dlg-check">
+                  <input type="checkbox" checked={page.isDefault} onChange={e => set({ isDefault: e.target.checked })} />
                   {t('helpAdmin.general', { defaultValue: 'General help' })}
-                  <span className="block" style={{ fontSize: '11px', color: 'var(--apb-muted)' }}>
-                    {t('helpAdmin.generalHint', { defaultValue: 'Shown where nothing more specific is assigned.' })}
-                  </span>
-                </span>
-              </label>
+                </label>
+              </CxField>
               <Assignments value={page.assignments} options={options} error={errors.assignments} onChange={assignments => set({ assignments })} />
-            </div>
-          </Panel>
-          <Panel style={{ padding: '16px' }}>
-            <h2 style={{ fontSize: '14px', fontWeight: 600, color: 'var(--apb-heading)', marginBottom: '12px' }}>
-              {t('helpAdmin.languages', { defaultValue: 'Languages' })}
-            </h2>
+            </CxFieldGrid>
+          </CxCard>
+          <CxCard title={t('helpAdmin.languages', { defaultValue: 'Languages' })}>
             <ul className="flex flex-col gap-2">
               {languages.map(l => {
                 const source = l.code === sourceCode;
@@ -402,58 +403,41 @@ export default function HelpPageEditor() {
                 const { tone, word } = languageWord(s, source, running && !source, t);
                 return (
                   <li key={l.code} className="flex items-center justify-between gap-2">
-                    <button type="button" className="btn-link" onClick={() => setTab(l.code)}>
+                    <button type="button" className="cx-btn" onClick={() => setTab(l.code)}>
                       {l.name}
                     </button>
-                    <Status tone={tone}>{word}</Status>
+                    <CxBadge tone={tone}>{word}</CxBadge>
                   </li>
                 );
               })}
             </ul>
             {languages.length > 1 && (
               <div style={{ marginTop: '12px' }}>
-                <Button size="sm" onClick={() => startTranslation()} disabled={running || !published}>
+                <button type="button" className="cx-btn" onClick={() => startTranslation()} disabled={running || !published}>
                   {running
                     ? t('helpAdmin.translations.translating', { defaultValue: 'Translating…' })
                     : t('helpAdmin.translations.translateAll', { defaultValue: 'Translate all from English' })}
-                </Button>
-                <p style={{ fontSize: '11px', color: 'var(--apb-muted)', marginTop: 'var(--apb-space-tight)' }}>
-                  {t('helpAdmin.translations.sideHint', {
-                    defaultValue: 'Written in English only. Publishing translates the other languages; texts corrected by hand are kept.'
-                  })}
-                </p>
+                </button>
               </div>
             )}
-          </Panel>
+          </CxCard>
         </div>
       </div>
 
       {preview && (
-        <Dialog
+        <CxDialog
           open
           onClose={() => setPreview(false)}
-          width="30rem"
+          size="sm"
           title={t('helpAdmin.previewTitle', { defaultValue: 'Preview' })}
-          description={languages.find(l => l.code === tab)?.name}
+          subtitle={languages.find(l => l.code === tab)?.name}
         >
           {/* The panel's width and the panel's component: what readers will get. */}
           <div style={{ maxWidth: '388px' }}>
             <HelpDocumentView title={content.title || title} html={content.draftHtml || ''} />
           </div>
-        </Dialog>
+        </CxDialog>
       )}
     </div>
   );
 }
-
-function BackLink() {
-  const { t } = useTranslation();
-  return (
-    <Link to="/system/help" className="btn-link" style={{ marginBottom: 'var(--apb-space-group)' }}>
-      <ArrowLeft size={14} className="mr-1" />
-      {t('helpAdmin.title', { defaultValue: 'Help pages' })}
-    </Link>
-  );
-}
-
-/** Assigned targets as a list, and a search over every app, page and menu entry to add one. */

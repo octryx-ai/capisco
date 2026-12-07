@@ -58,5 +58,9 @@
   "privacy.admin.looksLike": "Looks like: {{label}}",
   "privacy.admin.undecide": "Remove decision",
   "privacy.admin.allDecisions": "All decisions on this data source",
-  "privacy.admin.noDecisions": "None yet - nothing of this source is masked."
+  "privacy.admin.noDecisions": "None yet - nothing of this source is masked.",
+  "privacy.admin.addPolicy": "Add policy",
+  "privacy.admin.deletePolicyConfirm": "Delete this masking policy?",
+  "privacy.admin.removeDecisionConfirm": "Remove this masking decision?",
+  "privacy.admin.noColumns": "No columns"
 }

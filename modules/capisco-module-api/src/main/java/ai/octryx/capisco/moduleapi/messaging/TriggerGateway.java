@@ -1,5 +1,7 @@
 package ai.octryx.capisco.moduleapi.messaging;
 
+import java.time.Duration;
+import java.util.List;
 import java.util.Map;
 
 /**
@@ -10,4 +12,15 @@ public interface TriggerGateway {
 
     /** Returns how many workflow runs were started. */
     int fire(String triggerType, long accountId, Map<String, Object> payload, String idempotencyKey);
+
+    /** Runs published workspace hook subscriptions in order within one deadline, or throws on failure. */
+    default List<Map<String, Object>> runWorkspaceHook(String type, long workspace, Map<String, Object> input,
+                                                       Duration timeout) {
+        return List.of();
+    }
+
+    /** Whether the current thread is running a synchronous workspace hook. */
+    default boolean insideWorkspaceHook() {
+        return false;
+    }
 }

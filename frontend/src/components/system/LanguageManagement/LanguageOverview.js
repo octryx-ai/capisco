@@ -3,8 +3,10 @@ import { useTranslation } from 'react-i18next';
 import { Plus, Pencil, Trash2, Check, X, Star, RefreshCw, Loader2 } from 'lucide-react';
 import LanguageService from '../../../services/LanguageService';
 import { useConfirm } from '../../../context/ConfirmContext';
-import { Status, Field, Loading } from '../../ui';
-import { CxEmpty, Notice, SettingsSection } from '../../ui/SettingsSection';
+import { Loading, PageHeader } from '../../ui/Layout';
+import { CxDialog, CxDialogSection, CxField, CxFieldGrid } from '../../ui/CxDialog';
+import { CxBadge, CxIconButton, CxTableCard } from '../../ui/CxTable';
+import { Notice } from '../../ui/SettingsSection';
 import i18nAdminApi, { errorText } from './i18nAdminApi';
 
 /** English is the source every other language is translated from. */
@@ -32,6 +34,7 @@ const LanguageOverview = () => {
   const [busy, setBusy] = useState(false);
   const [error, setError] = useState(null);
   const [notice, setNotice] = useState(null);
+  const [search, setSearch] = useState('');
   const [form, setForm] = useState(null); // null = closed, else {id?, ...fields}
   const mounted = useRef(true);
 
@@ -247,15 +250,20 @@ const LanguageOverview = () => {
     return { translated: `${s.sourceKeys - s.missing} / ${s.sourceKeys}`, outdated: s.outdated, manual: s.manual, manualOutdated: s.manualOutdated };
   };
 
+  const query = search.trim().toLowerCase();
+  const visible = query ? languages.filter(language => language.languageName.toLowerCase().includes(query) || language.languageCode.toLowerCase().includes(query)) : languages;
+  const errorMessage =
+    error === LOAD_FAILED
+      ? t('languageAdmin.lang.error.load', { defaultValue: 'The languages could not be loaded.' })
+      : error === 'i18n.translatorUnavailable'
+        ? t('languageAdmin.sync.translatorUnavailable', { defaultValue: 'No machine translator is configured.' })
+        : error;
+
   return (
     <div className="space-y-3" style={{ paddingTop: '12px' }}>
-      {error && (
+      {error && !form && (
         <Notice tone="danger" role="alert">
-          {error === LOAD_FAILED
-            ? t('languageAdmin.lang.error.load', { defaultValue: 'The languages could not be loaded.' })
-            : error === 'i18n.translatorUnavailable'
-              ? t('languageAdmin.sync.translatorUnavailable', { defaultValue: 'No machine translator is configured.' })
-              : error}
+          {errorMessage}
         </Notice>
       )}
       {notice && (
@@ -265,232 +273,197 @@ const LanguageOverview = () => {
       )}
 
       {form && (
-        <SettingsSection
+        <CxDialog
           title={form.id ? t('languageAdmin.common.edit', { defaultValue: 'Edit' }) : t('languageAdmin.lang.add', { defaultValue: 'Add language' })}
-          help={
-            !form.id
-              ? t('languageAdmin.lang.addHint', { defaultValue: 'After saving, all texts are translated into the new language automatically.' })
-              : undefined
+          subtitle={!form.id
+            ? t('languageAdmin.lang.addHint', { defaultValue: 'After saving, all texts are translated into the new language automatically.' })
+            : undefined}
+          onClose={() => setForm(null)}
+          onSubmit={submit}
+          closeDisabled={busy}
+          closeLabel={t('languageAdmin.common.close', { defaultValue: 'Close' })}
+          error={errorMessage}
+          footer={
+            <>
+              <button type="button" className="cx-btn" disabled={busy} onClick={() => setForm(null)}>
+                {t('languageAdmin.common.cancel', { defaultValue: 'Cancel' })}
+              </button>
+              <button className="cx-btn cx-btn--primary" type="submit" disabled={busy}>
+                {busy ? t('languageAdmin.common.saving', { defaultValue: 'Saving…' }) : t('languageAdmin.common.save', { defaultValue: 'Save' })}
+              </button>
+            </>
           }
-          body="pad"
         >
-          <form onSubmit={submit}>
-            <div className="cx-field-grid">
-              <Field
+          <CxDialogSection>
+            <CxFieldGrid>
+              <CxField
+                htmlFor="language-admin-code"
                 label={t('languageAdmin.lang.code', { defaultValue: 'Code' })}
                 required
-                hint={t('languageAdmin.lang.codeHint', { defaultValue: 'ISO code, e.g. es, fr, ja' })}
+                help={t('languageAdmin.lang.codeHint', { defaultValue: 'ISO code, e.g. es, fr, ja' })}
               >
                 <input
-                  className="cx-input cx-input--mono"
+                  id="language-admin-code"
+                  className="cx-dlg-input"
                   value={form.languageCode}
                   maxLength={10}
                   required
                   disabled={!!form.id}
                   onChange={e => setForm({ ...form, languageCode: e.target.value })}
                 />
-              </Field>
-              <Field label={t('languageAdmin.lang.name', { defaultValue: 'Name' })} required>
-                <input className="cx-input" value={form.languageName} required onChange={e => setForm({ ...form, languageName: e.target.value })} />
-              </Field>
+              </CxField>
+              <CxField htmlFor="language-admin-name" label={t('languageAdmin.lang.name', { defaultValue: 'Name' })} required>
+                <input id="language-admin-name" className="cx-dlg-input" value={form.languageName} required onChange={e => setForm({ ...form, languageName: e.target.value })} />
+              </CxField>
               {form.id && (
                 <label className="flex items-center gap-2" style={{ fontSize: '12px', alignSelf: 'center' }}>
                   <input type="checkbox" checked={form.active} onChange={e => setForm({ ...form, active: e.target.checked })} />
                   {t('languageAdmin.lang.active', { defaultValue: 'Active' })}
                 </label>
               )}
-            </div>
-            <div className="mt-3 flex justify-end gap-2">
-              <button type="button" className="cx-btn" onClick={() => setForm(null)}>
-                {t('languageAdmin.common.cancel', { defaultValue: 'Cancel' })}
-              </button>
-              <button className="cx-btn cx-btn--primary" type="submit" disabled={busy}>
-                {busy ? t('languageAdmin.common.saving', { defaultValue: 'Saving…' }) : t('languageAdmin.common.save', { defaultValue: 'Save' })}
-              </button>
-            </div>
-          </form>
-        </SettingsSection>
+            </CxFieldGrid>
+          </CxDialogSection>
+        </CxDialog>
       )}
 
-      <SettingsSection
+      <PageHeader
         title={t('languageAdmin.tab.languages', { defaultValue: 'Languages' })}
-        help={
-          <>
-            {t('languageAdmin.lang.intro', {
-              defaultValue: 'English is the source of all texts. A new language is translated by machine; manual corrections are kept and never overwritten.'
-            })}{' '}
-            {translator.available
-              ? t('languageAdmin.lang.translatorReady', { defaultValue: 'Translator: {{model}}.', model: translator.model || '-' })
-              : t('languageAdmin.sync.translatorUnavailable', { defaultValue: 'No machine translator is configured.' })}
-          </>
-        }
-        body="flush"
-        actions={
-          <button type="button" className="cx-btn cx-btn--primary" onClick={() => setForm(form ? null : { ...EMPTY_FORM })}>
-            {form ? <X size={13} /> : <Plus size={13} />}
-            {form ? t('languageAdmin.common.cancel', { defaultValue: 'Cancel' }) : t('languageAdmin.lang.add', { defaultValue: 'Add language' })}
-          </button>
-        }
+        count={visible.length}
+        search={{
+          value: search,
+          onChange: setSearch,
+          placeholder: t('languageAdmin.translations.search', { defaultValue: 'Search' })
+        }}
+        description={[
+          t('languageAdmin.lang.intro', {
+            defaultValue: 'English is the source of all texts. A new language is translated by machine; manual corrections are kept and never overwritten.'
+          }),
+          translator.available
+            ? t('languageAdmin.lang.translatorReady', { defaultValue: 'Translator: {{model}}.', model: translator.model || '-' })
+            : t('languageAdmin.sync.translatorUnavailable', { defaultValue: 'No machine translator is configured.' })
+        ].join(' ')}
       >
-        {loading && !languages.length ? (
-          <Loading label={t('languageAdmin.lang.loading', { defaultValue: 'Loading languages…' })} />
-        ) : (
-          <div className="overflow-x-auto">
-            <table className="cx-table" style={{ tableLayout: 'auto' }}>
-              <caption className="sr-only">{t('languageAdmin.tab.languages', { defaultValue: 'Languages' })}</caption>
-              <thead>
-                <tr>
-                  <th scope="col">{t('languageAdmin.lang.code', { defaultValue: 'Code' })}</th>
-                  <th scope="col">{t('languageAdmin.lang.name', { defaultValue: 'Name' })}</th>
-                  <th scope="col">{t('languageAdmin.lang.status', { defaultValue: 'Status' })}</th>
-                  <th scope="col">{t('languageAdmin.lang.default', { defaultValue: 'Default' })}</th>
-                  <th scope="col" style={{ textAlign: 'right' }}>
-                    {t('languageAdmin.lang.translated', { defaultValue: 'Translated' })}
-                  </th>
-                  <th scope="col" style={{ textAlign: 'right' }}>
-                    {t('languageAdmin.lang.outdated', { defaultValue: 'Outdated' })}
-                  </th>
-                  <th scope="col" style={{ textAlign: 'right' }}>
-                    {t('languageAdmin.lang.manual', { defaultValue: 'Manual' })}
-                  </th>
-                  <th scope="col" style={{ textAlign: 'right' }}>
-                    {t('languageAdmin.lang.manualOutdated', { defaultValue: 'Manual, source changed' })}
-                  </th>
-                  <th scope="col">{t('languageAdmin.sync.column', { defaultValue: 'Synchronisation' })}</th>
-                  <th scope="col" style={{ textAlign: 'right' }}>
-                    {t('languageAdmin.common.actions', { defaultValue: 'Actions' })}
-                  </th>
-                </tr>
-              </thead>
-              <tbody>
-                {!languages.length && (
-                  <tr>
-                    <td colSpan={10}>
-                      <CxEmpty title={t('languageAdmin.lang.none', { defaultValue: 'No languages registered.' })} />
-                    </td>
-                  </tr>
-                )}
-                {languages.map(language => {
-                  const isSource = language.languageCode === SOURCE_LANGUAGE;
-                  const n = numbers(language);
-                  return (
-                    <tr key={language.id}>
-                      <td>
-                        <span className="cx-mono">{language.languageCode}</span>
-                      </td>
-                      <td>
-                        <span className="cx-table__name">{language.languageName}</span>
-                      </td>
-                      <td>
-                        <Status tone={language.active ? 'ok' : 'idle'}>
-                          {language.active
-                            ? t('languageAdmin.lang.active', { defaultValue: 'Active' })
-                            : t('languageAdmin.lang.inactive', { defaultValue: 'Inactive' })}
-                        </Status>
-                      </td>
-                      <td>
-                        <span className="inline-flex items-center gap-1">
-                          {language.defaultLanguage ? (
-                            <span className="cx-badge cx-badge--info cx-badge--sm">{t('languageAdmin.lang.default', { defaultValue: 'Default' })}</span>
-                          ) : null}
-                          {isSource && <span className="cx-badge cx-badge--sm">{t('languageAdmin.lang.source', { defaultValue: 'Source' })}</span>}
-                        </span>
-                      </td>
-                      <td className="tabular-nums whitespace-nowrap" style={{ textAlign: 'right' }}>
-                        {n.translated}
-                      </td>
-                      <td className="tabular-nums whitespace-nowrap" style={{ textAlign: 'right' }}>
-                        {n.outdated}
-                      </td>
-                      <td className="tabular-nums whitespace-nowrap" style={{ textAlign: 'right' }}>
-                        {n.manual}
-                      </td>
-                      <td className="tabular-nums whitespace-nowrap" style={{ textAlign: 'right' }}>
-                        {n.manualOutdated > 0 ? <span className="cx-badge cx-badge--warn cx-badge--sm">{n.manualOutdated}</span> : n.manualOutdated}
-                      </td>
-                      <td>
-                        {isSource ? (
-                          <span className="cx-muted" style={{ fontSize: '12px' }}>
-                            {t('languageAdmin.lang.sourceHint', { defaultValue: 'Source language' })}
-                          </span>
-                        ) : (
-                          syncCell(language)
-                        )}
-                      </td>
-                      <td className="whitespace-nowrap" style={{ textAlign: 'right' }}>
-                        <span className="cx-table__actions">
-                          {!language.defaultLanguage && (
-                            <button
-                              type="button"
-                              className="cx-btn cx-btn--icon"
-                              disabled={busy}
-                              onClick={() => update(language, { defaultLanguage: true })}
-                              title={t('languageAdmin.lang.setDefault', { defaultValue: 'Set as default' })}
-                              aria-label={t('languageAdmin.lang.setDefault', { defaultValue: 'Set as default' })}
-                            >
-                              <Star size={13} />
-                            </button>
-                          )}
-                          {!isSource && (
-                            <button
-                              type="button"
-                              className="cx-btn cx-btn--icon"
-                              disabled={busy}
-                              onClick={() => update(language, { active: !language.active })}
-                              title={
-                                language.active
-                                  ? t('languageAdmin.lang.deactivate', { defaultValue: 'Deactivate' })
-                                  : t('languageAdmin.lang.activate', { defaultValue: 'Activate' })
-                              }
-                              aria-label={
-                                language.active
-                                  ? t('languageAdmin.lang.deactivate', { defaultValue: 'Deactivate' })
-                                  : t('languageAdmin.lang.activate', { defaultValue: 'Activate' })
-                              }
-                            >
-                              {language.active ? <X size={13} /> : <Check size={13} />}
-                            </button>
-                          )}
-                          <button
-                            type="button"
-                            className="cx-btn cx-btn--icon"
-                            disabled={busy}
-                            onClick={() =>
-                              setForm({
-                                id: language.id,
-                                languageCode: language.languageCode,
-                                languageName: language.languageName,
-                                active: language.active,
-                                defaultLanguage: language.defaultLanguage
-                              })
-                            }
-                            title={t('languageAdmin.common.edit', { defaultValue: 'Edit' })}
-                            aria-label={t('languageAdmin.common.edit', { defaultValue: 'Edit' })}
-                          >
-                            <Pencil size={13} />
-                          </button>
-                          {!language.defaultLanguage && !isSource && (
-                            <button
-                              type="button"
-                              className="cx-btn cx-btn--icon cx-btn--danger"
-                              disabled={busy}
-                              onClick={() => remove(language)}
-                              title={t('languageAdmin.common.delete', { defaultValue: 'Delete' })}
-                              aria-label={t('languageAdmin.common.delete', { defaultValue: 'Delete' })}
-                            >
-                              <Trash2 size={13} />
-                            </button>
-                          )}
-                        </span>
-                      </td>
-                    </tr>
-                  );
-                })}
-              </tbody>
-            </table>
-          </div>
-        )}
-      </SettingsSection>
+        <button type="button" className="cx-btn cx-btn--primary" onClick={() => setForm({ ...EMPTY_FORM })}>
+          <Plus size={13} aria-hidden="true" />
+          {t('languageAdmin.lang.add', { defaultValue: 'Add language' })}
+        </button>
+      </PageHeader>
+      {loading && !languages.length ? (
+        <Loading label={t('languageAdmin.lang.loading', { defaultValue: 'Loading languages…' })} />
+      ) : (
+        <CxTableCard
+          caption={t('languageAdmin.tab.languages', { defaultValue: 'Languages' })}
+          columns={[
+            { label: t('languageAdmin.lang.name', { defaultValue: 'Name' }) },
+            { label: t('languageAdmin.lang.status', { defaultValue: 'Status' }), width: '90px' },
+            { label: t('languageAdmin.lang.default', { defaultValue: 'Default' }), width: '140px' },
+            { label: t('languageAdmin.lang.translated', { defaultValue: 'Translated' }), align: 'right', width: '100px' },
+            { label: t('languageAdmin.lang.outdated', { defaultValue: 'Outdated' }), align: 'right', width: '90px' },
+            { label: t('languageAdmin.lang.manual', { defaultValue: 'Manual' }), align: 'right', width: '80px' },
+            { label: t('languageAdmin.lang.manualOutdated', { defaultValue: 'Manual, source changed' }), align: 'right', width: '180px' },
+            { label: t('languageAdmin.sync.column', { defaultValue: 'Synchronisation' }), width: '170px' },
+            { label: t('languageAdmin.common.actions', { defaultValue: 'Actions' }), align: 'right', hidden: true, width: '60px' }
+          ]}
+          hasRows={visible.length > 0}
+          empty={query ? t('languageAdmin.common.noMatches', { defaultValue: 'No matches' }) : t('languageAdmin.lang.none', { defaultValue: 'No languages registered.' })}
+        >
+          {visible.map(language => {
+            const isSource = language.languageCode === SOURCE_LANGUAGE;
+            const n = numbers(language);
+            return (
+              <tr key={language.id}>
+                <td>
+                  <span className="cx-table__name">{language.languageName}</span>
+                  <span className="cx-table__desc">{language.languageCode}</span>
+                </td>
+                <td>
+                  <CxBadge tone={language.active ? 'ok' : 'idle'}>
+                    {language.active
+                      ? t('languageAdmin.lang.active', { defaultValue: 'Active' })
+                      : t('languageAdmin.lang.inactive', { defaultValue: 'Inactive' })}
+                  </CxBadge>
+                </td>
+                <td>
+                  <span className="inline-flex items-center gap-1">
+                    {language.defaultLanguage ? (
+                      <CxBadge tone="info">{t('languageAdmin.lang.default', { defaultValue: 'Default' })}</CxBadge>
+                    ) : null}
+                    {isSource && <CxBadge tone="idle">{t('languageAdmin.lang.source', { defaultValue: 'Source' })}</CxBadge>}
+                  </span>
+                </td>
+                <td className="tabular-nums whitespace-nowrap" style={{ textAlign: 'right' }}>
+                  {n.translated}
+                </td>
+                <td className="tabular-nums whitespace-nowrap" style={{ textAlign: 'right' }}>
+                  {n.outdated}
+                </td>
+                <td className="tabular-nums whitespace-nowrap" style={{ textAlign: 'right' }}>
+                  {n.manual}
+                </td>
+                <td className="tabular-nums whitespace-nowrap" style={{ textAlign: 'right' }}>
+                  {n.manualOutdated > 0 ? <CxBadge tone="warn">{n.manualOutdated}</CxBadge> : n.manualOutdated}
+                </td>
+                <td>
+                  {isSource ? (
+                    <span className="cx-muted" style={{ fontSize: '12px' }}>
+                      {t('languageAdmin.lang.sourceHint', { defaultValue: 'Source language' })}
+                    </span>
+                  ) : (
+                    syncCell(language)
+                  )}
+                </td>
+                <td className="whitespace-nowrap" style={{ textAlign: 'right' }}>
+                  <span className="cx-table__actions">
+                    {!language.defaultLanguage && (
+                      <CxIconButton
+                        disabled={busy}
+                        onClick={() => update(language, { defaultLanguage: true })}
+                        label={t('languageAdmin.lang.setDefault', { defaultValue: 'Set as default' })}
+                        icon={<Star size={13} />}
+                      />
+                    )}
+                    {!isSource && (
+                      <CxIconButton
+                        disabled={busy}
+                        onClick={() => update(language, { active: !language.active })}
+                        label={
+                          language.active
+                            ? t('languageAdmin.lang.deactivate', { defaultValue: 'Deactivate' })
+                            : t('languageAdmin.lang.activate', { defaultValue: 'Activate' })
+                        }
+                        icon={language.active ? <X size={13} /> : <Check size={13} />}
+                      />
+                    )}
+                    <CxIconButton
+                      disabled={busy}
+                      onClick={() =>
+                        setForm({
+                          id: language.id,
+                          languageCode: language.languageCode,
+                          languageName: language.languageName,
+                          active: language.active,
+                          defaultLanguage: language.defaultLanguage
+                        })
+                      }
+                      label={t('languageAdmin.common.edit', { defaultValue: 'Edit' })}
+                      icon={<Pencil size={13} />}
+                    />
+                    {!language.defaultLanguage && !isSource && (
+                      <CxIconButton
+                        disabled={busy}
+                        onClick={() => remove(language)}
+                        label={t('languageAdmin.common.delete', { defaultValue: 'Delete' })}
+                        icon={<Trash2 size={13} />}
+                        danger
+                      />
+                    )}
+                  </span>
+                </td>
+              </tr>
+            );
+          })}
+        </CxTableCard>
+      )}
     </div>
   );
 };

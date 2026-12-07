@@ -1,7 +1,7 @@
 import React from 'react';
 import { useTranslation } from 'react-i18next';
 import { Inbox, FilterX, PenLine } from 'lucide-react';
-import { EmptyState, Button } from '../../../../components/ui';
+import { CxEmpty, CxButton } from '../../../../components/ui';
 
 /**
  * What an empty table says. AG Grid's own answer is "No Rows To Show", which tells the reader what they can
@@ -20,7 +20,7 @@ export const NoRows: React.FC<NoRowsProps> = ({ filtered, onClearFilters, needsI
   const { t } = useTranslation();
   if (needsInput && needsInput.length > 0) {
     return (
-      <EmptyState
+      <CxEmpty
         icon={PenLine}
         title={t('pageQuery.needsInput', { defaultValue: 'Needs input' })}
         description={t('pageQuery.needsInputHint', { defaultValue: 'Fill in {{fields}} to load the data.', fields: needsInput.join(', ') })}
@@ -29,7 +29,7 @@ export const NoRows: React.FC<NoRowsProps> = ({ filtered, onClearFilters, needsI
   }
   if (filtered) {
     return (
-      <EmptyState
+      <CxEmpty
         icon={FilterX}
         title={t('table.noMatch', { defaultValue: 'No row matches the filter' })}
         description={t('table.noMatchHint', {
@@ -37,15 +37,15 @@ export const NoRows: React.FC<NoRowsProps> = ({ filtered, onClearFilters, needsI
         })}
       >
         {onClearFilters && (
-          <Button onClick={onClearFilters}>
+          <CxButton onClick={onClearFilters}>
             {t('table.clearFilters', { defaultValue: 'Clear filters' })}
-          </Button>
+          </CxButton>
         )}
-      </EmptyState>
+      </CxEmpty>
     );
   }
   return (
-    <EmptyState
+    <CxEmpty
       icon={Inbox}
       title={t('table.noData', { defaultValue: 'No data' })}
       description={t('table.noDataHint', {

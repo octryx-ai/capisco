@@ -1,10 +1,11 @@
 import React, { useEffect, useMemo, useState } from 'react';
 import { Link, useSearchParams } from 'react-router-dom';
 import { useTranslation } from 'react-i18next';
-import { Boxes, FolderTree } from 'lucide-react';
+import { FolderTree } from 'lucide-react';
 import { useAuth } from '../../context/AuthContext';
 import useWorkspaces from '../../hooks/useWorkspaces';
-import { EmptyState, Loading, PageHeader } from '../ui';
+import { Loading, PageHeader } from '../ui/Layout';
+import { CxEmpty } from '../ui/CxTable';
 import { objectApi } from './objectApi';
 import { FacetTree } from './FacetTree';
 import { ObjectResultsTable } from './ObjectResultsTable';
@@ -73,13 +74,13 @@ const ObjectSearchPage: React.FC = () => {
       <PageHeader title={t('objects.searchTitle', { defaultValue: 'Objects' })} count={hits ? hits.length : undefined}
         search={{ value: term, onChange: setTerm, placeholder: t('objects.searchPlaceholder', { defaultValue: 'Name or key' }),
           ariaLabel: t('objects.searchLabel', { defaultValue: 'Search by name or key' }) }}>
-        <Link className="btn-ghost btn-sm" to={`/taxonomies${explicit ? `?workspace=${encodeURIComponent(explicit)}` : ''}`}>
+        <Link className="cx-btn" to={`/taxonomies${explicit ? `?workspace=${encodeURIComponent(explicit)}` : ''}`}>
           <FolderTree className="h-3.5 w-3.5 mr-1" aria-hidden="true" />
           {t('objects.taxonomies', { defaultValue: 'Taxonomies' })}
         </Link>
       </PageHeader>
       {types === null ? <Loading /> : types.length === 0 ? (
-        <EmptyState icon={Boxes} title={t('objects.noTypes', { defaultValue: 'No object types published for you yet' })} />
+        <CxEmpty>{t('objects.noTypes', { defaultValue: 'No object types published for you yet' })}</CxEmpty>
       ) : (
         <div className="obj-search-layout">
           <aside className="obj-filters" aria-label={t('objects.filters', { defaultValue: 'Filters' })}>
@@ -119,7 +120,7 @@ const ObjectSearchPage: React.FC = () => {
                 ))}
               </div>
             )}
-            {hits && hits.length === 0 && !failed && <EmptyState title={t('objects.noHits', { defaultValue: 'Nothing found' })} />}
+            {hits && hits.length === 0 && !failed && <CxEmpty>{t('objects.noHits', { defaultValue: 'Nothing found' })}</CxEmpty>}
             {hits && hits.length > 0 && <ObjectResultsTable hits={hits} workspace={explicit} />}
           </main>
         </div>

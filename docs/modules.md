@@ -12,6 +12,7 @@ Capisco. Modules are trusted code (see the trust model in the README).
 | `ai.octryx.capisco.moduleapi.inbound.InboundAdapterProvider` | long-running inbound adapters, e.g. a mailbox reader | below |
 | `ai.octryx.capisco.moduleapi.channel.MessageChannelProvider` | senders for the [outbox](outbox.md), e.g. mail | below |
 | `ai.octryx.capisco.moduleapi.workflow.WorkflowExtensionProvider` | workflow trigger types and node types | below |
+| `ai.octryx.capisco.moduleapi.admin.AdminSectionProvider` | settings screens (record lists, forms, buttons) | below |
 
 Ids are lowercase words joined by dots or dashes (`mail`, `message.received`, `mail.send`). A module cannot take an
 id the core uses: the core's own nodes `conversation.add-message` and `conversation.add-note` are registered first.
@@ -26,9 +27,30 @@ Inbound adapters, channels and workflow extensions receive a `MessagingHost`:
 | `outbox()` | `enqueue(channel, idempotencyKey, payload, recipients, sourceEntryId)` |
 | `triggers()` | `fire(triggerType, accountId, payload, idempotencyKey)` starts the subscribed workflows |
 | `setting(name)` | a setting below `app.messaging.` |
+| `records()` | the module's own durable records (see below) |
+| `secrets()` | `seal` / `open` with the installation's secret encryption, e.g. for OAuth tokens |
+| `network()` | the connector egress policy for the module's own connections: `approve(host, port)` returns the addresses to connect to; `approveUrl(url)` before an HTTP call |
+| `resolveVariables(text)` | resolves `${NAME}` references through Environment values |
+| `user(username)` | an active user's display name, e-mail and group names (read-only) |
 
-Every conversation call acts for one inbound account and stays within its tenant and workspace. A module never
-reaches conversation tables itself.
+Every conversation call acts for one inbound account (sending: one workspace) and stays within its tenant and
+workspace. A module never reaches conversation tables itself.
+
+More conversation calls for modules that thread on their own:
+
+| Call | What it does |
+|---|---|
+| `appendInbound` with `placement` | `THREAD` (the host threads, default), `INTO` (only the named conversation) or `NEW`; `attachments` are stored as files of the entry |
+| `locate(account, channel, externalId)` | the conversations in scope that hold this external id (more than one is a conflict) |
+| `participants(account, reference)` | the participant addresses |
+| `recordEvent(account, reference, type, text)` | an internal event, e.g. a delivery report |
+| `replyContext(workspace, reference)` | current reference, tenant, subject, external participants and public history |
+| `appendOutbound(entry)` | writes a sent public entry with the module's external id and queues it in the outbox in the same transaction; `channelPayload` reaches the channel |
+| `attachment(workspace, fileId)` | a servable file of an entry of that workspace, for sending |
+
+**Records.** `records()` keeps small JSON records per collection and key (`insert` only if absent, `put`,
+`replace` with the expected version, `list` by state oldest first, `latest`, `delete`, `purge` by age). Each call
+commits on its own. Collection names are lowercase words joined by dots or dashes; the table is `module_record`.
 
 **Threading** (`appendInbound`): the referenced external ids are tried right to left (for mail `References` and
 `In-Reply-To`), then the conversation reference (for mail the one in the subject), and otherwise a new conversation
@@ -84,6 +106,8 @@ The host does the rest:
   waits a doubling backoff (`backoff-seconds` up to `max-backoff-seconds`) before the next start.
 - **Cursors.** `cursor()` and `saveCursor()` keep adapter state (for mail the UID position) per account, written at
   once in their own transaction.
+- **Per account.** `pollInterval(account)` may differ per account (at least one second); `test(account)` answers the
+  **Test** button of the accounts list with a message and detail lines, e.g. the folders of a mailbox.
 
 ![Inbound accounts with health](images/messaging-accounts.png)
 
@@ -139,6 +163,25 @@ public final class InboxWorkflow implements WorkflowExtensionProvider {
 The host renders account forms and node forms from `SettingField` lists, so a module needs no frontend for
 configuration. A module with its own screens ships a UI bundle through its `CapiscoModuleDescriptor`
 (`getUiBundlePath()`), mounted like other module applications.
+
+**Settings screens.** An `AdminSectionProvider` contributes `AdminSection`s, described as data:
+
+- `group()` is the tab under Administration → Messaging (one tab per group, the screens listed on its left);
+  `label()`, `description()`, the list `columns()` and the record form `fields()` (empty: read-only).
+- `rows(caller)` returns the records with their cells, form values and the row buttons they offer; `save` and
+  `delete` change them. The host validates form values against `fields()` first (secrets only as references).
+- `actions()` are buttons, per row or for the screen, optionally with input fields and a confirmation question.
+  `run` answers with a message, a plain-text preview, detail lines, or a `redirectUrl` the browser follows (https,
+  or http on loopback).
+- The action `return` receives a browser coming back from an external page at
+  `/system/messaging/return/<section id>` (the address to register with an OAuth provider); the page sends the
+  query values with the user's session, once.
+- `audience()` `ADMIN` (default) answers administrators only. `SELF` screens appear on every user's profile page;
+  the section sees `AdminCaller.username()` and must show and change only that user's records.
+
+The REST API is `/api/module-sections` (`?audience=admin|self`, `/{id}/rows`, `/{id}/records`, `/{id}/actions/{action}`).
+
+![A module's settings screens under Messaging](images/mail-smtp-profiles.png)
 
 ## Settings
 

@@ -2,6 +2,7 @@ package ai.octryx.capisco.messaging.inbound;
 
 import ai.octryx.capisco.environment.EnvironmentVariableService;
 import ai.octryx.capisco.instance.InstanceRole;
+import ai.octryx.capisco.moduleapi.inbound.ConnectionCheck;
 import ai.octryx.capisco.moduleapi.inbound.InboundAdapter;
 import ai.octryx.capisco.moduleapi.inbound.InboundSession;
 import ai.octryx.capisco.moduleapi.inbound.PollOutcome;
@@ -32,7 +33,7 @@ public class InboundRuntime {
 
     private static final Logger log = LoggerFactory.getLogger(InboundRuntime.class);
 
-    private record Held(InboundSession session, InboundAdapter adapter, Instant nextPollAt, boolean polling) {
+    private record Held(InboundSession session, Duration interval, Instant nextPollAt, boolean polling) {
     }
 
     private final InboundAccountRepository accounts;
@@ -117,7 +118,7 @@ public class InboundRuntime {
                 log.warn("Inbound account {}: the lease went to another instance; closing the session", account.getId());
                 closeSession(account.getId(), held.remove(account.getId()));
             } else if (!open.polling() && !now.isBefore(open.nextPollAt())) {
-                held.put(account.getId(), new Held(open.session(), open.adapter(), open.nextPollAt(), true));
+                held.put(account.getId(), new Held(open.session(), open.interval(), open.nextPollAt(), true));
                 pollers.execute(() -> poll(account.getId()));
             }
         }
@@ -126,6 +127,20 @@ public class InboundRuntime {
     /** Closes the local session of an account at once, e.g. after it was disabled. */
     public void stop(long accountId) {
         close(accountId);
+    }
+
+    /** Runs the adapter's connection test for an account, with its settings resolved as for a poll. */
+    public ConnectionCheck test(long accountId) {
+        InboundAccount account = administration.get(accountId);
+        InboundAdapter adapter = adapters.find(account.getAdapterType())
+                .orElseThrow(() -> new IllegalArgumentException("The adapter of this account is not installed"));
+        try {
+            ConnectionCheck check = adapter.test(new AccountHandle(account, administration.settingsOf(account),
+                    variables, cursors, writes));
+            return check == null ? ConnectionCheck.unsupported() : check;
+        } catch (RuntimeException e) {
+            return new ConnectionCheck(false, String.valueOf(e.getMessage()), List.of());
+        }
     }
 
     /** Whether this instance holds an open session of the account. */
@@ -143,9 +158,10 @@ public class InboundRuntime {
         if (account.getNextAttemptAt() != null && now.isBefore(account.getNextAttemptAt())) return;
         if (!takeLease(account.getId(), now)) return;
         try {
-            InboundSession session = adapter.open(new AccountHandle(account, administration.settingsOf(account),
-                    variables, cursors, writes));
-            held.put(account.getId(), new Held(session, adapter, now, false));
+            AccountHandle handle = new AccountHandle(account, administration.settingsOf(account), variables, cursors,
+                    writes);
+            InboundSession session = adapter.open(handle);
+            held.put(account.getId(), new Held(session, interval(adapter, handle), now, false));
             update(account.getId(), a -> {
                 a.setHealth(AdapterHealth.RUNNING);
                 a.setLastError(null);
@@ -172,12 +188,23 @@ public class InboundRuntime {
                 a.setReceivedTotal(a.getReceivedTotal() + Math.max(0, received));
             });
             boolean more = outcome != null && outcome.moreWaiting();
-            held.computeIfPresent(accountId, (id, h) -> new Held(h.session(), h.adapter(),
-                    more ? now : now.plus(h.adapter().pollInterval()), false));
+            held.computeIfPresent(accountId, (id, h) -> new Held(h.session(), h.interval(),
+                    more ? now : now.plus(h.interval()), false));
         } catch (Exception e) {
             closeSession(accountId, held.remove(accountId));
             failed(accountId, "Poll failed: " + e.getMessage());
         }
+    }
+
+    /** The adapter's interval for this account, at least one second. */
+    private static Duration interval(InboundAdapter adapter, AccountHandle account) {
+        Duration asked;
+        try {
+            asked = adapter.pollInterval(account);
+        } catch (RuntimeException e) {
+            asked = adapter.pollInterval();
+        }
+        return asked == null || asked.compareTo(Duration.ofSeconds(1)) < 0 ? Duration.ofSeconds(1) : asked;
     }
 
     private void failed(long accountId, String error) {

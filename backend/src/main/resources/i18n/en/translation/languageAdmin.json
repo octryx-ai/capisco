@@ -104,5 +104,6 @@
   "languageAdmin.translations.status.machine": "machine",
   "languageAdmin.translations.status.manual": "manual",
   "languageAdmin.translations.status.missing": "missing",
-  "languageAdmin.translations.status.source": "source"
+  "languageAdmin.translations.status.source": "source",
+  "languageAdmin.common.noMatches": "No matches"
 }

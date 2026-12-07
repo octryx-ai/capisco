@@ -10,7 +10,7 @@ import { referenceFilterLabel } from '../utils/filterPresentation';
 import { resolveI18n } from '../../../utils/textResolve';
 import { cssColor, surfaceStyle, useDarkMode } from '../../../utils/surface';
 import './WorkspaceFilterBar.css';
-import { Dialog } from '../../../../components/ui';
+import { CxDialog } from '../../../../components/ui';
 
 /** Presentation only. The table owns conditions, persistence, validation and execution. */
 type Props = FilterBarProps & {
@@ -275,13 +275,12 @@ export function WorkspaceFilterBar(props: Props) {
         </div>
       )}
       {props.picker}
-      <Dialog
+      <CxDialog
         open={saveAsOpen}
         onClose={() => setSaveAsOpen(false)}
         title={t('filter.workspace.save', { defaultValue: 'Save view' })}
-        description={undefined}
         footer={undefined}
-        width="28rem"
+        size="sm"
       >
         <form
           className="p-5 space-y-4"
@@ -310,7 +309,7 @@ export function WorkspaceFilterBar(props: Props) {
             </button>
           </div>
         </form>
-      </Dialog>
+      </CxDialog>
     </section>
   );
 }

@@ -113,5 +113,8 @@
   "helpAdmin.undo": "Undo",
   "helpAdmin.unlink": "Remove link",
   "helpAdmin.unsaved": "Unsaved changes",
-  "helpAdmin.uploading": "Uploading image…"
+  "helpAdmin.uploading": "Uploading image…",
+  "helpAdmin.unknownTarget": "Unknown target",
+  "helpAdmin.search": "Search",
+  "helpAdmin.noResults": "No results"
 }

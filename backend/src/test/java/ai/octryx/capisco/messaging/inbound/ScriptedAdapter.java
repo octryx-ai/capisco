@@ -1,11 +1,13 @@
 package ai.octryx.capisco.messaging.inbound;
 
 import ai.octryx.capisco.moduleapi.inbound.AdapterAccount;
+import ai.octryx.capisco.moduleapi.inbound.ConnectionCheck;
 import ai.octryx.capisco.moduleapi.inbound.InboundAdapter;
 import ai.octryx.capisco.moduleapi.inbound.InboundSession;
 import ai.octryx.capisco.moduleapi.inbound.PollOutcome;
 import ai.octryx.capisco.moduleapi.messaging.SettingField;
 
+import java.time.Duration;
 import java.util.ArrayList;
 import java.util.List;
 
@@ -26,7 +28,20 @@ class ScriptedAdapter implements InboundAdapter {
     @Override
     public List<SettingField> settings() {
         return List.of(SettingField.text("host", "Host", true), SettingField.secret("password", "Password"),
-                SettingField.select("folder", "Folder", List.of("INBOX", "Archive"), "INBOX"));
+                SettingField.select("folder", "Folder", List.of("INBOX", "Archive"), "INBOX"),
+                new SettingField("interval", "Seconds between polls", SettingField.Type.NUMBER, false, List.of(), null,
+                        null));
+    }
+
+    @Override
+    public Duration pollInterval(AdapterAccount account) {
+        return account.setting("interval").map(v -> Duration.ofSeconds(Long.parseLong(v))).orElse(pollInterval());
+    }
+
+    @Override
+    public ConnectionCheck test(AdapterAccount account) {
+        return new ConnectionCheck(true, "Connected to " + account.setting("host").orElse("?"),
+                List.of("password " + (account.setting("password").orElse("").isEmpty() ? "missing" : "resolved")));
     }
 
     @Override

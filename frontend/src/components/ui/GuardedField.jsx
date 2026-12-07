@@ -1,7 +1,7 @@
-import React, { useState } from 'react';
+import React, { useId, useState } from 'react';
 import { useTranslation } from 'react-i18next';
 import { Lock, AlertTriangle } from 'lucide-react';
-import { Field } from './Field';
+import { CxField } from './CxDialog';
 import { useConfirm } from '../../context/ConfirmContext';
 
 /**
@@ -40,16 +40,18 @@ export const GuardedField = ({ label, name, hint, error, required, id,
     if (ok) setOpen(true);
   };
 
+  const generated = useId();
+  const fieldId = id || (React.isValidElement(children) && children.props.id) || generated;
   const control = React.isValidElement(children)
-    ? React.cloneElement(children, open ? {} : { disabled: true })
+    ? React.cloneElement(children, { id: fieldId, ...(open ? {} : { disabled: true }) })
     : children;
 
   return (
     <div className="flex flex-col gap-1">
       {label ? (
-        <Field label={label} hint={hint} error={error} required={required} id={id}>
+        <CxField label={label} help={hint} error={error} required={required} htmlFor={fieldId}>
           {control}
-        </Field>
+        </CxField>
       ) : control}
       {open ? (
         <span className="inline-flex items-center gap-1 text-amber-800 dark:text-amber-200"

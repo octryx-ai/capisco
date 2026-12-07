@@ -53,6 +53,34 @@ public class BlobService {
                             Long pageId, String username) {
         BlobOwnerPolicy policy = policy(ownerKind);
         if (ownerRef == null || ownerRef.isBlank() || !policy.canWrite(ownerRef, pageId)) throw denied();
+        return write(policy, ownerKind, ownerRef, filename, declaredType, content, username);
+    }
+
+    /** Stores a file for an owner that host code acting for a module has already checked, e.g. a received entry. */
+    public StoredBlob storeForCheckedOwner(String ownerKind, String ownerRef, String filename, String declaredType,
+                                           byte[] content, String actor) {
+        if (ownerRef == null || ownerRef.isBlank()) throw denied();
+        return write(policy(ownerKind), ownerKind, ownerRef, filename, declaredType, content, actor);
+    }
+
+    /** A servable file of an owner the host code has already checked; empty when deleted, unknown or not servable. */
+    @Transactional(readOnly = true)
+    public Optional<Download> readForCheckedOwner(String blobUid) {
+        return blobs.findByBlobUid(blobUid).filter(b -> !b.isDeleted()).filter(this::servable)
+                .map(b -> new Download(b, storage.read(b.getStorageKey()), false));
+    }
+
+    /** The owner of a file that is not deleted, for host code that checks access through the owner. */
+    @Transactional(readOnly = true)
+    public Optional<Owner> ownerOf(String blobUid) {
+        return blobs.findByBlobUid(blobUid).filter(b -> !b.isDeleted()).map(b -> new Owner(b.getOwnerKind(), b.getOwnerRef()));
+    }
+
+    public record Owner(String kind, String ref) {
+    }
+
+    private StoredBlob write(BlobOwnerPolicy policy, String ownerKind, String ownerRef, String filename,
+                             String declaredType, byte[] content, String username) {
         if (content == null || content.length == 0) throw bad("blob.empty");
         if (content.length > settings.maxBytes()) throw new ResponseStatusException(HttpStatus.CONTENT_TOO_LARGE, "blob.tooLarge");
         String key = UUID.randomUUID().toString().replace("-", "");

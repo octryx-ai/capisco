@@ -24,6 +24,16 @@ public interface InboundAdapter {
         return Duration.ofSeconds(60);
     }
 
+    /** Gap between polls of one account; by default {@link #pollInterval()}. */
+    default Duration pollInterval(AdapterAccount account) {
+        return pollInterval();
+    }
+
+    /** Tries the account's connection without reading messages; for the administration's test button. */
+    default ConnectionCheck test(AdapterAccount account) {
+        return ConnectionCheck.unsupported();
+    }
+
     /** Connects an account; an exception counts as a failed start and starts the backoff. */
     InboundSession open(AdapterAccount account) throws Exception;
 }

@@ -115,5 +115,7 @@
   "conversation.node.watchAction": "Action",
   "conversation.node.watchLevel": "Hears about",
   "conversation.watchersProvider.label": "Conversation watchers",
-  "conversation.watchersProvider.description": "Who watches a conversation, for the team."
+  "conversation.watchersProvider.description": "Who watches a conversation, for the team.",
+  "conversation.searchProvider.label": "Conversation search",
+  "conversation.searchProvider.description": "Full-text search over the conversations the reader may see, with excerpts and counts per entry kind."
 }

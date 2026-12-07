@@ -120,4 +120,14 @@ class ConversationSnippetsTest {
     static List<String> names(List<ConversationSnippet> list) {
         return list.stream().map(ConversationSnippet::getName).toList();
     }
+
+    @Test
+    @DisplayName("me.name is the writer's first and last name, not the user name")
+    void meIsShownByName() {
+        snippets.useNames(new ai.octryx.capisco.conversation.service.PersonNames(null) {
+            @Override public String of(String username) { return "max".equals(username) ? "Max Muster" : username; }
+        });
+        var s = snippets.create(team("lea", 100), 100, draft("Sign-off", "Regards, {{me.name}}", List.of(), false));
+        assertEquals("Regards, Max Muster", snippets.render(PAGE_AGENT, s.getId(), start(), Map.of()));
+    }
 }

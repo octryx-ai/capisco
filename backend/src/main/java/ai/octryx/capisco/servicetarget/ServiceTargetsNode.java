@@ -40,7 +40,8 @@ public class ServiceTargetsNode implements WorkflowNodeType {
         return List.of(SettingField.select("operation", "serviceTargets.node.operation", List.of(
                         SettingField.option("start", "Start"), SettingField.option("pause", "Pause"),
                         SettingField.option("resume", "Resume"), SettingField.option("meet", "Meet"),
-                        SettingField.option("reopen", "Reopen"), SettingField.option("read", "Read")), "start"),
+                        SettingField.option("reopen", "Reopen"), SettingField.option("change", "Change policy"),
+                        SettingField.option("read", "Read")), "start"),
                 SettingField.text("policy", "serviceTargets.node.policy", false),
                 SettingField.text("objectType", "objectFields.node.objectType", false),
                 SettingField.text("objectId", "objectFields.node.objectId", false),
@@ -65,6 +66,10 @@ public class ServiceTargetsNode implements WorkflowNodeType {
             case "resume" -> clocks.resume(subject, actor);
             case "meet" -> clocks.meet(subject, targets(call.text("targets")), actor);
             case "reopen" -> clocks.reopen(subject, actor);
+            case "change" -> {
+                if (call.text("policy").isBlank()) throw new IllegalArgumentException("Name the service target policy");
+                yield clocks.change(subject, call.text("policy").strip(), actor);
+            }
             case "read" -> List.of();
             default -> throw new IllegalArgumentException("Unknown operation '" + operation + "'");
         };

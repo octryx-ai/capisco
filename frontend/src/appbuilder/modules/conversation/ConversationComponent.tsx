@@ -47,6 +47,10 @@ export function ConversationComponent({ component, editMode }: ComponentRenderPr
     [data.entries]
   );
   const shown = useMemo(() => sortEntries(data.entries.filter(e => matchesFilter(e, filter)), order), [data.entries, filter, order]);
+  const conversationRef = useMemo(() => {
+    const found = data.entries.find(e => e.row && typeof e.row.conversation === 'string' && e.row.conversation);
+    return editMode || data.sample || !found ? null : String(found.row.conversation);
+  }, [data.entries, data.sample, editMode]);
   const latestInbound = useMemo(() => latestEntry(data.entries.filter(e => e.kind === 'in')), [data.entries]);
   const prefixes = {
     reply: t('conversation.replyPrefix', { defaultValue: 'Re:' }),
@@ -86,6 +90,7 @@ export function ConversationComponent({ component, editMode }: ComponentRenderPr
         markdown={format === 'markdown'}
         sending={sending}
         maxLength={maxLength}
+        conversation={conversationRef}
         onCancel={() => setComposer(null)}
         onSend={async draft => {
           const problem = await send(draft, composer.entry);

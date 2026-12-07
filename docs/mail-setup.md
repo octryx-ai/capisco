@@ -46,12 +46,14 @@ Messaging → **Inbound accounts** → **New account**, adapter **Mailbox (IMAP)
 |---|---|
 | IMAP server, Port, Encryption | e.g. `outlook.office365.com`, `993`, `tls` |
 | User name, Login, Password | the mailbox login; Password is a variable reference |
-| OAuth connection | instead of a password: the id of a connected OAuth connection (step 5) |
+| OAuth connection | instead of a password: a connected OAuth connection (step 5) |
 | Folder | the folder this account reads (one folder per account) |
 | Seconds between polls | at least 10 |
 | After intake | `keep` (default), `seen` or `move` to another folder, once a mail is stored |
 | New conversations | whether unknown mail starts a conversation (otherwise it waits in review) |
 | Domains that may answer | sender domains that may answer without being a participant |
+| Default target mailbox | the mailbox id that gets new conversations when no routing rule applies (section 10) |
+| Trusted authentication server | the host name your own mail server writes into `Authentication-Results`; only its SPF and DMARC results count |
 
 The workspace owns the account's conversations; the tenant is the one they belong to. **Test** connects, logs in
 and lists the folders, without reading mail.
@@ -89,6 +91,10 @@ before they expire; a refused renewal shows **needs consent**. **Disconnect** re
   their profile page) win, unless the workspace default **locks** them. Placeholders: `{{user.name}}`,
   `{{user.email}}`, `{{user.username}}`, `{{identity.name}}`, `{{identity.from}}`, `{{conversation.reference}}`,
   `{{date}}`; **Preview** shows the result and the placeholders without a value.
+- **Record fields**: when a conversation is about a record (an ontology object, for example a ticket), mail texts,
+  signatures and layouts may name its fields as `{{record.<field>}}`, such as `{{record.priority}}`. They are read
+  as the sender may read them; a field the sender may not read stays empty. Routing decides only for new mail, before
+  a record exists; decisions on a record's fields belong in the workflow the mail starts.
 
 ![SMTP profiles](images/mail-smtp-profiles.png)
 
@@ -140,25 +146,66 @@ automatic, until that address writes in person again.
 
 1. The mail is stored durably first (one record per mailbox, folder, UIDVALIDITY and UID) and only then the read
    position moves; a restart finishes stored mail without a second entry.
-2. It is parsed under limits (size, parts, nesting); HTML is cleaned and images and other external content are
-   removed; files go to the attachment store of the entry.
-3. Delivery reports, automatic and bulk mail are recognised first (RFC 3464, RFC 3834).
-4. Matching: a signed reply token in our own Message-ID, then In-Reply-To, then References from right to left, and
-   the bracketed reference in the subject last. Only conversations of the account's tenant and workspace count. The
-   sender must be a participant or from a domain that may answer.
-5. Conflicting matches, an unknown sender, an unmatched delivery report or an unreadable mail go to **Review**, where
-   an administrator places it into a conversation, into a new one, or discards it.
+2. It is parsed under limits (size, parts, nesting). Folded headers, encoded words split inside a character, wrong
+   or missing charsets and damaged parts are read as well as possible; a mail without structure or sender, or one
+   that is too large, goes to **Quarantine** (section 11). HTML is cleaned and external content removed; files go to
+   the attachment store of the entry.
+3. It is classified: delivery reports (RFC 3464), automatic answers and other automatic mail (RFC 3834), mailing
+   lists and bulk mail. Our own mail coming back is ignored; the same message received twice in a tenant (by two
+   mailboxes, or again after the server rebuilt the folder) is placed once.
+4. A delivery report updates each named recipient of the sent message and is noted as an internal event.
+5. The danger check holds mail that passed too many relays, failed DMARC or SPF according to the mailbox's trusted
+   authentication server, or carries a program or a file whose name hides its type.
+6. Matching: a signed reply token in our own Message-ID, then In-Reply-To, then References from right to left, and
+   the bracketed reference in the subject last. It searches the mailbox and the mailboxes its routing places into,
+   always within the tenant. The sender must be a participant or from a domain that may answer.
+7. Mail that answers nothing is **routed** (section 10).
+8. Conflicting matches, an unknown sender, an unmatched delivery report or a reused Message-ID go to **Review**,
+   where an administrator places it into a conversation, into a new one, or discards it.
+
+Workflows on `mail.received` start for personal mail only. A sender who sends more than
+`app.messaging.mail.loop.sender-per-hour` (20) mails to one mailbox within an hour still lands, but workflows pause
+for `loop.cooldown-minutes` (60) and the conversation's history says why. Automatic answers are never sent to an
+address whose last mail was automatic, at most `automatic-per-recipient-hour` (3) go to one address, and one identity
+sends at most `loop.identity-per-hour` (100); a tripped limit pauses that address for the cool-down.
 
 Answers get one new Message-ID that stays the same over every retry, In-Reply-To with the parent and References with
-the parent's chain plus the parent. A delivery report is matched to the sent mail and its recipient and recorded as an
-internal event of the conversation.
+the parent's chain plus the parent. If the connection breaks while a mail is handed to the server, the Outbox marks it
+**uncertain**: an administrator decides to send it again, mark it sent, or cancel it.
 
 ![Review](images/mail-review.png)
 
-## 10. Diagnostics
+## 10. Routing between mailboxes
 
-Messaging → **Mail** → **Diagnostics** lists polls that fetched mail, parsing, thread decisions, delivery reports,
-send attempts and OAuth events, newest first, for `app.messaging.mail.diagnostics-days` (30). It never shows bodies
+Messaging → **Mail** → **Routing** decides where mail that answers no conversation goes. Rules run by priority,
+lowest number first; the first that applies decides. A rule combines the receiving mailbox, the address the mail was
+sent to (an alias such as `billing@`), the sender, a text in subject, body or a header, and the mail class, and then
+starts a conversation in a target mailbox, sends the mail to review or ignores it. Without a rule, the mailbox's
+default target (an account setting) or the mailbox itself gets the conversation.
+
+- **Simulate** lets a new rule run alongside for a while: it only notes in the history what it would have done.
+- **Try rules** shows for a sample mail which rule decides and why each other rule does not.
+- Every routed conversation notes the rule, its version and the reason in its history, as an internal event.
+- A target must be a mailbox of the same tenant; otherwise the mail goes to review.
+
+![Routing rules](images/mail/routing.webp)
+
+![Try rules](images/mail/routing-try.webp)
+
+## 11. Quarantine
+
+Messaging → **Mail** → **Quarantine** lists mail that was held instead of placed: too large, unreadable, or
+suspicious, with mailbox, sender, subject and reason. **Release** offers what the reason allows: suspicious mail as it
+is or without its files, too large or unreadable mail as plain text. Released mail runs through intake again
+without the danger check. **Discard** drops it. The sender is never told. Held file types are set with
+`app.messaging.mail.quarantine.extensions`; the relay limit with `app.messaging.mail.max-hops` (30).
+
+![Quarantine](images/mail/quarantine.webp)
+
+## 12. Diagnostics
+
+Messaging → **Mail** → **Diagnostics** lists polls that fetched mail, parsing, thread and routing decisions,
+delivery reports, paused workflows, send attempts and OAuth events, newest first, for `app.messaging.mail.diagnostics-days` (30). It never shows bodies
 or secrets. Account health and the last error are on the Inbound accounts list; send outcomes per recipient are in
 the Outbox.
 
@@ -166,6 +213,7 @@ the Outbox.
 
 ## Permissions
 
-Mail administration (accounts, profiles, identities, signatures, OAuth, review, diagnostics) is for administrators.
+Mail administration (accounts, profiles, identities, signatures, layouts, OAuth, routing, review, quarantine,
+diagnostics) is for administrators.
 Every user manages only their own personal signature. Who reads a conversation and its files follows the
 [conversation rules](conversations.md).

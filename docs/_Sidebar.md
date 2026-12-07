@@ -25,6 +25,8 @@
 - [Service targets](service-targets.md)
 
 **Operate**
+- [Administration](administration.md)
+- [Data](data.md)
 - [Staging](staging.md)
 - [Configuration](configuration.md)
 - [Security model](security.md)

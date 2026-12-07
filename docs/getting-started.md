@@ -43,14 +43,14 @@ least 12 characters - Capisco asks before anything else opens.
 
 ## 3. A data source
 
-Data management → Data sources (`/data-management/datasources`): add your database (JDBC URL, user, password) and
+Data Management → Datasources (`/data-management/datasources`): add your database (JDBC URL, user, password) and
 **Test Connection**. Use a database user that may only read unless workflows are meant to write through this source;
 pages and datasets read on a read-only connection anyway, but the user is the boundary that does not depend on
 Capisco. See [Security model](security.md#data-sources).
 
 ## 4. A dataset
 
-Data management → Datasets (`/data-management/datasets`): a dataset is a named query (or table) on a data source,
+Data Management → Datasets (`/data-management/datasets`): a dataset is a named query (or table) on a data source,
 with its columns, types and metrics. Pages and the ontology read through datasets; access lists on a dataset decide
 which groups may read it.
 

@@ -35,6 +35,8 @@ Capisco is an alpha (0.0.x): expect breaking changes, and do not run it with pro
 
 ## Operate
 
+- [Administration](administration.md) - people, access and the pages of the installation
+- [Data](data.md) - data sources, datasets, workbench, query monitor, schema modelling, housekeeping
 - [Staging](staging.md) - move a configuration between installations
 - [Configuration](configuration.md) - every environment variable
 - [Security model](security.md) - roles, tenants, sign-in, egress, trust model, audit

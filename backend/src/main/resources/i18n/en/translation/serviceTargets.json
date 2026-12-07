@@ -37,7 +37,7 @@
   "serviceTargets.reopen.CONTINUE": "counts on",
   "serviceTargets.reopen.RESTART": "starts again",
   "serviceTargets.node": "Service targets",
-  "serviceTargets.node.description": "Starts the clocks of a service target policy on an object, pauses or resumes them, meets targets or reopens them.",
+  "serviceTargets.node.description": "Starts the clocks of a service target policy on an object, pauses or resumes them, meets targets, reopens them, moves them to another policy or reads them.",
   "serviceTargets.node.operation": "Operation",
   "serviceTargets.node.policy": "Policy",
   "serviceTargets.node.targets": "Targets",

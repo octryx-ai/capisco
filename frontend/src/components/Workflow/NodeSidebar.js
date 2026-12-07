@@ -31,7 +31,7 @@ import {
 import useDynamicTranslation from '../../hooks/useDynamicTranslation';
 import ExtensionPaletteGroup, { extensionMatches } from './ExtensionPaletteGroup';
 import useWorkflowExtensionNodes from './editor/useWorkflowExtensionNodes';
-import { Database, Plug, Building2 } from 'lucide-react';
+import { Database, Plug, Building2, ListPlus } from 'lucide-react';
 import { Box } from 'lucide-react';
 import { Grid } from 'lucide-react';
 import { BarChart3, Merge, Shield as ShieldIcon } from 'lucide-react';
@@ -283,6 +283,13 @@ const nodeTypes = [
     category: 'advanced'
   },
   {
+    type: 'listEntryNode',
+    name: 'List entry',
+    description: 'Add, change or end an entry of a List Manager list, as the person the run acts for',
+    icon: <ListPlus className="text-node-data-600" />,
+    category: 'advanced'
+  },
+  {
     type: 'mappingNode',
     name: 'Field mapping',
     description: 'Map fields from one data model to another, field by field',
@@ -306,7 +313,7 @@ const groupNodesByCategory = nodes => {
 /** The palette name of a node type, e.g. 'Data Query' for dataQueryNode. */
 export const paletteName = type => nodeTypes.find(n => n.type === type)?.name;
 
-const NodeSidebar = ({ onDragStart, existingNodes = [], collapsed = false, onToggleCollapse }) => {
+const NodeSidebar = ({ onDragStart, onAdd, existingNodes = [], collapsed = false, onToggleCollapse }) => {
   const { translate } = useDynamicTranslation();
   const [query, setQuery] = useState('');
   const [collapsedGroups, setCollapsedGroups] = useState({});
@@ -417,6 +424,13 @@ const NodeSidebar = ({ onDragStart, existingNodes = [], collapsed = false, onTog
                           className={`wf-palette__item${isDisabled ? ' wf-palette__item--disabled' : ''}`}
                           draggable={!isDisabled}
                           onDragStart={isDisabled ? null : event => onDragStart(event, node.type)}
+                          role="button"
+                          tabIndex={isDisabled ? -1 : 0}
+                          aria-disabled={isDisabled || undefined}
+                          onClick={isDisabled || !onAdd ? undefined : () => onAdd(node.type)}
+                          onKeyDown={isDisabled || !onAdd ? undefined : event => {
+                            if (event.key === 'Enter' || event.key === ' ') { event.preventDefault(); onAdd(node.type); }
+                          }}
                           title={`${label} — ${desc}`}
                         >
                           <div className="wf-palette__icon">{node.icon}</div>
@@ -437,6 +451,7 @@ const NodeSidebar = ({ onDragStart, existingNodes = [], collapsed = false, onTog
             query={query}
             title={translate('componentProps.workflow.sidebar.category.extensions', 'Extensions')}
             onDragStart={onDragStart}
+            onAdd={onAdd}
           />
           {totalVisible === 0 && (
             <div style={{ padding: '16px 8px', textAlign: 'center', fontSize: 12, color: 'var(--apb-muted)' }}>
@@ -456,6 +471,13 @@ const NodeSidebar = ({ onDragStart, existingNodes = [], collapsed = false, onTog
                   className={`wf-palette__rail-item${isDisabled ? ' wf-palette__item--disabled' : ''}`}
                   draggable={!isDisabled}
                   onDragStart={isDisabled ? null : event => onDragStart(event, node.type)}
+                  role="button"
+                  tabIndex={isDisabled ? -1 : 0}
+                  aria-label={translate(`componentProps.workflow.sidebar.node.${node.type.replace('Node', '')}`, node.name)}
+                  onClick={isDisabled || !onAdd ? undefined : () => onAdd(node.type)}
+                  onKeyDown={isDisabled || !onAdd ? undefined : event => {
+                    if (event.key === 'Enter' || event.key === ' ') { event.preventDefault(); onAdd(node.type); }
+                  }}
                   title={translate(`componentProps.workflow.sidebar.node.${node.type.replace('Node', '')}`, node.name)}
                 >
                   {node.icon}

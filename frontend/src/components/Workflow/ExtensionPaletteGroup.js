@@ -7,8 +7,8 @@ export const extensionMatches = (nodes, query) => {
   return nodes.filter(n => !q || `${n.label} ${n.description || ''} ${n.id}`.toLowerCase().includes(q));
 };
 
-/** Palette group of the registered extension nodes; dragging one carries its definition along. */
-export default function ExtensionPaletteGroup({ nodes, query, title, onDragStart }) {
+/** Palette group of the registered extension nodes; dragging one (or a click, Enter) carries its definition along. */
+export default function ExtensionPaletteGroup({ nodes, query, title, onDragStart, onAdd }) {
   const visible = extensionMatches(nodes, query);
   if (visible.length === 0) return null;
   return (
@@ -24,6 +24,12 @@ export default function ExtensionPaletteGroup({ nodes, query, title, onDragStart
             className="wf-palette__item"
             draggable
             onDragStart={event => onDragStart(event, 'extensionNode', node)}
+            role="button"
+            tabIndex={0}
+            onClick={onAdd ? () => onAdd('extensionNode', node) : undefined}
+            onKeyDown={onAdd ? event => {
+              if (event.key === 'Enter' || event.key === ' ') { event.preventDefault(); onAdd('extensionNode', node); }
+            } : undefined}
             title={`${node.label} — ${node.description || node.id}`}
           >
             <div className="wf-palette__icon"><Puzzle className="text-node-data-600" /></div>

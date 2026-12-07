@@ -31,6 +31,10 @@ public class ListManagementService {
     @Autowired
     private ListEntryRepository listEntryRepository;
 
+    /** Values of the default id column, to number a new entry; absent in slim tests. */
+    @Autowired(required = false)
+    private ai.octryx.capisco.listmanager.repository.EntryValueRepository entryValueRepository;
+
     @Autowired
     private TenantRepository tenantRepository;
 
@@ -215,11 +219,43 @@ public class ListManagementService {
 
         entry = listEntryRepository.save(entry);
 
-        if (dto.getValues() != null) {
-            applyEntryValues(entry, dto.getValues());
-        }
+        applyEntryValues(entry, numbered(listDefinition, dto.getValues()));
 
         return convertToDTO(entry);
+    }
+
+    /**
+     * The values with the list's default id column (mapping field entry_id) numbered when it was left empty: one more
+     * than the highest number the list holds, as the "auto-increment" id promises.
+     */
+    private Map<String, String> numbered(ListDefinition list, Map<String, String> values) {
+        Map<String, String> out = new java.util.LinkedHashMap<>(values == null ? Map.of() : values);
+        if (entryValueRepository == null) return out;
+        for (ColumnDefinition column : columnDefinitionRepository.findByListDefinitionIdOrderByDisplayOrderAsc(list.getId())) {
+            if (!"entry_id".equals(column.getMappingField())) continue;
+            String given = out.get(column.getColumnName());
+            if (given != null && !given.isBlank()) continue;
+            long highest = entryValueRepository.findDistinctValuesByColumnDefinitionId(column.getId()).stream()
+                    .filter(v -> v != null && v.strip().matches("\\d{1,18}")).mapToLong(v -> Long.parseLong(v.strip()))
+                    .max().orElse(0);
+            out.put(column.getColumnName(), String.valueOf(highest + 1));
+        }
+        return out;
+    }
+
+    /** An edit that leaves the default id column empty keeps the entry's number; it is never cleared. */
+    private Map<String, String> keptNumber(ListEntry entry, Map<String, String> values) {
+        Map<String, String> out = new java.util.LinkedHashMap<>(values == null ? Map.of() : values);
+        if (entryValueRepository == null) return out;
+        for (ColumnDefinition column : columnDefinitionRepository.findByListDefinitionIdOrderByDisplayOrderAsc(
+                entry.getListDefinition().getId())) {
+            if (!"entry_id".equals(column.getMappingField())) continue;
+            String given = out.get(column.getColumnName());
+            if (given != null && !given.isBlank()) continue;
+            entryValueRepository.findByEntryIdAndColumnDefinitionId(entry.getId(), column.getId())
+                    .map(EntryValue::getValue).ifPresent(v -> out.put(column.getColumnName(), v));
+        }
+        return out;
     }
 
     public ListEntryDTO updateListEntry(Long id, ListEntryDTO dto, Long userId) {
@@ -235,7 +271,7 @@ public class ListManagementService {
         entry.setUpdatedBy(user);
 
         if (dto.getValues() != null) {
-            applyEntryValues(entry, dto.getValues());
+            applyEntryValues(entry, keptNumber(entry, dto.getValues()));
         }
 
         entry = listEntryRepository.save(entry);

@@ -1,6 +1,9 @@
+/** The default id column of a list: numbered by the server when it is left empty. */
+export const isAutoNumber = column => column?.mappingField === 'entry_id';
+
 /** Checks one entry value against its column's required flag, pattern and size; returns the message or null. */
 export const validateEntryField = (column, value) => {
-  if (column.isRequired && (!value || value.trim() === '')) {
+  if (column.isRequired && !isAutoNumber(column) && (!value || value.trim() === '')) {
     return `${column.columnName} is required`;
   }
 

@@ -5,7 +5,7 @@ the core (listed here) and by modules (see [Modules](modules.md)) and appear in 
 group. Generated from the editor's palette and the core's node types; do not edit by hand. How the editor,
 runs, approvals and schedules work: [Workflows](workflows.md).
 
-34 built-in nodes, 11 core extension nodes.
+35 built-in nodes, 11 core extension nodes.
 
 ## Basic nodes
 
@@ -64,6 +64,7 @@ runs, approvals and schedules work: [Workflows](workflows.md).
 | Insert or update | `upsertNode` | Write a record without checking first whether it already exists |
 | Connector | `connectorNode` | Run a configured connector operation (read or write) with the rights of the user the run acts for; after an approval that is the user who started it |
 | Tenant property | `tenantPropertyNode` | Set or clear one property of a tenant or alias, checked and audited like tenant management (admins only) |
+| List entry | `listEntryNode` | Add, change or end an entry of a List Manager list, as the person the run acts for |
 | Field mapping | `mappingNode` | Map fields from one data model to another, field by field |
 
 ## Extensions of the core

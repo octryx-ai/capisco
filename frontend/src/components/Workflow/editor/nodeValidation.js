@@ -81,13 +81,26 @@ export const getValidationMessageFor = (node, translate) => {
     case 'idempotencyNode':
       return blank(cfg.key) ? v('idempotency.key', 'Give the key that identifies a case.') : null;
     case 'batchNode':
-      return blank(cfg.source?.nodeType) ? v('batch.source', 'Choose what loads a page.') : null;
+      if (blank(cfg.source?.nodeType)) return v('batch.source', 'Choose what loads a page.');
+      return nestedProblem(cfg.source.nodeType, cfg.source.configuration, translate);
     case 'connectorNode':
       return blank(cfg.operation) ? v('connector.operation', 'Choose the connector operation.') : null;
     case 'compensationNode':
-      return blank(cfg.nodeType) ? v('compensation.type', 'Choose what the cleanup runs.') : null;
+      if (blank(cfg.nodeType)) return v('compensation.type', 'Choose what the cleanup runs.');
+      return nestedProblem(cfg.nodeType, cfg.configuration, translate);
     case 'mappingNode':
       return empty(cfg.mappings) ? v('mapping.rows', 'Add at least one field.') : null;
+    case 'listEntryNode': {
+      if (blank(cfg.list)) return v('listEntry.list', 'Choose the list.');
+      const operation = cfg.operation || 'create';
+      if (operation !== 'create' && blank(cfg.entryId) && (blank(cfg.matchColumn) || blank(cfg.matchValue))) {
+        return v('listEntry.which', 'Say which entry: a column and its value, or the entry id.');
+      }
+      if (operation === 'create' && !Object.values(cfg.values || {}).some(value => !blank(value))) {
+        return v('listEntry.values', 'Fill in at least one value.');
+      }
+      return null;
+    }
     case 'authorizationNode':
       return empty(cfg.requiredRoles) && empty(cfg.deniedRoles) ? v('authorization.roles', 'Choose at least one required or denied role.') : null;
     case 'loopNode':
@@ -100,6 +113,10 @@ export const getValidationMessageFor = (node, translate) => {
       return null;
   }
 };
+
+/** The problem of a step another node runs (a cleanup, a page loader), checked by that step's own rule. */
+const nestedProblem = (type, configuration, translate) =>
+  getValidationMessageFor({ id: 'nested', type, data: { configuration: configuration || {} } }, translate);
 
 /** Whether the node's configuration passes the checks of the banner above. */
 export const validateNodeBasic = (node, translate) => getValidationMessageFor(node, translate) === null;

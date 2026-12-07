@@ -1,49 +1,35 @@
 import React from 'react';
+import NestedNodeSettings, { defaultsOf } from './NestedNodeSettings';
 
+/** Cleanup: which step runs when the workflow ends (also after a failure), with that step's own settings. */
 export default function CompensationNodePanel({ ctx }) {
-  const { handleNodeChange, selectedNode } = ctx;
+  const { handleNodeChange, selectedNode, translate } = ctx;
+  const t = (key, fallback) => (translate ? translate(key, fallback) : fallback);
+  const cfg = selectedNode.data?.configuration || {};
+  const type = cfg.nodeType || 'keyValueNode';
+  const set = patch => handleNodeChange(selectedNode.id, { configuration: { ...cfg, ...patch } });
   return (
     <div className="space-y-3">
       <p className="text-xs text-gray-500 dark:text-gray-400">
-        Registers a cleanup action. It always runs when the workflow ends -
-        also after a failure - in reverse order of registration.
+        {t('componentProps.workflow.node.compensation.intro', 'Registers a cleanup step. It runs when the workflow ends - also after a failure - in reverse order of registration.')}
       </p>
       <div>
-        <label className="block text-xs font-medium text-gray-600 mb-1">Cleanup via node type *</label>
-        <select
-          value={selectedNode.data?.configuration?.nodeType || 'keyValueNode'}
-          onChange={(e) => handleNodeChange(selectedNode.id, { configuration: { ...selectedNode.data?.configuration, nodeType: e.target.value } })}
-          className="input w-full"
-        >
-          <option value="keyValueNode">Key-Value</option>
-          <option value="dataQueryNode">SQL</option>
-          <option value="queueNode">Queue</option>
-          <option value="httpRequestNode">HTTP Request</option>
+        <label className="block text-sm font-medium text-gray-700 mb-1" htmlFor="comp-type">{t('componentProps.workflow.node.compensation.type', 'Cleanup step')} *</label>
+        <select id="comp-type" className="input w-full" value={type}
+          onChange={e => set({ nodeType: e.target.value, configuration: defaultsOf(e.target.value) })}>
+          <option value="keyValueNode">{t('componentProps.workflow.node.compensation.kv', 'Key-Value')}</option>
+          <option value="dataQueryNode">{t('componentProps.workflow.node.compensation.sql', 'SQL')}</option>
+          <option value="queueNode">{t('componentProps.workflow.node.compensation.queue', 'Queue message')}</option>
+          <option value="httpRequestNode">{t('componentProps.workflow.node.compensation.http', 'HTTP request')}</option>
         </select>
       </div>
       <div>
-        <label className="block text-xs font-medium text-gray-600 mb-1">Label</label>
-        <input type="text"
-          value={selectedNode.data?.configuration?.label || ''}
-          onChange={(e) => handleNodeChange(selectedNode.id, { configuration: { ...selectedNode.data?.configuration, label: e.target.value } })}
-          placeholder="Release lock"
-          className="input w-full" />
+        <label className="block text-sm font-medium text-gray-700 mb-1" htmlFor="comp-label">{t('componentProps.workflow.node.compensation.shownAs', 'Shown in the run as')}</label>
+        <input id="comp-label" type="text" className="input w-full" placeholder="Release lock"
+          value={cfg.label || ''} onChange={e => set({ label: e.target.value })} />
       </div>
-      <div>
-        <label className="block text-xs font-medium text-gray-600 mb-1">Configuration of that node (JSON)</label>
-        <textarea
-          value={JSON.stringify(selectedNode.data?.configuration?.configuration || {}, null, 2)}
-          onChange={(e) => {
-            try {
-              const parsed = JSON.parse(e.target.value);
-              handleNodeChange(selectedNode.id, { configuration: { ...selectedNode.data?.configuration, configuration: parsed } });
-            } catch (err) {
-              // incomplete input: only take it over once it is valid JSON
-            }
-          }}
-          rows={6}
-          className="input w-full font-mono" />
-      </div>
+      <NestedNodeSettings ctx={ctx} type={type} configuration={cfg.configuration}
+        onChange={configuration => set({ configuration })} />
     </div>
   );
 }

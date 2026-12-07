@@ -78,6 +78,8 @@ final class NodeDispatcher {
                 return integration.event(data, nodeId, state);
             case "connectorNode":
                 return integration.connector(configuration, nodeId, state);
+            case "listEntryNode":
+                return integration.listEntry(configuration, nodeId, state);
             case "tenantPropertyNode":
                 return integration.tenantProperty(configuration, nodeId, state);
             case "queueNode":

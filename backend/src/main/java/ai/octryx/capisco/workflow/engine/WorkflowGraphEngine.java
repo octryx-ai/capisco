@@ -110,6 +110,11 @@ public class WorkflowGraphEngine {
     }
 
     @Autowired(required = false)
+    public void setListEntryNodeService(ai.octryx.capisco.workflow.service.ListEntryNodeService service) {
+        services.listEntryNodeService = service;
+    }
+
+    @Autowired(required = false)
     public void setIdempotencyService(WorkflowIdempotencyService service) {
         services.idempotencyService = service;
     }

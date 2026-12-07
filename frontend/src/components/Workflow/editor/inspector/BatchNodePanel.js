@@ -1,22 +1,24 @@
 import React from 'react';
+import NestedNodeSettings, { defaultsOf } from './NestedNodeSettings';
 
 export default function BatchNodePanel({ ctx }) {
   const { handleNodeChange, selectedNode } = ctx;
+  const source = selectedNode.data?.configuration?.source || {};
+  const setSource = patch => handleNodeChange(selectedNode.id, {
+    configuration: { ...selectedNode.data?.configuration, source: { ...source, nodeType: source.nodeType || 'dataQueryNode', ...patch } }
+  });
   return (
     <div className="space-y-3">
       <p className="text-xs text-gray-500 dark:text-gray-400">
-        Loads one page at a time instead of everything at once. In the source configuration you can use ${'{'}offset{'}'}, ${'{'}pageSize{'}'} and ${'{'}
+        Loads one page at a time instead of everything at once. In the page loader you can use ${'{'}offset{'}'}, ${'{'}pageSize{'}'} and ${'{'}
         pageNumber{'}'}. After each page the progress is available as a variable, so the workflow can store it and resume later via the start offset.
       </p>
       <div>
-        <label className="block text-xs font-medium text-gray-600 mb-1">Source node type *</label>
+        <label className="block text-sm font-medium text-gray-700 mb-1" htmlFor="batch-type">Loads a page with *</label>
         <select
-          value={selectedNode.data?.configuration?.source?.nodeType || 'dataQueryNode'}
-          onChange={e =>
-            handleNodeChange(selectedNode.id, {
-              configuration: { ...selectedNode.data?.configuration, source: { ...(selectedNode.data?.configuration?.source || {}), nodeType: e.target.value } }
-            })
-          }
+          id="batch-type"
+          value={source.nodeType || 'dataQueryNode'}
+          onChange={e => setSource({ nodeType: e.target.value, configuration: defaultsOf(e.target.value) })}
           className="input w-full"
         >
           <option value="dataQueryNode">SQL</option>
@@ -24,24 +26,8 @@ export default function BatchNodePanel({ ctx }) {
           <option value="httpRequestNode">HTTP Request</option>
         </select>
       </div>
-      <div>
-        <label className="block text-xs font-medium text-gray-600 mb-1">Source configuration (JSON)</label>
-        <textarea
-          value={JSON.stringify(selectedNode.data?.configuration?.source?.configuration || {}, null, 2)}
-          onChange={e => {
-            try {
-              const parsed = JSON.parse(e.target.value);
-              handleNodeChange(selectedNode.id, {
-                configuration: { ...selectedNode.data?.configuration, source: { ...(selectedNode.data?.configuration?.source || {}), configuration: parsed } }
-              });
-            } catch (err) {
-              // only take it over once it is valid JSON
-            }
-          }}
-          rows={6}
-          className="input w-full font-mono"
-        />
-      </div>
+      <NestedNodeSettings ctx={ctx} type={source.nodeType || 'dataQueryNode'} configuration={source.configuration}
+        onChange={configuration => setSource({ configuration })} />
       <div className="grid grid-cols-2 gap-2">
         <div>
           <label className="block text-xs font-medium text-gray-600 mb-1">Page size</label>

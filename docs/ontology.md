@@ -159,7 +159,7 @@ editor (Types > a type > Record fields) and stored by Capisco in `object_field_v
 Where the fields are used:
 
 - **Object page** and the App Builder widget **Object fields** (`objectfields`, object type and id such as
-  `${param.id}`): values by kind (a choice by label, an object field as a link), editing and history.
+  `${param.id}`; the title is the widget's own): values by kind (a choice by label, an object field as a link), editing and history.
   ![Editing record fields on the object page](images/ontology/record-fields-edit.webp)
 - **Lists** - the page data provider `ontology.objects` (params `workspace`, `type`, `q`, `field`, `value`) returns
   `object_type`, `object_id`, `title` and one column `field.<key>` per readable field; with `field` and `value` it lists

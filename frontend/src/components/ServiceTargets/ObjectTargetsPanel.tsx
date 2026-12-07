@@ -10,12 +10,14 @@ interface ObjectTargetsPanelProps {
   workspace: string | null;
   type: string;
   id: string;
+  /** Heading; the default is "Service targets". */
+  title?: string;
 }
 
 type Tone = 'ok' | 'warn' | 'bad' | 'muted';
 
 /** The service targets of an object: each clock with its state, due time and working time left, and their history. */
-export const ObjectTargetsPanel: React.FC<ObjectTargetsPanelProps> = ({ api, workspace, type, id }) => {
+export const ObjectTargetsPanel: React.FC<ObjectTargetsPanelProps> = ({ api, workspace, type, id, title }) => {
   const { t } = useTranslation();
   const [clocks, setClocks] = useState<ClockView[]>([]);
   const [history, setHistory] = useState<ClockEvent[]>([]);
@@ -47,7 +49,7 @@ export const ObjectTargetsPanel: React.FC<ObjectTargetsPanelProps> = ({ api, wor
   return (
     <section className="obj-card stp-clocks" aria-label={t('serviceTargets.title', { defaultValue: 'Service targets' })}>
       <div className="stp-clocks__head">
-        <h2 className="obj-card__title">{t('serviceTargets.title', { defaultValue: 'Service targets' })}</h2>
+        <h2 className="obj-card__title">{title || t('serviceTargets.title', { defaultValue: 'Service targets' })}</h2>
         <button type="button" className="btn-ghost btn-sm" aria-pressed={open} onClick={() => setOpen(!open)}>
           <History className="h-3.5 w-3.5 mr-1" aria-hidden="true" /> {t('serviceTargets.history', { defaultValue: 'History' })}
         </button>

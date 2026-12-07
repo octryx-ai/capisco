@@ -25,6 +25,8 @@ grid action, form and composer of an App Builder page starts a workflow, never c
    versions stay listed and can be tested again.
 6. Switch the workflow **active** (toggle) so it can run.
 
+![The workflow editor: node palette, graph and the workflow's availability](images/workflows/editor.webp)
+
 Conditions on branches and in conditional nodes are JavaScript expressions with the run's variables in scope, for
 example `amount > 100` or `order.data[0].status === 'open'`. A node's result is a variable named after the node id
 (`order.rowCount`, `clock.clocks.resolution.dueAt`); `${...}` placeholders fill values into node settings. A

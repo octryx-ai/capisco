@@ -13,6 +13,8 @@ datasets, the ontology and more), never the data in your databases and never sec
 
 ## Export
 
+![Staging: targets, mirror switch and what this installation would export](images/staging/staging.webp)
+
 `GET /api/staging/export` (Administration → Staging, `/staging`):
 
 | Scope | Request | Carries |

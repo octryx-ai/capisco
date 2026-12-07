@@ -9,6 +9,8 @@ own menu section, start page and roles.
 App Builder (`/appbuilder`): create an application, then pages in it. A page is edited at
 `/appbuilder/<id>/edit` and viewed at `/appbuilder/<id>/view`.
 
+![A page in the App Builder: the published version, page parameters and preview](images/app-builder/page-editor.webp)
+
 - **Draft and publish.** Saving keeps a draft; viewers see the published version. Every save is a revision: the page
   lists its revisions and versions, shows the difference to the published one, restores an older revision as the new
   draft or makes an older version active again.

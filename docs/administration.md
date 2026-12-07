@@ -17,6 +17,8 @@ navigation, and any other page below can be added to it.
 
 Sign-in rules, single sign-on and the sign-in proxy are explained in [Security model](security.md).
 
+![Users, their roles and tenants](images/administration/users.webp)
+
 ## Building blocks of the installation
 
 | Page | Route | What |

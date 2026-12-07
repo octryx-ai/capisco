@@ -46,6 +46,7 @@ The workflow node **Service targets** (`targets.clock`) works on one object, nam
 | Resume | runs paused clocks again; the due time moves on by what was left |
 | Meet | meets the named targets (`response`), or all; a breached target is met late |
 | Reopen | applies each met target's reopen rule |
+| Change policy | moves the object to another policy (e.g. after a priority change): running and paused clocks keep the working minutes they used and count the new target's time and calendar from now, targets without a clock start, met ones stay met; the history shows `moved to another policy` |
 | Read | changes nothing; only returns the clocks |
 
 The node returns `changed` and `breached` (the target keys the step touched) and `clocks`: every clock of the object

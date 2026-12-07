@@ -10,7 +10,7 @@ import java.time.Instant;
         columnList = "workspace_id, subject_type, subject_id, at"))
 public class ServiceClockEvent {
 
-    public enum Kind { STARTED, PAUSED, RESUMED, MET, WARNED, BREACHED, REOPENED }
+    public enum Kind { STARTED, PAUSED, RESUMED, MET, WARNED, BREACHED, REOPENED, CHANGED }
 
     @Id
     @GeneratedValue(strategy = GenerationType.IDENTITY)

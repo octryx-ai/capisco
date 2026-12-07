@@ -8,9 +8,11 @@ import com.fasterxml.jackson.annotation.JsonInclude;
  */
 @JsonInclude(JsonInclude.Include.NON_NULL)
 public record ObjectField(String key, String label, FieldKind kind, String taxonomy, String targetType,
-                          boolean required, FieldAudience readers, FieldAudience editors, boolean retired, String help) {
+                          Boolean required, FieldAudience readers, FieldAudience editors, Boolean retired, String help) {
 
     public ObjectField {
+        if (required == null) required = false;
+        if (retired == null) retired = false;
         if (kind == null) kind = FieldKind.TEXT;
         if (readers == null) readers = FieldAudience.MEMBERS;
         if (editors == null) editors = FieldAudience.MEMBERS;

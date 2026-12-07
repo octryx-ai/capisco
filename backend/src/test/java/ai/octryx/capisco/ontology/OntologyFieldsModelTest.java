@@ -26,6 +26,16 @@ class OntologyFieldsModelTest {
             List.of(new Concept("p1", "Critical", List.of(), null, null)), null, SuggestionStatus.ACCEPTED, OK);
 
     @Test
+    @DisplayName("A field the editor sends without its flags is read by the HTTP mapper, flags off")
+    void readsWithoutFlags() {
+        var mapper = tools.jackson.databind.json.JsonMapper.builder().build();
+        ObjectField f = mapper.readValue("{\"label\":\"Escalated\",\"kind\":\"FLAG\"}", ObjectField.class);
+        assertFalse(f.required());
+        assertFalse(f.retired());
+        assertEquals(FieldAudience.MEMBERS, f.editors());
+    }
+
+    @Test
     @DisplayName("A known field keeps its key, a dropped one is retired, a new one gets a key from its label")
     void edits() {
         List<ObjectField> stored = List.of(field("asset", "Asset", FieldKind.OBJECT, null, "ci"),

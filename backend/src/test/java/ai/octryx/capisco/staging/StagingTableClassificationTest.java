@@ -61,9 +61,11 @@ class StagingTableClassificationTest {
     void exportedMeansExported() throws IOException {
         StringBuilder exportCode = new StringBuilder();
         try (Stream<Path> files = Files.list(Path.of("src/main/java/ai/octryx/capisco/staging/service"))) {
-            for (Path f : files.filter(p -> p.getFileName().toString().matches("(Export\\w*|StagingExportService)\\.java"))
-                    .toList()) {
-                exportCode.append(Files.readString(f));
+            for (Path f : files.filter(p -> p.getFileName().toString().matches("(Export\\w*|Staging\\w*)\\.java")).toList()) {
+                String code = Files.readString(f);
+                // A Staging* class counts when it collects files for the export (ontology, icons, team work).
+                if (f.getFileName().toString().startsWith("Export") || f.getFileName().toString().equals("StagingExportService.java")
+                        || code.contains("void collect(")) exportCode.append(code);
             }
         }
         String export = exportCode.toString();

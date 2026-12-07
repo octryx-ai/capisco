@@ -94,5 +94,6 @@ A typical service desk wiring:
 | DELETE | `/api/service-targets/policies/{name}?workspace=<key>` | retire |
 | GET | `/api/ontology/runtime/objects/{type}/{id}/targets` | the object's clocks and their history |
 
-Tables: `service_target_policy`, `service_target_policy_version`, `service_clock`, `service_clock_event`. Policies do
-not travel with staging yet.
+Tables: `service_target_policy`, `service_target_policy_version`, `service_clock`, `service_clock_event`. Policies
+travel with a workspace's staging export (current version, retired ones as retired); an import saves a new version
+only when the definition differs. Clocks and their history stay with each installation.

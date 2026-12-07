@@ -65,6 +65,10 @@ to the target, and leaves an independent copy. The built-in workspace **Administ
 - **Export of a workspace** (`GET /api/staging/export?workspace=key`): everything the workspace owns plus the Global
   objects it uses, with their content. Workflows, datasets and mapping lists carry `ownerWorkspace` (null = Global).
   Connectors and service connections travel too; secrets never travel, only `${NAME}` variables.
+  The workspace's team work travels as well: its service target policies (`service-targets/`, current version, with
+  the calendar they count in), its team snippets (`snippets/`; personal ones stay) and its workflows' subscriptions to
+  workspace events (`event-triggers/`; subscriptions bound to a module account stay). An import saves a policy as a
+  new version only when it differs, keeps a snippet's earlier text as a version and adds missing subscriptions.
 - **Import into a workspace** (`POST /api/staging/import?workspace=key`, or the only workspace in the file) changes
   only that workspace: an own object of the same name is updated; a same-named object of another workspace stays
   untouched (the bundle's copy gets its own identity); a missing target workspace is created.

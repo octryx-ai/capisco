@@ -1,0 +1,19 @@
+{
+  "workspaceEvents.entryAdded": "A conversation got a message or note",
+  "workspaceEvents.entryAdded.description": "A message came in or went out, or someone added an internal note.",
+  "workspaceEvents.participantAdded": "Someone joined a conversation",
+  "workspaceEvents.participantAdded.description": "A new participant was added to a conversation.",
+  "workspaceEvents.merged": "Conversations were merged",
+  "workspaceEvents.merged.description": "A conversation was merged into another one.",
+  "workspaceEvents.split": "A conversation was split",
+  "workspaceEvents.split.description": "Entries of a conversation were moved into a new one.",
+  "workspaceEvents.custom": "Custom event",
+  "workspaceEvents.custom.description": "An event a workflow announces with the \"Emit event\" node, by name.",
+  "workspaceEvents.node.emit": "Emit event",
+  "workspaceEvents.node.emit.description": "Announces something this workflow did, so workflows subscribed to the event run after it.",
+  "workspaceEvents.node.name": "Event name",
+  "workspaceEvents.node.name.help": "e.g. ticket.assigned: lower-case letters, digits, dots and hyphens.",
+  "workspaceEvents.node.record": "Record",
+  "workspaceEvents.node.data": "Data",
+  "workspaceEvents.node.data.help": "A JSON object passed on to the started workflows as data."
+}

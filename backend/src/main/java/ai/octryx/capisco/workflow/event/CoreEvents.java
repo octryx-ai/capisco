@@ -20,15 +20,15 @@ public class CoreEvents {
     @Bean
     public CoreEventTypes coreEventTypes() {
         return new CoreEventTypes(List.of(
-                WorkflowTriggerType.workspaceEvent(ENTRY_ADDED, "events.entryAdded", "events.entryAdded.description",
+                WorkflowTriggerType.workspaceEvent(ENTRY_ADDED, "workspaceEvents.entryAdded", "workspaceEvents.entryAdded.description",
                         List.of("conversation", "entryId", "kind", "visibility", "author", "channel", "subject")),
-                WorkflowTriggerType.workspaceEvent(PARTICIPANT_ADDED, "events.participantAdded",
-                        "events.participantAdded.description", List.of("conversation", "address", "role", "external")),
-                WorkflowTriggerType.workspaceEvent(MERGED, "events.merged", "events.merged.description",
+                WorkflowTriggerType.workspaceEvent(PARTICIPANT_ADDED, "workspaceEvents.participantAdded",
+                        "workspaceEvents.participantAdded.description", List.of("conversation", "address", "role", "external")),
+                WorkflowTriggerType.workspaceEvent(MERGED, "workspaceEvents.merged", "workspaceEvents.merged.description",
                         List.of("conversation", "mergedFrom", "actor")),
-                WorkflowTriggerType.workspaceEvent(SPLIT, "events.split", "events.split.description",
+                WorkflowTriggerType.workspaceEvent(SPLIT, "workspaceEvents.split", "workspaceEvents.split.description",
                         List.of("conversation", "splitFrom", "entries", "actor")),
-                WorkflowTriggerType.workspaceEvent(CUSTOM, "events.custom", "events.custom.description",
+                WorkflowTriggerType.workspaceEvent(CUSTOM, "workspaceEvents.custom", "workspaceEvents.custom.description",
                         List.of("name", "data", "conversation", "record"))));
     }
 }

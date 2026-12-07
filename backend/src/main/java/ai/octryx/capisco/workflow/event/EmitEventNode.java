@@ -28,18 +28,18 @@ public class EmitEventNode implements WorkflowNodeType {
 
     @Override public String id() { return "event.emit"; }
 
-    @Override public String label() { return "events.node.emit"; }
+    @Override public String label() { return "workspaceEvents.node.emit"; }
 
-    @Override public String description() { return "events.node.emit.description"; }
+    @Override public String description() { return "workspaceEvents.node.emit.description"; }
 
     @Override
     public List<SettingField> settings() {
-        return List.of(new SettingField("name", "events.node.name", SettingField.Type.TEXT, true, List.of(), null,
-                        "events.node.name.help"),
+        return List.of(new SettingField("name", "workspaceEvents.node.name", SettingField.Type.TEXT, true, List.of(), null,
+                        "workspaceEvents.node.name.help"),
                 SettingField.text("conversation", "conversation.node.conversation", false),
-                SettingField.text("record", "events.node.record", false),
-                new SettingField("data", "events.node.data", SettingField.Type.MULTILINE, false, List.of(), null,
-                        "events.node.data.help"));
+                SettingField.text("record", "workspaceEvents.node.record", false),
+                new SettingField("data", "workspaceEvents.node.data", SettingField.Type.MULTILINE, false, List.of(), null,
+                        "workspaceEvents.node.data.help"));
     }
 
     @Override

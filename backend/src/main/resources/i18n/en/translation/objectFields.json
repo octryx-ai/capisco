@@ -10,5 +10,9 @@
   "objectFields.node.values": "Values",
   "objectFields.node.values.help": "One field per line as key = value; these win over the values from the variable.",
   "objectFields.provider.label": "Objects with record fields",
-  "objectFields.provider.description": "Objects of one type with their title and the record fields the reader may see, one column field.<key> per field."
+  "objectFields.provider.description": "Objects of one type with their title and the record fields the reader may see, one column field.<key> per field.",
+  "props.objectfields.section": "Object",
+  "props.objectfields.objectType": "Object type",
+  "props.objectfields.objectId": "Object id",
+  "props.objectfields.workspace": "Workspace (empty = current)"
 }

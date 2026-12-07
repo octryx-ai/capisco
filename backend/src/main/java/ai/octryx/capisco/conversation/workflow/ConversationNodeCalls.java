@@ -80,7 +80,7 @@ public class ConversationNodeCalls {
     }
 
     /** A list setting from a list value or text separated by commas or semicolons. */
-    static List<String> list(Object value) {
+    public static List<String> list(Object value) {
         if (value instanceof Collection<?> items) {
             return items.stream().filter(Objects::nonNull).map(String::valueOf).map(String::trim)
                     .filter(s -> !s.isEmpty()).toList();

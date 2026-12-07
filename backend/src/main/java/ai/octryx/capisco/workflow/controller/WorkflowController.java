@@ -48,6 +48,9 @@ public class WorkflowController {
     @Autowired(required = false)
     private WorkflowRunScope runScope;
 
+    @Autowired(required = false)
+    private ai.octryx.capisco.appbuilder.service.AppBuilderPageAccessService pageAccess;
+
     @Autowired
     public WorkflowController(WorkflowService workflowService, AuditTrailService auditTrailService) {
         this.workflowService = workflowService;
@@ -241,7 +244,13 @@ public class WorkflowController {
                         "success", false,
                         "error", "Workflow '" + workflow.getName() + "' is not active"));
             }
-            return ResponseEntity.ok(workflowService.testWorkflow(id, ClientRunInput.withoutControlKeys(inputData)));
+            Map<String, Object> input = ClientRunInput.withoutControlKeys(inputData);
+            Long pageId = WorkflowRunScope.pageOf(page);
+            if (pageId != null && pageAccess != null && pageAccess.can(pageId,
+                    ai.octryx.capisco.appbuilder.model.AppBuilderPagePermission.Permission.VIEW)) {
+                input.put(ai.octryx.capisco.conversation.workflow.WatchConversationNode.PAGE_VARIABLE, pageId);
+            }
+            return ResponseEntity.ok(workflowService.testWorkflow(id, input));
         } catch (EntityNotFoundException e) {
             return ResponseEntity.notFound().build();
         } catch (WorkflowStartDeniedException e) {

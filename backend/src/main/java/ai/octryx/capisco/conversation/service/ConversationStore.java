@@ -130,6 +130,16 @@ public class ConversationStore {
         return found.map(this::current);
     }
 
+    @Transactional(readOnly = true)
+    public Conversation conversationById(long id) {
+        return conversations.findById(id).orElseThrow(ConversationException::notFound);
+    }
+
+    @Transactional(readOnly = true)
+    public ConversationEntry entryById(long id) {
+        return entries.findById(id).orElseThrow(ConversationException::notFound);
+    }
+
     /** The open conversation a possibly merged one leads to. */
     @Transactional(readOnly = true)
     public Conversation current(Conversation c) {

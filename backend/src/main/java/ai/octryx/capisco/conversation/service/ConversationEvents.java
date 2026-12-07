@@ -15,22 +15,29 @@ import java.util.List;
 import java.util.Map;
 
 /**
- * Publishes what happens in conversations as workspace events, so workflows can react. History events are not
- * published, since workflows write those themselves and would otherwise answer their own steps.
+ * Passes on what happens in conversations: workspace events for workflows, watcher notifications, and watchers moved
+ * by merges and splits. History events are left out, since workflows write those and would answer their own steps.
  */
 @Component
 public class ConversationEvents {
 
     private final ObjectProvider<WorkspaceEvents> events;
     private final ConversationRepository conversations;
+    private final ObjectProvider<WatcherNotifications> notifications;
+    private final ObjectProvider<ConversationWatchers> watchers;
 
-    public ConversationEvents(ObjectProvider<WorkspaceEvents> events, ConversationRepository conversations) {
+    public ConversationEvents(ObjectProvider<WorkspaceEvents> events, ConversationRepository conversations,
+                              ObjectProvider<WatcherNotifications> notifications,
+                              ObjectProvider<ConversationWatchers> watchers) {
         this.events = events;
         this.conversations = conversations;
+        this.notifications = notifications;
+        this.watchers = watchers;
     }
 
     void entryAdded(Conversation c, ConversationEntry e) {
         if (e.getKind() == EntryKind.EVENT) return;
+        notifications.ifAvailable(n -> n.entryAdded(c, e));
         Map<String, Object> data = new LinkedHashMap<>();
         data.put("conversation", c.getPublicRef());
         data.put("entryId", e.getEntryUid());
@@ -54,11 +61,13 @@ public class ConversationEvents {
     }
 
     void merged(Conversation from, Conversation into, String actor) {
+        watchers.ifAvailable(w -> w.merged(from, into));
         publish(CoreEvents.MERGED, into, Map.of("conversation", into.getPublicRef(), "mergedFrom", from.getPublicRef(),
                 "actor", String.valueOf(actor)), "merged:" + from.getId() + ":" + into.getId());
     }
 
     void split(Conversation from, Conversation into, List<String> entryIds, String actor) {
+        watchers.ifAvailable(w -> w.split(from, into));
         publish(CoreEvents.SPLIT, into, Map.of("conversation", into.getPublicRef(), "splitFrom", from.getPublicRef(),
                 "entries", entryIds, "actor", String.valueOf(actor)), "split:" + into.getId());
     }

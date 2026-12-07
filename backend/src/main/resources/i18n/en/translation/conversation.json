@@ -107,5 +107,13 @@
   "props.conversation.workflow": "Workflow started by Send",
   "props.conversation.workflowInput": "Workflow input (JSON object)",
   "props.conversation.workflowInputHint": "Values may use ${composer.text}, ${composer.visibility}, ${composer.recipients}, ${composer.subject}, ${composer.action}, ${entry.id} or ${entry.<column>}, ${param.x} and ${filter.x}. A value that is only a placeholder keeps its type.",
-  "props.conversation.workflowsLoading": "Loading workflows..."
+  "props.conversation.workflowsLoading": "Loading workflows...",
+  "conversation.node.watch": "Watch conversation",
+  "conversation.node.watch.description": "Adds a user as watcher of a conversation, or removes them; watchers are notified of new messages and notes they may read.",
+  "conversation.node.watchUser": "User",
+  "conversation.node.watchUser.help": "User name; empty: the user running the workflow.",
+  "conversation.node.watchAction": "Action",
+  "conversation.node.watchLevel": "Hears about",
+  "conversation.watchersProvider.label": "Conversation watchers",
+  "conversation.watchersProvider.description": "Who watches a conversation, for the team."
 }

@@ -53,7 +53,7 @@ public class ConversationNodeCalls {
         return result;
     }
 
-    ConversationViewer actor(NodeCall call) {
+    public ConversationViewer actor(NodeCall call) {
         Optional<Set<Long>> scope;
         if (call.username() == null || "system".equals(call.username()) || tenants.getCurrentUsername() == null) {
             scope = Optional.empty();

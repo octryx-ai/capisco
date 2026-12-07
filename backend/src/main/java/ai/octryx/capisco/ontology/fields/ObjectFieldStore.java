@@ -27,6 +27,7 @@ public class ObjectFieldStore {
     private final AuditTrailService audit;
     private final Clock clock;
 
+    @org.springframework.beans.factory.annotation.Autowired
     public ObjectFieldStore(ObjectFieldValueRepository values, ObjectFieldChangeRepository changes,
                             AuditTrailService audit) {
         this(values, changes, audit, Clock.systemUTC());

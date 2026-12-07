@@ -16,6 +16,8 @@ and system events, in one stream. The core stores conversations; channels such a
 | Alias | an old reference and where it leads: `MERGED` forwards it, `SPLIT` records lineage |
 
 - The **record link** names an ontology object (`OBJECT`, type key, id) or a dataset row (`ROW`, dataset, key).
+  A conversation started without one (by a mail, say) gets it later with the node **Link conversation to record**,
+  e.g. once the workflow has made a ticket for the mail; it is linked once, and the history gets an event.
 - An entry's **id never changes**, also when merge or split moves it to another conversation. Its content is never
   edited; only the delivery status of a sent message follows the [outbox](outbox.md).
 - HTML is cleaned before it is stored: formatting and links stay, scripts, styles, forms, images and every other
@@ -69,6 +71,7 @@ Two nodes in the editor's **Extensions** group write entries:
 | Merge conversations (`conversation.merge`) | the conversation to merge, the one to merge into |
 | Split conversation (`conversation.split`) | conversation, entry ids, subject of the new conversation |
 | Fill snippet (`conversation.fill-snippet`) | snippet number, conversation, asked values as JSON; returns `text` |
+| Link conversation to record (`conversation.link-record`) | conversation, record kind (`OBJECT` or `ROW`), object type or dataset, object id or row key |
 | Emit event (`event.emit`) | event name, conversation, record, data as JSON (see [Workspace events](#workspace-events)) |
 
 A node acts for the workflow's workspace, within the tenants of the user the run acts for. With a **channel** a public

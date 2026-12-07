@@ -14,8 +14,8 @@ to the internet.
 > To the extent permitted by applicable law, the authors and contributors are not liable for any damages arising from
 > its use (Apache License 2.0, sections 7 and 8).
 
-**Documentation: [docs/README.md](docs/README.md)** - getting started, concepts, team work, workflow nodes,
-settings, security and endpoints.
+**Documentation: [docs/README.md](docs/README.md)** - getting started, concepts, every widget, team work,
+workflow nodes, settings, security and endpoints.
 
 ## What is in it
 

@@ -16,6 +16,9 @@ Capisco is an alpha (0.0.x): expect breaking changes, and do not run it with pro
 
 - [Workspaces](workspaces.md) - who owns what, members, Global objects
 - [Page queries, buttons and scripts](page-queries.md) - how pages read data and start workflows
+- [Widgets](widgets.md) - every widget by family with all its properties: [basic](widgets-basic.md),
+  [layout](widgets-layout.md), [navigation](widgets-navigation.md), [input](widgets-input.md), [data](widgets-data.md),
+  [analytics](widgets-analytics.md)
 - [Design](design.md) - the one visual style of Capisco and its widgets
 - [Workflows](workflows.md) and the [workflow node catalogue](workflow-nodes.md)
 - [Ontology](ontology.md) - business objects, relations, taxonomies, object pages, record fields; the

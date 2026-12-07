@@ -7,6 +7,7 @@
 **Build**
 - [Workspaces](workspaces.md)
 - [Page queries and buttons](page-queries.md)
+- [Widgets](widgets.md)
 - [Design](design.md)
 - [Workflows](workflows.md)
 - [Workflow nodes](workflow-nodes.md)

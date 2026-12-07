@@ -26,14 +26,17 @@ public class ConversationWriter {
     private final ConversationEntryRepository entries;
     private final OutboxService outbox;
     private final ObjectMapper json;
+    private final org.springframework.beans.factory.ObjectProvider<PersonNames> names;
 
     public ConversationWriter(ConversationStore store, ConversationRepository conversations,
-                              ConversationEntryRepository entries, OutboxService outbox, ObjectMapper json) {
+                              ConversationEntryRepository entries, OutboxService outbox, ObjectMapper json,
+                              org.springframework.beans.factory.ObjectProvider<PersonNames> names) {
         this.store = store;
         this.conversations = conversations;
         this.entries = entries;
         this.outbox = outbox;
         this.json = json;
+        this.names = names;
     }
 
     public ConversationEntry add(String reference, NewEntry entry, ConversationViewer viewer) {
@@ -79,7 +82,7 @@ public class ConversationWriter {
         String author = team ? firstNonBlank(request.authorAddress(), viewer.address()) : viewer.address();
         // A received mail without a display name is shown by its sender's address, never by the module that stored it.
         String sender = kind == EntryKind.MESSAGE_IN ? ConversationStore.address(author) : null;
-        String fallbackName = sender != null ? sender : viewer.username();
+        String fallbackName = sender != null ? sender : PersonNames.of(names, viewer.username());
         e.setAuthorName(ConversationStore.clip(firstNonBlank(request.authorName(), fallbackName), 200));
         e.setAuthorAddress(ConversationStore.address(author));
         e.setRecipients(write(recipients));
@@ -110,7 +113,7 @@ public class ConversationWriter {
         e.setKind(EntryKind.EVENT);
         e.setVisibility(EntryVisibility.INTERNAL);
         e.setAuthorUsername(actor);
-        e.setAuthorName(actor);
+        e.setAuthorName(PersonNames.of(names, actor));
         e.setBodyText(text);
         e.setEventType(eventType);
         e.setCreatedAt(store.now());

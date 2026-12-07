@@ -17,5 +17,9 @@
   "workspaceEvents.node.data": "Data",
   "workspaceEvents.node.data.help": "A JSON object passed on to the started workflows as data.",
   "workspaceEvents.fieldsChanged": "Record fields changed",
-  "workspaceEvents.fieldsChanged.description": "Record fields of an object were changed: which ones, their new values and who changed them."
+  "workspaceEvents.fieldsChanged.description": "Record fields of an object were changed: which ones, their new values and who changed them.",
+  "workspaceEvents.targetWarning": "A service target is at risk",
+  "workspaceEvents.targetWarning.description": "A target's clock passed its warning share, e.g. 80 % of the time to first response.",
+  "workspaceEvents.targetBreached": "A service target was breached",
+  "workspaceEvents.targetBreached.description": "A target's working time ran out before it was met. Announced once per clock and cycle."
 }

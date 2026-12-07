@@ -109,7 +109,8 @@ final class ExportKinds {
                     List.of(new Reference("datasourceName", "hkq.name"))),
             // tenant_id is a free text here (no reference to tenants.id) and travels as it is.
             new ExportKind("calendars", "business_calendar",
-                    List.of("uuid", "name", "description", "weekend_days", "active", "tenant_id", "holidays"), "uuid"),
+                    List.of("uuid", "name", "description", "weekend_days", "active", "tenant_id", "holidays", "time_zone",
+                            "working_hours"), "uuid"),
             new ExportKind("custom-widgets", "appbuilder_custom_widgets",
                     List.of("uuid", "name", "label", "description", "category", "icon",
                             "code", "properties_schema", "enabled"), "uuid"),
@@ -122,7 +123,7 @@ final class ExportKinds {
     );
 
     /** jsonb columns among the exported fields (see the import's JSON_COLUMNS). */
-    static final Set<String> JSON_COLUMNS = Set.of("business_calendar.holidays");
+    static final Set<String> JSON_COLUMNS = Set.of("business_calendar.holidays", "business_calendar.working_hours");
 
     /** The kinds that stand in the manifest - outside {@link #KINDS}. */
     static final List<String> FURTHER_KINDS = List.of(

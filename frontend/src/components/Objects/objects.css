@@ -54,3 +54,7 @@
   width: 100%; border: 1px solid var(--apb-border, #d1d5db); border-radius: 6px; padding: 2px 6px; font-size: 13px; background: transparent; }
 .obj-fields__problem { display: block; font-size: 11px; font-weight: 400; }
 .obj-fields__history { margin-top: 0.5rem; font-size: 12px; display: flex; flex-direction: column; gap: 0.25rem; }
+.obj-choice { display: flex; gap: 0.25rem; }
+.obj-choice input { flex: 0 1 6rem; min-width: 0; }
+.obj-choice select { flex: 1 1 auto; min-width: 0; }
+.obj-fields dd .obj-choice input { width: auto; }

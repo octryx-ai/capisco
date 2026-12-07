@@ -55,5 +55,7 @@
   "objects.fields.choose": "Choose…",
   "objects.fields.objectId": "Id of the object",
   "objects.fields.user": "User name",
-  "objects.fields.configure": "Name the object type and the object id, e.g. ${param.id}."
+  "objects.fields.configure": "Name the object type and the object id, e.g. ${param.id}.",
+  "objects.fields.searchObject": "Search {{label}}",
+  "objects.fields.search": "Search…"
 }

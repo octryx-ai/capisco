@@ -37,6 +37,8 @@ public class BusinessCalendarController {
             return ResponseEntity.badRequest().body(
                     Map.of("error", "A calendar named '" + calendars.getName() + "' already exists"));
         }
+        List<String> problems = ai.octryx.capisco.workflow.service.BusinessTime.problems(calendars);
+        if (!problems.isEmpty()) return ResponseEntity.badRequest().body(Map.of("error", String.join("; ", problems)));
         calendars.setUpdatedBy(auth != null ? auth.getName() : "system");
         return ResponseEntity.ok(repository.save(calendars));
     }
@@ -45,11 +47,15 @@ public class BusinessCalendarController {
     @PreAuthorize("hasRole('ADMIN')")
     public ResponseEntity<?> change(@PathVariable Long id, @RequestBody BusinessCalendar input,
                                      Authentication auth) {
+        List<String> problems = ai.octryx.capisco.workflow.service.BusinessTime.problems(input);
+        if (!problems.isEmpty()) return ResponseEntity.badRequest().body(Map.of("error", String.join("; ", problems)));
         return repository.findById(id).map(k -> {
             if (input.getName() != null) k.setName(input.getName());
             k.setDescription(input.getDescription());
             if (input.getWeekendDays() != null) k.setWeekendDays(input.getWeekendDays());
             if (input.getHolidays() != null) k.setHolidays(input.getHolidays());
+            k.setTimeZone(input.getTimeZone());
+            k.setWorkingHours(input.getWorkingHours());
             k.setTenantId(input.getTenantId());
             k.setActive(input.isActive());
             k.setUpdatedBy(auth != null ? auth.getName() : "system");

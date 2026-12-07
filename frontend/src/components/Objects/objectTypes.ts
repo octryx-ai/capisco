@@ -162,6 +162,7 @@ export interface ObjectFieldsView {
 export interface FieldHistoryEntry {
   field: string;
   label: string;
+  kind?: FieldKind;
   before?: string | null;
   after?: string | null;
   by?: string | null;

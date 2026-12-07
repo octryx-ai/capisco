@@ -27,6 +27,7 @@ public final class FieldViewModel {
     @JsonInclude(JsonInclude.Include.NON_NULL)
     public record ObjectFieldsView(String type, String id, List<FieldValue> fields, String workflow) { }
 
-    public record HistoryEntry(String field, String label, String before, String after, String by, Instant at,
+    /** One change as the reader sees it: a choice by its label, an object field by the object's title. */
+    public record HistoryEntry(String field, String label, FieldKind kind, String before, String after, String by, Instant at,
                                String source) { }
 }

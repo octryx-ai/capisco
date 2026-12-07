@@ -67,10 +67,15 @@ public class ObjectFields {
         Bound b = bind(workspace, typeKey, id);
         Map<String, ObjectField> readable = new HashMap<>();
         b.scope().readable().forEach(d -> readable.put(d.field().key(), d.field()));
+        Map<String, String> shown = new HashMap<>();
+        java.util.function.BiFunction<ObjectField, String, String> show = (f, v) -> v == null ? null
+                : shown.computeIfAbsent(f.key() + "\u0000" + v, k -> Objects.requireNonNullElse(display(b.ontology(), f, v), v));
         return store.history(b.scope().ontologyId(), b.scope().typeKeys(), b.scope().objectId()).stream()
-                .filter(c -> readable.containsKey(c.getFieldKey()))
-                .map(c -> new HistoryEntry(c.getFieldKey(), readable.get(c.getFieldKey()).label(), c.getOldValue(),
-                        c.getNewValue(), c.getChangedBy(), c.getChangedAt(), c.getSource())).toList();
+                .filter(c -> readable.containsKey(c.getFieldKey())).map(c -> {
+                    ObjectField f = readable.get(c.getFieldKey());
+                    return new HistoryEntry(c.getFieldKey(), f.label(), f.kind(), show.apply(f, c.getOldValue()),
+                            show.apply(f, c.getNewValue()), c.getChangedBy(), c.getChangedAt(), c.getSource());
+                }).toList();
     }
 
     /** The readable values of one object by field key, for a workflow or a template. */
@@ -84,7 +89,8 @@ public class ObjectFields {
      * The readable fields of a type and their shown values for many objects of it, for a list; with {@code field} and
      * {@code value} also the objects whose field holds that value (at most 1,000).
      */
-    public record ListFields(List<ObjectField> fields, Map<String, Map<String, String>> shown, List<String> matching) { }
+    public record ListFields(List<ObjectField> fields, Map<String, Map<String, String>> shown, List<String> matching,
+                             Long workspaceId) { }
 
     public ListFields forList(VisibleOntology ontology, ObjectType type, Collection<String> ids, String field, String value) {
         OntologyScope ws = owners.scope(ontology.workspace());
@@ -113,7 +119,16 @@ public class ObjectFields {
             }
             shown.put(id, row);
         });
-        return new ListFields(readable.stream().map(FieldScope.Declared::field).toList(), shown, matching);
+        return new ListFields(readable.stream().map(FieldScope.Declared::field).toList(), shown, matching, ws.workspaceId());
+    }
+
+    /** An object the caller may see: the workspace it is used in, its type with its super types, and its id. */
+    public record Subject(long workspaceId, String type, List<String> typeKeys, String id) { }
+
+    public Subject subject(String workspace, String typeKey, String id) {
+        Bound b = bind(workspace, typeKey, id);
+        List<String> chain = b.ontology().hierarchy().chain(b.scope().type().key()).stream().map(ObjectType::key).toList();
+        return new Subject(b.scope().workspaceId(), b.scope().type().key(), chain, b.scope().objectId());
     }
 
     /** Every stored value of one object, for a run without a user. */

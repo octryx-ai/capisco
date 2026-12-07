@@ -159,7 +159,7 @@ final class StagingImportDecoding {
      * Columns of type jsonb: written as text, so Postgres needs the cast - without it the insert fails ("column is of
      * type jsonb but expression is of type character varying"), and with it null stays null.
      */
-    static final Set<String> JSON_COLUMNS = Set.of("business_calendar.holidays");
+    static final Set<String> JSON_COLUMNS = Set.of("business_calendar.holidays", "business_calendar.working_hours");
 
     static String placeholder(String table, String field) {
         return JSON_COLUMNS.contains(table + "." + field) ? "CAST(:" + field + " AS jsonb)" : ":" + field;

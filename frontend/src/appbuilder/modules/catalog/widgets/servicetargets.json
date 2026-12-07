@@ -1,0 +1,79 @@
+{
+  "type": "servicetargets",
+  "label": "Service targets",
+  "category": "Data",
+  "purpose": "The service target clocks of one ontology object (first response, resolution, ...): state, due time and working time left, breaches and pauses, with their history. Clocks are started, paused and met by workflows with the node 'Service targets'.",
+  "data": {
+    "needsQuery": false,
+    "queryProperty": null,
+    "expects": "none",
+    "fields": [],
+    "notes": "Reads /api/ontology/runtime/objects/{type}/{id}/targets; the object must be visible to the reader."
+  },
+  "properties": [
+    {
+      "name": "content",
+      "in": "component",
+      "type": "string",
+      "default": "Service targets",
+      "setByCreateNew": true,
+      "required": false,
+      "description": "Title (plain text)."
+    },
+    {
+      "name": "objectType",
+      "in": "properties",
+      "type": "string",
+      "default": "",
+      "setByCreateNew": true,
+      "required": true,
+      "description": "Key of the object type in the workspace's ontology, e.g. 'ticket'."
+    },
+    {
+      "name": "objectId",
+      "in": "properties",
+      "type": "string",
+      "default": "${param.id}",
+      "setByCreateNew": true,
+      "required": true,
+      "description": "Id (key) of the object; usually a page parameter such as ${param.id}."
+    },
+    {
+      "name": "workspace",
+      "in": "properties",
+      "type": "string",
+      "default": "",
+      "setByCreateNew": true,
+      "required": false,
+      "description": "Workspace key; empty = the workspace the page is opened in."
+    }
+  ],
+  "events": {
+    "emits": [],
+    "listensTo": [],
+    "eventHandlers": []
+  },
+  "minimalExample": {
+    "id": "targets",
+    "type": "servicetargets",
+    "content": "Service targets",
+    "properties": {
+      "objectType": "ticket",
+      "objectId": "${param.id}"
+    }
+  },
+  "fullExample": {
+    "id": "ticket-targets",
+    "type": "servicetargets",
+    "content": "Service targets",
+    "properties": {
+      "objectType": "ticket",
+      "objectId": "${param.id}",
+      "workspace": "service-desk"
+    }
+  },
+  "pitfalls": [
+    "Shows nothing until a workflow started a policy on the object.",
+    "Policies are kept in the workspace settings (Content > Service targets)."
+  ]
+}

@@ -77,10 +77,14 @@
 .ont-assign__head { display: flex; align-items: center; justify-content: space-between; }
 .ont-assign__list { display: flex; flex-wrap: wrap; gap: 0.25rem 1rem; }
 .ont-assign__list label { display: inline-flex; align-items: center; gap: 0.375rem; font-size: 13px; }
-.ont-fields { display: flex; flex-direction: column; gap: 0.375rem; overflow-x: auto; }
-.ont-fields__table input:not([type='checkbox']), .ont-fields__table select, .ont-fields__workflow select {
-  border: 1px solid var(--apb-border, #d1d5db); border-radius: 6px; padding: 2px 6px; font-size: 13px; background: transparent; max-width: 14rem; }
-.ont-fields__key { margin-left: 0.375rem; font-size: 11px; }
-.ont-fields__retired td { opacity: 0.55; }
+.ont-fields { display: flex; flex-direction: column; gap: 0.375rem; }
+.ont-fields__item { display: flex; flex-direction: column; gap: 0.25rem; padding: 0.375rem 0.5rem; border: 1px solid var(--apb-border, #e5e7eb); border-radius: 6px; }
+.ont-fields__line { display: flex; flex-wrap: wrap; gap: 0.375rem; align-items: center; }
+.ont-fields__line input:not([type='checkbox']), .ont-fields__line select, .ont-fields__workflow select {
+  border: 1px solid var(--apb-border, #d1d5db); border-radius: 6px; padding: 2px 6px; font-size: 13px; background: transparent; }
+.ont-fields__label { flex: 1 1 10rem; min-width: 0; }
+.ont-fields__line--muted { font-size: 12px; color: var(--apb-muted, #6b7280); }
+.ont-fields__check { display: inline-flex; gap: 0.25rem; align-items: center; }
+.ont-fields__retired { opacity: 0.55; }
 .ont-fields__foot { display: flex; flex-wrap: wrap; justify-content: space-between; }
 .ont-fields__workflow { display: flex; gap: 0.375rem; align-items: center; font-size: 12px; color: var(--apb-muted, #6b7280); }

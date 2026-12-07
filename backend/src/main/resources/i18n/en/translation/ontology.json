@@ -173,8 +173,8 @@
   "ontology.field.editors": "Changed by",
   "ontology.field.taxonomy": "Taxonomy",
   "ontology.field.target": "Object type",
-  "ontology.field.members": "Everyone who sees the object",
-  "ontology.field.builders": "Builders of the workspace",
+  "ontology.field.members": "everyone who sees the object",
+  "ontology.field.builders": "builders",
   "ontology.field.restore": "Use field again",
   "ontology.field.retire": "Retire field",
   "ontology.field.retireHint": "Hidden from now on; its values are kept.",
@@ -189,5 +189,7 @@
   "ontology.field.kind.FLAG": "Yes / no",
   "ontology.field.kind.CHOICE": "Choice",
   "ontology.field.kind.OBJECT": "Object",
-  "ontology.field.kind.USER": "User"
+  "ontology.field.kind.USER": "User",
+  "ontology.field.pickTaxonomy": "– taxonomy –",
+  "ontology.field.pickType": "– object type –"
 }

@@ -8,6 +8,8 @@ import { Loading } from '../ui';
 import { objectApi } from './objectApi';
 import { ObjectActions } from './ObjectActions';
 import { ObjectFieldsPanel } from './ObjectFieldsPanel';
+import { ObjectTargetsPanel } from '../ServiceTargets/ObjectTargetsPanel';
+import { serviceTargetsApi } from '../ServiceTargets/serviceTargetsApi';
 import { ObjectRelations } from './ObjectRelations';
 import { ObjectTimeline } from './ObjectTimeline';
 import { ObjectValue } from './ObjectValue';
@@ -18,7 +20,7 @@ import './objects.css';
 
 const MORE_LIMIT = 100;
 
-/** The generic object page (Object 360): header, concepts, properties, record fields, related objects, timeline and actions. */
+/** The generic object page (Object 360): header, concepts, properties, service targets, record fields, related objects, timeline and actions. */
 const ObjectPage: React.FC = () => {
   const { t } = useTranslation();
   const { type = '', id = '' } = useParams();
@@ -31,6 +33,7 @@ const ObjectPage: React.FC = () => {
   const [problem, setProblem] = useState<'missing' | 'failed' | null>(null);
   const backend = getBackendUrl();
   const api = useMemo(() => objectApi(backend, getApiHeaders()), [backend]);
+  const targets = useMemo(() => serviceTargetsApi(backend, getApiHeaders()), [backend]);
 
   useEffect(() => {
     let cancelled = false;
@@ -101,6 +104,7 @@ const ObjectPage: React.FC = () => {
               ))}
             </dl>
           </section>
+          <ObjectTargetsPanel api={targets} workspace={workspace} type={view.type.key} id={view.id} />
           <ObjectFieldsPanel api={api} workspace={workspace} type={view.type.key} id={view.id} query={query} />
           <ObjectRelations relations={view.relations} workspace={explicit}
             onMore={relation => api.related(workspace, view.type.key, view.id, relation.relation, relation.direction, MORE_LIMIT)} />

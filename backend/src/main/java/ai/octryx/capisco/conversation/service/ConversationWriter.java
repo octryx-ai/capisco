@@ -76,8 +76,11 @@ public class ConversationWriter {
         e.setKind(kind);
         e.setVisibility(visibility);
         e.setAuthorUsername(viewer.username());
-        e.setAuthorName(ConversationStore.clip(firstNonBlank(request.authorName(), viewer.username()), 200));
         String author = team ? firstNonBlank(request.authorAddress(), viewer.address()) : viewer.address();
+        // A received mail without a display name is shown by its sender's address, never by the module that stored it.
+        String sender = kind == EntryKind.MESSAGE_IN ? ConversationStore.address(author) : null;
+        String fallbackName = sender != null ? sender : viewer.username();
+        e.setAuthorName(ConversationStore.clip(firstNonBlank(request.authorName(), fallbackName), 200));
         e.setAuthorAddress(ConversationStore.address(author));
         e.setRecipients(write(recipients));
         e.setSubject(ConversationStore.clip(firstNonBlank(request.subject(), c.getSubject()), 500));

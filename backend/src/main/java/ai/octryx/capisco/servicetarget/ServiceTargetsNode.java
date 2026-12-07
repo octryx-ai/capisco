@@ -40,7 +40,7 @@ public class ServiceTargetsNode implements WorkflowNodeType {
         return List.of(SettingField.select("operation", "serviceTargets.node.operation", List.of(
                         SettingField.option("start", "Start"), SettingField.option("pause", "Pause"),
                         SettingField.option("resume", "Resume"), SettingField.option("meet", "Meet"),
-                        SettingField.option("reopen", "Reopen")), "start"),
+                        SettingField.option("reopen", "Reopen"), SettingField.option("read", "Read")), "start"),
                 SettingField.text("policy", "serviceTargets.node.policy", false),
                 SettingField.text("objectType", "objectFields.node.objectType", false),
                 SettingField.text("objectId", "objectFields.node.objectId", false),
@@ -65,6 +65,7 @@ public class ServiceTargetsNode implements WorkflowNodeType {
             case "resume" -> clocks.resume(subject, actor);
             case "meet" -> clocks.meet(subject, targets(call.text("targets")), actor);
             case "reopen" -> clocks.reopen(subject, actor);
+            case "read" -> List.of();
             default -> throw new IllegalArgumentException("Unknown operation '" + operation + "'");
         };
         Map<String, Object> result = new LinkedHashMap<>();
@@ -72,7 +73,23 @@ public class ServiceTargetsNode implements WorkflowNodeType {
         result.put("operation", operation);
         result.put("changed", changed.stream().map(ServiceClock::getTargetKey).toList());
         result.put("breached", changed.stream().filter(ServiceClock::isBreached).map(ServiceClock::getTargetKey).toList());
+        result.put("clocks", clocksOf(subject));
         return result;
+    }
+
+    /** Every clock of the object after the step, by target key: state, label, due time and working minutes left. */
+    private Map<String, Object> clocksOf(ServiceClocks.Subject subject) {
+        Map<String, Object> out = new LinkedHashMap<>();
+        for (ServiceClock c : clocks.clocks(subject.workspaceId(), List.of(subject.type()), subject.id())) {
+            Map<String, Object> one = new LinkedHashMap<>();
+            one.put("state", TargetListColumns.state(c));
+            one.put("label", c.getLabel());
+            one.put("policy", c.getPolicyName());
+            one.put("dueAt", c.getDueAt() == null ? null : c.getDueAt().toString());
+            one.put("remaining", c.getState() == ClockState.MET ? null : clocks.remaining(c));
+            out.put(c.getTargetKey(), one);
+        }
+        return out;
     }
 
     /** A user's run checks the object is visible to them; a run without a user acts for the workflow's workspace. */

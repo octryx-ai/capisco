@@ -30,6 +30,8 @@ Data Management → Datasources (`/data-management/datasources`, administrators)
 
 Data Management → Datasets (`/data-management/datasets`).
 
+![Datasets of a workspace](images/data/datasets.webp)
+
 - A dataset is a query (`VIRTUAL`) or fixed rows (`STATIC`) on a data source, with columns (name, label, type,
   active) and metrics.
 - Its **access list** names the groups that may read it; ontology object pages and record fields follow it.

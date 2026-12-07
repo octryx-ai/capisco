@@ -48,6 +48,8 @@ Data Management → Datasources (`/data-management/datasources`): add your datab
 pages and datasets read on a read-only connection anyway, but the user is the boundary that does not depend on
 Capisco. See [Security model](security.md#data-sources).
 
+![The data sources of an installation](images/getting-started/datasources.webp)
+
 ## 4. A dataset
 
 Data Management → Datasets (`/data-management/datasets`): a dataset is a named query (or table) on a data source,

@@ -46,6 +46,12 @@ The workflow node **Service targets** (`targets.clock`) works on one object, nam
 | Resume | runs paused clocks again; the due time moves on by what was left |
 | Meet | meets the named targets (`response`), or all; a breached target is met late |
 | Reopen | applies each met target's reopen rule |
+| Read | changes nothing; only returns the clocks |
+
+The node returns `changed` and `breached` (the target keys the step touched) and `clocks`: every clock of the object
+after the step, by target key, with `state` (running, paused, breached, met, met-late), `label`, `policy`, `dueAt`
+(empty while paused or met) and `remaining` (working minutes, negative once overdue). A workflow can so keep a due time
+in its own table, e.g. `${clock.clocks.resolution.dueAt}` after a node named `clock`.
 
 With a user behind the run the object must be visible to them; a run without a user (started by an event, say) acts
 for its workflow's workspace. Every step is kept as a clock event (who, when, why) and shown as the clocks' history.

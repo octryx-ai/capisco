@@ -134,4 +134,34 @@ class ServiceClocksTest {
         @Override public Clock withZone(ZoneId zone) { return this; }
         @Override public Instant instant() { return now; }
     }
+
+    @Test
+    @DisplayName("The node returns every clock of the object with state and due time, and Read changes nothing")
+    void nodeOutput() {
+        policy(60);
+        ai.octryx.capisco.tenant.TenantContextService nobody = new ai.octryx.capisco.tenant.TenantContextService(null, null) {
+            @Override public String getCurrentUsername() { return null; }
+        };
+        ServiceTargetsNode node = new ServiceTargetsNode(clocks, null,
+                new ai.octryx.capisco.ontology.workflow.ObjectFieldCalls(null, nobody), null);
+        Map<String, Object> started = node.execute(call(Map.of("operation", "start", "policy", "Standard")));
+        assertEquals(List.of("response", "resolution"), started.get("changed"));
+        Map<?, ?> response = (Map<?, ?>) ((Map<?, ?>) started.get("clocks")).get("response");
+        assertEquals("running", response.get("state"));
+        assertEquals("2026-12-08T03:00:00Z", response.get("dueAt"));
+        assertEquals(60L, response.get("remaining"));
+        node.execute(call(Map.of("operation", "pause", "reason", "Waiting for customer")));
+        Map<String, Object> read = node.execute(call(Map.of("operation", "read")));
+        assertEquals(List.of(), read.get("changed"), "read changes nothing");
+        Map<?, ?> paused = (Map<?, ?>) ((Map<?, ?>) read.get("clocks")).get("resolution");
+        assertEquals("paused", paused.get("state"));
+        assertNull(paused.get("dueAt"), "a paused clock has no due time");
+    }
+
+    static ai.octryx.capisco.moduleapi.workflow.NodeCall call(Map<String, Object> settings) {
+        Map<String, Object> all = new HashMap<>(settings);
+        all.put("objectType", "ticket");
+        all.put("objectId", "T-7");
+        return new ai.octryx.capisco.moduleapi.workflow.NodeCall("targets", all, Map.of(), "system", 1L, 9L);
+    }
 }

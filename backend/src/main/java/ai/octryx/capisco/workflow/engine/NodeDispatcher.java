@@ -42,22 +42,22 @@ final class NodeDispatcher {
             case "conditionalNode":
                 return flow.conditional(configuration, nodeId, state);
             case "expressionNode":
-                return simple(type, nodeId, state, services.expressionNodeService.evaluate(configuration, vars));
+                return simple(type, nodeId, state, services.expressionNodeService.evaluate(configuration, vars), configuration);
             case "decisionTableNode":
-                return simple(type, nodeId, state, services.decisionTableNodeService.evaluate(configuration, vars));
+                return simple(type, nodeId, state, services.decisionTableNodeService.evaluate(configuration, vars), configuration);
             case "aggregatorNode":
-                return simple(type, nodeId, state, services.aggregatorNodeService.evaluate(configuration, vars));
+                return simple(type, nodeId, state, services.aggregatorNodeService.evaluate(configuration, vars), configuration);
             case "functionNode":
-                return simple(type, nodeId, state, services.functionNodeService.evaluate(configuration, vars));
+                return simple(type, nodeId, state, services.functionNodeService.evaluate(configuration, vars), configuration);
             case "joinNode":
-                return simple(type, nodeId, state, services.joinNodeService.evaluate(configuration, vars));
+                return simple(type, nodeId, state, services.joinNodeService.evaluate(configuration, vars), configuration);
             case "validationNode":
                 return validation(configuration, nodeId, type, graph, state);
             case "transformNode":
             case "dataTransformNode":
-                return simple(type, nodeId, state, services.transformNodeService.evaluate(configuration, vars));
+                return simple(type, nodeId, state, services.transformNodeService.evaluate(configuration, vars), configuration);
             case "keyValueNode":
-                return simple(type, nodeId, state, services.keyValueNodeService.execute(configuration, vars));
+                return simple(type, nodeId, state, services.keyValueNodeService.execute(configuration, vars), configuration);
             case "dataQueryNode":
                 return simple(type, nodeId, state, services.dataQueryNodeService.execute(configuration, vars));
             case "authorizationNode":
@@ -133,6 +133,23 @@ final class NodeDispatcher {
     }
 
     /** Stores a node service result; a result with success=false and an error fails the node. */
+    /**
+     * Like {@link #simple(String, String, RunState, Map)}; a name in the node's "outputVar" or "resultVar" keeps the
+     * node's data (or its result value) under that variable as well, as the editor's "keep the result as" promises.
+     */
+    static NodeOutcome simple(String type, String nodeId, RunState state, Map<String, Object> result,
+                              Map<String, Object> configuration) {
+        NodeOutcome outcome = simple(type, nodeId, state, result);
+        Object named = configuration == null ? null
+                : configuration.get("outputVar") instanceof String o && !o.isBlank() ? o : configuration.get("resultVar");
+        if (result != null && named instanceof String name && !name.isBlank() && !name.strip().equals(nodeId)
+                && state.vars.get(nodeId) == result) {
+            Object value = result.containsKey("data") ? result.get("data") : result.containsKey("result") ? result.get("result") : result;
+            state.vars.put(name.strip(), value);
+        }
+        return outcome;
+    }
+
     static NodeOutcome simple(String type, String nodeId, RunState state, Map<String, Object> result) {
         if (result == null) {
             return NodeOutcome.fail("Node service returned no result");

@@ -22,10 +22,10 @@ public class JoinNodeService {
             String rightKey = String.valueOf(configuration.getOrDefault("rightKey", ""));
             String leftVar = String.valueOf(configuration.getOrDefault("leftVar", "left"));
             String rightVar = String.valueOf(configuration.getOrDefault("rightVar", "right"));
-            String outVar = configuration.get("outputVar") instanceof String ? (String) configuration.get("outputVar") : null;
+            String outVar = configuration.get("outputVar") instanceof String o && !o.isBlank() ? o : null;
 
-            List<Map<String,Object>> left = toRowList(variables != null ? variables.get(leftVar) : null);
-            List<Map<String,Object>> right = toRowList(variables != null ? variables.get(rightVar) : null);
+            List<Map<String,Object>> left = toRowList(RunValues.find(variables, leftVar));
+            List<Map<String,Object>> right = toRowList(RunValues.find(variables, rightVar));
 
             List<Map<String,Object>> result = join(left, right, leftKey, rightKey, type);
             out.put("success", true);

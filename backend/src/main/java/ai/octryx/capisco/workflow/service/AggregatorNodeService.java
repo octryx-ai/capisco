@@ -20,13 +20,13 @@ public class AggregatorNodeService {
         try {
             List<String> groupBy = toStringList(configuration.get("groupBy"));
             List<Map<String,Object>> aggregations = toMapList(configuration.get("aggregations"));
-            String inputVar = String.valueOf(configuration.getOrDefault("inputVar", "data"));
+            String inputVar = configuration.get("inputVar") instanceof String in && !in.isBlank() ? in : "data";
             String outputVar =
-                    configuration.get("outputVar") instanceof String
+                    configuration.get("outputVar") instanceof String o && !o.isBlank()
                             ? (String) configuration.get("outputVar")
                             : null;
 
-            Object input = variables != null ? variables.get(inputVar) : null;
+            Object input = RunValues.find(variables, inputVar);
             List<Map<String,Object>> rows = toRowList(input);
             if (rows.isEmpty()) {
                 out.put("success", true);

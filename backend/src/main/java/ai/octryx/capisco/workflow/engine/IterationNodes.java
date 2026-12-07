@@ -8,6 +8,7 @@ import java.util.Map;
 
 import static ai.octryx.capisco.workflow.engine.EngineResults.STATUS_PAUSED;
 import static ai.octryx.capisco.workflow.engine.WorkflowContextExpressions.asString;
+import static ai.octryx.capisco.workflow.engine.WorkflowContextExpressions.firstNonNull;
 import static ai.octryx.capisco.workflow.engine.WorkflowContextExpressions.resolveValue;
 import static ai.octryx.capisco.workflow.engine.WorkflowContextExpressions.toInt;
 
@@ -38,7 +39,9 @@ final class IterationNodes {
         int count;
         switch (loopType) {
             case "FOR_EACH": {
-                Object collection = resolveValue(configuration.get("collection"), state.vars);
+                // "collection" (the editor also wrote "arrayVariable" before): a list, a map or a ${...} path to one.
+                Object collection = resolveValue(firstNonNull(configuration.get("collection"),
+                        configuration.get("arrayVariable")), state.vars);
                 if (collection instanceof List) {
                     items = new ArrayList<>((List<Object>) collection);
                 } else if (collection instanceof Map) {
@@ -53,9 +56,10 @@ final class IterationNodes {
                 break;
             }
             case "FOR_RANGE": {
-                int start = toInt(resolveValue(configuration.getOrDefault("rangeStart", 0), state.vars));
-                int end = toInt(resolveValue(configuration.getOrDefault("rangeEnd", 0), state.vars));
-                int stepSize = Math.max(1, toInt(resolveValue(configuration.getOrDefault("rangeStep", 1), state.vars)));
+                int start = toInt(resolveValue(firstNonNull(configuration.get("rangeStart"), configuration.get("start"), 0), state.vars));
+                int end = toInt(resolveValue(firstNonNull(configuration.get("rangeEnd"), configuration.get("end"), 0), state.vars));
+                int stepSize = Math.max(1, toInt(resolveValue(firstNonNull(configuration.get("rangeStep"),
+                        configuration.get("step"), 1), state.vars)));
                 items = new ArrayList<>();
                 for (int v = start; v <= end && items.size() < maxIterations; v += stepSize) {
                     items.add(v);
@@ -90,6 +94,10 @@ final class IterationNodes {
             if (items != null && i < items.size()) {
                 state.vars.put("item", items.get(i));
                 state.vars.put("currentItem", items.get(i));
+                String itemVariable = asString(configuration.get("itemVariable"));
+                if (itemVariable != null && !itemVariable.isBlank() && !"item".equals(itemVariable)) {
+                    state.vars.put(itemVariable.strip(), items.get(i));
+                }
             }
 
             Map<String, Object> before = new HashMap<>(state.vars);

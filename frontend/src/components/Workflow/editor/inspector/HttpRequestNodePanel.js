@@ -2,7 +2,7 @@ import React from 'react';
 import { testHttpConnection } from '../httpConnectionTest';
 
 export default function HttpRequestNodePanel({ ctx }) {
-  const { handleNodeChange, saveNodeConfiguration, selectedNode, t } = ctx;
+  const { handleNodeChange, selectedNode, t } = ctx;
   return (
     <>
       <div>
@@ -96,7 +96,7 @@ export default function HttpRequestNodePanel({ ctx }) {
             })
           }
           rows={3}
-          placeholder='{\n  "key": "${input.value}"\n}'
+          placeholder={'{\n  "key": "${input.value}"\n}'}
           className="input w-full font-mono"
         />
       </div>
@@ -146,21 +146,16 @@ export default function HttpRequestNodePanel({ ctx }) {
         </div>
       </div>
 
-      {/* Save Configuration Button */}
+      {/* The node is saved with the workflow; this only tries the call. */}
       <div className="mt-4 pt-4 border-t border-gray-200">
-        <div className="flex gap-2">
-          <button type="button" onClick={() => saveNodeConfiguration(selectedNode.id)} className="btn-primary flex-1">
-            Save Configuration
-          </button>
-          <button
-            type="button"
-            onClick={() => testHttpConnection(selectedNode.data.configuration)}
-            disabled={!selectedNode.data.configuration?.url}
-            className="btn-primary"
-          >
-            Test Connection
-          </button>
-        </div>
+        <button
+          type="button"
+          onClick={() => testHttpConnection(selectedNode.data.configuration)}
+          disabled={!selectedNode.data.configuration?.url}
+          className="btn-primary w-full"
+        >
+          Test Connection
+        </button>
       </div>
     </>
   );

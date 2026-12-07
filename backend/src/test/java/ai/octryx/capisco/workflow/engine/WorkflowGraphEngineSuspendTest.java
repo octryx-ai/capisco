@@ -193,4 +193,20 @@ class WorkflowGraphEngineSuspendTest extends WorkflowExecutionFixture {
         subflowVersion.setNodesData(om.writeValueAsString(List.of(node("cs1", "startNode", null))));
         subflowVersion.setEdgesData("[]");
     }
+
+    @Test
+    @DisplayName("A subflow picked in the editor (selectedWorkflow) runs that workflow")
+    void subflowPickedInEditor() throws Exception {
+        givenChildWorkflow();
+        List<Map<String, Object>> nodes = List.of(
+                node("s1", "startNode", null),
+                nodeWithConfig("sub1", "subflowNode", Map.of("selectedWorkflow", Map.of("id", 99, "name", "Child"))),
+                node("after", "noopNode", null));
+        List<Map<String, Object>> edges = List.of(edge("s1", "sub1", null), edge("sub1", "after", "success"));
+
+        Map<String, Object> result = engine.execute(nodes, edges, new HashMap<>(), defaultContext());
+
+        assertEquals("completed", result.get("status"));
+        assertTrue(nodeExecuted(result, "after"));
+    }
 }

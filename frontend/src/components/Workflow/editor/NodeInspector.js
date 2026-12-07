@@ -36,6 +36,7 @@ import ExtensionNodePanel from './inspector/ExtensionNodePanel';
 import ListEntryNodePanel from './inspector/ListEntryNodePanel';
 import EventNodePanel from './inspector/EventNodePanel';
 import LoopNodePanel from './inspector/LoopNodePanel';
+import ErrorHandlerNodePanel from './inspector/ErrorHandlerNodePanel';
 
 const nodePanels = {
   dataQueryNode: DataQueryNodePanel,
@@ -73,6 +74,16 @@ const nodePanels = {
   listEntryNode: ListEntryNodePanel,
   eventNode: EventNodePanel,
   loopNode: LoopNodePanel,
+  errorHandlerNode: ErrorHandlerNodePanel,
+};
+
+/**
+ * The name later steps use for a node's result: its label with every character other than letters, digits and _
+ * replaced by _, as the engine stores it (RunState.recordResult); the node id when there is no label.
+ */
+export const resultName = node => {
+  const label = String(node?.data?.label || '').trim();
+  return label ? label.replace(/[^a-zA-Z0-9_]/g, '_') : node?.id;
 };
 
 /** Right sidebar with the properties of the selected node. */
@@ -126,6 +137,12 @@ export default function NodeInspector({ ctx }) {
             onChange={(e) => handleNodeChange(selectedNode.id, { label: e.target.value })}
             className="input w-full"
           />
+          {selectedNode.type !== 'startNode' && (
+            <div className="text-xs text-gray-500 mt-1" data-testid="node-result-name">
+              {translate('componentProps.workflow.editor.resultName', 'Later steps read its result as')}{' '}
+              <code>{resultName(selectedNode)}</code>
+            </div>
+          )}
         </div>
 
         {/* Node type specific properties */}

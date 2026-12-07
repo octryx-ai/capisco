@@ -18,23 +18,23 @@ export default function ExpressionNodePanel({ ctx }) {
           <div className="font-medium mb-1">{translate('componentProps.workflow.node.expression.help.title', 'Expression Help')}</div>
           <div>{translate('componentProps.workflow.node.expression.help.vars', 'Supports ${var} interpolation from workflow context.')}</div>
           <div>{translate('componentProps.workflow.node.expression.help.numeric', 'If the result is a pure number, it is returned as numeric.')}</div>
-          <div className="mt-1">
-            {translate('componentProps.workflow.node.expression.help.future', 'More operators (math/logic) can be added in next phases.')}
-          </div>
           <div className="mt-1 text-gray-500 dark:text-gray-400">
             {translate('componentProps.workflow.node.expression.help.example', 'Example: expression = "Order_${orderId}" → Result: "Order_123"')}
           </div>
         </div>
       </div>
       <div>
-        <label className="block text-sm font-medium text-gray-700 mb-1">{translate('componentProps.workflow.node.expression.result', 'Result Variable')}</label>
+        <label className="block text-sm font-medium text-gray-700 mb-1">{translate('componentProps.workflow.node.expression.keep', 'Also keep the result as (optional)')}</label>
         <input
           type="text"
           value={selectedNode.data.configuration?.resultVar || ''}
           onChange={e => handleNodeChange(selectedNode.id, { configuration: { ...selectedNode.data.configuration, resultVar: e.target.value } })}
-          placeholder={translate('componentProps.workflow.node.expression.result.ph', 'resultVar')}
+          placeholder="orderName"
           className="input w-full"
         />
+        <div className="text-xs text-gray-500 mt-1">
+          {translate('componentProps.workflow.node.expression.keep.help', 'The value is always this node\'s result; a name here keeps it under that variable too, e.g. for a condition.')}
+        </div>
       </div>
       <div>
         <label className="block text-sm font-medium text-gray-700 mb-1">

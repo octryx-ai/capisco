@@ -1,4 +1,5 @@
 import React from 'react';
+import DataSourceSelect from './DataSourceSelect';
 
 export default function LockNodePanel({ ctx }) {
   const { handleNodeChange, selectedNode } = ctx;
@@ -8,19 +9,7 @@ export default function LockNodePanel({ ctx }) {
         Holds a key exclusively for this run. The lock is a field on the record itself, so any store can carry it. If the key is already taken the run waits and
         retries. It is released at every exit - also after a failure - unless you switch that off below.
       </p>
-      <div>
-        <label className="block text-xs font-medium text-gray-600 mb-1">Datasource ID *</label>
-        <input
-          type="number"
-          value={selectedNode.data?.configuration?.dataSourceId ?? ''}
-          onChange={e =>
-            handleNodeChange(selectedNode.id, {
-              configuration: { ...selectedNode.data?.configuration, dataSourceId: e.target.value ? Number(e.target.value) : null }
-            })
-          }
-          className="input w-full"
-        />
-      </div>
+      <DataSourceSelect ctx={ctx} />
       <div>
         <label className="block text-xs font-medium text-gray-600 mb-1">Table</label>
         <input

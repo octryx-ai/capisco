@@ -18,7 +18,7 @@ public class TransformNodeService {
                             ? String.valueOf(configuration.get("inputVar"))
                             : "data";
             String outputVar =
-                    configuration.get("outputVar") instanceof String
+                    configuration.get("outputVar") instanceof String o && !o.isBlank()
                             ? (String) configuration.get("outputVar")
                             : null;
             @SuppressWarnings("unchecked")
@@ -26,10 +26,8 @@ public class TransformNodeService {
                     configuration.get("transformations") instanceof List
                             ? (List<Map<String, Object>>) configuration.get("transformations")
                             : List.of();
-            Object input =
-                    variables != null
-                            ? variables.getOrDefault(inputVar, variables.get("data"))
-                            : null;
+            Object found = RunValues.find(variables, inputVar);
+            Object input = found != null ? found : variables != null ? variables.get("data") : null;
 
             Object result;
             if (input instanceof List) {

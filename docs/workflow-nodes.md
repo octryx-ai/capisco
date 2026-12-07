@@ -5,7 +5,7 @@ the core (listed here) and by modules (see [Modules](modules.md)) and appear in 
 group. Generated from the editor's palette and the core's node types; do not edit by hand. How the editor,
 runs, approvals and schedules work: [Workflows](workflows.md).
 
-36 built-in nodes, 11 core extension nodes.
+34 built-in nodes, 11 core extension nodes.
 
 ## Basic nodes
 
@@ -14,7 +14,6 @@ runs, approvals and schedules work: [Workflows](workflows.md).
 | Start | `startNode` | Entry point for the workflow |
 | Response | `responseNode` | Format and return workflow response |
 | Timer | `timerNode` | Wait for a specified time |
-| Action | `actionNode` | Execute a generic action step |
 
 ## Flow control
 
@@ -65,7 +64,6 @@ runs, approvals and schedules work: [Workflows](workflows.md).
 | Insert or update | `upsertNode` | Write a record without checking first whether it already exists |
 | Connector | `connectorNode` | Run a configured connector operation (read or write) with the rights of the user the run acts for; after an approval that is the user who started it |
 | Tenant property | `tenantPropertyNode` | Set or clear one property of a tenant or alias, checked and audited like tenant management (admins only) |
-| List entry | `listEntryNode` | Create, change or end one list entry for a tenant, checked and audited like List Management (as the flow user) |
 | Field mapping | `mappingNode` | Map fields from one data model to another, field by field |
 
 ## Extensions of the core
@@ -175,11 +173,11 @@ Starts the clocks of a service target policy on an object, pauses or resumes the
 | Setting | Label | Kind |
 | --- | --- | --- |
 | `operation` | Operation | select |
-| `policy` | Policy | text |
+| `policy` | Policy (Start, Change policy) | text |
 | `objectType` | Object type | text |
 | `objectId` | Object id | text |
-| `reason` | Reason (pause) | text |
-| `targets` | Targets | text |
+| `reason` | Reason (Pause) | text |
+| `targets` | Targets (Meet) | text |
 
 ### Emit event (`event.emit`)
 

@@ -98,11 +98,27 @@ final class RunState {
     /** Stores a node result under its id and, if not taken, under its sanitized label. */
     void recordResult(String nodeId, Map<String, Object> data, Map<String, Object> result) {
         vars.put(nodeId, result);
-        String label = WorkflowContextExpressions.asString(data.get("label"));
-        if (label != null && !label.isBlank()) {
-            vars.putIfAbsent(label.trim().replaceAll("[^a-zA-Z0-9_]", "_"), result);
+        aliasResult(nodeId, data);
+    }
+
+    /**
+     * Makes the result a node left under its id also readable under its label, letters, digits and _ only (the editor
+     * shows that name), e.g. "Load orders" as Load_orders. A name already taken is left alone.
+     */
+    void aliasResult(String nodeId, Map<String, Object> data) {
+        Object result = vars.get(nodeId);
+        String label = data == null ? null : WorkflowContextExpressions.asString(data.get("label"));
+        if (result == null || label == null || label.isBlank()) return;
+        String alias = label.trim().replaceAll("[^a-zA-Z0-9_]", "_");
+        if (alias.equals(nodeId)) return;
+        // A node keeps its own alias current (a loop runs it again); a name something else set is left alone.
+        if (!vars.containsKey(alias) || nodeId.equals(aliasOwners.get(alias))) {
+            vars.put(alias, result);
+            aliasOwners.put(alias, nodeId);
         }
     }
+
+    private final Map<String, String> aliasOwners = new java.util.HashMap<>();
 
     void addStep(String nodeType, String nodeId, String status, String message) {
         path.add(WorkflowContextExpressions.step(nodeType, nodeId, status, message));

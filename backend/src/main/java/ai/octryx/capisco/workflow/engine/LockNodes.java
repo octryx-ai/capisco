@@ -52,7 +52,7 @@ final class LockNodes {
                     new HashMap<>());
         }
         state.addStep("lockNode", nodeId, "success",
-                "Lock taken on " + result.get("key") + " (Versuche: " + result.get("attempts") + ")");
+                "Lock taken on " + result.get("key") + " (attempts: " + result.get("attempts") + ")");
         return NodeOutcome.ok();
     }
 

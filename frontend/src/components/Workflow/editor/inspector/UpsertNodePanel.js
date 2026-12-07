@@ -1,4 +1,5 @@
 import React from 'react';
+import DataSourceSelect from './DataSourceSelect';
 
 export default function UpsertNodePanel({ ctx }) {
   const { handleNodeChange, selectedNode } = ctx;
@@ -8,19 +9,7 @@ export default function UpsertNodePanel({ ctx }) {
         Updates first and inserts only if no row was affected. Values are passed as parameters, so quotes or special characters in the data cannot change the
         statement.
       </p>
-      <div>
-        <label className="block text-xs font-medium text-gray-600 mb-1">Data source ID *</label>
-        <input
-          type="number"
-          value={selectedNode.data?.configuration?.dataSourceId ?? ''}
-          onChange={e =>
-            handleNodeChange(selectedNode.id, {
-              configuration: { ...selectedNode.data?.configuration, dataSourceId: e.target.value ? Number(e.target.value) : null }
-            })
-          }
-          className="input w-full"
-        />
-      </div>
+      <DataSourceSelect ctx={ctx} />
       <div>
         <label className="block text-xs font-medium text-gray-600 mb-1">Table *</label>
         <input

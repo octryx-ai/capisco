@@ -49,7 +49,7 @@ const FunctionEditor = ({ node, onChange, availableVariables = [] }) => {
             </select>
           </div>
           <div>
-            <label className="block text-sm font-medium text-gray-700 dark:text-gray-300 mb-1">Input Variable</label>
+            <label className="block text-sm font-medium text-gray-700 dark:text-gray-300 mb-1">Value from (variable or path)</label>
             {varControl}
           </div>
         </div>
@@ -66,7 +66,7 @@ const FunctionEditor = ({ node, onChange, availableVariables = [] }) => {
           </div>
         )}
         <div>
-          <label className="block text-sm font-medium text-gray-700 dark:text-gray-300 mb-1">Result Variable</label>
+          <label className="block text-sm font-medium text-gray-700 dark:text-gray-300 mb-1">Also keep the result as (optional)</label>
           <input type="text" value={cfg.resultVar || ''} onChange={(e)=> setCfg({ resultVar: e.target.value })} className="input w-full" />
         </div>
       </div>

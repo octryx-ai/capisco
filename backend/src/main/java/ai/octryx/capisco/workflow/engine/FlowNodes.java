@@ -68,13 +68,17 @@ final class FlowNodes {
         Map<String, Object> result = new HashMap<>();
         result.put("success", true);
         result.put("authorized", auth.isAuthorized());
-        result.put("message", auth.getMessage());
+        // The editor's "Custom Denied Message" replaces the technical reason for the people who see the answer.
+        String custom = configuration.get("customResponses") instanceof Map<?, ?> responses
+                ? asString(responses.get("denied")) : null;
+        String message = !auth.isAuthorized() && custom != null && !custom.isBlank() ? custom.strip() : auth.getMessage();
+        result.put("message", message);
         if (!auth.isAuthorized()) {
             result.put("errorCode", auth.getErrorCode());
         }
         state.vars.put(nodeId, result);
         state.addStep("authorizationNode", nodeId, "success",
-                auth.isAuthorized() ? "Authorized" : "Denied: " + auth.getMessage());
+                auth.isAuthorized() ? "Authorized" : "Denied: " + message);
         return NodeOutcome.withHandles(auth.isAuthorized() ? "authorized" : "denied");
     }
 
@@ -183,8 +187,10 @@ final class FlowNodes {
         if (depth >= MAX_SUBFLOW_DEPTH) {
             return NodeOutcome.fail("Maximum subflow nesting depth exceeded (" + MAX_SUBFLOW_DEPTH + ")");
         }
-        Long workflowId = toLong(firstNonNull(configuration.get("workflowId"), configuration.get("subflowId")));
-        String workflowName = asString(configuration.get("workflowName"));
+        // The editor's picker keeps the chosen workflow as selectedWorkflow {id, name}.
+        Map<?, ?> picked = configuration.get("selectedWorkflow") instanceof Map<?, ?> m ? m : Map.of();
+        Long workflowId = toLong(firstNonNull(configuration.get("workflowId"), configuration.get("subflowId"), picked.get("id")));
+        String workflowName = asString(firstNonNull(configuration.get("workflowName"), picked.get("name")));
 
         Workflow workflow = null;
         if (workflowId != null) {

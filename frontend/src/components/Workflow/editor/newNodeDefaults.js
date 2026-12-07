@@ -163,7 +163,7 @@ export const applyNewNodeDefaults = (newNode, type, { entryPoint, setActiveTab }
       newNode.data.onOpenEditor = nid => setActiveTab(`function:${nid}`);
       break;
     case 'joinNode':
-      newNode.data.configuration = { joinType: 'INNER', leftKey: '', rightKey: '', leftAlias: 'Left', rightAlias: 'Right' };
+      newNode.data.configuration = { joinType: 'INNER', leftVar: '', rightVar: '', leftKey: '', rightKey: '' };
       newNode.data.onOpenEditor = nid => setActiveTab(`join:${nid}`);
       break;
     case 'validationNode':

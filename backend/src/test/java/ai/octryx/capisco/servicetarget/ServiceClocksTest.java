@@ -164,4 +164,27 @@ class ServiceClocksTest {
         all.put("objectId", "T-7");
         return new ai.octryx.capisco.moduleapi.workflow.NodeCall("targets", all, Map.of(), "system", 1L, 9L);
     }
+
+    @Test
+    @DisplayName("Change policy: running clocks keep the time used and count the new target from now; met ones stay")
+    void changePolicy() {
+        policy(60);
+        policies.save(1, "Critical", new PolicyDefinition(null, List.of(
+                new PolicyDefinition.Target("response", "First response", 15, 80, ReopenRule.KEEP),
+                new PolicyDefinition.Target("resolution", "Resolution", 240, 80, ReopenRule.CONTINUE))), "initial");
+        clocks.start(ticket, "Standard", "mail");
+        now.set("2026-12-08T02:20:00Z");
+        clocks.meet(ticket, Set.of("response"), "lea");
+        now.set("2026-12-08T03:00:00Z");
+        List<ServiceClock> changed = clocks.change(ticket, "Critical", "lea");
+        assertEquals(List.of("resolution"), changed.stream().map(ServiceClock::getTargetKey).toList(), "met stays met");
+        ServiceClock resolution = clock("resolution");
+        assertEquals("Critical", resolution.getPolicyName());
+        assertNull(resolution.getCalendar(), "the new policy counts around the clock");
+        assertEquals(Instant.parse("2026-12-08T06:00:00Z"), resolution.getDueAt(), "60 of 240 minutes used, 180 left");
+        assertEquals(ClockState.MET, clock("response").getState());
+        assertEquals("Standard", clock("response").getPolicyName());
+        assertTrue(clocks.change(ticket, "Critical", "lea").isEmpty(), "the same policy again changes nothing");
+        assertEquals(ServiceClockEvent.Kind.CHANGED, db.eventRows.get(db.eventRows.size() - 1).getKind());
+    }
 }

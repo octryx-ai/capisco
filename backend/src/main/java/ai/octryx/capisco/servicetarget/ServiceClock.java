@@ -66,6 +66,27 @@ public class ServiceClock {
         this.state = ClockState.MET;
     }
 
+    /**
+     * Moves a running or paused clock to another policy's target (a raised priority, say): the working minutes used so
+     * far stay, the new time and calendar count from now. A met clock stays as it is; false when nothing changed.
+     */
+    boolean retarget(ServiceTargetPolicy policy, PolicyDefinition definition, PolicyDefinition.Target target, Instant now,
+                     BusinessTime before, BusinessTime after) {
+        if (state == ClockState.MET) return false;
+        if (policyId.equals(policy.getId()) && policyVersion == policy.getVersion()) return false;
+        if (state == ClockState.RUNNING) usedMinutes += before.minutesBetween(segmentStart, now);
+        this.label = target.label();
+        this.policyId = policy.getId();
+        this.policyName = policy.getName();
+        this.policyVersion = policy.getVersion();
+        this.minutes = target.minutes();
+        this.warnPercent = target.warnPercent();
+        this.onReopen = target.onReopen();
+        this.calendar = definition.calendar();
+        if (state == ClockState.RUNNING) run(now, after);
+        return true;
+    }
+
     /** Starts a fresh cycle with the full time. */
     void start(Instant now, BusinessTime time) {
         cycle++;

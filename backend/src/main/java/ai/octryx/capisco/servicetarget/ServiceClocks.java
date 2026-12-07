@@ -67,6 +67,34 @@ public class ServiceClocks {
         return started;
     }
 
+    /**
+     * Moves the object to another policy: running and paused clocks take its targets with the time they used so far,
+     * targets without a clock start, met ones stay met. A clock of a target the new policy lacks keeps running.
+     */
+    @Transactional
+    public List<ServiceClock> change(Subject s, String policyName, String actor) {
+        ServiceTargetPolicies.Current current = policies.active(s.workspaceId(), policyName)
+                .orElseThrow(() -> new NoSuchElementException("No active service target policy '" + policyName + "'"));
+        Map<String, ServiceClock> existing = byTarget(s);
+        Instant now = clock.instant();
+        List<ServiceClock> changed = new ArrayList<>();
+        String detail = current.policy().getName() + " v" + current.policy().getVersion();
+        for (PolicyDefinition.Target target : current.definition().targets()) {
+            ServiceClock c = existing.get(target.key());
+            if (c == null) {
+                c = new ServiceClock(s.workspaceId(), s.type(), s.id(), current.policy(), current.definition(), target);
+                c.start(now, time(c.getCalendar()));
+                changed.add(clocks.save(c));
+                record(c, Kind.STARTED, now, actor, detail);
+            } else if (c.retarget(current.policy(), current.definition(), target, now, time(c.getCalendar()),
+                    time(current.definition().calendar()))) {
+                changed.add(clocks.save(c));
+                record(c, Kind.CHANGED, now, actor, detail);
+            }
+        }
+        return changed;
+    }
+
     @Transactional
     public List<ServiceClock> pause(Subject s, String reason, String actor) {
         Instant now = clock.instant();

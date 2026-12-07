@@ -279,4 +279,29 @@ class WorkflowGraphEngineIterationTest extends WorkflowExecutionFixture {
         assertTrue(FakeKeyValueNodeService.calls.contains("RELEASE_LOCK"),
                 "the clean-up matters most when something failed, was: " + FakeKeyValueNodeService.calls);
     }
+
+    @Test
+    @DisplayName("A loop configured in the editor: its list, item name and range keys are read")
+    void loopWithEditorKeys() {
+        List<Object> seen = new ArrayList<>();
+        scriptRunner.inlineHandler = (content, vars) -> {
+            seen.add(vars.containsKey("order") ? vars.get("order") : vars.get("i"));
+            return Map.of();
+        };
+        List<Map<String, Object>> edges = List.of(edge("s1", "l1", null), edge("l1", "body", "loop-body"));
+        engine.execute(List.of(node("s1", "startNode", null),
+                nodeWithConfig("l1", "loopNode", Map.of("loopType", "FOR_EACH", "arrayVariable", "orders", "itemVariable", "order")),
+                node("body", "scriptNode", new HashMap<>(Map.of("scriptContent", "x")))), edges,
+                new HashMap<>(Map.of("orders", List.of("o-1", "o-2"))), defaultContext());
+        assertEquals(List.of("o-1", "o-2"), seen, "the items under the editor's item name");
+        seen.clear();
+        scriptRunner.inlineHandler = (content, vars) -> {
+            seen.add(vars.get("item"));
+            return Map.of();
+        };
+        engine.execute(List.of(node("s1", "startNode", null),
+                nodeWithConfig("l1", "loopNode", Map.of("loopType", "FOR_RANGE", "start", 2, "end", 6, "step", 2)),
+                node("body", "scriptNode", new HashMap<>(Map.of("scriptContent", "x")))), edges, new HashMap<>(), defaultContext());
+        assertEquals(List.of(2, 4, 6), seen, "the range from the editor's start, end and step");
+    }
 }

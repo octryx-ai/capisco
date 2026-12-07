@@ -26,7 +26,7 @@ public class FunctionNodeService {
             String replacement = configuration.get("replacement") != null ? String.valueOf(configuration.get("replacement")) : "";
             String resultVar = configuration.get("resultVar") instanceof String ? (String) configuration.get("resultVar") : null;
 
-            Object v = variables != null ? variables.get(inputVar) : null;
+            Object v = RunValues.find(variables, inputVar);
             String s = v != null ? String.valueOf(v) : "";
             String res;
             switch (op) {

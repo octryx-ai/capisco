@@ -74,14 +74,15 @@
   font-size: 12px;
   border-radius: var(--apb-radius-sm, 3px);
   border-color: var(--apb-border);
-  background: var(--apb-surface-sunken);
+  /* background-color, not background: a select keeps its chevron and so reads as a choice, not a locked field. */
+  background-color: var(--apb-surface-sunken);
   color: var(--apb-heading);
 }
 .wf-inspector__body .input:focus,
 .wf-inspector__body input:focus,
 .wf-inspector__body select:focus,
 .wf-inspector__body textarea:focus {
-  background: var(--apb-surface);
+  background-color: var(--apb-surface);
   border-color: var(--cs-accent, #2d72d2);
 }
 

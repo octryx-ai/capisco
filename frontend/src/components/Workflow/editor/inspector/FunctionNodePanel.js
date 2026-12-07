@@ -21,7 +21,7 @@ export default function FunctionNodePanel({ ctx }) {
           </select>
         </div>
         <div>
-          <label className="block text-sm font-medium text-gray-700 mb-1">Input Var</label>
+          <label className="block text-sm font-medium text-gray-700 mb-1">Value from (variable or path)</label>
           <input
             type="text"
             value={selectedNode.data.configuration?.inputVar || ''}
@@ -54,7 +54,7 @@ export default function FunctionNodePanel({ ctx }) {
         </div>
       )}
       <div>
-        <label className="block text-sm font-medium text-gray-700 mb-1">Result Var</label>
+        <label className="block text-sm font-medium text-gray-700 mb-1">Also keep the result as (optional)</label>
         <input
           type="text"
           value={selectedNode.data.configuration?.resultVar || ''}

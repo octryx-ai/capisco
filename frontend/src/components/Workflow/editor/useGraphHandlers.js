@@ -5,6 +5,7 @@ import { arrange } from '../layout';
 import { getEdgeStyle } from './flowConfig';
 import { applyValidationToNode } from './nodeValidation';
 import { applyNewNodeDefaults } from './newNodeDefaults';
+import { paletteName } from '../NodeSidebar';
 
 /** Canvas interaction: selection, node and edge changes, drop of new nodes, roles of the start node. */
 export default function useGraphHandlers(s, { translate }) {
@@ -137,7 +138,7 @@ export default function useGraphHandlers(s, { translate }) {
         type,
         position,
         data: {
-          label: translate(`componentProps.workflow.sidebar.node.${type.replace('Node', '')}`, type.replace('Node', '')),
+          label: translate(`componentProps.workflow.sidebar.node.${type.replace('Node', '')}`, paletteName(type) || type.replace('Node', '')),
           onDelete: handleNodeDelete,
           onNodeChange: handleNodeChange
         },

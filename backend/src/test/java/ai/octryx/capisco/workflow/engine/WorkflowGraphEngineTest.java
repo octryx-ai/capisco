@@ -346,4 +346,61 @@ class WorkflowGraphEngineTest extends WorkflowExecutionFixture {
         assertFalse(engine.evaluateCondition("", vars));
         assertFalse(engine.evaluateCondition(null, vars));
     }
+
+    @Test
+    @DisplayName("Authorization: the editor's custom denied message is the answer")
+    void authorizationCustomMessage() {
+        authService.authorized = false;
+        List<Map<String, Object>> nodes = List.of(
+                node("s1", "startNode", null),
+                nodeWithConfig("a1", "authorizationNode", Map.of("requiredRoles", List.of("ADMIN"),
+                        "customResponses", Map.of("denied", "Only the desk lead may do this."))),
+                node("denied", "noopNode", null));
+        List<Map<String, Object>> edges = List.of(edge("s1", "a1", null), edge("a1", "denied", "denied"));
+
+        Map<String, Object> result = engine.execute(nodes, edges, new HashMap<>(), defaultContext());
+
+        Map<?, ?> step = path(result).stream().filter(s -> "a1".equals(s.get("nodeId")) && "success".equals(s.get("status"))).findFirst().orElseThrow();
+        assertTrue(String.valueOf(step.get("message")).contains("Only the desk lead may do this."), String.valueOf(step));
+    }
+
+    @Test
+    @DisplayName("A node's 'keep the result as' name holds its value for later conditions")
+    void namedResults() {
+        List<Map<String, Object>> nodes = List.of(
+                node("s1", "startNode", null),
+                nodeWithConfig("e1", "expressionNode", Map.of("expression", "Order_${id}", "resultVar", "orderName")),
+                nodeWithConfig("a1", "aggregatorNode", Map.of("inputVar", "lines", "outputVar", "totals",
+                        "aggregations", List.of(Map.of("type", "sum", "field", "amount", "as", "total")))),
+                nodeWithConfig("c1", "conditionalNode", Map.of("branches", List.of(Map.of("label", "named",
+                        "condition", "orderName === 'Order_7' && totals[0].total === 12")))),
+                node("yes", "noopNode", null));
+        List<Map<String, Object>> edges = List.of(edge("s1", "e1", null), edge("e1", "a1", null), edge("a1", "c1", null),
+                edge("c1", "yes", "branch-0"));
+        Map<String, Object> input = new HashMap<>(Map.of("id", 7,
+                "lines", List.of(Map.of("amount", 5), Map.of("amount", 7))));
+
+        Map<String, Object> result = engine.execute(nodes, edges, input, defaultContext());
+
+        assertTrue(nodeExecuted(result, "yes"), String.valueOf(path(result)));
+    }
+
+    @Test
+    @DisplayName("Every node's result is also readable under its label, as the editor shows it")
+    void resultUnderLabel() {
+        Map<String, Object> expression = new HashMap<>(Map.of("label", "Order name",
+                "configuration", Map.of("expression", "Order_${id}")));
+        List<Map<String, Object>> nodes = List.of(
+                node("s1", "startNode", null),
+                Map.of("id", "expressionNode-1a2b3c4d", "type", "expressionNode", "data", expression),
+                nodeWithConfig("c1", "conditionalNode", Map.of("branches", List.of(Map.of("label", "by label",
+                        "condition", "Order_name.result === 'Order_7'")))),
+                node("yes", "noopNode", null));
+        List<Map<String, Object>> edges = List.of(edge("s1", "expressionNode-1a2b3c4d", null),
+                edge("expressionNode-1a2b3c4d", "c1", null), edge("c1", "yes", "branch-0"));
+
+        Map<String, Object> result = engine.execute(nodes, edges, new HashMap<>(Map.of("id", 7)), defaultContext());
+
+        assertTrue(nodeExecuted(result, "yes"), String.valueOf(path(result)));
+    }
 }

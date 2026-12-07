@@ -7,7 +7,6 @@ import {
   ExternalLink,
   GitMerge,
   CheckCircle,
-  CornerDownRight,
   Workflow,
   Webhook,
   Infinity,
@@ -32,7 +31,7 @@ import {
 import useDynamicTranslation from '../../hooks/useDynamicTranslation';
 import ExtensionPaletteGroup, { extensionMatches } from './ExtensionPaletteGroup';
 import useWorkflowExtensionNodes from './editor/useWorkflowExtensionNodes';
-import { Database, Plug, Building2, ListPlus } from 'lucide-react';
+import { Database, Plug, Building2 } from 'lucide-react';
 import { Box } from 'lucide-react';
 import { Grid } from 'lucide-react';
 import { BarChart3, Merge, Shield as ShieldIcon } from 'lucide-react';
@@ -221,13 +220,6 @@ const nodeTypes = [
     category: 'flow'
   },
   {
-    type: 'actionNode',
-    name: 'Action',
-    description: 'Execute a generic action step',
-    icon: <CornerDownRight className="text-node-io-600" />,
-    category: 'basic'
-  },
-  {
     type: 'queueNode',
     name: 'Queue',
     description: 'Send a message to Kafka, ActiveMQ or SQS',
@@ -291,13 +283,6 @@ const nodeTypes = [
     category: 'advanced'
   },
   {
-    type: 'listEntryNode',
-    name: 'List entry',
-    description: 'Create, change or end one list entry for a tenant, checked and audited like List Management (as the flow user)',
-    icon: <ListPlus className="text-node-data-600" />,
-    category: 'advanced'
-  },
-  {
     type: 'mappingNode',
     name: 'Field mapping',
     description: 'Map fields from one data model to another, field by field',
@@ -317,6 +302,9 @@ const groupNodesByCategory = nodes => {
     return acc;
   }, {});
 };
+
+/** The palette name of a node type, e.g. 'Data Query' for dataQueryNode. */
+export const paletteName = type => nodeTypes.find(n => n.type === type)?.name;
 
 const NodeSidebar = ({ onDragStart, existingNodes = [], collapsed = false, onToggleCollapse }) => {
   const { translate } = useDynamicTranslation();

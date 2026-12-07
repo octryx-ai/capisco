@@ -1,6 +1,5 @@
 /**
  * The event node's rule, shared by the message and the valid flag below.
- * Node types without a rule count as configured, which is a known gap.
  */
 export const eventNodeProblem = (cfg, translate) => {
   if (!(cfg.title || '').trim()) {
@@ -18,84 +17,92 @@ export const eventNodeProblem = (cfg, translate) => {
   return null;
 };
 
-/** The problem shown in the inspector banner, or null when the node is configured. */
+const blank = value => !String(value ?? '').trim();
+const empty = value => !Array.isArray(value) || value.length === 0;
+
+/**
+ * The problem shown in the inspector banner and on the canvas, or null when the node has what it needs to run. One
+ * rule per node type; the keys are the ones the engine reads.
+ */
 export const getValidationMessageFor = (node, translate) => {
   if (!node) return null;
   const cfg = node.data?.configuration || {};
+  const v = (key, text, values) => translate(`componentProps.workflow.validation.${key}`, text, values);
   switch (node.type) {
     case 'extensionNode': {
-      if (!node.data?.extensionType) return translate('componentProps.workflow.validation.extension.type', 'The node type is missing.');
-      const missing = (node.data.requiredSettings || []).filter(name => !String(cfg[name] ?? '').trim());
-      return missing.length ? translate('componentProps.workflow.validation.extension.required', 'Required: {{fields}}', { fields: missing.join(', ') }) : null;
+      if (!node.data?.extensionType) return v('extension.type', 'The node type is missing.');
+      const missing = (node.data.requiredSettings || []).filter(name => blank(cfg[name]));
+      return missing.length ? v('extension.required', 'Required: {{fields}}', { fields: missing.join(', ') }) : null;
     }
     case 'expressionNode':
-      if (!cfg.expression) return translate('componentProps.workflow.validation.expression.missing', 'Expression is required.');
-      return null;
+      return blank(cfg.expression) ? v('expression.missing', 'Expression is required.') : null;
     case 'decisionTableNode':
-      if (!cfg.rules || cfg.rules.length === 0) return 'At least one rule is required.';
-      return null;
+      return empty(cfg.rules) ? v('decisionTable.rules', 'At least one rule is required.') : null;
     case 'dataQueryNode':
-      if (!cfg.query) return translate('componentProps.workflow.validation.dataquery.query', 'SQL query is required.');
-      return null;
+      if (blank(cfg.dataSourceId)) return v('dataquery.source', 'Choose a data source.');
+      return blank(cfg.query) ? v('dataquery.query', 'SQL query is required.') : null;
     case 'keyValueNode':
-      if (!cfg.key) return translate('componentProps.workflow.validation.keyValue.key', 'Key is required.');
-      if ((cfg.operation || 'GET') === 'SET' && !cfg.value) return translate('componentProps.workflow.validation.keyValue.value', 'Value is required for SET.');
-      if ((cfg.operation || 'GET') === 'EXPIRE' && !(cfg.ttlSeconds > 0))
-        return translate('componentProps.workflow.validation.keyValue.ttl', 'TTL seconds must be > 0 for EXPIRE.');
+      if (blank(cfg.key)) return v('keyValue.key', 'Key is required.');
+      if ((cfg.operation || 'GET') === 'SET' && blank(cfg.value)) return v('keyValue.value', 'Value is required for SET.');
+      if ((cfg.operation || 'GET') === 'EXPIRE' && !(cfg.ttlSeconds > 0)) return v('keyValue.ttl', 'TTL seconds must be > 0 for EXPIRE.');
       return null;
     case 'dataTransformNode':
-      if (!Array.isArray(cfg.transformations) || cfg.transformations.length === 0) return 'At least one transformation is required.';
-      return null;
+      return empty(cfg.transformations) ? v('transform.rules', 'At least one transformation is required.') : null;
     case 'aggregatorNode':
-      if (!Array.isArray(cfg.aggregations) || cfg.aggregations.length === 0) return 'At least one aggregation is required.';
-      return null;
+      return empty(cfg.aggregations) ? v('aggregator.rules', 'Add at least one result (function and column).') : null;
     case 'functionNode':
-      if (!cfg.operation || !cfg.inputVar) return 'Operation and inputVar are required.';
-      return null;
+      return blank(cfg.operation) || blank(cfg.inputVar) ? v('function.required', 'Choose an operation and the value it works on.') : null;
     case 'joinNode':
-      if (!cfg.leftKey || !cfg.rightKey) return 'leftKey and rightKey are required.';
-      return null;
+      if (blank(cfg.leftVar) || blank(cfg.rightVar)) return v('join.rows', 'Name the left and the right rows.');
+      return blank(cfg.leftKey) || blank(cfg.rightKey) ? v('join.keys', 'Name the key column on both sides.') : null;
     case 'validationNode':
-      if (!Array.isArray(cfg.validationRules) || cfg.validationRules.length === 0) return 'At least one validation rule is required.';
-      return null;
+      return empty(cfg.validationRules) ? v('validation.rules', 'At least one validation rule is required.') : null;
     case 'eventNode':
       return eventNodeProblem(cfg, translate);
+    case 'httpRequestNode':
+      return blank(cfg.url) ? v('http.url', 'Give the address (or a path with a service connection).') : null;
+    case 'subflowNode':
+      return blank(cfg.workflowId) && blank(cfg.workflowName) && !cfg.selectedWorkflow
+        ? v('subflow.workflow', 'Choose the workflow to run.') : null;
+    case 'queueNode':
+      return blank(cfg.destination) ? v('queue.destination', 'Give the topic or queue.') : null;
+    case 'scriptNode':
+      return blank(node.data?.linkedScriptId) && blank(node.data?.scriptContent) ? v('script.missing', 'Choose a script.') : null;
+    case 'approvalNode':
+      return blank(cfg.title) ? v('approval.title', 'Give the approval a title.') : null;
+    case 'upsertNode':
+      return blank(cfg.dataSourceId) || blank(cfg.table) || blank(cfg.keyColumns)
+        ? v('upsert.required', 'Choose a data source and give the table and its key columns.') : null;
+    case 'lockNode':
+      if (blank(cfg.dataSourceId)) return v('lock.source', 'Choose a data source.');
+      return blank(cfg.key) || cfg.key === '{}' ? v('lock.key', 'Give the key that is held.') : null;
+    case 'waitForEventNode':
+      return blank(cfg.eventName) ? v('waitForEvent.name', 'Give the name of the event.') : null;
+    case 'idempotencyNode':
+      return blank(cfg.key) ? v('idempotency.key', 'Give the key that identifies a case.') : null;
+    case 'batchNode':
+      return blank(cfg.source?.nodeType) ? v('batch.source', 'Choose what loads a page.') : null;
+    case 'connectorNode':
+      return blank(cfg.operation) ? v('connector.operation', 'Choose the connector operation.') : null;
+    case 'compensationNode':
+      return blank(cfg.nodeType) ? v('compensation.type', 'Choose what the cleanup runs.') : null;
+    case 'mappingNode':
+      return empty(cfg.mappings) ? v('mapping.rows', 'Add at least one field.') : null;
+    case 'authorizationNode':
+      return empty(cfg.requiredRoles) && empty(cfg.deniedRoles) ? v('authorization.roles', 'Choose at least one required or denied role.') : null;
+    case 'loopNode':
+      if ((cfg.loopType || 'FOR_COUNT') === 'FOR_EACH' && blank(cfg.collection) && blank(cfg.arrayVariable)) {
+        return v('loop.collection', 'Name the list to go through.');
+      }
+      if (['WHILE', 'UNTIL'].includes(cfg.loopType) && blank(cfg.condition)) return v('loop.condition', 'Give the condition.');
+      return null;
     default:
       return null;
   }
 };
 
-/** Whether the node's configuration passes the basic checks. */
-export const validateNodeBasic = (node, translate) => {
-  const cfg = node.data?.configuration || {};
-  switch (node.type) {
-    case 'expressionNode':
-      return !!cfg.expression;
-    case 'decisionTableNode':
-      return Array.isArray(cfg.rules) && cfg.rules.length > 0;
-    case 'dataQueryNode':
-      return !!cfg.query;
-    case 'keyValueNode':
-      if (!cfg.key) return false;
-      if ((cfg.operation || 'GET') === 'SET' && !cfg.value) return false;
-      if ((cfg.operation || 'GET') === 'EXPIRE' && !(cfg.ttlSeconds > 0)) return false;
-      return true;
-    case 'dataTransformNode':
-      return Array.isArray(cfg.transformations) && cfg.transformations.length > 0;
-    case 'aggregatorNode':
-      return Array.isArray(cfg.aggregations) && cfg.aggregations.length > 0;
-    case 'functionNode':
-      return !!cfg.operation && !!cfg.inputVar;
-    case 'joinNode':
-      return !!cfg.leftKey && !!cfg.rightKey;
-    case 'validationNode':
-      return Array.isArray(cfg.validationRules) && cfg.validationRules.length > 0;
-    case 'eventNode':
-      return eventNodeProblem(cfg, translate) === null;
-    default:
-      return true;
-  }
-};
+/** Whether the node's configuration passes the checks of the banner above. */
+export const validateNodeBasic = (node, translate) => getValidationMessageFor(node, translate) === null;
 
 /** Marks an invalid node with a red ring and sets data.configured. */
 export const applyValidationToNode = (node, translate) => {

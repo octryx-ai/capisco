@@ -39,10 +39,10 @@
   "serviceTargets.node": "Service targets",
   "serviceTargets.node.description": "Starts the clocks of a service target policy on an object, pauses or resumes them, meets targets, reopens them, moves them to another policy or reads them.",
   "serviceTargets.node.operation": "Operation",
-  "serviceTargets.node.policy": "Policy",
-  "serviceTargets.node.targets": "Targets",
-  "serviceTargets.node.targets.help": "For Meet: target keys separated by commas, e.g. response; empty = all.",
-  "serviceTargets.node.reason": "Reason (pause)",
+  "serviceTargets.node.policy": "Policy (Start, Change policy)",
+  "serviceTargets.node.targets": "Targets (Meet)",
+  "serviceTargets.node.targets.help": "Target keys separated by commas, e.g. response; empty = all.",
+  "serviceTargets.node.reason": "Reason (Pause)",
   "serviceTargets.overdueSince": "overdue since {{time}}",
   "serviceTargets.event.CHANGED": "moved to another policy"
 }

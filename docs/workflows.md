@@ -28,9 +28,15 @@ grid action, form and composer of an App Builder page starts a workflow, never c
 ![The workflow editor: node palette, graph and the workflow's availability](images/workflows/editor.webp)
 
 Conditions on branches and in conditional nodes are JavaScript expressions with the run's variables in scope, for
-example `amount > 100` or `order.data[0].status === 'open'`. A node's result is a variable named after the node id
-(`order.rowCount`, `clock.clocks.resolution.dueAt`); `${...}` placeholders fill values into node settings. A
-condition that cannot be evaluated fails its node.
+example `amount > 100` or `Load_orders.data[0].status === 'open'`. A node's result is kept under its id and under its
+label, with every character other than letters, digits and `_` turned into `_`: a node labelled "Load orders" is read as
+`Load_orders` (`Load_orders.rowCount`, `Load_orders.data`). The inspector shows that name below the label. Data nodes
+(Expression, Function, Aggregator, Join, Transform, Decision Table, Key-Value) can also keep their result under a name of
+your own ("Also keep the result as"). `${...}` placeholders fill values into node settings. A condition that cannot be
+evaluated fails its node.
+
+The inspector tells what a node still needs before it can run (a data source, an address, the workflow to call) and
+marks such nodes on the canvas.
 
 ## Who the run acts for
 

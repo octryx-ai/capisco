@@ -211,7 +211,9 @@ final class GraphRunner {
             }
         }
         try {
-            return dispatcher.dispatch(node, data, configuration, nodeId, type, graph, state);
+            NodeOutcome outcome = dispatcher.dispatch(node, data, configuration, nodeId, type, graph, state);
+            state.aliasResult(nodeId, data);
+            return outcome;
         } catch (Exception e) {
             logger.error("Error executing node {} ({}): {}", nodeId, type, e.getMessage(), e);
             return NodeOutcome.fail("Node " + nodeId + " (" + type + ") failed: " + e.getMessage());

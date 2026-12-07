@@ -36,6 +36,9 @@ export default function SubflowNodePanel({ ctx }) {
                         handleNodeChange(selectedNode.id, {
                           configuration: {
                             ...selectedNode.data.configuration,
+                            // workflowId and workflowName are what the engine runs; selectedWorkflow shows the choice.
+                            workflowId: workflow.id,
+                            workflowName: workflow.name,
                             selectedWorkflow: {
                               id: workflow.id,
                               name: workflow.name,

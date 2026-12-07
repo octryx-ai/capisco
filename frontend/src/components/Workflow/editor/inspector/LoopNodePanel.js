@@ -1,309 +1,88 @@
 import React from 'react';
 
-/** Inspector fields of the loop node. */
+/**
+ * Inspector fields of the loop node. The keys are the ones the engine reads (IterationNodes.loop): collection,
+ * rangeStart/rangeEnd/rangeStep, count, condition, breakCondition, iterationVariable, itemVariable, maxIterations.
+ */
 export default function LoopNodePanel({ ctx }) {
-  const {
-    handleNodeChange, selectedNode
-  } = ctx;
+  const { handleNodeChange, selectedNode, translate } = ctx;
+  const t = (key, fallback) => (translate ? translate(key, fallback) : fallback);
+  const config = selectedNode.data.configuration || {};
+  const loopType = config.loopType || 'FOR_COUNT';
+  const set = patch => handleNodeChange(selectedNode.id, { configuration: { ...config, ...patch } });
+  const field = (key, label, input, help) => (
+    <div>
+      <label className="block text-sm font-medium text-gray-700 mb-1" htmlFor={`loop-${key}`}>{label}</label>
+      {input}
+      {help && <div className="text-xs text-gray-500 dark:text-gray-400 mt-1">{help}</div>}
+    </div>
+  );
+  const number = (key, fallback, min) => (
+    <input id={`loop-${key}`} type="number" min={min} className="input w-full"
+      value={config[key] ?? config[{ rangeStart: 'start', rangeEnd: 'end', rangeStep: 'step' }[key]] ?? fallback}
+      onChange={e => set({ [key]: e.target.value === '' ? fallback : Number(e.target.value) })} />
+  );
+  const text = (key, placeholder, rows) => rows
+    ? <textarea id={`loop-${key}`} rows={rows} className="input w-full" placeholder={placeholder}
+        value={config[key] || ''} onChange={e => set({ [key]: e.target.value })} />
+    : <input id={`loop-${key}`} type="text" className="input w-full" placeholder={placeholder}
+        value={config[key] ?? (key === 'collection' ? config.arrayVariable || '' : '')}
+        onChange={e => set({ [key]: e.target.value })} />;
+
   return (
     <>
-      {selectedNode.type === 'loopNode' && (
+      {field('loopType', t('componentProps.workflow.node.loop.type', 'Loop type'),
+        <select id="loop-loopType" className="input w-full" value={loopType} onChange={e => set({ loopType: e.target.value })}>
+          <option value="FOR_COUNT">{t('componentProps.workflow.node.loop.type.count', 'A fixed number of times')}</option>
+          <option value="FOR_EACH">{t('componentProps.workflow.node.loop.type.each', 'For each item of a list')}</option>
+          <option value="FOR_RANGE">{t('componentProps.workflow.node.loop.type.range', 'For each number from start to end')}</option>
+          <option value="WHILE">{t('componentProps.workflow.node.loop.type.while', 'While a condition is true')}</option>
+          <option value="UNTIL">{t('componentProps.workflow.node.loop.type.until', 'Until a condition becomes true')}</option>
+        </select>)}
+
+      {loopType === 'FOR_COUNT' && field('count', t('componentProps.workflow.node.loop.count', 'Number of times'), number('count', 1, 1))}
+
+      {loopType === 'FOR_EACH' && (
         <>
-          {/* Loop Type */}
-          <div>
-            <label className="block text-sm font-medium text-gray-700 mb-1">
-              Loop Type
-            </label>
-            <select
-              value={selectedNode.data.configuration?.loopType || 'FOR_COUNT'}
-              onChange={(e) => handleNodeChange(selectedNode.id, {
-                configuration: {
-                  ...selectedNode.data.configuration,
-                  loopType: e.target.value
-                }
-              })}
-              className="input w-full"
-            >
-              <option value="FOR_COUNT">For Count - Fixed number of iterations</option>
-              <option value="FOR_EACH">For Each - Iterate over array/list</option>
-              <option value="WHILE">While - Loop while condition is true</option>
-              <option value="UNTIL">Until - Loop until condition becomes true</option>
-              <option value="FOR_RANGE">For Range - Loop from start to end</option>
-            </select>
-          </div>
-
-          {/* Iteration Variable Name */}
-          <div>
-            <label className="block text-sm font-medium text-gray-700 mb-1">
-              Iteration Variable Name
-            </label>
-            <input
-              type="text"
-              value={selectedNode.data.configuration?.iterationVariable || 'i'}
-              onChange={(e) => handleNodeChange(selectedNode.id, {
-                configuration: {
-                  ...selectedNode.data.configuration,
-                  iterationVariable: e.target.value
-                }
-              })}
-              placeholder="e.g. i, index, counter"
-              className="input w-full"
-            />
-            <div className="text-xs text-gray-500 dark:text-gray-400 mt-1">
-              Variable name accessible in loop body (e.g. ${'{i}'})
-            </div>
-          </div>
-
-          {/* Loop Type Specific Configuration */}
-          {selectedNode.data.configuration?.loopType === 'FOR_COUNT' && (
-            <div>
-              <label className="block text-sm font-medium text-gray-700 mb-1">
-                Count *
-              </label>
-              <input
-                type="number"
-                min="1"
-                value={selectedNode.data.configuration?.count || 1}
-                onChange={(e) => handleNodeChange(selectedNode.id, {
-                  configuration: {
-                    ...selectedNode.data.configuration,
-                    count: parseInt(e.target.value) || 1
-                  }
-                })}
-                className="input w-full"
-              />
-              <div className="text-xs text-gray-500 dark:text-gray-400 mt-1">
-                Number of times to execute the loop
-              </div>
-            </div>
-          )}
-
-          {selectedNode.data.configuration?.loopType === 'FOR_EACH' && (
-            <>
-              <div>
-                <label className="block text-sm font-medium text-gray-700 mb-1">
-                  Array Variable *
-                </label>
-                <input
-                  type="text"
-                  value={selectedNode.data.configuration?.arrayVariable || ''}
-                  onChange={(e) => handleNodeChange(selectedNode.id, {
-                    configuration: {
-                      ...selectedNode.data.configuration,
-                      arrayVariable: e.target.value
-                    }
-                  })}
-                  placeholder="e.g. users, items, ${workflow.data}"
-                  className="input w-full"
-                />
-                <div className="text-xs text-gray-500 dark:text-gray-400 mt-1">
-                  Variable containing array/list to iterate over
-                </div>
-              </div>
-              <div>
-                <label className="block text-sm font-medium text-gray-700 mb-1">
-                  Item Variable Name
-                </label>
-                <input
-                  type="text"
-                  value={selectedNode.data.configuration?.itemVariable || 'item'}
-                  onChange={(e) => handleNodeChange(selectedNode.id, {
-                    configuration: {
-                      ...selectedNode.data.configuration,
-                      itemVariable: e.target.value
-                    }
-                  })}
-                  placeholder="e.g. item, user, element"
-                  className="input w-full"
-                />
-                <div className="text-xs text-gray-500 dark:text-gray-400 mt-1">
-                  Variable name for current item (e.g. ${'{item}'})
-                </div>
-              </div>
-            </>
-          )}
-
-          {(selectedNode.data.configuration?.loopType === 'WHILE' || selectedNode.data.configuration?.loopType === 'UNTIL') && (
-            <div>
-              <label className="block text-sm font-medium text-gray-700 mb-1">
-                Condition *
-              </label>
-              <textarea
-                value={selectedNode.data.configuration?.condition || ''}
-                onChange={(e) => handleNodeChange(selectedNode.id, {
-                  configuration: {
-                    ...selectedNode.data.configuration,
-                    condition: e.target.value
-                  }
-                })}
-                rows={3}
-                placeholder="e.g. ${counter} < 10, ${status} == 'pending'"
-                className="input w-full"
-              />
-              <div className="text-xs text-gray-500 dark:text-gray-400 mt-1">
-                Condition expression using variables: {'${variable} operator value'}
-              </div>
-            </div>
-          )}
-
-          {selectedNode.data.configuration?.loopType === 'FOR_RANGE' && (
-            <div className="grid grid-cols-3 gap-3">
-              <div>
-                <label className="block text-sm font-medium text-gray-700 mb-1">
-                  Start *
-                </label>
-                <input
-                  type="number"
-                  value={selectedNode.data.configuration?.start ?? 0}
-                  onChange={(e) => handleNodeChange(selectedNode.id, {
-                    configuration: {
-                      ...selectedNode.data.configuration,
-                      start: parseInt(e.target.value) || 0
-                    }
-                  })}
-                  className="input w-full"
-                />
-              </div>
-              <div>
-                <label className="block text-sm font-medium text-gray-700 mb-1">
-                  End *
-                </label>
-                <input
-                  type="number"
-                  value={selectedNode.data.configuration?.end ?? 10}
-                  onChange={(e) => handleNodeChange(selectedNode.id, {
-                    configuration: {
-                      ...selectedNode.data.configuration,
-                      end: parseInt(e.target.value) || 10
-                    }
-                  })}
-                  className="input w-full"
-                />
-              </div>
-              <div>
-                <label className="block text-sm font-medium text-gray-700 mb-1">
-                  Step
-                </label>
-                <input
-                  type="number"
-                  min="1"
-                  value={selectedNode.data.configuration?.step || 1}
-                  onChange={(e) => handleNodeChange(selectedNode.id, {
-                    configuration: {
-                      ...selectedNode.data.configuration,
-                      step: parseInt(e.target.value) || 1
-                    }
-                  })}
-                  className="input w-full"
-                />
-              </div>
-            </div>
-          )}
-
-          {/* Max Iterations (Safety Limit) */}
-          <div>
-            <label className="block text-sm font-medium text-gray-700 mb-1">
-              Max Iterations (Safety Limit)
-            </label>
-            <input
-              type="number"
-              min="1"
-              max="10000"
-              value={selectedNode.data.configuration?.maxIterations || 1000}
-              onChange={(e) => handleNodeChange(selectedNode.id, {
-                configuration: {
-                  ...selectedNode.data.configuration,
-                  maxIterations: parseInt(e.target.value) || 1000
-                }
-              })}
-              className="input w-full"
-            />
-            <div className="text-xs text-gray-500 dark:text-gray-400 mt-1">
-              Maximum number of iterations to prevent infinite loops
-            </div>
-          </div>
-
-          {/* Timeout */}
-          <div>
-            <label className="block text-sm font-medium text-gray-700 mb-1">
-              Timeout (seconds)
-            </label>
-            <input
-              type="number"
-              min="1"
-              max="3600"
-              value={selectedNode.data.configuration?.timeoutSeconds || 300}
-              onChange={(e) => handleNodeChange(selectedNode.id, {
-                configuration: {
-                  ...selectedNode.data.configuration,
-                  timeoutSeconds: parseInt(e.target.value) || 300
-                }
-              })}
-              className="input w-full"
-            />
-            <div className="text-xs text-gray-500 dark:text-gray-400 mt-1">
-              Maximum execution time for the entire loop
-            </div>
-          </div>
-
-          {/* Break Condition (Optional) */}
-          <div>
-            <label className="block text-sm font-medium text-gray-700 mb-1">
-              Break Condition (Optional)
-            </label>
-            <textarea
-              value={selectedNode.data.configuration?.breakCondition || ''}
-              onChange={(e) => handleNodeChange(selectedNode.id, {
-                configuration: {
-                  ...selectedNode.data.configuration,
-                  breakCondition: e.target.value
-                }
-              })}
-              rows={2}
-              placeholder="e.g. ${error} == true, ${found} == 'target'"
-              className="input w-full"
-            />
-            <div className="text-xs text-gray-500 dark:text-gray-400 mt-1">
-              Additional condition to break out of the loop early
-            </div>
-          </div>
-
-          {/* Variables Information Panel */}
-          <div className="mt-4 p-3 bg-blue-50 dark:bg-blue-900/20 rounded-md">
-            <h4 className="text-sm font-medium text-blue-800 dark:text-blue-200 mb-2">
-              Output Variables
-            </h4>
-            <div className="text-xs text-blue-800 dark:text-blue-200 font-mono space-y-1">
-              <div><span className="font-semibold">loopIndex:</span> Current iteration (0-based)</div>
-              <div><span className="font-semibold">loopIteration:</span> Current iteration (1-based)</div>
-              <div><span className="font-semibold">loopCompleted:</span> true if completed normally</div>
-              <div><span className="font-semibold">loopBroken:</span> true if broken by condition</div>
-              <div><span className="font-semibold">totalIterations:</span> Total executed iterations</div>
-              {selectedNode.data.configuration?.loopType === 'FOR_EACH' && (
-                <div><span className="font-semibold">loopItem:</span> Current item</div>
-              )}
-              {selectedNode.data.configuration?.loopType === 'FOR_RANGE' && (
-                <div><span className="font-semibold">rangeValue:</span> Current range value</div>
-              )}
-              <div><span className="font-semibold">{selectedNode.data.configuration?.iterationVariable || 'i'}:</span> Loop variable</div>
-            </div>
-            <div className="text-xs text-blue-800 dark:text-blue-200 mt-2">
-              These variables can be used in loop body and subsequent nodes
-            </div>
-          </div>
-
-          {/* Loop Structure Info */}
-          <div className="mt-4 p-3 bg-gray-50 dark:bg-gray-800 rounded-md">
-            <h4 className="text-sm font-medium text-gray-800 dark:text-gray-200 mb-2">
-              Loop Structure
-            </h4>
-            <div className="text-xs text-gray-700 dark:text-gray-300 space-y-1">
-              <div><span className="font-semibold">Loop Body (Left Handle):</span> Connect to nodes that should repeat</div>
-              <div><span className="font-semibold">Continue (Bottom Handle):</span> Connect to nodes after loop completes</div>
-            </div>
-          </div>
+          {field('collection', t('componentProps.workflow.node.loop.collection', 'List'), text('collection', 'orders  or  ${load_orders.data}'),
+            t('componentProps.workflow.node.loop.collection.help', 'A variable that holds a list, or a ${...} path to one (e.g. the rows of a data query).'))}
+          {field('itemVariable', t('componentProps.workflow.node.loop.item', 'Name of the current item'), text('itemVariable', 'item'),
+            t('componentProps.workflow.node.loop.item.help', 'Inside the loop the current item is "item", and also this name if you give one.'))}
         </>
       )}
+
+      {loopType === 'FOR_RANGE' && (
+        <div className="grid grid-cols-3 gap-3">
+          {field('rangeStart', t('componentProps.workflow.node.loop.start', 'Start'), number('rangeStart', 0))}
+          {field('rangeEnd', t('componentProps.workflow.node.loop.end', 'End (included)'), number('rangeEnd', 10))}
+          {field('rangeStep', t('componentProps.workflow.node.loop.step', 'Step'), number('rangeStep', 1, 1))}
+        </div>
+      )}
+
+      {(loopType === 'WHILE' || loopType === 'UNTIL') && field('condition', t('componentProps.workflow.node.loop.condition', 'Condition'),
+        text('condition', 'attempts < 3', 3),
+        t('componentProps.workflow.node.loop.condition.help', 'JavaScript with the run\'s variables, e.g. attempts < 3 or check.data[0].status === "open".'))}
+
+      {field('iterationVariable', t('componentProps.workflow.node.loop.index', 'Name of the counter'), text('iterationVariable', 'i'),
+        t('componentProps.workflow.node.loop.index.help', 'Counts from 0 inside the loop; loopIndex holds the same number.'))}
+
+      {field('maxIterations', t('componentProps.workflow.node.loop.max', 'At most this many rounds'), number('maxIterations', 1000, 1),
+        t('componentProps.workflow.node.loop.max.help', 'A safety limit; a loop never runs more often.'))}
+
+      {field('breakCondition', t('componentProps.workflow.node.loop.break', 'Stop early when (optional)'), text('breakCondition', 'found === true', 2),
+        t('componentProps.workflow.node.loop.break.help', 'JavaScript, checked after each round.'))}
+
+      <div className="mt-4 p-3 bg-blue-50 dark:bg-blue-900/20 rounded-md text-xs text-blue-800 dark:text-blue-200">
+        <div className="font-medium mb-1">{t('componentProps.workflow.node.loop.vars', 'Variables')}</div>
+        <div className="font-mono space-y-1">
+          <div>{config.iterationVariable || 'i'}, loopIndex: {t('componentProps.workflow.node.loop.vars.index', 'the round, from 0')}</div>
+          {(loopType === 'FOR_EACH' || loopType === 'FOR_RANGE') && (
+            <div>item, currentItem{config.itemVariable && config.itemVariable !== 'item' ? `, ${config.itemVariable}` : ''}: {t('componentProps.workflow.node.loop.vars.item', 'the current item or number')}</div>
+          )}
+          <div>loopResults: {t('componentProps.workflow.node.loop.vars.results', 'what each round changed, after the loop')}</div>
+        </div>
+        <div className="mt-2">{t('componentProps.workflow.node.loop.handles', 'Connect the steps to repeat to the "loop body" handle, the next step after the loop to "continue". Approvals and timers cannot run inside a loop.')}</div>
+      </div>
     </>
   );
 }

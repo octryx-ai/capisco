@@ -47,6 +47,7 @@ More conversation calls for modules that thread on their own:
 | `replyContext(workspace, reference)` | current reference, tenant, subject, external participants and public history |
 | `appendOutbound(entry)` | writes a sent public entry with the module's external id and queues it in the outbox in the same transaction; `channelPayload` reaches the channel |
 | `attachment(workspace, fileId)` | a servable file of an entry of that workspace, for sending |
+| `recordFields(workspace, reference)` | the fields of the record (ontology object) the conversation is about, as the signed-in caller may read them, e.g. for `{{record.priority}}` in a mail text; empty without a record or rights |
 
 **Records.** `records()` keeps small JSON records per collection and key (`insert` only if absent, `put`,
 `replace` with the expected version, `list` by state oldest first, `latest`, `delete`, `purge` by age). Each call

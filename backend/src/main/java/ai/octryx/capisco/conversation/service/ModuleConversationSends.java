@@ -34,6 +34,10 @@ public class ModuleConversationSends {
     private final ConversationEntryRepository entries;
     private final ConversationRepository conversations;
 
+    /** Record fields of the conversation's object, read as the signed-in caller; absent without the ontology. */
+    @org.springframework.beans.factory.annotation.Autowired(required = false)
+    private ai.octryx.capisco.conversation.snippet.RecordValues records;
+
     public ModuleConversationSends(ConversationStore store, ConversationWriter writer, ModuleConversationFiles files,
                                    ConversationEntryRepository entries, ConversationRepository conversations) {
         this.store = store;
@@ -50,6 +54,16 @@ public class ModuleConversationSends {
                 o.participants().stream().filter(ConversationParticipant::isExternal)
                         .map(ConversationParticipant::getAddress).toList(),
                 publicEntries(store.entries(o))));
+    }
+
+    /** The record fields of the conversation's object as the caller may read them; empty without one. */
+    @Transactional(readOnly = true)
+    public Map<String, String> recordFields(long workspaceId, String reference) {
+        if (records == null) return Map.of();
+        return open(workspaceId, reference).map(OpenConversation::conversation)
+                .filter(c -> "OBJECT".equals(c.getRecordKind()) && c.getRecordType() != null && c.getRecordKey() != null)
+                .map(c -> records.of(workspaceId, c.getRecordType(), c.getRecordKey()))
+                .orElse(Map.of());
     }
 
     public OutboundEntry.Sent appendOutbound(OutboundEntry out) {

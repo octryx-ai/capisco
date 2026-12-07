@@ -1,6 +1,9 @@
 # Changelog
 
-## Unreleased
+## v0.0.5 (2026-12-08)
+
+Conversations with team work, record fields on ontology types, service targets with working-time clocks, a
+module API for messaging (the mail module lives in capisco-modules), one design, and a documentation wiki.
 
 ### Conversations, attachments and outbox
 
@@ -16,6 +19,66 @@
 - Transactional outbox: messages are queued with the business write, sent by a worker under leases with backoff,
   idempotent per channel and key, with an outcome per recipient and an uncertain state that waits for a decision
   (Administration → Messaging → Outbox). See docs/outbox.md.
+
+### Team work on conversations
+
+- Workspace events: a new trigger kind. Subscribed workflows of the event's own workspace run after the change is
+  committed, once per key. Core events `conversation.entry-added`, `conversation.participant-added`,
+  `conversation.merged`, `conversation.split`, `object.fields-changed`, `target.warning`, `target.breached`; the node
+  **Emit event** announces custom ones (`event.<name>`). Chains stop after three levels.
+- Watchers (node **Watch conversation**, provider **Conversation watchers**): only readers can watch; notifications
+  go out after commit and every watcher is checked again as a reader at that moment.
+- Search (provider **Conversation search**): PostgreSQL full text with ranked excerpts, a contains search elsewhere;
+  every hit passes the reading rules.
+- Snippets: team and personal, versioned, filled only from a conversation the user may fully read
+  (`{{record.<field>}}`, `{{me.name}}` and prompts); picker in the composer, node **Fill snippet**.
+- Nodes **Merge conversations**, **Split conversation** and **Link conversation to record**
+  (`conversation.link-record`, ties a mailed conversation to its ontology object or dataset row).
+- People are shown by first and last name in entries, events and `{{me.name}}`, falling back to the user name.
+- See docs/team-work.md and docs/conversations.md.
+
+### Record fields
+
+- Ontology types carry record fields stored by Capisco: text, number, date, yes/no, choice (a taxonomy concept),
+  object and user. Keys never change; dropped fields are retired and keep their values; publishing refuses kind,
+  taxonomy or target changes. Per field: who sees it and who changes it (everyone who sees the object, or builders).
+- Saving runs the type's save workflow with the node **Set object fields**; values are checked by kind first, every
+  change goes to the field history and the audit trail (`FIELD_CHANGE`).
+- Shown on the object page and in the widget **Object fields**; listed through `ontology.objects` as `field.<key>`;
+  read by the node **Read object fields**. See docs/ontology.md.
+
+### Service targets
+
+- Business calendars get a time zone and working hours per weekday. Policies (workspace settings -> Content ->
+  Service targets) hold targets in working minutes with a warning share and a reopen rule; every save is a version.
+- The node **Service targets** starts, pauses, resumes, meets, reopens, reads and changes the policy of an object's
+  clocks and returns them (`clocks.<target>.dueAt`, `remaining`). A ticker warns and breaches once per clock and cycle
+  (`TARGET_BREACHED` in the audit trail, workspace events for escalation workflows).
+- Shown on the object page and in the widget **Service targets**; lists read `target.<key>.state`, `.due` and
+  `.remaining`. See docs/service-targets.md.
+
+### Workflow editor
+
+- Every setting in the inspector takes effect: loop list and range, subflow picker, join and aggregator inputs,
+  named results, label aliases, typed values; the editor says what a node still needs before it can be saved.
+- Nodes are added by drag, click or Enter; a clicked node lands in the middle of the canvas with its settings open.
+- Cleanup and Batch show the settings of their step (SQL, Key-Value, Queue, HTTP) with that step's own panel.
+- New node **List entry**: adds, changes or ends an entry of a List Manager list as the person the run acts for, only
+  on lists released to them; entries are found by a column value or id; dry run and audit (`LIST_ENTRY_*`).
+- The List Manager numbers a list's id column when it is left empty and keeps the number on edit.
+
+### Staging
+
+- Service target policies (with their calendars), team snippets and workspace-event subscriptions travel with their
+  workspace (`service-targets/`, `snippets/`, `event-triggers/`); the preview shows new and changed ones.
+
+### Design and documentation
+
+- One design: the messaging administration and 37 screens use the shared building blocks; the old UI primitives
+  are removed (docs/design.md).
+- The docs folder is a wiki: home page, sidebar, getting started, workflows, App Builder, team work, staging,
+  security, data, administration, glossary, and generated references for the REST API, configuration, workflow
+  nodes and widgets, with screenshots.
 
 ### Module API
 
@@ -36,6 +99,8 @@
   An external authorisation returns to `/system/messaging/return/<section>` and is finished with the session.
 - Inbound adapters may set a poll interval per account and offer a connection test (button **Test** on the
   accounts list).
+- `ConversationGateway.recordFields(workspace, reference)`: the fields of the conversation's record as the signed-in
+  caller may read them, e.g. for `{{record.priority}}` in a mail text.
 - Mail lives in the separate mail module (IMAP, SMTP, OAuth, threading, identities, signatures); see
   docs/mail-setup.md.
 
@@ -152,6 +217,12 @@
 
 ### Fixes
 
+- Object fields and Service targets widgets rendered nothing when `objectId` was a page parameter (`${param.x}`).
+- Rendering a snippet with record values answered HTTP 500 (a query log write inside a read-only transaction).
+- The application did not start with record fields (a component with two constructors), and a new field without
+  `required` could not be saved under Jackson 3.
+- Dry-run texts of the queue and HTTP steps named the queue as null and used a German word.
+
 - Detection on ClickHouse failed at its first query: the catalog query used a correlated subquery that ClickHouse 24
   refuses.
 - Grid object links failed with an error on every ontology that has an abstract type.
@@ -164,7 +235,12 @@
 - `app.connectors.test-loopback-enabled` stays for tests only; use `loopbackHosts` instead.
 - Installations from before the ontology get Administration > Data Management > Ontology once at startup (recorded in
   the new table `completed_migrations`); an entry an administrator removes afterwards stays removed.
-- New tables, created on first use: `ontology_detection_jobs`, `ontology_explorer_layouts`, `completed_migrations`.
+- New tables, created on first use: `ontology_detection_jobs`, `ontology_explorer_layouts`, `completed_migrations`,
+  and for conversations, files, the outbox, modules, record fields and service targets: `conversation*`,
+  `stored_blob*`, `outbox_*`, `inbound_*`, `module_record`, `message_id`, `object_field_*`, `service_*`,
+  `workflow_trigger_*`.
+- The List entry node's settings changed (list, values per column, which entry); workflows that used its earlier
+  fields (level, key type) need the node set up again.
   Detection runs that were in progress during the upgrade are lost, as before.
 
 ## v0.0.4 (2026-12-06)

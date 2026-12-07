@@ -1,6 +1,7 @@
 package ai.octryx.capisco.moduleapi.messaging;
 
 import java.util.List;
+import java.util.Map;
 import java.util.Optional;
 
 /**
@@ -57,6 +58,15 @@ public interface ConversationGateway {
     /** A file attached to an entry of a conversation in the workspace; empty when elsewhere or not servable. */
     default Optional<FileContent> attachment(long workspaceId, String fileId) {
         throw new UnsupportedOperationException("attachment");
+    }
+
+    /**
+     * The fields of the record (ontology object) the conversation is about, as the signed-in caller may read them, for
+     * placeholders such as {@code record.priority}. Empty when the conversation has no record, it is not in the
+     * workspace, or the caller may not read it; a host without record fields returns empty too.
+     */
+    default Map<String, String> recordFields(long workspaceId, String reference) {
+        return Map.of();
     }
 
     /** A public entry: never an internal note, internal message or event. */

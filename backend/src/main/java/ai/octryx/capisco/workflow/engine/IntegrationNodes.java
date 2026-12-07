@@ -225,6 +225,33 @@ final class IntegrationNodes {
         return NodeOutcome.ok();
     }
 
+    /** Adds, changes or ends a list entry as the person the run acts for; a dry run only says what it would do. */
+    NodeOutcome listEntry(Map<String, Object> configuration, String nodeId, RunState state) {
+        if (services.listEntryNodeService == null) {
+            return NodeOutcome.fail("Lists are not available");
+        }
+        Map<String, Object> flow = new HashMap<>();
+        for (String k : List.of("workflowId", "workflowName", "workflowVersion")) {
+            if (state.context.get(k) != null) flow.put(k, state.context.get(k));
+        }
+        Map<String, Object> result;
+        try {
+            result = services.listEntryNodeService.execute(configuration, nodeVariables(state), state.dryRun, flow);
+        } catch (IllegalArgumentException | AccessDeniedException e) {
+            return NodeOutcome.fail(e.getMessage());
+        } catch (RuntimeException e) {
+            return NodeOutcome.fail("List entry not written: " + e.getMessage());
+        }
+        state.vars.put(nodeId, result);
+        if (state.dryRun) {
+            state.plannedChanges.add(Map.of("nodeId", nodeId, "nodeType", "listEntryNode", "wouldDo", result.get("wouldDo")));
+        }
+        state.addStep("listEntryNode", nodeId, state.dryRun ? "simulated" : "success",
+                state.dryRun ? String.valueOf(result.get("wouldDo"))
+                        : "List " + result.get("list") + ": entry " + result.get("entryId") + " " + result.get("operation"));
+        return NodeOutcome.ok();
+    }
+
     /** Variables plus context plus the original input, as the node services expect them. */
     private static Map<String, Object> nodeVariables(RunState state) {
         Map<String, Object> variables = new HashMap<>(state.vars);

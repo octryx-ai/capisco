@@ -113,50 +113,65 @@ export default function useGraphHandlers(s, { translate }) {
     setUnsavedChanges(true);
   }, [selectedNode]);
 
+  /**
+   * Adds a node of the type at a canvas position, with its defaults and validation; the same for dragging, a click
+   * and the keyboard. Returns the node, or null when it is not allowed (a second Start node).
+   */
+  const addNodeAt = useCallback((type, position, extensionData) => {
+    if (type === 'startNode' && nodes.some(node => node.type === 'startNode')) {
+      toast.error(translate('componentProps.workflow.editor.error.multipleStartNodes', 'Only one Start node is allowed per workflow'));
+      return null;
+    }
+    const newNode = {
+      id: `${type}-${uuidv4().substring(0, 8)}`,
+      type,
+      position,
+      data: {
+        label: translate(`componentProps.workflow.sidebar.node.${type.replace('Node', '')}`, paletteName(type) || type.replace('Node', '')),
+        onDelete: handleNodeDelete,
+        onNodeChange: handleNodeChange
+      },
+    };
+    applyNewNodeDefaults(newNode, type, { entryPoint: workflowData.entryPoint, setActiveTab });
+    if (type === 'extensionNode' && extensionData) Object.assign(newNode.data, extensionData);
+    const validated = applyValidationToNode(newNode, translate);
+    setNodes((nds) => nds.concat(validated));
+    setUnsavedChanges(true);
+    return validated;
+  }, [translate, workflowData.entryPoint, handleNodeDelete, handleNodeChange, nodes]);
+
   const onDrop = useCallback(
     (event) => {
       event.preventDefault();
-
       const type = event.dataTransfer.getData('application/reactflow');
       if (!type) return;
-
-      if (type === 'startNode') {
-        const existingStartNode = nodes.find(node => node.type === 'startNode');
-        if (existingStartNode) {
-          toast.error(translate('componentProps.workflow.editor.error.multipleStartNodes', 'Only one Start node is allowed per workflow'));
-          return;
-        }
-      }
-
-      const position = reactFlowInstance.screenToFlowPosition({
-        x: event.clientX,
-        y: event.clientY,
-      });
-
-      const newNode = {
-        id: `${type}-${uuidv4().substring(0, 8)}`,
-        type,
-        position,
-        data: {
-          label: translate(`componentProps.workflow.sidebar.node.${type.replace('Node', '')}`, paletteName(type) || type.replace('Node', '')),
-          onDelete: handleNodeDelete,
-          onNodeChange: handleNodeChange
-        },
-      };
-      applyNewNodeDefaults(newNode, type, { entryPoint: workflowData.entryPoint, setActiveTab });
+      let extensionData = null;
       if (type === 'extensionNode') {
         try {
-          Object.assign(newNode.data, JSON.parse(event.dataTransfer.getData('application/capisco-extension') || '{}'));
+          extensionData = JSON.parse(event.dataTransfer.getData('application/capisco-extension') || '{}');
         } catch {
           return;
         }
       }
-
-      setNodes((nds) => nds.concat(applyValidationToNode(newNode, translate)));
-      setUnsavedChanges(true);
+      addNodeAt(type, reactFlowInstance.screenToFlowPosition({ x: event.clientX, y: event.clientY }), extensionData);
     },
-    [reactFlowInstance, translate, workflowData.entryPoint, handleNodeDelete, nodes]
+    [reactFlowInstance, addNodeAt]
   );
+
+  /**
+   * Click or keyboard on a palette entry: the node goes to the middle of what the canvas shows, a little apart from the
+   * previous one so they do not stack, and is selected so its settings open.
+   */
+  const addNodeFromPalette = useCallback((type, extensionData) => {
+    const pane = document.querySelector('.react-flow');
+    const box = pane ? pane.getBoundingClientRect() : { left: 0, top: 0, width: 800, height: 600 };
+    const offset = (nodes.length % 6) * 24;
+    const position = reactFlowInstance
+      ? reactFlowInstance.screenToFlowPosition({ x: box.left + box.width / 2 + offset, y: box.top + box.height / 3 + offset })
+      : { x: 200 + offset, y: 150 + offset };
+    const added = addNodeAt(type, position, extensionData);
+    if (added) setSelectedNode(added);
+  }, [reactFlowInstance, addNodeAt, nodes.length]);
 
   // Arranges the nodes along the edges; workflows built through the API otherwise carry overlapping positions.
   const handleArrangeNodes = useCallback(() => {
@@ -165,6 +180,6 @@ export default function useGraphHandlers(s, { translate }) {
 
   return {
     toggleRole, clearAllRoles, onNodeClick, onEdgeClick, onEdgeDelete, onDragOver,
-    handleNodeDelete, handleNodeChange, onDrop, handleArrangeNodes
+    handleNodeDelete, handleNodeChange, onDrop, addNodeFromPalette, handleArrangeNodes
   };
 }

@@ -1,4 +1,5 @@
 import React from 'react';
+import { isAutoNumber } from './listEntryValidation';
 
 const ListEntryInput = ({ column, value, inputClass, onChange }) => {
   switch (column.columnType) {
@@ -8,7 +9,7 @@ const ListEntryInput = ({ column, value, inputClass, onChange }) => {
           type="date"
           value={value}
           onChange={(e) => onChange(e.target.value)}
-          required={column.isRequired}
+          required={column.isRequired && !isAutoNumber(column)}
           className={inputClass}
         />
       );
@@ -34,7 +35,7 @@ const ListEntryInput = ({ column, value, inputClass, onChange }) => {
           step={column.columnType === 'DECIMAL' ? '0.01' : '1'}
           value={value}
           onChange={(e) => onChange(e.target.value)}
-          required={column.isRequired}
+          required={column.isRequired && !isAutoNumber(column)}
           className={inputClass}
         />
       );
@@ -45,7 +46,7 @@ const ListEntryInput = ({ column, value, inputClass, onChange }) => {
           rows={3}
           value={value}
           onChange={(e) => onChange(e.target.value)}
-          required={column.isRequired}
+          required={column.isRequired && !isAutoNumber(column)}
           maxLength={column.columnSize || undefined}
           className={inputClass}
         />
@@ -57,7 +58,7 @@ const ListEntryInput = ({ column, value, inputClass, onChange }) => {
           type="text"
           value={value}
           onChange={(e) => onChange(e.target.value)}
-          required={column.isRequired}
+          required={column.isRequired && !isAutoNumber(column)}
           maxLength={column.columnSize || 255}
           pattern={column.validationRegex || undefined}
           className={inputClass}
@@ -73,7 +74,9 @@ const ListEntryField = ({ column, value, error: hasError, onChange }) => {
     <div>
       <label className="block text-sm font-medium text-gray-700 dark:text-gray-300 mb-1">
         {column.columnName}
-        {column.isRequired && <span className="text-red-500">*</span>}
+        {isAutoNumber(column)
+          ? <span className="text-gray-500 font-normal"> (next number when empty)</span>
+          : column.isRequired && <span className="text-red-500">*</span>}
       </label>
       <ListEntryInput column={column} value={value} inputClass={inputClass} onChange={onChange} />
       {hasError && (

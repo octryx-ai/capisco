@@ -51,7 +51,8 @@ final class DryRunPlanner {
                 return "Audit record: " + asString(configuration.get("action")) + " "
                         + asString(configuration.get("entityType"));
             case "queueNode":
-                return "Message to " + asString(configuration.get("queueName"));
+                return "Message to " + asString(configuration.get("destination") != null
+                        ? configuration.get("destination") : configuration.get("queueName"));
             case "keyValueNode": {
                 Object operation = configuration.get("operation");
                 String op = operation == null ? "" : String.valueOf(operation).toUpperCase();
@@ -63,7 +64,7 @@ final class DryRunPlanner {
                 String httpMethod = configuration.get("method") == null
                         ? "GET" : String.valueOf(configuration.get("method")).toUpperCase();
                 if ("GET".equals(httpMethod) || "HEAD".equals(httpMethod)) return null;
-                return httpMethod + " an " + asString(configuration.get("url"));
+                return httpMethod + " to " + asString(configuration.get("url"));
             }
             default:
                 return null;

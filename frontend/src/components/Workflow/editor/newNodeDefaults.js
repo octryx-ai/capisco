@@ -69,19 +69,8 @@ export const applyNewNodeDefaults = (newNode, type, { entryPoint, setActiveTab }
       newNode.data.configuration = { targetType: 'tenant', target: '', property: '', operation: 'set', value: '', allowedProperties: [] };
       break;
     case 'listEntryNode':
-      newNode.data.configuration = {
-        operation: 'create',
-        list: '',
-        tenant: '',
-        tenantKey: 'DATA_ID',
-        key: '',
-        keyType: '',
-        level: '',
-        tags: '',
-        fromDate: '',
-        toDate: '',
-        allowedLists: []
-      };
+      // A list is named by its unique identifier; values by column; the run acts for the person behind it
+      newNode.data.configuration = { operation: 'create', list: '', values: {}, matchColumn: '', matchValue: '' };
       break;
     case 'batchNode':
       // The source delivers per page; ${offset}/${pageSize} are available there

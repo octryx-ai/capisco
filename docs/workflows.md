@@ -14,8 +14,9 @@ grid action, form and composer of an App Builder page starts a workflow, never c
 ## Build one
 
 1. Open **Workflows** in a workspace (owners and builders of the workspace, and administrators).
-2. Draw the graph: drag nodes from the palette, connect them, and fill in each node's settings in the inspector. The
-   full list of nodes is in [Workflow nodes](workflow-nodes.md).
+2. Draw the graph: drag a node from the palette onto the canvas, or click it (or press Enter on it) to place it in the
+   middle of the canvas with its settings open; connect the nodes and fill in each node's settings in the inspector.
+   The full list of nodes is in [Workflow nodes](workflow-nodes.md).
 3. **Start node**: describe the input the workflow expects and, under *allowed roles*, who may start it. Capisco
    refuses anybody else before a node runs. A workflow only Capisco starts (by an event or a mail) names `ADMIN`, so
    no person starts it by hand.
@@ -43,6 +44,20 @@ marks such nodes on the canvas.
 A run started from a page acts for the signed-in user: data, tenants and records are checked with that user's
 rights, and `${_context.username}` names them (a payload cannot overwrite it). A run without a user - started by an
 event, a mail or a schedule - acts for the workflow's own workspace. Nodes say which of the two they need.
+
+## Lists
+
+The **List entry** node adds, changes or ends an entry of a List Manager list, as the person the run acts for and
+within their tenants; the list must be released to them. The list is chosen by name and stored by its unique
+identifier, so the workflow works in every installation the list travels to. Each column gets a value (`${...}`
+placeholders allowed); the list's id column is numbered when left empty. To change or end an entry, name it by a column
+and its value (or its id); adding with such a column changes the active entry that holds the value instead of adding a
+second one. A dry run says what it would do and writes nothing.
+
+## Steps that run later
+
+**Cleanup** registers a step that runs when the workflow ends, also after a failure; **Batch** loads one page at a
+time through a step. Both show the settings of that step (SQL, Key-Value, Queue, HTTP) as its own node would.
 
 ## Approvals
 

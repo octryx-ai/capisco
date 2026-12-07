@@ -57,6 +57,7 @@ final class EngineServices {
     WorkflowEventWaitService eventWaitService;
     ConnectorNodeService connectorNodeService;
     TenantPropertyNodeService tenantPropertyNodeService;
+    ai.octryx.capisco.workflow.service.ListEntryNodeService listEntryNodeService;
     WorkflowIdempotencyService idempotencyService;
     UpsertNodeService upsertNodeService;
     ai.octryx.capisco.workflow.extension.ExtensionNodeRunner extensionNodes;

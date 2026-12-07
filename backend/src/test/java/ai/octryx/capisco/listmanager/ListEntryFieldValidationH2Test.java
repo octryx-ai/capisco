@@ -93,6 +93,9 @@ class ListEntryFieldValidationH2Test {
             return new JpaRepositoryFactory(em).getRepository(ColumnDefinitionRepository.class);
         }
 
+        @Bean ai.octryx.capisco.listmanager.repository.EntryValueRepository entryValues(EntityManager em) {
+            return new JpaRepositoryFactory(em).getRepository(ai.octryx.capisco.listmanager.repository.EntryValueRepository.class);
+        }
         @Bean ListEntryRepository listEntries(EntityManager em) { return new JpaRepositoryFactory(em).getRepository(ListEntryRepository.class); }
         @Bean TenantRepository tenants(EntityManager em) { return new JpaRepositoryFactory(em).getRepository(TenantRepository.class); }
         @Bean UserRepository users(EntityManager em) { return new JpaRepositoryFactory(em).getRepository(UserRepository.class); }
@@ -138,6 +141,10 @@ class ListEntryFieldValidationH2Test {
             em.persist(column(list, anna, "key_type", "^(customer)$", true, 2));
             em.persist(column(list, anna, "level", "^(H|M|L|N)$", true, 3));
             em.persist(column(list, anna, "tags", null, false, 4));
+            ColumnDefinition number = column(list, anna, "id", null, true, 0);
+            number.setColumnType(ColumnDefinition.ColumnType.INTEGER);
+            number.setMappingField("entry_id");
+            em.persist(number);
             tenantId = tenant.getId();
             userId = anna.getId();
             listId = list.getId();
@@ -230,14 +237,14 @@ class ListEntryFieldValidationH2Test {
 
         var after = rows(entryId);
         assertEquals(
-                Set.of("key", "key_type", "level"),
+                Set.of("id", "key", "key_type", "level"),
                 after.keySet(),
-                "the cleared tags value is gone");
+                "the cleared tags value is gone; the entry keeps its number");
         assertEquals("M", value(after, "level"));
         assertEquals(id(before, "level"), id(after, "level"));
         assertEquals(id(before, "key"), id(after, "key"));
         assertEquals(
-                Map.of("key", "C-000002", "key_type", "customer", "level", "M"),
+                Map.of("id", String.valueOf(value(after, "id")), "key", "C-000002", "key_type", "customer", "level", "M"),
                 saved.getValues(),
                 "the answer shows what is stored");
         assertEquals(TODAY.plusDays(10), toDate(entryId));
@@ -253,5 +260,83 @@ class ListEntryFieldValidationH2Test {
         edit.setValues(Map.of("key", "C-000002", "key_type", "customer", "level", "X"));
         assertThrows(RuntimeException.class, () -> lists.updateListEntry(entryId, edit, userId));
         assertEquals(readded, rows(entryId));
+    }
+
+    /** The workflow node "List entry", acting for anna in her tenant. */
+    ai.octryx.capisco.workflow.service.ListEntryNodeService node(boolean signedIn) {
+        TenantContextService acting = new TenantContextService(null, null) {
+            @Override public Optional<User> getCurrentUser() {
+                return signedIn ? Optional.of(context.getBean(UserRepository.class).findById(userId).orElseThrow()) : Optional.empty();
+            }
+            @Override public Long resolveTenantId(Long requested) { return requested == null ? tenantId : requested; }
+            @Override public List<Long> currentGroupIds() { return List.of(); }
+            @Override public boolean reachesEveryGroup() { return false; }
+        };
+        var audit = new ai.octryx.capisco.audit.service.AuditTrailService(null, null) {
+            @Override public void record(String action, String type, String id, String details) { }
+        };
+        return new ai.octryx.capisco.workflow.service.ListEntryNodeService(lists,
+                context.getBean(ListDefinitionRepository.class), acting, audit);
+    }
+
+    long active() {
+        return jdbc.queryForObject("SELECT count(*) FROM listmanager_list_entries WHERE status = 'ACTIVE'", Long.class);
+    }
+
+    @Test
+    @DisplayName("List entry node: adds an entry by list identifier, changes it by a column value, ends it")
+    void listEntryNode() {
+        var node = node(true);
+        Map<String, Object> vars = Map.of("customer", "C-17");
+        Map<String, Object> flow = Map.of("workflowName", "Onboarding", "workflowVersion", 1);
+        Map<String, Object> created = tx.execute(s -> node.execute(Map.of("operation", "create", "list", "demo.product_catalog",
+                "values", "key = ${customer}\nkey_type = customer\nlevel = M", "matchColumn", "key", "matchValue", "${customer}"),
+                vars, false, flow));
+        assertEquals(true, created.get("created"));
+        long id = ((Number) created.get("entryId")).longValue();
+        assertEquals("C-17", value(rows(id), "key"));
+
+        Map<String, Object> again = tx.execute(s -> node.execute(Map.of("operation", "create", "list", "product_catalog",
+                "values", Map.of("level", "H"), "matchColumn", "key", "matchValue", "C-17"), vars, false, flow));
+        assertEquals(false, again.get("created"), "the same key changes the active entry instead of adding one");
+        assertEquals(id, ((Number) again.get("entryId")).longValue());
+        assertEquals("H", value(rows(id), "level"));
+        assertEquals(1, active());
+
+        Map<String, Object> dry = tx.execute(s -> node.execute(Map.of("operation", "end", "list", String.valueOf(listId),
+                "matchColumn", "key", "matchValue", "C-17"), vars, true, flow));
+        assertTrue(String.valueOf(dry.get("wouldDo")).startsWith("end entry " + id), String.valueOf(dry));
+        assertEquals(1, active(), "a dry run writes nothing");
+
+        tx.execute(s -> node.execute(Map.of("operation", "end", "list", "demo.product_catalog", "entryId", String.valueOf(id)),
+                vars, false, flow));
+        assertEquals(0, active());
+        assertEquals(TODAY, toDate(id));
+    }
+
+    @Test
+    @DisplayName("List entry node: refused without a person behind the run, for an unknown list and an invalid value")
+    void listEntryNodeRefusals() {
+        Map<String, Object> cfg = Map.of("list", "demo.product_catalog", "values", "key = X\nkey_type = customer\nlevel = M");
+        assertThrows(org.springframework.security.access.AccessDeniedException.class,
+                () -> node(false).execute(cfg, Map.of(), false, Map.of()));
+        assertThrows(IllegalArgumentException.class,
+                () -> node(true).execute(Map.of("list", "no such list"), Map.of(), false, Map.of()));
+        assertThrows(RuntimeException.class, () -> tx.execute(s -> node(true).execute(Map.of("list", "demo.product_catalog",
+                "values", "key = X\nkey_type = customer\nlevel = Z"), Map.of(), false, Map.of())), "the column rules apply");
+        assertThrows(IllegalArgumentException.class, () -> node(true).execute(Map.of("operation", "update",
+                "list", "demo.product_catalog", "matchColumn", "key", "matchValue", "nobody"), Map.of(), false, Map.of()));
+    }
+
+    @Test
+    @DisplayName("A new entry without an id gets the next number of the list")
+    void idIsNumbered() {
+        var node = node(true);
+        Map<String, Object> cfg = Map.of("list", "demo.product_catalog", "values", "key = A\nkey_type = customer\nlevel = M");
+        long first = ((Number) tx.execute(s -> node.execute(cfg, Map.of(), false, Map.of())).get("entryId")).longValue();
+        long second = ((Number) tx.execute(s -> node.execute(Map.of("list", "demo.product_catalog",
+                "values", "key = B\nkey_type = customer\nlevel = M"), Map.of(), false, Map.of())).get("entryId")).longValue();
+        long highest = Long.parseLong(String.valueOf(value(rows(first), "id")));
+        assertEquals(String.valueOf(highest + 1), value(rows(second), "id"));
     }
 }

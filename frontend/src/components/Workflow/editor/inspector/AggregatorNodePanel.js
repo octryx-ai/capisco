@@ -32,7 +32,7 @@ export default function AggregatorNodePanel({ ctx }) {
           onBlur={() => set({ groupBy: groupText.split(',').map(s => s.trim()).filter(Boolean) })} />
       </div>
       <div>
-        <div className="block text-sm font-medium text-gray-700 mb-1">{t('componentProps.workflow.node.aggregator.aggregations', 'Results')}</div>
+        <label className="block text-sm font-medium text-gray-700 mb-1">{t('componentProps.workflow.node.aggregator.aggregations', 'Results')}</label>
         {aggregations.map((a, i) => (
           <div key={i} className="grid gap-1 mb-1" style={{ gridTemplateColumns: '5.5rem 1fr 1fr auto' }}>
             <select aria-label={t('componentProps.workflow.node.aggregator.type', 'Function')} className="input" value={a.type || 'sum'} onChange={e => setRow(i, { type: e.target.value })}>

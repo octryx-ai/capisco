@@ -79,6 +79,7 @@ const WorkflowEditor = () => {
           existingNodes={nodes}
           collapsed={sidebarCollapsed}
           onToggleCollapse={() => setSidebarCollapsed((v) => !v)}
+          onAdd={(nodeType, extension) => graph.addNodeFromPalette(nodeType, extension ? extensionNodeData(extension) : null)}
           onDragStart={(event, nodeType, extension) => {
             event.dataTransfer.setData('application/reactflow', nodeType);
             if (extension) event.dataTransfer.setData('application/capisco-extension', JSON.stringify(extensionNodeData(extension)));

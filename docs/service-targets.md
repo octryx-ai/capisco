@@ -79,7 +79,7 @@ A typical service desk wiring:
 ![Service targets and record fields of a ticket, with their history](images/service-targets/object-page.webp)
 
 - **Object page** and the App Builder widget **Service targets** (`servicetargets`, object type and id such as
-  `${param.id}`): each target with its state (running, at risk, paused, breached, met, met late), the due time, the
+  `${param.id}`; the title is the widget's own): each target with its state (running, at risk, paused, breached, met, met late), the due time, the
   working time left and the history.
 - **Lists** - the page data provider `ontology.objects` adds per target `target.<key>.state`, `target.<key>.due` and
   `target.<key>.remaining` (working minutes, negative once overdue), next to the record fields.

@@ -14,13 +14,15 @@ interface ObjectFieldsPanelProps {
   id: string;
   /** Query string kept on links to other objects, e.g. the explicit workspace. */
   query?: string;
+  /** Heading; the default is "Fields". */
+  title?: string;
 }
 
 /**
  * The record fields of an object: read, change through the type's save workflow, and the history of changes.
  * Refused values come back per field and are shown next to it; nothing is written then.
  */
-export const ObjectFieldsPanel: React.FC<ObjectFieldsPanelProps> = ({ api, workspace, type, id, query = '' }) => {
+export const ObjectFieldsPanel: React.FC<ObjectFieldsPanelProps> = ({ api, workspace, type, id, query = '', title }) => {
   const { t } = useTranslation();
   const [view, setView] = useState<ObjectFieldsView | null>(null);
   const [draft, setDraft] = useState<Record<string, string> | null>(null);
@@ -86,7 +88,7 @@ export const ObjectFieldsPanel: React.FC<ObjectFieldsPanelProps> = ({ api, works
   return (
     <section className="obj-card obj-fields" aria-label={t('objects.fields.title', { defaultValue: 'Fields' })}>
       <div className="obj-fields__head">
-        <h2 className="obj-card__title">{t('objects.fields.title', { defaultValue: 'Fields' })}</h2>
+        <h2 className="obj-card__title">{title || t('objects.fields.title', { defaultValue: 'Fields' })}</h2>
         <div className="obj-fields__tools">
           <button type="button" className="btn-ghost btn-sm" aria-pressed={!!history} onClick={toggleHistory}>
             <History className="h-3.5 w-3.5 mr-1" aria-hidden="true" />

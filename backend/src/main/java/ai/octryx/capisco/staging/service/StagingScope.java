@@ -51,6 +51,9 @@ public final class StagingScope {
     private static final Pattern CONNECTION = Pattern.compile(
             QUOTE + "(?:connection|serviceConnection)" + QUOTE + "\\s*:\\s*" + QUOTE + "([^\"\\\\]+)" + QUOTE);
     private static final Pattern CONNECTOR = Pattern.compile("connector\\.([a-z][a-z0-9-]{0,62})\\.");
+    /** A service target policy names the business calendar it counts in. */
+    private static final Pattern CALENDAR = Pattern.compile(
+            QUOTE + "calendar" + QUOTE + "\\s*:\\s*" + QUOTE + "([^\"\\\\]+)" + QUOTE);
 
     private StagingScope() {
     }
@@ -134,6 +137,9 @@ public final class StagingScope {
             collect(WORKFLOW_NAME, text, name -> named.add(findOwned(parsed, "workflows", name, workspaceKey, true)));
             collect(CONNECTION, text, name -> named.add(find(parsed, "service-connections", "name", name)));
             collect(CONNECTOR, text, ref -> named.add("modules/connectors/" + ref + ".json"));
+            if (path.startsWith(StagingTeamwork.POLICIES + "/")) {
+                collect(CALENDAR, text, name -> named.add(find(parsed, "calendars", "name", name)));
+            }
             if (path.startsWith("datasources/") || path.startsWith("service-connections/")) {
                 collect(VARIABLE, text, name -> named.add(find(parsed, "environment", "name", name)));
             }

@@ -159,4 +159,29 @@ class StagingScopeTest {
         assertThrows(IllegalArgumentException.class,
                 () -> StagingScope.select(fullExport(), new StagingScope.Request(Set.of(), "missing")));
     }
+
+    @Test
+    @DisplayName("A workspace brings its service targets with their calendar, its team snippets and event triggers")
+    void workspaceTeamwork() {
+        String escalate = "aaaaaaaa-0000-0000-0000-00000000e5c1";
+        Map<String, String> files = fullExport();
+        files.put("calendars/desk.json", json("uuid", "c1", "name", "Desk hours"));
+        files.put("calendars/other.json", json("uuid", "c2", "name", "Other hours"));
+        files.put("service-targets/operations__Standard.json", json("workspace", "operations", "ownerWorkspace", "operations",
+                "name", "Standard", "definition", Map.of("calendar", "Desk hours", "targets", List.of())));
+        files.put("snippets/operations__Greeting.json", json("workspace", "operations", "ownerWorkspace", "operations",
+                "name", "Greeting", "body", "Hello"));
+        files.put("snippets/quality__Audit.json", json("workspace", "quality", "ownerWorkspace", "quality",
+                "name", "Audit", "body", "Audit"));
+        files.put("workflows/" + escalate + ".json", json("uuid", escalate, "name", "Escalate"));
+        files.put("event-triggers/operations__target.breached__x.json", json("workspace", "operations",
+                "ownerWorkspace", "operations", "triggerType", "target.breached", "workflowUuid", escalate));
+
+        Set<String> scoped = StagingScope.select(files, new StagingScope.Request(Set.of(), "operations")).keySet();
+
+        assertTrue(scoped.containsAll(List.of("service-targets/operations__Standard.json", "calendars/desk.json",
+                "snippets/operations__Greeting.json", "event-triggers/operations__target.breached__x.json",
+                "workflows/" + escalate + ".json")), scoped.toString());
+        assertTrue(!scoped.contains("calendars/other.json") && !scoped.contains("snippets/quality__Audit.json"));
+    }
 }

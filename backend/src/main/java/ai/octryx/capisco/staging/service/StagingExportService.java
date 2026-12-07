@@ -64,6 +64,14 @@ public class StagingExportService {
         this.ontology = ontology;
     }
 
+    /** Service target policies, team snippets and event triggers of workspaces; absent in hand-built tests. */
+    private StagingTeamwork teamwork;
+
+    @Autowired(required = false)
+    public void setTeamwork(StagingTeamwork teamwork) {
+        this.teamwork = teamwork;
+    }
+
     /** Uploaded icons of the icon library; absent in hand-built tests. */
     private StagingIcons icons;
 
@@ -152,6 +160,7 @@ public class StagingExportService {
         if (workspaces != null) part("workspaces", failed, () -> workspaces.collect(files, failed));
         if (ontology != null) part(StagingOntology.FOLDER, failed, () -> ontology.collect(files, failed));
         if (icons != null) part(StagingIcons.FOLDER, failed, () -> icons.collect(files, failed));
+        if (teamwork != null) teamwork.collect(files, failed);
         for (ModuleConfiguration module : moduleConfigurations) {
             part(ExportModules.folderOf(module), failed, () -> modules.collectModule(module, files));
         }

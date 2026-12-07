@@ -45,6 +45,9 @@ final class ImportKinds {
             "calendars", "dialogs", "datasets", "queries",
             // After the datasets and workspaces it names by key.
             StagingOntology.FOLDER,
+            // After the calendars, workspaces and workflows they name: policies count in a calendar, triggers start a
+            // workflow.
+            StagingTeamwork.POLICIES, StagingTeamwork.SNIPPETS, StagingTeamwork.TRIGGERS,
             // After datasets and data sources: a policy names its target.
             "approval-policies", "custom-widgets", "scripts",
             "menu", "pages/layout", "workflows/graph", "action-buttons",

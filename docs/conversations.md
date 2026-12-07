@@ -148,7 +148,7 @@ Placeholders: `{{requester.name}}`, `{{requester.address}}`, `{{conversation.ref
 `{{me.name}}` is the writer's first and last name (the user name when none is set). A text with any other
 placeholder is refused when saved. Filling needs full access to the conversation, so a snippet
 never shows what its user could not read; outsiders see no snippets at all. The node **Fill snippet** gives a
-workflow the filled text, e.g. for an automatic answer.
+workflow the filled text, e.g. for an automatic answer. Team snippets travel with their workspace's staging export; personal ones never do.
 
 ## REST API
 

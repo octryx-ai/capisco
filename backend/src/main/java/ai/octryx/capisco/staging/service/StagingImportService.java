@@ -96,6 +96,14 @@ public class StagingImportService {
         this.ontology = ontology;
     }
 
+    /** Service target policies, team snippets and event triggers; absent in tests that build the service by hand. */
+    private StagingTeamwork teamwork;
+
+    @Autowired(required = false)
+    public void setTeamwork(StagingTeamwork teamwork) {
+        this.teamwork = teamwork;
+    }
+
     /** Uploaded icons by key; absent in tests that build the service by hand. */
     private StagingIcons icons;
 
@@ -157,6 +165,11 @@ public class StagingImportService {
             if (workspaces != null) differences.addAll(folderDifferences(files, StagingWorkspaces.FOLDER, workspaces::compare));
             if (ontology != null) differences.addAll(folderDifferences(files, StagingOntology.FOLDER, ontology::compare));
             if (icons != null) differences.addAll(folderDifferences(files, StagingIcons.FOLDER, icons::compare));
+            if (teamwork != null) {
+                for (String folder : StagingTeamwork.FOLDERS) {
+                    differences.addAll(folderDifferences(files, folder, c -> teamwork.compare(folder, c)));
+                }
+            }
             return differences;
         } finally {
             run.renamedSources.remove();
@@ -380,6 +393,13 @@ public class StagingImportService {
         }
         if (path.startsWith(StagingIcons.FOLDER + "/")) {
             return icons == null ? "skipped" : icons.apply(content, hints);
+        }
+        for (String folder : StagingTeamwork.FOLDERS) {
+            if (path.startsWith(folder + "/")) {
+                ImportOwnerScope scope = run.scope.get();
+                return teamwork == null ? "skipped"
+                        : teamwork.apply(folder, content, hints, scope == null ? null : scope.workspaceId(), user);
+            }
         }
         if (path.startsWith("environment/")) {
             return connections.variable(content);

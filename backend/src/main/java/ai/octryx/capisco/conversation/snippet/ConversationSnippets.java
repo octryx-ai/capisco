@@ -77,14 +77,37 @@ public class ConversationSnippets {
         ConversationSnippet s = new ConversationSnippet();
         s.setWorkspaceId(workspaceId);
         s.setOwner(draft.personal() ? viewer.username() : null);
-        return save(s, draft, viewer);
+        return save(s, draft, viewer.username());
     }
 
     @Transactional
     public ConversationSnippet update(ConversationViewer viewer, long id, Draft draft) {
         ConversationSnippet s = editable(viewer, id);
         versions.save(version(s));
-        return save(s, draft, viewer);
+        return save(s, draft, viewer.username());
+    }
+
+    /**
+     * A team snippet arriving with a staging import, matched by name in the workspace: "created", "changed" (the old
+     * text kept as a version) or "unchanged". The text is checked as when someone saves it.
+     */
+    @Transactional
+    public String importTeam(long workspaceId, Draft draft, String by) {
+        String name = draft.name() == null ? "" : draft.name().strip();
+        ConversationSnippet s = snippets.findByWorkspaceIdOrderByNameAsc(workspaceId).stream()
+                .filter(x -> x.getOwner() == null && x.getName().equals(name)).findFirst().orElse(null);
+        if (s == null) {
+            s = new ConversationSnippet();
+            s.setWorkspaceId(workspaceId);
+            save(s, new Draft(name, draft.language(), draft.body(), draft.prompts(), false), by);
+            return "created";
+        }
+        String language = draft.language() == null || draft.language().isBlank() ? null : draft.language().strip();
+        if (Objects.equals(s.getBody(), draft.body()) && Objects.equals(s.getLanguage(), language)
+                && promptsOf(s).equals(draft.prompts() == null ? List.of() : draft.prompts())) return "unchanged";
+        versions.save(version(s));
+        save(s, new Draft(name, draft.language(), draft.body(), draft.prompts(), false), by);
+        return "changed";
     }
 
     @Transactional
@@ -130,7 +153,7 @@ public class ConversationSnippets {
         return s;
     }
 
-    private ConversationSnippet save(ConversationSnippet s, Draft draft, ConversationViewer viewer) {
+    private ConversationSnippet save(ConversationSnippet s, Draft draft, String by) {
         String name = draft.name() == null ? "" : draft.name().strip();
         String body = draft.body() == null ? "" : draft.body();
         if (name.isEmpty() || name.length() > 120) throw ConversationException.invalid("snippet.name", "Give the snippet a name");
@@ -146,7 +169,7 @@ public class ConversationSnippets {
         s.setBody(body);
         s.setPrompts(String.join(",", prompts));
         s.setVersion(s.getVersion() + 1);
-        s.setUpdatedBy(viewer.username());
+        s.setUpdatedBy(by);
         s.setUpdatedAt(clock.instant());
         return snippets.save(s);
     }

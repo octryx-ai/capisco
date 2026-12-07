@@ -3,6 +3,8 @@ package ai.octryx.capisco.messaging;
 import ai.octryx.capisco.i18n.LabelTexts;
 import ai.octryx.capisco.messaging.inbound.*;
 import ai.octryx.capisco.moduleapi.inbound.InboundAdapter;
+import ai.octryx.capisco.moduleapi.workflow.WorkflowTriggerType;
+import ai.octryx.capisco.workflow.event.WorkspaceEvents;
 import ai.octryx.capisco.workflow.extension.TriggerSubscription;
 import ai.octryx.capisco.workflow.extension.TriggerSubscriptionRepository;
 import ai.octryx.capisco.workflow.extension.WorkflowExtensions;
@@ -110,7 +112,8 @@ public class MessagingAdminController {
     public List<Map<String, Object>> triggerTypes() {
         return extensions.triggerTypes().values().stream().map(t -> Map.<String, Object>of("id", t.id(),
                 "label", texts.resolve(t.label()), "description", texts.resolve(t.description()),
-                "payloadFields", t.payloadFields(), "workspaceHook", t.workspaceHook())).toList();
+                "payloadFields", t.payloadFields(), "workspaceHook", t.workspaceHook(),
+                "workspaceEvent", t.workspaceEvent())).toList();
     }
 
     @GetMapping("/subscriptions")
@@ -121,6 +124,10 @@ public class MessagingAdminController {
     @PostMapping("/subscriptions")
     public ResponseEntity<Map<String, Object>> subscribe(@RequestBody SubscriptionRequest request, Authentication auth) {
         var type = request.triggerType() == null ? null : extensions.triggerTypes().get(request.triggerType());
+        if (type == null && request.triggerType() != null
+                && WorkspaceEvents.CUSTOM.matcher(request.triggerType()).matches()) {
+            type = WorkflowTriggerType.workspaceEvent(request.triggerType(), request.triggerType(), null, List.of());
+        }
         if (type == null) {
             throw new IllegalArgumentException("Unknown trigger type");
         }
@@ -129,6 +136,9 @@ public class MessagingAdminController {
                 .orElseThrow(() -> new IllegalArgumentException("Unknown workflow"));
         if (type.workspaceHook() && (request.accountId() != null || !WorkspaceWorkflowHooks.eligible(workflow))) {
             throw new IllegalArgumentException("This hook requires a workspace user workflow without an inbound account");
+        }
+        if (type.workspaceEvent() && (request.accountId() != null || !WorkspaceWorkflowHooks.eligible(workflow))) {
+            throw new IllegalArgumentException("Workspace events start workspace user workflows, without an inbound account");
         }
         TriggerSubscription sub = new TriggerSubscription();
         sub.setTriggerType(request.triggerType());

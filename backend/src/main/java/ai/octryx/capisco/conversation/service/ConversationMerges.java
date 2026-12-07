@@ -65,6 +65,7 @@ public class ConversationMerges {
         from.setUpdatedAt(store.now());
         conversations.save(from);
         writer.event(into, "merged", "Merged " + from.getPublicRef() + " into this conversation", viewer.username());
+        if (store.events() != null) store.events().merged(from, into, viewer.username());
         return into;
     }
 
@@ -93,6 +94,9 @@ public class ConversationMerges {
         alias(from.getPublicRef(), into.getId(), AliasKind.SPLIT, from.getId(), viewer);
         writer.event(from, "split", "Split " + moving.size() + " entries into " + into.getPublicRef(), viewer.username());
         writer.event(into, "split", "Split from " + from.getPublicRef(), viewer.username());
+        if (store.events() != null) {
+            store.events().split(from, into, moving.stream().map(ConversationEntry::getEntryUid).toList(), viewer.username());
+        }
         return into;
     }
 

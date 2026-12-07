@@ -6,6 +6,7 @@ import { dateLocale } from '../../../utils/intlLocale';
 import { ConversationComposer } from './ConversationComposer';
 import { ConversationEntryCard } from './ConversationEntryCard';
 import { ConversationEventLine } from './ConversationEventLine';
+import { ConversationSplit } from './ConversationSplit';
 import { ConversationToolbar } from './ConversationToolbar';
 import { draftFor, entryActionsOf, type ComposerAction, type ComposerDraft } from './composerDraft';
 import { dayKey, latestEntry, matchesFilter, sortEntries, type ConversationEntry, type EntryFilter } from './conversationModel';
@@ -33,6 +34,7 @@ export function ConversationComponent({ component, editMode }: ComponentRenderPr
   const [order, setOrder] = useState<'asc' | 'desc'>(props.sortOrder === 'desc' ? 'desc' : 'asc');
   const [composer, setComposer] = useState<OpenComposer | null>(null);
   const [highlighted, setHighlighted] = useState('');
+  const [splitting, setSplitting] = useState<ConversationEntry | null>(null);
   const listRef = useRef<HTMLDivElement | null>(null);
   const locale = dateLocale(i18n?.resolvedLanguage || i18n?.language);
   const format = props.bodyFormat === 'markdown' ? 'markdown' : 'text';
@@ -47,6 +49,10 @@ export function ConversationComponent({ component, editMode }: ComponentRenderPr
     [data.entries]
   );
   const shown = useMemo(() => sortEntries(data.entries.filter(e => matchesFilter(e, filter)), order), [data.entries, filter, order]);
+  const conversationRef = useMemo(() => {
+    const found = data.entries.find(e => e.row && typeof e.row.conversation === 'string' && e.row.conversation);
+    return editMode || data.sample || !found ? null : String(found.row.conversation);
+  }, [data.entries, data.sample, editMode]);
   const latestInbound = useMemo(() => latestEntry(data.entries.filter(e => e.kind === 'in')), [data.entries]);
   const prefixes = {
     reply: t('conversation.replyPrefix', { defaultValue: 'Re:' }),
@@ -86,6 +92,7 @@ export function ConversationComponent({ component, editMode }: ComponentRenderPr
         markdown={format === 'markdown'}
         sending={sending}
         maxLength={maxLength}
+        conversation={conversationRef}
         onCancel={() => setComposer(null)}
         onSend={async draft => {
           const problem = await send(draft, composer.entry);
@@ -94,6 +101,9 @@ export function ConversationComponent({ component, editMode }: ComponentRenderPr
         }}
       />
     ) : null;
+
+  const splitWorkflowId = String(props.splitWorkflowId || '').trim();
+  const canSplit = !!splitWorkflowId && !!conversationRef && !data.hideInternal && data.entries.filter(e => e.kind !== 'event').length > 1;
 
   const actionsFor = (entry: ConversationEntry): ComposerAction[] =>
     entry.kind === 'note' ? configured.filter(a => a === 'note') : configured;
@@ -158,8 +168,13 @@ export function ConversationComponent({ component, editMode }: ComponentRenderPr
                     highlighted={highlighted === entry.id}
                     onAction={open}
                     onJump={scrollTo}
+                    onSplit={canSplit ? e => { setComposer(null); setSplitting(e); } : undefined}
                   >
                     {composerFor(`${entry.id}:${composer?.draft.action}`)}
+                    {splitting?.id === entry.id && conversationRef && (
+                      <ConversationSplit componentId={component.id} workflowId={splitWorkflowId} conversation={conversationRef}
+                                         entryId={entry.id} subject={entry.subject || ''} onDone={() => setSplitting(null)} />
+                    )}
                   </ConversationEntryCard>
                 )}
               </Fragment>

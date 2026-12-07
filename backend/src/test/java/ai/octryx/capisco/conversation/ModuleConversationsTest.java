@@ -53,6 +53,17 @@ class ModuleConversationsTest {
     }
 
     @Test
+    @DisplayName("A mail without a display name shows its sender's address, not the module that stored it")
+    void senderWithoutName() {
+        long inbox = account(1L, 11L);
+        AppendResult result = gateway.appendInbound(new InboundEntry("mail", inbox, "<noname@example.test>", List.of(),
+                null, "Ann@Example.test", null, List.of("support@team.test"), List.of(), "Hi", "Hello", null));
+        var open = store.open(result.conversationReference(), team(11L, 1L));
+        assertEquals("ann@example.test", store.entries(open).getFirst().getAuthorName());
+        assertEquals("ann@example.test", open.participants().getFirst().getDisplayName());
+    }
+
+    @Test
     @DisplayName("A new mail starts a conversation; replies thread by references, right to left, then by reference")
     void threading() {
         long inbox = account(1L, 10L);

@@ -3,6 +3,7 @@ package ai.octryx.capisco.conversation.access;
 import ai.octryx.capisco.appbuilder.model.AppBuilderPagePermission.Permission;
 import ai.octryx.capisco.appbuilder.service.AppBuilderPageAccessService;
 import ai.octryx.capisco.tenant.TenantContextService;
+import ai.octryx.capisco.tenant.TenantScopeSnapshot;
 import ai.octryx.capisco.user.User;
 import ai.octryx.capisco.workspace.ownership.WorkspaceAccess;
 import ai.octryx.capisco.workspace.ownership.WorkspaceOwnership;
@@ -13,6 +14,7 @@ import org.springframework.security.core.context.SecurityContextHolder;
 import org.springframework.stereotype.Service;
 
 import java.util.Arrays;
+import java.util.HashSet;
 import java.util.Locale;
 import java.util.Optional;
 import java.util.Set;
@@ -54,6 +56,24 @@ public class ConversationViewers {
         String address = tenants.getCurrentUser().map(User::getEmail).orElse(null);
         return new ConversationViewer(username, address, workspaces.isAdmin(), false, holdsExternalRole(),
                 workspaces.builderWorkspaces(), viaPage, pageWorkspace, visibleTenants());
+    }
+
+    /**
+     * Another user as a reader, from their stored roles, workspaces, tenants and page rights, without touching the
+     * current session; an inactive user reads nothing.
+     */
+    public ConversationViewer forUser(User user, Long pageId) {
+        Set<String> roles = new HashSet<>();
+        if (user.getRoles() != null) {
+            user.getRoles().forEach(r -> roles.add(r.replaceFirst("(?i)^ROLE_", "").toUpperCase(Locale.ROOT)));
+        }
+        boolean external = roles.stream().anyMatch(externalRoles::contains);
+        boolean viaPage = pageId != null && pages.canForUser(pageId, Permission.VIEW, user);
+        TenantScopeSnapshot scope = tenants.scopeOf(user);
+        Optional<Set<Long>> visible = scope.unrestricted() ? Optional.empty() : Optional.of(Set.copyOf(scope.tenantIds()));
+        return new ConversationViewer(user.getUsername(), user.getEmail(), user.isActive() && roles.contains("ADMIN"),
+                false, external, user.isActive() ? workspaces.builderWorkspacesOf(user.getUsername()) : Set.of(),
+                viaPage, viaPage ? ownership.workspaceOfPage(pageId) : null, user.isActive() ? visible : Optional.of(Set.of()));
     }
 
     /** The tenant a conversation created by the current user belongs to. */

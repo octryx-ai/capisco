@@ -44,6 +44,13 @@ public class WorkspaceAccess {
                 + "UNION SELECT workspace_id FROM workspace_owners WHERE username = ?", Long.class, username(), username()));
     }
 
+    /** The workspaces a given user builds in, for checks made on their behalf (e.g. before notifying them). */
+    public Set<Long> builderWorkspacesOf(String user) {
+        if (user == null || user.isBlank()) return Set.of();
+        return new TreeSet<>(jdbc.queryForList("SELECT workspace_id FROM workspace_builders WHERE username = ? "
+                + "UNION SELECT workspace_id FROM workspace_owners WHERE username = ?", Long.class, user, user));
+    }
+
     /** The workspaces the signed-in user owns. */
     public Set<Long> ownedWorkspaces() {
         if (!signedIn()) return Set.of();

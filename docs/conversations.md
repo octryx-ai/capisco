@@ -65,6 +65,11 @@ Two nodes in the editor's **Extensions** group write entries:
 |---|---|
 | Add message (`conversation.add-message`) | conversation reference or the entry answered, kind (`out` sent, `in` received), visibility, recipients, subject, text, channel |
 | Add note (`conversation.add-note`) | conversation reference or the entry answered, text |
+| Watch conversation (`conversation.watch`) | conversation, user (empty: the user running the workflow), watch or stop, messages and notes or messages only |
+| Merge conversations (`conversation.merge`) | the conversation to merge, the one to merge into |
+| Split conversation (`conversation.split`) | conversation, entry ids, subject of the new conversation |
+| Fill snippet (`conversation.fill-snippet`) | snippet number, conversation, asked values as JSON; returns `text` |
+| Emit event (`event.emit`) | event name, conversation, record, data as JSON (see [Workspace events](#workspace-events)) |
 
 A node acts for the workflow's workspace, within the tenants of the user the run acts for. With a **channel** a public
 sent message is queued in the outbox in the same transaction; without one it is only stored. Mail needs a sender
@@ -82,7 +87,64 @@ input `${entry.id}` and `${composer.text}` fit the settings `entryId` and `text`
   keeps its reference, both sides get a `split` event, and a reply to a moved message (by its external id) reaches
   the new conversation.
 
-Both need full (team) access to both conversations and run as one transaction.
+Both need full (team) access to both conversations and run as one transaction. In a workflow, use the nodes
+**Merge conversations** and **Split conversation**; the [conversation widget](conversation-widget.md) offers
+**Move to new conversation** on each entry when a split workflow is set. Merging carries the watchers along, splitting
+copies them, and an answer to the old reference of a merged conversation lands in the target.
+
+## Workspace events
+
+What happens in conversations starts workflows of the conversation's workspace, after the change is saved:
+
+| Event | Input |
+|---|---|
+| A conversation got a message or note (`conversation.entry-added`) | `conversation`, `entryId`, `kind` (`in`, `out`, `note`), `visibility`, `author`, `channel`, `subject` |
+| Someone joined a conversation (`conversation.participant-added`) | `conversation`, `address`, `role`, `external` |
+| Conversations were merged (`conversation.merged`) | `conversation` (the target), `mergedFrom`, `actor` |
+| A conversation was split (`conversation.split`) | `conversation` (the new one), `splitFrom`, `entries`, `actor` |
+
+A workflow announces its own events with the node **Emit event**, e.g. `ticket.assigned` after an assignment; other
+workflows subscribe to **Custom event** with that name. Subscribe under Messaging → **Triggers** → **Start a
+workflow**. Only active user workflows of the event's own workspace run, each event once (by its key), and history
+events never start anything. A workflow started by an event may cause further events only three levels deep, so a
+workflow that answers its own events stops by itself. Modules publish events through the host's trigger gateway.
+
+![A custom event subscription](images/conversations/custom-event.webp)
+
+## Watchers
+
+A watcher is told about new messages and notes of a conversation in the notification bell. Watchers are added and
+removed with the node **Watch conversation**, e.g. by a **Watch** button or in the workflow that assigns a ticket. The
+team only adds people who can read the conversation; a run from a page remembers that page.
+
+Every notification is checked against what the watcher may read at that moment: their roles, workspaces, tenants and
+the page they watch through. Someone who lost access hears nothing, a customer who watches hears only about public
+messages, and nobody is told about their own entry. The page data provider **Conversation watchers**
+(`conversation.watchers`, parameter `conversation`) lists them for the team, with a `me` column for a toggle.
+
+## Search
+
+The page data provider **Conversation search** (`conversation.search`) searches subjects and texts of all
+conversations the reader may see. Parameters: `q` (words, `"a phrase"`, `-without`), `kind` (`in`, `out`, `note`),
+and `facets=kind` for one row per entry kind with its count. A hit row has `conversation`, `subject`, `snippet` (the
+match marked with « »), `matches`, `last_match` and `workspace_id`.
+
+Every candidate goes through the same visibility rules as reading: other workspaces and tenants never appear, and a
+customer finds public messages of their own conversations only. On PostgreSQL it is full text with ranking (the
+`simple` configuration, so it works in every language without stemming) and an index created at start; on other
+databases it is a contains search. At most 500 matching entries are considered per search.
+
+## Snippets
+
+Snippets are reusable texts for answers and notes: the team's of a workspace, edited by its team, and each person's
+own. In the widget's composer, **Snippets** lists them, asks for values a snippet needs and inserts the filled text
+at the cursor; **Manage snippets** creates and edits them. Every save keeps the earlier text as a version.
+
+Placeholders: `{{requester.name}}`, `{{requester.address}}`, `{{conversation.reference}}`,
+`{{conversation.subject}}`, `{{me.name}}`, `{{me.address}}`, `{{today}}` and `{{prompt.<name>}}` for asked values.
+A text with any other placeholder is refused when saved. Filling needs full access to the conversation, so a snippet
+never shows what its user could not read; outsiders see no snippets at all. The node **Fill snippet** gives a
+workflow the filled text, e.g. for an automatic answer.
 
 ## REST API
 
@@ -94,6 +156,10 @@ Both need full (team) access to both conversations and run as one transaction.
 | `GET /api/conversations/{ref}/entries` | the visible entries, oldest first |
 | `POST /api/conversations/{ref}/entries` | store an entry (`kind`, `visibility`, `text`, `html`, `recipients`, `parentId`); nothing is sent |
 | `POST /api/conversations/{ref}/participants` | add a participant (team only) |
+| `GET /api/conversation-snippets?conversation=` | the snippets usable in that conversation's workspace |
+| `POST /api/conversation-snippets`, `PUT/DELETE /api/conversation-snippets/{id}` | keep snippets (`name`, `language`, `body`, `prompts`, `personal`) |
+| `GET /api/conversation-snippets/{id}/versions` | earlier texts of a snippet |
+| `POST /api/conversation-snippets/{id}/render` | the filled text (`conversation`, `prompts`) |
 
 Every call accepts `pageId`; with it, VIEW on that page is checked and the page's workspace counts for the team rule.
 Sending is not a REST call: a message reaches the outbox only through the workflow node **Add message** with a

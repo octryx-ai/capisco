@@ -58,6 +58,12 @@ public final class ConversationVisibility {
         return viewer.admin() || viewer.system() || (!viewer.externalRole() && team(viewer, workspaceId));
     }
 
+    /** Whether the reader works in the workspace as its team (administrators everywhere), outsiders never. */
+    public static boolean teamOf(ConversationViewer viewer, Long workspaceId) {
+        if (viewer == null) return false;
+        return viewer.admin() || viewer.system() || (!viewer.externalRole() && team(viewer, workspaceId));
+    }
+
     static boolean tenantAllows(ConversationViewer viewer, Long tenantId) {
         return viewer.tenants().isEmpty() || (tenantId != null && viewer.tenants().get().contains(tenantId));
     }

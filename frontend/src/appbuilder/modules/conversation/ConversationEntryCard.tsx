@@ -1,6 +1,6 @@
 import React, { useMemo, useState } from 'react';
 import { useTranslation } from 'react-i18next';
-import { CornerUpLeft, Forward, Lock, Paperclip, Reply, ReplyAll, StickyNote } from 'lucide-react';
+import { CornerUpLeft, Forward, Lock, Paperclip, Reply, ReplyAll, StickyNote, Split } from 'lucide-react';
 import type { ComposerAction } from './composerDraft';
 import { bodyHtml, isLongBody, splitQuoted, type BodyFormat } from './conversationBody';
 import { initials, type ConversationEntry } from './conversationModel';
@@ -16,6 +16,8 @@ export interface EntryCardProps {
   highlighted: boolean;
   onAction: (action: ComposerAction, entry: ConversationEntry) => void;
   onJump: (entryId: string) => void;
+  /** With it, the team may move the entry to a new conversation (the widget's split workflow). */
+  onSplit?: (entry: ConversationEntry) => void;
   children?: React.ReactNode;
 }
 
@@ -36,7 +38,7 @@ export function EntryBodyText({ text, format }: { text: string; format: BodyForm
 }
 
 /** One message or note as a full-width card: author line, recipients, subject, body with folded quotes, attachments, actions. */
-export function ConversationEntryCard({ entry, parent, format, locale, actions, collapseLines, highlighted, onAction, onJump, children }: EntryCardProps) {
+export function ConversationEntryCard({ entry, parent, format, locale, actions, collapseLines, highlighted, onAction, onJump, onSplit, children }: EntryCardProps) {
   const { t } = useTranslation();
   const [allRecipients, setAllRecipients] = useState(false);
   const [expanded, setExpanded] = useState(false);
@@ -140,7 +142,7 @@ export function ConversationEntryCard({ entry, parent, format, locale, actions, 
           ))}
         </ul>
       )}
-      {actions.length > 0 && (
+      {(actions.length > 0 || onSplit) && (
         <footer className="apb-conv-actions">
           {actions.map(action => (
             <button key={action} type="button" className="apb-conv-btn" onClick={() => onAction(action, entry)}>
@@ -148,6 +150,12 @@ export function ConversationEntryCard({ entry, parent, format, locale, actions, 
               {label(action)}
             </button>
           ))}
+          {onSplit && (
+            <button type="button" className="apb-conv-btn" onClick={() => onSplit(entry)}>
+              <Split size={14} aria-hidden="true" />
+              {t('conversation.split', { defaultValue: 'Move to new conversation' })}
+            </button>
+          )}
         </footer>
       )}
       {children}

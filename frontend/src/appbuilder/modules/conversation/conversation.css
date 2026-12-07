@@ -97,3 +97,22 @@
 
 .apb-conv.is-compact .apb-conv-entry { padding: 8px 10px; }
 .apb-conv.is-compact .apb-conv-avatar { width: 26px; height: 26px; font-size: 11px; }
+
+.apb-conv-snippets { position: relative; }
+.apb-conv-snippet-pop {
+  position: absolute; bottom: calc(100% + 6px); right: 0; z-index: 20; width: min(320px, 80vw);
+  display: flex; flex-direction: column; gap: 8px; padding: 10px;
+  background: var(--apb-surface); border: 1px solid var(--apb-border); border-radius: var(--apb-radius);
+  box-shadow: 0 6px 24px rgba(15, 23, 42, 0.12);
+}
+.apb-conv-snippet-search { width: 100%; }
+.apb-conv-snippet-list { list-style: none; margin: 0; padding: 0; max-height: 240px; overflow-y: auto; }
+.apb-conv-snippet-list button {
+  display: flex; gap: 8px; align-items: baseline; width: 100%; padding: 6px 8px; border: 0; border-radius: 4px;
+  background: transparent; text-align: left; cursor: pointer; font: inherit; color: inherit;
+}
+.apb-conv-snippet-list button:hover, .apb-conv-snippet-list button[aria-pressed="true"] { background: color-mix(in srgb, var(--cs-accent) 10%, transparent); }
+.apb-conv-snippet-list em { font-style: normal; font-size: 11px; color: var(--apb-muted); }
+.apb-conv-snippet-manager { display: grid; grid-template-columns: 200px 1fr; gap: 16px; }
+@media (max-width: 640px) { .apb-conv-snippet-manager { grid-template-columns: 1fr; } }
+.apb-conv-check { display: flex; gap: 6px; align-items: center; }

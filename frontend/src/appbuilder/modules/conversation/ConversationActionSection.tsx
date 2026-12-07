@@ -44,6 +44,27 @@ export function ConversationActionSection(p: ComponentPropertiesProps) {
       )
     },
     {
+      kind: 'custom',
+      render: () => (
+        <PropField
+          label={t('props.conversation.splitWorkflow', { defaultValue: 'Workflow of "Move to new conversation"' })}
+          hint={t('props.conversation.splitWorkflowHint', { defaultValue: 'Optional. Gets conversation, entryIds and subject; use the node "Split conversation" in it.' })}
+        >
+          <select
+            value={String(props.splitWorkflowId || '')}
+            onChange={e => p.onUpdateComponent(p.component.id, p.containerId, { properties: { ...props, splitWorkflowId: e.target.value } })}
+          >
+            <option value="">{t('props.conversation.noSplit', { defaultValue: 'Not offered' })}</option>
+            {workflows.map(w => (
+              <option key={w.id} value={String(w.id)}>
+                {w.name}
+              </option>
+            ))}
+          </select>
+        </PropField>
+      )
+    },
+    {
       kind: 'code',
       key: 'workflowInput',
       rows: 9,

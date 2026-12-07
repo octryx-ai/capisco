@@ -29,7 +29,7 @@ import java.util.UUID;
 @Configuration
 @EnableTransactionManagement(proxyTargetClass = true)
 @EnableJpaRepositories(basePackageClasses = {ConversationRepository.class, OutboxMessageRepository.class,
-        InboundAccountRepository.class})
+        InboundAccountRepository.class, ai.octryx.capisco.conversation.snippet.ConversationSnippetRepository.class})
 @Import({ConversationStore.class, ConversationWriter.class, ConversationMerges.class, ModuleConversations.class,
         ModuleConversationSends.class, ModuleConversationFiles.class, EntryDeliveryStatus.class, OutboxService.class,
         OutboxWorker.class})
@@ -44,7 +44,8 @@ public class MessagingStoreConfig {
     LocalContainerEntityManagerFactoryBean entityManagerFactory(DataSource ds) {
         var f = new LocalContainerEntityManagerFactoryBean();
         f.setDataSource(ds);
-        f.setPackagesToScan("ai.octryx.capisco.conversation.model", "ai.octryx.capisco.outbox",
+        f.setPackagesToScan("ai.octryx.capisco.conversation.model", "ai.octryx.capisco.conversation.snippet",
+                "ai.octryx.capisco.outbox",
                 "ai.octryx.capisco.messaging.inbound");
         f.setJpaVendorAdapter(new HibernateJpaVendorAdapter());
         f.setJpaPropertyMap(Map.of("hibernate.hbm2ddl.auto", "create-drop"));

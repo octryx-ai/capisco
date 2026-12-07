@@ -46,6 +46,7 @@ public class PlatformMessagingHost implements MessagingHost {
     private final ObjectProvider<TriggerGateway> triggers;
     private final Environment environment;
     private ObjectProvider<WorkspaceWorkflowHooks> workspaceHooks;
+    private ObjectProvider<ai.octryx.capisco.workflow.event.WorkspaceEvents> workspaceEvents;
     private final ObjectProvider<ModuleRecordStore> records;
     private final ObjectProvider<SecretEncryption> encryption;
     private final ObjectProvider<ConnectorRegistry> connectors;
@@ -90,10 +91,16 @@ public class PlatformMessagingHost implements MessagingHost {
         this.workspaceHooks = workspaceHooks;
     }
 
+    @Autowired
+    void setWorkspaceEvents(ObjectProvider<ai.octryx.capisco.workflow.event.WorkspaceEvents> workspaceEvents) {
+        this.workspaceEvents = workspaceEvents;
+    }
+
     @Override
     public TriggerGateway triggers() {
         TriggerGateway inbound = triggers.getObject();
         WorkspaceWorkflowHooks hooks = workspaceHooks == null ? null : workspaceHooks.getIfAvailable();
+        var events = workspaceEvents == null ? null : workspaceEvents.getIfAvailable();
         if (hooks == null) return inbound;
         return new TriggerGateway() {
             @Override
@@ -110,6 +117,11 @@ public class PlatformMessagingHost implements MessagingHost {
             @Override
             public boolean insideWorkspaceHook() {
                 return hooks.inside();
+            }
+
+            @Override
+            public void publishWorkspaceEvent(String type, long workspace, Map<String, Object> payload, String key) {
+                if (events != null) events.publish(type, workspace, payload, key);
             }
         };
     }

@@ -5,6 +5,7 @@ import type { ComposerDraft } from './composerDraft';
 import { splitRecipients } from './composerDraft';
 import { bodyHtml } from './conversationBody';
 import type { Visibility } from './conversationModel';
+import { SnippetPicker } from './SnippetPicker';
 
 export interface ComposerProps {
   initial: ComposerDraft;
@@ -15,10 +16,12 @@ export interface ComposerProps {
   maxLength: number;
   onSend: (draft: ComposerDraft) => Promise<string | null>;
   onCancel: () => void;
+  /** The conversation's reference; with it the team can insert snippets. */
+  conversation?: string | null;
 }
 
 /** The inline editor under an entry (or at the top): visibility, recipients, text, optional preview, Send. */
-export function ConversationComposer({ initial, title, hideInternal, markdown, sending, maxLength, onSend, onCancel }: ComposerProps) {
+export function ConversationComposer({ initial, title, hideInternal, markdown, sending, maxLength, onSend, onCancel, conversation }: ComposerProps) {
   const { t } = useTranslation();
   const [visibility, setVisibility] = useState<Visibility>(initial.visibility);
   const [recipients, setRecipients] = useState(initial.recipients.join(', '));
@@ -36,6 +39,16 @@ export function ConversationComposer({ initial, title, hideInternal, markdown, s
     const draft: ComposerDraft = { ...initial, visibility: note ? 'internal' : visibility, text, recipients: internal ? [] : splitRecipients(recipients) };
     const error = await onSend(draft);
     setProblem(error);
+  };
+
+  /** Puts a snippet's text where the cursor is, or at the end. */
+  const insertText = (snippet: string) => {
+    const area = textRef.current;
+    const at = area ? area.selectionStart : text.length;
+    const end = area ? area.selectionEnd : text.length;
+    setText(prev => (prev.slice(0, at) + snippet + prev.slice(end)).slice(0, maxLength));
+    setPreview(false);
+    requestAnimationFrame(() => textRef.current?.focus());
   };
 
   const onKeyDown = (event: React.KeyboardEvent) => {
@@ -113,6 +126,7 @@ export function ConversationComposer({ initial, title, hideInternal, markdown, s
       )}
       <div className="apb-conv-composer-foot">
         <span className="apb-conv-hint">{t('conversation.sendHint', { defaultValue: 'Ctrl+Enter or Cmd+Enter sends' })}</span>
+        {conversation && !hideInternal && <SnippetPicker conversation={conversation} onInsert={insertText} />}
         {markdown && (
           <button type="button" className="apb-conv-btn" aria-pressed={preview} onClick={() => setPreview(p => !p)}>
             {preview ? <Pencil size={14} aria-hidden="true" /> : <Eye size={14} aria-hidden="true" />}

@@ -48,6 +48,8 @@ hand-written element without a status counts as accepted. Fields marked *derived
 | `page` | optional custom object page, `/appbuilder/<id>/view?param={id}` |
 | `properties` | columns shown on the object page: `column`, `label` (*derived*), `kind` (`TIME`, `AMOUNT`, `STATUS`, `COUNTRY`, `TEXT` (default), `KEY`), `visible` (default `true`), `taxonomy` (key of a taxonomy that classifies the column) |
 | `actions` | buttons on the object page: `key`, `label`, `workflow` (a workflow name of the workspace), `icon` |
+| `fields` | record fields stored by Capisco: `key`, `label`, `kind` (`TEXT`, `NUMBER`, `DATE`, `FLAG`, `CHOICE`, `OBJECT`, `USER`), `taxonomy` (for `CHOICE`), `targetType` (for `OBJECT`), `required`, `readers` and `editors` (`MEMBERS` (default) or `BUILDERS`), `retired`, `help`; see [Record fields](ontology.md#record-fields) |
+| `fieldsWorkflow` | the workflow (by name) that saves the record fields from the object page |
 
 **Relation** (`relations`)
 

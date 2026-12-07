@@ -15,5 +15,7 @@
   "workspaceEvents.node.name.help": "e.g. ticket.assigned: lower-case letters, digits, dots and hyphens.",
   "workspaceEvents.node.record": "Record",
   "workspaceEvents.node.data": "Data",
-  "workspaceEvents.node.data.help": "A JSON object passed on to the started workflows as data."
+  "workspaceEvents.node.data.help": "A JSON object passed on to the started workflows as data.",
+  "workspaceEvents.fieldsChanged": "Record fields changed",
+  "workspaceEvents.fieldsChanged.description": "Record fields of an object were changed: which ones, their new values and who changed them."
 }

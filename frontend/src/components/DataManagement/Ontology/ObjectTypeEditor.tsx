@@ -5,6 +5,7 @@ import { DecisionButtons, SuggestionBadge } from './SuggestionBadge';
 import { LibraryIconPicker } from './LibraryIconPicker';
 import { TypePropertiesTable } from './TypePropertiesTable';
 import { TypeActionsEditor } from './TypeActionsEditor';
+import { TypeFieldsEditor } from './TypeFieldsEditor';
 import { provenanceLine } from './ontologyDraft';
 import type { OntologyEditor } from './useOntologyEditor';
 import type { ObjectProperty, ObjectType, Specialization, SuggestionStatus } from './ontologyTypes';
@@ -17,7 +18,7 @@ interface ObjectTypeEditorProps {
   onReview: (column: string) => void;
 }
 
-/** Everything about one object type: names, icon, title, super type, properties with taxonomies, and actions. */
+/** Everything about one object type: names, icon, title, super type, properties, record fields and actions. */
 export const ObjectTypeEditor: React.FC<ObjectTypeEditorProps> = ({ editor, type, onChange, onDecide, onReview }) => {
   const { t } = useTranslation();
   const { model } = editor;
@@ -101,6 +102,9 @@ export const ObjectTypeEditor: React.FC<ObjectTypeEditorProps> = ({ editor, type
       <h4 className="ont-subtitle">{t('ontology.type.properties', { defaultValue: 'Properties' })}</h4>
       <TypePropertiesTable properties={type.properties} taxonomies={model.taxonomies} onChange={setProperty}
         onReview={type.datasetKey ? onReview : undefined} />
+      <h4 className="ont-subtitle">{t('ontology.type.fields', { defaultValue: 'Record fields' })}</h4>
+      <TypeFieldsEditor api={editor.api} workspace={editor.workspace} type={type} types={model.objectTypes}
+        taxonomies={model.taxonomies} onChange={(fields, fieldsWorkflow) => set({ fields, fieldsWorkflow })} />
       <h4 className="ont-subtitle">{t('ontology.type.actions', { defaultValue: 'Actions' })}</h4>
       <TypeActionsEditor api={editor.api} workspace={editor.workspace} actions={type.actions || []} onChange={actions => set({ actions })} />
     </div>

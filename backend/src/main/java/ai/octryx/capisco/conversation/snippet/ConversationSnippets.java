@@ -29,6 +29,7 @@ public class ConversationSnippets {
     private final ConversationSnippetVersionRepository versions;
     private final ConversationStore store;
     private Clock clock = Clock.systemUTC();
+    private RecordValues records = (workspace, type, key) -> Map.of();
 
     public ConversationSnippets(ConversationSnippetRepository snippets, ConversationSnippetVersionRepository versions,
                                 ConversationStore store) {
@@ -39,6 +40,11 @@ public class ConversationSnippets {
 
     void useClock(Clock clock) {
         this.clock = clock;
+    }
+
+    @org.springframework.beans.factory.annotation.Autowired(required = false)
+    public void useRecords(RecordValues records) {
+        this.records = records;
     }
 
     /** The team's snippets of the workspace and the reader's own, by name; an outsider gets none. */
@@ -96,8 +102,12 @@ public class ConversationSnippets {
                 || (s.getOwner() != null && !s.getOwner().equals(viewer.username()))) {
             throw ConversationException.notFound();
         }
-        return SnippetText.fill(s.getBody(), SnippetText.values(open, viewer, prompts == null ? Map.of() : prompts,
-                promptsOf(s), clock));
+        Map<String, String> values = SnippetText.values(open, viewer, prompts == null ? Map.of() : prompts, promptsOf(s), clock);
+        var c = open.conversation();
+        if ("OBJECT".equals(c.getRecordKind()) && c.getRecordType() != null && c.getRecordKey() != null) {
+            records.of(c.getWorkspaceId(), c.getRecordType(), c.getRecordKey()).forEach((k, v) -> values.put("record." + k, v));
+        }
+        return SnippetText.fill(s.getBody(), values);
     }
 
     public static List<String> promptsOf(ConversationSnippet s) {

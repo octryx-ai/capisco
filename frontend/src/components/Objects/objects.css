@@ -47,3 +47,10 @@
 .obj-timeline .obj-muted { grid-column: 2; }
 .obj-timeline__what { font-weight: 500; }
 @media (max-width: 1100px) { .obj-columns { grid-template-columns: 1fr; } }
+.obj-fields__head { display: flex; justify-content: space-between; align-items: center; gap: 0.5rem; margin-bottom: 0.375rem; }
+.obj-fields__tools, .obj-fields__actions { display: flex; gap: 0.375rem; align-items: center; flex-wrap: wrap; }
+.obj-fields__actions { margin-top: 0.5rem; }
+.obj-fields dd input:not([type='checkbox']), .obj-fields dd select {
+  width: 100%; border: 1px solid var(--apb-border, #d1d5db); border-radius: 6px; padding: 2px 6px; font-size: 13px; background: transparent; }
+.obj-fields__problem { display: block; font-size: 11px; font-weight: 400; }
+.obj-fields__history { margin-top: 0.5rem; font-size: 12px; display: flex; flex-direction: column; gap: 0.25rem; }

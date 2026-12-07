@@ -40,5 +40,20 @@
   "objects.taxonomyBrowser": "Taxonomies",
   "objects.timeline": "Timeline",
   "objects.timelineEmpty": "No events.",
-  "objects.typeFilter": "Object type"
+  "objects.typeFilter": "Object type",
+  "objects.fields.saved": "Saved.",
+  "objects.fields.refused": "Not saved: check the marked fields.",
+  "objects.fields.yes": "Yes",
+  "objects.fields.no": "No",
+  "objects.fields.title": "Fields",
+  "objects.fields.history": "History",
+  "objects.fields.noWorkflow": "No workflow saves these fields yet.",
+  "objects.fields.edit": "Edit",
+  "objects.fields.save": "Save",
+  "objects.fields.cancel": "Cancel",
+  "objects.fields.noHistory": "No changes yet.",
+  "objects.fields.choose": "Choose…",
+  "objects.fields.objectId": "Id of the object",
+  "objects.fields.user": "User name",
+  "objects.fields.configure": "Name the object type and the object id, e.g. ${param.id}."
 }

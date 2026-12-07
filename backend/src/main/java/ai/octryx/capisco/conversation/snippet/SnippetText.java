@@ -14,13 +14,16 @@ import java.util.regex.Pattern;
 
 /**
  * Placeholders of snippets, written {@code {{name}}}: the conversation's reference and subject, the requester's name
- * and address, the writer's name and address, today's date, and {@code prompt.<name>} for values asked on insert.
+ * and address, the writer's name and address, today's date, {@code prompt.<name>} for values asked on insert and
+ * {@code record.<field>} for a record field of the object the conversation is about (empty when it has none).
  */
 public final class SnippetText {
 
     static final Pattern PLACEHOLDER = Pattern.compile("\\{\\{\\s*([a-z][a-z0-9_.]{0,60})\\s*}}");
     public static final List<String> FIXED = List.of("conversation.reference", "conversation.subject", "requester.name",
             "requester.address", "me.name", "me.address", "today");
+
+    static final Pattern RECORD = Pattern.compile("record\\.[a-z0-9_]{1,60}");
 
     private SnippetText() {
     }
@@ -30,7 +33,8 @@ public final class SnippetText {
         Matcher m = PLACEHOLDER.matcher(body);
         while (m.find()) {
             String name = m.group(1);
-            boolean known = FIXED.contains(name) || (name.startsWith("prompt.") && prompts.contains(name.substring(7)));
+            boolean known = FIXED.contains(name) || (name.startsWith("prompt.") && prompts.contains(name.substring(7)))
+                    || RECORD.matcher(name).matches();
             if (!known) throw ConversationException.invalid("snippet.placeholder", "Unknown placeholder {{" + name + "}}");
         }
     }
@@ -61,6 +65,7 @@ public final class SnippetText {
         StringBuilder out = new StringBuilder();
         while (m.find()) {
             String value = values.get(m.group(1));
+            if (value == null && RECORD.matcher(m.group(1)).matches()) value = "";
             if (value == null) throw ConversationException.invalid("snippet.placeholder", "Unknown placeholder {{" + m.group(1) + "}}");
             m.appendReplacement(out, Matcher.quoteReplacement(value));
         }

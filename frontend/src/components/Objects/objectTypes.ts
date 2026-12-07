@@ -131,3 +131,40 @@ export interface ExplorerLayout {
   steps: ExplorerStep[];
   positions: Record<string, { x: number; y: number }>;
 }
+
+export type FieldKind = 'TEXT' | 'NUMBER' | 'DATE' | 'FLAG' | 'CHOICE' | 'OBJECT' | 'USER';
+
+export interface FieldInfo {
+  key: string;
+  label: string;
+  kind: FieldKind;
+  targetType?: string;
+  required: boolean;
+  help?: string;
+  options?: { value: string; label: string }[];
+  editable: boolean;
+}
+
+/** A record field with its stored value and what to show: a choice's label, the title of the object it points at. */
+export interface FieldValue {
+  field: FieldInfo;
+  value?: string | null;
+  display?: string | null;
+}
+
+export interface ObjectFieldsView {
+  type: string;
+  id: string;
+  fields: FieldValue[];
+  workflow?: string;
+}
+
+export interface FieldHistoryEntry {
+  field: string;
+  label: string;
+  before?: string | null;
+  after?: string | null;
+  by?: string | null;
+  at: string;
+  source?: string | null;
+}

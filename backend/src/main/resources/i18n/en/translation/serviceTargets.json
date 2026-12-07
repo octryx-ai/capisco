@@ -42,5 +42,6 @@
   "serviceTargets.node.policy": "Policy",
   "serviceTargets.node.targets": "Targets",
   "serviceTargets.node.targets.help": "For Meet: target keys separated by commas, e.g. response; empty = all.",
-  "serviceTargets.node.reason": "Reason (pause)"
+  "serviceTargets.node.reason": "Reason (pause)",
+  "serviceTargets.overdueSince": "overdue since {{time}}"
 }

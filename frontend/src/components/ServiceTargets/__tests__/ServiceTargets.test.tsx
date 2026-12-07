@@ -28,13 +28,15 @@ describe('Service targets', () => {
     http.get.mockResolvedValue({ data: { clocks: [
       clock({ breached: true, remainingMinutes: -15 }),
       clock({ target: 'resolution', label: 'Resolution', state: 'PAUSED', remainingMinutes: 400, pausedReason: 'Waiting for customer' }),
-      clock({ target: 'update', label: 'Update', state: 'MET', breached: true, metAt: '2026-12-08T04:00:00Z' })
+      clock({ target: 'update', label: 'Update', state: 'MET', breached: true, metAt: '2026-12-08T04:00:00Z' }),
+      clock({ target: 'callback', label: 'Callback', breached: true, remainingMinutes: 0, breachedAt: '2026-12-08T03:00:00Z' })
     ], history: [{ target: 'response', kind: 'BREACHED', at: '2026-12-08T03:00:00Z', actor: 'system' }] } });
     render(<ObjectTargetsPanel api={serviceTargetsApi('', {})} workspace="desk" type="ticket" id="T-7" />);
-    expect(await screen.findByText('Breached')).toBeTruthy();
+    expect((await screen.findAllByText('Breached')).length).toBe(2);
     expect(screen.getByText('15 min overdue')).toBeTruthy();
     expect(screen.getByText(/6 h 40 min left · Waiting for customer/)).toBeTruthy();
     expect(screen.getByText('Met late')).toBeTruthy();
+    expect(screen.getByText(/^overdue since/)).toBeTruthy();
     fireEvent.click(screen.getByRole('button', { name: /History/ }));
     expect(screen.getByText(/breached/)).toBeTruthy();
     expect(http.get.mock.calls[0][0]).toBe('/api/ontology/runtime/objects/ticket/T-7/targets');

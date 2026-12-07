@@ -67,10 +67,15 @@ public class ObjectFields {
         Bound b = bind(workspace, typeKey, id);
         Map<String, ObjectField> readable = new HashMap<>();
         b.scope().readable().forEach(d -> readable.put(d.field().key(), d.field()));
+        Map<String, String> shown = new HashMap<>();
+        java.util.function.BiFunction<ObjectField, String, String> show = (f, v) -> v == null ? null
+                : shown.computeIfAbsent(f.key() + "\u0000" + v, k -> Objects.requireNonNullElse(display(b.ontology(), f, v), v));
         return store.history(b.scope().ontologyId(), b.scope().typeKeys(), b.scope().objectId()).stream()
-                .filter(c -> readable.containsKey(c.getFieldKey()))
-                .map(c -> new HistoryEntry(c.getFieldKey(), readable.get(c.getFieldKey()).label(), c.getOldValue(),
-                        c.getNewValue(), c.getChangedBy(), c.getChangedAt(), c.getSource())).toList();
+                .filter(c -> readable.containsKey(c.getFieldKey())).map(c -> {
+                    ObjectField f = readable.get(c.getFieldKey());
+                    return new HistoryEntry(c.getFieldKey(), f.label(), f.kind(), show.apply(f, c.getOldValue()),
+                            show.apply(f, c.getNewValue()), c.getChangedBy(), c.getChangedAt(), c.getSource());
+                }).toList();
     }
 
     /** The readable values of one object by field key, for a workflow or a template. */

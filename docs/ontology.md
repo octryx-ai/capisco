@@ -154,10 +154,13 @@ editor (Types > a type > Record fields) and stored by Capisco in `object_field_v
   (`object_field_change`, shown under History), and is written to the audit trail as `FIELD_CHANGE`. Writing the value
   already stored changes nothing.
 
+![Record fields of a type in the ontology editor](images/ontology/record-fields-editor.webp)
+
 Where the fields are used:
 
 - **Object page** and the App Builder widget **Object fields** (`objectfields`, object type and id such as
   `${param.id}`): values by kind (a choice by label, an object field as a link), editing and history.
+  ![Editing record fields on the object page](images/ontology/record-fields-edit.webp)
 - **Lists** - the page data provider `ontology.objects` (params `workspace`, `type`, `q`, `field`, `value`) returns
   `object_type`, `object_id`, `title` and one column `field.<key>` per readable field; with `field` and `value` it lists
   the objects whose field holds that value (up to 1,000 candidates, then the dataset's rules).

@@ -65,6 +65,11 @@ export const ObjectFieldsPanel: React.FC<ObjectFieldsPanelProps> = ({ api, works
       })
       .finally(() => setSaving(false));
   };
+  const historyValue = (value?: string | null, kind?: string) => {
+    if (value == null || value === '') return '–';
+    if (kind === 'FLAG') return value === 'true' ? t('objects.fields.yes', { defaultValue: 'Yes' }) : t('objects.fields.no', { defaultValue: 'No' });
+    return value;
+  };
   const toggleHistory = () => {
     if (history) setHistory(null);
     else api.fieldHistory(workspace, type, id).then(setHistory).catch(() => setHistory([]));
@@ -103,7 +108,7 @@ export const ObjectFieldsPanel: React.FC<ObjectFieldsPanelProps> = ({ api, works
               {draft ? <label htmlFor={`objf-${f.field.key}`}>{f.field.label}{f.field.required ? ' *' : ''}</label> : f.field.label}
             </dt>
             <dd>
-              {draft ? <ObjectFieldInput field={f.field} value={draft[f.field.key] ?? ''}
+              {draft ? <ObjectFieldInput field={f.field} value={draft[f.field.key] ?? ''} shown={f.display} api={api} workspace={workspace}
                 onChange={value => setDraft({ ...draft, [f.field.key]: value })} /> : shown(f)}
               {problems[f.field.key] && <span className="obj-error-inline obj-fields__problem">{problems[f.field.key]}</span>}
             </dd>
@@ -122,7 +127,7 @@ export const ObjectFieldsPanel: React.FC<ObjectFieldsPanelProps> = ({ api, works
           {history.length === 0 && <li className="obj-muted">{t('objects.fields.noHistory', { defaultValue: 'No changes yet.' })}</li>}
           {history.map((h, i) => (
             <li key={`${h.at}-${i}`}>
-              <strong>{h.label}</strong>: {h.before || '–'} → {h.after || '–'}
+              <strong>{h.label}</strong>: {historyValue(h.before, h.kind)} → {historyValue(h.after, h.kind)}
               <span className="obj-muted"> · {h.by || '-'} · {new Date(h.at).toLocaleString()}</span>
             </li>
           ))}

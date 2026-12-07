@@ -14,6 +14,8 @@ Administration > Business calendars. Besides the non-working weekdays and holida
   hours counts whole working days as before. Hours must be in order, not overlap and stay within the day; a wrong
   zone or span is refused on save.
 
+![Time zone and working hours of a calendar](images/service-targets/calendar-hours.webp)
+
 A target counted in a calendar only uses working minutes: a 4-hour target opened on Friday at 17:30 with a holiday on
 Monday is due on Tuesday at 13:30. Without a calendar every minute counts. Calendars travel with staging, hours and
 zone included.
@@ -66,6 +68,8 @@ A typical service desk wiring:
 3. The customer writes back (`conversation.entry-added`) - **Resume**; solved - **Meet**; reopened - **Reopen**.
 
 ## Where clocks show up
+
+![Service targets and record fields of a ticket, with their history](images/service-targets/object-page.webp)
 
 - **Object page** and the App Builder widget **Service targets** (`servicetargets`, object type and id such as
   `${param.id}`): each target with its state (running, at risk, paused, breached, met, met late), the due time, the

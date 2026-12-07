@@ -35,7 +35,9 @@ beforeEach(() => {
   http.get.mockReset();
   http.post.mockReset();
   http.get.mockImplementation((url: string) => Promise.resolve({ data: url.endsWith('/history')
-    ? [{ field: 'priority', label: 'Priority', before: 'p3', after: 'p2', by: 'ann', at: '2026-12-07T10:00:00Z' }] : view }));
+    ? [{ field: 'priority', label: 'Priority', kind: 'CHOICE', before: 'Normal', after: 'High', by: 'ann', at: '2026-12-07T10:00:00Z' },
+       { field: 'vip', label: 'VIP', kind: 'FLAG', before: null, after: 'true', by: 'ann', at: '2026-12-07T09:00:00Z' }]
+    : url.endsWith('/search') ? [{ type: { key: 'ci' }, id: '99', title: 'Spare server', properties: [] }] : view }));
 });
 
 describe('Object fields panel', () => {
@@ -51,7 +53,10 @@ describe('Object fields panel', () => {
     mount();
     fireEvent.click(await screen.findByRole('button', { name: /Edit/ }));
     fireEvent.change(screen.getByLabelText('Priority'), { target: { value: 'p1' } });
+    await screen.findByRole('option', { name: 'Spare server' });
     fireEvent.change(screen.getByLabelText('Asset'), { target: { value: '99' } });
+    expect(http.get.mock.calls.some((c: any[]) => c[0] === '/api/ontology/runtime/search' && c[1].params.type === 'ci'))
+      .toBe(true);
     expect((screen.getByLabelText('Budget') as HTMLInputElement).disabled).toBe(true);
     fireEvent.click(screen.getByRole('button', { name: 'Save' }));
     await waitFor(() => expect(http.post).toHaveBeenCalled());
@@ -63,6 +68,7 @@ describe('Object fields panel', () => {
   it('shows the history of changes on demand', async () => {
     mount();
     fireEvent.click(await screen.findByRole('button', { name: /History/ }));
-    expect(await screen.findByText(/p3 → p2/)).toBeTruthy();
+    expect(await screen.findByText(/Normal → High/)).toBeTruthy();
+    expect(screen.getByText(/– → Yes/)).toBeTruthy();
   });
 });

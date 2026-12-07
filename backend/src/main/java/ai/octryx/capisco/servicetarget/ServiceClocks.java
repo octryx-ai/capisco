@@ -135,7 +135,7 @@ public class ServiceClocks {
                 if (breach) c.markBreached(now);
                 else c.markWarned();
                 clocks.saveAndFlush(c);
-                record(c, breach ? Kind.BREACHED : Kind.WARNED, now, "system", breach ? "due " + c.getDueAt() : null);
+                record(c, breach ? Kind.BREACHED : Kind.WARNED, now, "system", null);
                 if (breach) audit.record("TARGET_BREACHED", "OBJECT", c.getSubjectType() + "/" + c.getSubjectId(),
                         c.getLabel() + " (" + c.getPolicyName() + " v" + c.getPolicyVersion() + ") due " + c.getDueAt());
                 announce(c, breach ? CoreEvents.TARGET_BREACHED : CoreEvents.TARGET_WARNING);

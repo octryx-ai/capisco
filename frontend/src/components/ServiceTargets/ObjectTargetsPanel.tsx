@@ -37,6 +37,9 @@ export const ObjectTargetsPanel: React.FC<ObjectTargetsPanelProps> = ({ api, wor
   const left = (c: ClockView) => {
     if (c.state === 'MET') return c.metAt ? new Date(c.metAt).toLocaleString() : '';
     if (c.remainingMinutes < 0) return t('serviceTargets.overdue', { defaultValue: '{{time}} overdue', time: duration(c.remainingMinutes) });
+    if (c.breached && c.state === 'RUNNING') {
+      return t('serviceTargets.overdueSince', { defaultValue: 'overdue since {{time}}', time: c.dueAt ? new Date(c.breachedAt || c.dueAt).toLocaleString() : '' });
+    }
     const time = t('serviceTargets.left', { defaultValue: '{{time}} left', time: duration(c.remainingMinutes) });
     return c.state === 'PAUSED' ? `${time}${c.pausedReason ? ` · ${c.pausedReason}` : ''}` : `${time} · ${c.dueAt ? new Date(c.dueAt).toLocaleString() : ''}`;
   };

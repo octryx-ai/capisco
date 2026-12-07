@@ -1,0 +1,27 @@
+{
+  "type": "objectfields", "label": "Object fields", "category": "Data",
+  "purpose": "The record fields of one ontology object (fields stored by Capisco, defined on the type in the ontology editor): shown by kind, edited in place and saved through the type's save workflow, with the history of changes.",
+  "data": {"needsQuery":false,"queryProperty":null,"expects":"none","fields":[],"notes":"Reads /api/ontology/runtime/objects/{type}/{id}/fields; only fields open to the reader are shown."},
+  "properties": [
+    {
+      "name": "content", "in": "component", "type": "string", "default": "Fields", "setByCreateNew": true, "required": false,
+      "description": "Title (plain text)."
+    },
+    {
+      "name": "objectType", "in": "properties", "type": "string", "default": "", "setByCreateNew": true, "required": true,
+      "description": "Key of the object type in the workspace's ontology, e.g. 'ticket'."
+    },
+    {
+      "name": "objectId", "in": "properties", "type": "string", "default": "${param.id}", "setByCreateNew": true, "required": true,
+      "description": "Id (key) of the object; usually a page parameter such as ${param.id}."
+    },
+    {
+      "name": "workspace", "in": "properties", "type": "string", "default": "", "setByCreateNew": true, "required": false,
+      "description": "Workspace key; empty = the workspace the page is opened in."
+    }
+  ],
+  "events": {"emits":[],"listensTo":[],"eventHandlers":[]},
+  "minimalExample": {"id":"fields","type":"objectfields","content":"Fields","properties":{"objectType":"ticket","objectId":"${param.id}"}},
+  "fullExample": {"id":"ticket-fields","type":"objectfields","content":"Ticket fields","properties":{"objectType":"ticket","objectId":"${param.id}","workspace":"service-desk"}},
+  "pitfalls": ["Editing needs a save workflow on the type (ontology editor > Record fields > Saved by workflow) with a 'Set object fields' node.", "Fields shown only to builders stay hidden for other readers."]
+}

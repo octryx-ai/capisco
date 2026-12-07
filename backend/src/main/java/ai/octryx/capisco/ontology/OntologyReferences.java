@@ -15,7 +15,7 @@ import java.util.List;
 import java.util.Set;
 
 /**
- * The workspace rules for what an ontology names: its datasets and the workflows of its actions must belong to its
+ * The workspace rules for what an ontology names: its datasets and the workflows of its actions and fields must belong to its
  * workspace or be Global objects assigned to it.
  */
 @Service
@@ -49,6 +49,7 @@ public class OntologyReferences {
             for (ObjectAction action : type.actions()) {
                 if (action.workflow() != null) out.add(new Reference(OwnedKind.WORKFLOW, action.workflow(), true));
             }
+            if (type.fieldsWorkflow() != null) out.add(new Reference(OwnedKind.WORKFLOW, type.fieldsWorkflow(), true));
         }
         model.timeEvents().forEach(e -> { if (e.datasetKey() != null) out.add(new Reference(OwnedKind.DATASET, e.datasetKey(), true)); });
         model.relations().forEach(r -> { if (r.linkDatasetKey() != null) out.add(new Reference(OwnedKind.DATASET, r.linkDatasetKey(), true)); });

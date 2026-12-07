@@ -1,5 +1,5 @@
 import axios from 'axios';
-import type { ExplorerLayout, Facet, ObjectView, RelatedObjects, SearchHit, TaxonomyInfo, TypeInfo } from './objectTypes';
+import type { ExplorerLayout, Facet, FieldHistoryEntry, ObjectFieldsView, ObjectView, RelatedObjects, SearchHit, TaxonomyInfo, TypeInfo } from './objectTypes';
 
 /** Calls of the object runtime; the client sends a workspace, a type, an id, a relation or concepts, never SQL. */
 export const objectApi = (backendUrl: string, headers: Record<string, string>) => {
@@ -29,6 +29,13 @@ export const objectApi = (backendUrl: string, headers: Record<string, string>) =
       (await axios.get(`${object(type, id)}/relations/${encodeURIComponent(relation)}`, params(workspace, { direction, limit }))).data,
     act: async (workspace: string | null | undefined, type: string, id: string, action: string): Promise<Record<string, unknown>> =>
       (await axios.post(`${object(type, id)}/actions/${encodeURIComponent(action)}`, {}, params(workspace))).data,
+    fields: async (workspace: string | null | undefined, type: string, id: string): Promise<ObjectFieldsView> =>
+      (await axios.get(`${object(type, id)}/fields`, params(workspace))).data,
+    fieldHistory: async (workspace: string | null | undefined, type: string, id: string): Promise<FieldHistoryEntry[]> =>
+      (await axios.get(`${object(type, id)}/fields/history`, params(workspace))).data,
+    /** Runs the type's save workflow; a refused value comes back as a 400 with problems per field. */
+    saveFields: async (workspace: string | null | undefined, type: string, id: string, values: Record<string, unknown>): Promise<Record<string, unknown>> =>
+      (await axios.post(`${object(type, id)}/fields`, { values }, params(workspace))).data,
     layout: async (workspace: string | null | undefined, type: string, id: string): Promise<ExplorerLayout | null> =>
       (await axios.get(layout(type, id), params(workspace))).data || null,
     saveLayout: async (workspace: string | null | undefined, type: string, id: string, value: ExplorerLayout): Promise<void> => {

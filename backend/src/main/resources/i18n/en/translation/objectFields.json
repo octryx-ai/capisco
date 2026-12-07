@@ -1,0 +1,14 @@
+{
+  "objectFields.node.set": "Set object fields",
+  "objectFields.node.set.description": "Writes record fields of an object, checked by their kind and, with a user behind the run, by their rights.",
+  "objectFields.node.get": "Read object fields",
+  "objectFields.node.get.description": "Reads the record fields of an object as values: a choice by its label, an object field by its title.",
+  "objectFields.node.objectType": "Object type",
+  "objectFields.node.objectId": "Object id",
+  "objectFields.node.valuesFrom": "Values from",
+  "objectFields.node.valuesFrom.help": "The run variable holding the values by field key; a field save passes them as fields.",
+  "objectFields.node.values": "Values",
+  "objectFields.node.values.help": "One field per line as key = value; these win over the values from the variable.",
+  "objectFields.provider.label": "Objects with record fields",
+  "objectFields.provider.description": "Objects of one type with their title and the record fields the reader may see, one column field.<key> per field."
+}

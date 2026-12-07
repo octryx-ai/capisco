@@ -31,6 +31,23 @@ export interface ObjectAction {
   icon?: string | null;
 }
 
+export type FieldKind = 'TEXT' | 'NUMBER' | 'DATE' | 'FLAG' | 'CHOICE' | 'OBJECT' | 'USER';
+export type FieldAudience = 'MEMBERS' | 'BUILDERS';
+
+/** A record field stored by Capisco for the objects of a type; its key never changes once published. */
+export interface ObjectField {
+  key?: string | null;
+  label: string;
+  kind: FieldKind;
+  taxonomy?: string | null;
+  targetType?: string | null;
+  required?: boolean;
+  readers?: FieldAudience;
+  editors?: FieldAudience;
+  retired?: boolean;
+  help?: string | null;
+}
+
 export interface ObjectType {
   key: string;
   name: string;
@@ -47,6 +64,9 @@ export interface ObjectType {
   provenance?: Provenance | null;
   abstractType?: boolean;
   actions?: ObjectAction[];
+  fields?: ObjectField[];
+  /** The workflow that saves the record fields from the object page. */
+  fieldsWorkflow?: string | null;
 }
 
 export interface RelationType {

@@ -54,7 +54,8 @@ public final class OntologyDraftEdits {
             out.add(new ObjectType(kept.key(), text(change.name(), kept.name()), text(change.plural(), kept.plural()),
                     text(change.icon(), kept.icon()), kept.datasetKey(), kept.dataSourceName(), kept.table(),
                     keyColumn, title, page(change.page()), properties, kept.status(), kept.provenance(),
-                    kept.abstractType(), actions(change.actions())));
+                    kept.abstractType(), actions(change.actions()))
+                    .withFields(OntologyFieldEdits.apply(kept.fields(), change.fields()), text(change.fieldsWorkflow(), null)));
         }
         for (ObjectType added : edited.objectTypes()) {
             if (!added.abstractType() || keys.contains(added.key())) continue;
@@ -63,7 +64,8 @@ public final class OntologyDraftEdits {
                     text(added.icon(), "box"), null, null, null, text(added.keyColumn(), "id"),
                     text(added.titleColumn(), text(added.keyColumn(), "id")), page(added.page()),
                     sharedColumns(added.properties()), SuggestionStatus.ACCEPTED, Provenance.manual(user, now), true,
-                    actions(added.actions())));
+                    actions(added.actions())).withFields(OntologyFieldEdits.apply(List.of(), added.fields()),
+                    text(added.fieldsWorkflow(), null)));
         }
         return out;
     }

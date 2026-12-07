@@ -71,6 +71,20 @@ class ConversationSnippetsTest {
     }
 
     @Test
+    @DisplayName("record.<field> names a record field of the conversation's object; an unknown one stays empty")
+    void recordFields() {
+        snippets.useRecords((workspace, type, key) -> workspace == 100L && "ticket".equals(type) && "T-7".equals(key)
+                ? Map.of("priority", "High") : Map.of());
+        String ref = store.create(new NewConversation(100L, 7L, "Printer", "OBJECT", "ticket", "T-7", null,
+                List.of(new NewParticipant("ann@example.test", "Ann", ParticipantRole.REQUESTER, true))),
+                team("lea", 100)).conversation().getPublicRef();
+        var s = snippets.create(team("lea", 100), 100, draft("Priority", "Priority {{record.priority}}{{record.asset}}.",
+                List.of(), false));
+        assertEquals("Priority High.", snippets.render(PAGE_AGENT, s.getId(), ref, Map.of()));
+        assertEquals("Priority .", snippets.render(PAGE_AGENT, s.getId(), start(), Map.of()), "no object, no values");
+    }
+
+    @Test
     @DisplayName("Placeholders are filled from a conversation the reader may read; prompts must be given")
     void render() {
         snippets.useClock(Clock.fixed(Instant.parse("2026-12-07T10:00:00Z"), ZoneOffset.UTC));

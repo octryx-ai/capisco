@@ -119,6 +119,7 @@ public class OntologyVersionService {
         List<String> problems = new ArrayList<>(OntologyValidation.problems(model,
                 name -> datasets.find(name, scope.workspaceId())));
         problems.addAll(references.problems(model.accepted(), scope.workspaceId()));
+        problems.addAll(OntologyFieldValidation.problems(model.accepted(), published(scope)));
         if (!problems.isEmpty()) throw new OntologyValidationException(problems);
         archivePublished(scope);
         draft.setState(OntologyVersion.State.PUBLISHED);

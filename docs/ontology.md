@@ -24,6 +24,7 @@ the workspace.
 ## Model
 
 - **Object type** - a dataset (by name), a key column, a title column, a name, a plural and an icon of the icon library.
+  Besides dataset columns it may carry record fields (see [Record fields](#record-fields)).
   Its properties are dataset columns with a kind (`TIME`, `AMOUNT`, `STATUS`, `COUNTRY`, `TEXT`, `KEY`), a visible flag
   and optionally a taxonomy. A type may name a custom object page and list **actions**: buttons on its object page, each
   running a workflow of the workspace.
@@ -128,6 +129,47 @@ the facet counts, is built from the published model with bound values and runs t
 dataset's access list, the groups' row filters and the tenant condition apply. An object of another tenant answers like
 a missing one.
 
+## Record fields
+
+Columns come from the datasets; **record fields** are what a workspace wants to know about its objects beyond them
+(a ticket's priority, the asset it concerns, a review date) without a table or SQL. They are defined per type in the
+editor (Types > a type > Record fields) and stored by Capisco in `object_field_value`, next to the object's key.
+
+- **Kinds** - `TEXT`, `NUMBER`, `DATE`, `FLAG` (yes/no), `CHOICE` (a concept of one of the ontology's taxonomies,
+  stored by code, accepted by code, label or synonym), `OBJECT` (the key of an object of a named type) and `USER` (a
+  user name). Every value is checked against its kind; an object field only accepts an object the writer may see.
+- **Stable keys** - a field's key is made from its label once and never changes. Publishing refuses a field that
+  changes its kind, taxonomy or target type against the published version; such a field is retired and a new one
+  added. A field dropped in the editor is **retired**, not removed: it is hidden from then on and its values stay.
+- **Access** - per field, who sees it (`MEMBERS`: everybody who may see the object, or `BUILDERS`: the workspace's
+  owners and builders and administrators) and who changes it (the same two). The object itself is always read through
+  its dataset's access list, row filters and tenant condition first.
+- **Inheritance** - a subtype shows the fields of its super types; values are stored under the type that declares the
+  field, so an incident and its ticket view share them. A key may be used only once along an is-a chain.
+- **Saving** - like every button, saving runs a workflow: the type names its save workflow ("Saved by workflow"),
+  which gets `objectType`, `objectId`, `object`, `workspace` and the wanted values as `fields`, and writes them with the
+  node **Set object fields** (`object.set-fields`). The values are checked before the workflow starts, and refused
+  ones come back per field. Without a save workflow the fields are read-only.
+- **History and audit** - every change keeps the value before and after, who made it and through which workflow
+  (`object_field_change`, shown under History), and is written to the audit trail as `FIELD_CHANGE`. Writing the value
+  already stored changes nothing.
+
+Where the fields are used:
+
+- **Object page** and the App Builder widget **Object fields** (`objectfields`, object type and id such as
+  `${param.id}`): values by kind (a choice by label, an object field as a link), editing and history.
+- **Lists** - the page data provider `ontology.objects` (params `workspace`, `type`, `q`, `field`, `value`) returns
+  `object_type`, `object_id`, `title` and one column `field.<key>` per readable field; with `field` and `value` it lists
+  the objects whose field holds that value (up to 1,000 candidates, then the dataset's rules).
+- **Workflows** - **Read object fields** (`object.get-fields`) returns `values` by key; the workspace event
+  `object.fields-changed` (fields, new values, actor) starts subscribed workflows after every change, so rules such
+  as "priority became critical" are ordinary workflows.
+- **Snippets** - `{{record.<field>}}` fills in a field of the object a conversation is about (record kind `OBJECT`),
+  as the writer may see it; empty when there is none.
+
+A run without a user (started by an event, say) writes as the workflow of its workspace: field rights do not apply and
+the object is not looked up, as with any other system step.
+
 ## Navigation
 
 "Add Objects to navigation" in the editor adds the Objects entry (`/objects`, for everyone) to the first section of the
@@ -164,3 +206,5 @@ The file can also be written by hand, for example by a demo pack's installer tha
 | POST | `/api/ontology/runtime/objects/{type}/{id}/actions/{action}` | run an action |
 | GET / PUT | `/api/ontology/admin/global/assignments` | workspaces using the Global ontology (administrators) |
 | GET / PUT / DELETE | `/api/ontology/runtime/explorer-layouts/{type}/{id}` | the user's explorer layout |
+| GET | `/api/ontology/runtime/objects/{type}/{id}/fields`, `.../fields/history` | record fields with values, their changes |
+| POST | `/api/ontology/runtime/objects/{type}/{id}/fields` | `{values}`: check, then run the save workflow (400 with `problems`) |

@@ -16,6 +16,7 @@ public class CoreEvents {
     public static final String MERGED = "conversation.merged";
     public static final String SPLIT = "conversation.split";
     public static final String CUSTOM = "event.custom";
+    public static final String FIELDS_CHANGED = "object.fields-changed";
 
     @Bean
     public CoreEventTypes coreEventTypes() {
@@ -29,6 +30,8 @@ public class CoreEvents {
                 WorkflowTriggerType.workspaceEvent(SPLIT, "workspaceEvents.split", "workspaceEvents.split.description",
                         List.of("conversation", "splitFrom", "entries", "actor")),
                 WorkflowTriggerType.workspaceEvent(CUSTOM, "workspaceEvents.custom", "workspaceEvents.custom.description",
-                        List.of("name", "data", "conversation", "record"))));
+                        List.of("name", "data", "conversation", "record")),
+                WorkflowTriggerType.workspaceEvent(FIELDS_CHANGED, "workspaceEvents.fieldsChanged",
+                        "workspaceEvents.fieldsChanged.description", List.of("objectType", "objectId", "fields", "values", "actor"))));
     }
 }

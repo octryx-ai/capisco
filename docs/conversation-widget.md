@@ -71,6 +71,7 @@ For entries kept in your own tables:
 | Reload all page queries | `refreshQueries` | on by default; off reruns only the widget's query |
 | Maximum message length | `maxLength` | default 20000 characters |
 | Hide internal entries for roles | `hideInternalForRoles` | comma list of roles |
+| Workflow of "Move to new conversation" | `splitWorkflowId` | optional; offers the action on each entry (see below) |
 
 Kinds the widget knows without `kindMap`: `in`, `inbound`, `incoming`, `received`; `out`, `outbound`, `outgoing`,
 `sent`, `reply`; `note`, `internal`, `comment`; `event`, `system`, `activity`, `change`. Unknown values count as
@@ -90,6 +91,8 @@ the top. Notes offer only **Add note**, events no actions.
 - **Public** or **Internal** decides the visibility; an internal message needs no recipients. Notes are internal.
 - With `bodyFormat: markdown` the composer has a **Preview**.
 - **Ctrl+Enter** (Cmd+Enter on a Mac) sends, **Escape** closes the composer.
+- **Snippets** (for the team, when the query has the `conversation` column, as the provider Conversation entries does)
+  inserts a filled [snippet](conversations.md#snippets) at the cursor; nothing is sent until Send.
 
 Send checks the draft (text present, not too long, recipients for a public message, no control characters in a
 recipient, internal entries allowed for this user), then **starts the workflow**. Nothing else happens in the browser:
@@ -126,6 +129,13 @@ workflow node needs plain text, e.g. a SQL parameter. An
 input that is not a JSON object is reported at the composer and nothing runs. The workflow runs with the signed-in
 user and the page, like every workflow button (see [page-queries.md](page-queries.md) and
 [workspaces.md](workspaces.md)).
+
+## Move to new conversation
+
+With a split workflow set, the team sees **Move to new conversation** on every message and note (when the
+conversation has more than one). It asks for the new subject and starts the workflow with `conversation`,
+`entryIds` (a list with the entry) and `subject`; put the node **Split conversation** in that workflow, mapping the
+three inputs, and whatever else should happen (e.g. a new ticket row for the new conversation).
 
 ## Security and permissions
 

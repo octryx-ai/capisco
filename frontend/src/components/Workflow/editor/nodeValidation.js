@@ -23,6 +23,11 @@ export const getValidationMessageFor = (node, translate) => {
   if (!node) return null;
   const cfg = node.data?.configuration || {};
   switch (node.type) {
+    case 'extensionNode': {
+      if (!node.data?.extensionType) return translate('componentProps.workflow.validation.extension.type', 'The node type is missing.');
+      const missing = (node.data.requiredSettings || []).filter(name => !String(cfg[name] ?? '').trim());
+      return missing.length ? translate('componentProps.workflow.validation.extension.required', 'Required: {{fields}}', { fields: missing.join(', ') }) : null;
+    }
     case 'expressionNode':
       if (!cfg.expression) return translate('componentProps.workflow.validation.expression.missing', 'Expression is required.');
       return null;

@@ -28,6 +28,7 @@ import './i18n';
 import HelpReaderPage from './help/HelpReaderPage';
 import HelpShell from './help/HelpShell';
 const BannersPage = React.lazy(() => import('./components/system/banners/BannersPage'));
+const MessagingPage = React.lazy(() => import('./components/system/messaging/MessagingPage'));
 const PersonalDataPage = React.lazy(() => import('./components/system/privacy/PersonalDataPage'));
 const HelpPagesPage = React.lazy(() => import('./components/system/help/HelpPagesPage'));
 const HelpPageEditor = React.lazy(() => import('./components/system/help/HelpPageEditor'));
@@ -264,6 +265,7 @@ function App() {
                         </React.Suspense>
                       }
                     />
+                    <Route path="system/messaging" element={<React.Suspense fallback={null}><MessagingPage /></React.Suspense>} />
                   </Route>
                   <Route element={<RoleBasedRoute requiredRoles={routePermissions['/system/banners']} />}>
                     <Route

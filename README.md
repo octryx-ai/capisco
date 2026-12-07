@@ -188,6 +188,10 @@ What a module can contribute today:
   `META-INF/services/ai.octryx.capisco.moduleapi.connector.ConnectorProvider`. Capisco finds it with `ServiceLoader`
   at start and registers its connector types next to the core's REST connector; an administrator then registers
   targets of that type under Administration → Integrations.
+- **Inbound adapters, channels and workflow extensions** - `InboundAdapterProvider`, `MessageChannelProvider` and
+  `WorkflowExtensionProvider`: long-running readers (lease per account, health, backoff), senders for the
+  transactional outbox, and workflow trigger and node types. They use the core's conversation, attachment and outbox
+  contracts through `MessagingHost`; see [docs/modules.md](docs/modules.md).
 
 A module (descriptor or connector) that fails to load, throws or has an invalid id is logged and left out - it never
 stops Capisco. The contract is documented in `ai.octryx.capisco.moduleapi.connector` (package-info).

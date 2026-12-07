@@ -32,6 +32,7 @@ import BatchNodePanel from './inspector/BatchNodePanel';
 import QueueNodePanel from './inspector/QueueNodePanel';
 import ConnectorNodePanel from './inspector/ConnectorNodePanel';
 import TenantPropertyNodePanel from './inspector/TenantPropertyNodePanel';
+import ExtensionNodePanel from './inspector/ExtensionNodePanel';
 import ListEntryNodePanel from './inspector/ListEntryNodePanel';
 import EventNodePanel from './inspector/EventNodePanel';
 import LoopNodePanel from './inspector/LoopNodePanel';
@@ -68,6 +69,7 @@ const nodePanels = {
   queueNode: QueueNodePanel,
   connectorNode: ConnectorNodePanel,
   tenantPropertyNode: TenantPropertyNodePanel,
+  extensionNode: ExtensionNodePanel,
   listEntryNode: ListEntryNodePanel,
   eventNode: EventNodePanel,
   loopNode: LoopNodePanel,

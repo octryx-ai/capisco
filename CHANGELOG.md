@@ -2,6 +2,31 @@
 
 ## Unreleased
 
+### Conversations, attachments and outbox
+
+- Conversations in the core: entries (received, sent, note, event) with immutable ids, public or internal
+  visibility, cleaned HTML, participants and a link to an ontology object or dataset row. The server applies tenant,
+  workspace and participant rules on every read: internal entries never reach external participants. REST under
+  `/api/conversations`, the page data provider `conversation.entries` for the conversation widget, and the workflow
+  nodes Add message and Add note. Merge and split are single transactions with history events; merged references
+  keep working as aliases. See docs/conversations.md.
+- Attachments (`/api/blobs`) follow the rights of their owner record (conversation entry, ontology object): short
+  signed download links, forced download for active types, normalised file names, size limit, quarantine status,
+  storage in the database (default) or a directory. See docs/attachments.md.
+- Transactional outbox: messages are queued with the business write, sent by a worker under leases with backoff,
+  idempotent per channel and key, with an outcome per recipient and an uncertain state that waits for a decision
+  (Administration → Messaging → Outbox). See docs/outbox.md.
+
+### Module API
+
+- New entry points for messaging modules: `InboundAdapterProvider` (accounts with lease, polling, health, backoff,
+  secrets as variable references), `MessageChannelProvider` (outbox senders) and `WorkflowExtensionProvider`
+  (trigger types and node types for the editor's Extensions group). Account forms are rendered from the module's
+  `SettingField` list under Administration → Messaging. See docs/modules.md.
+- `PageDataProvider.read(params, limit, pageId)`: providers whose rows depend on the page override it; the
+  two-argument `read` stays the default.
+
+
 ### Connectors
 
 - A connector step after an approval runs as the user who started the workflow, with that person's connector rights,

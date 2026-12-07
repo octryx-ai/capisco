@@ -24,5 +24,6 @@
   "navigation.helpPages": "Help pages",
   "navigationLabels.datamanagement.dataset": "dataset",
   "navigationLabels.settings": "Settings",
-  "navigationLabels.system.user": "User"
+  "navigationLabels.system.user": "User",
+  "navigation.messaging": "Messaging"
 }

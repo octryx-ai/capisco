@@ -54,4 +54,9 @@ public interface PageDataProvider {
      * validated names; absent optional parameters are missing from the map.
      */
     PageProviderContract.Rows read(Map<String, String> params, int limit);
+
+    /** The read for a page whose VIEW was checked; providers whose rows depend on the page's workspace override it. */
+    default PageProviderContract.Rows read(Map<String, String> params, int limit, Long pageId) {
+        return read(params, limit);
+    }
 }

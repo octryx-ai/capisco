@@ -74,7 +74,8 @@ class PublicEndpointsTest {
             "GET /oauth/authorize",
             "POST /oauth/register",
             "POST /oauth/token",
-            "POST /oauth/revoke");
+            "POST /oauth/revoke",
+            "GET /api/blobs/download");
 
     @Configuration
     @EnableWebSecurity
@@ -185,7 +186,7 @@ class PublicEndpointsTest {
                 "POST /api/auth/prepare-oauth-login/*", "GET /oauth2/authorize",
                 "GET /.well-known/oauth-protected-resource/**", "GET /.well-known/oauth-authorization-server/**",
                 "GET /oauth/authorize", "POST /oauth/register", "POST /oauth/token", "POST /oauth/revoke",
-                "GET /module-ui/**")), listed);
+                "GET /module-ui/**", "GET /api/blobs/download")), listed);
         for (PublicEndpoints.Entry e : PublicEndpoints.ALL) {
             assertNotNull(e.method(), "Every public entry names its method: " + e.pattern());
             assertTrue(e.reason() != null && !e.reason().isBlank(), "Every public entry says why: " + e.pattern());

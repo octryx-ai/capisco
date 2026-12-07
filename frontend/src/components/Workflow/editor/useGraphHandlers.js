@@ -143,6 +143,13 @@ export default function useGraphHandlers(s, { translate }) {
         },
       };
       applyNewNodeDefaults(newNode, type, { entryPoint: workflowData.entryPoint, setActiveTab });
+      if (type === 'extensionNode') {
+        try {
+          Object.assign(newNode.data, JSON.parse(event.dataTransfer.getData('application/capisco-extension') || '{}'));
+        } catch {
+          return;
+        }
+      }
 
       setNodes((nds) => nds.concat(applyValidationToNode(newNode, translate)));
       setUnsavedChanges(true);

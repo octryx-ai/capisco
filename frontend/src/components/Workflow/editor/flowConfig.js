@@ -31,6 +31,7 @@ import MappingNode from '../nodes/MappingNode';
 import QueueNode from '../nodes/QueueNode';
 import ConnectorNode from '../nodes/ConnectorNode';
 import TenantPropertyNode from '../nodes/TenantPropertyNode';
+import ExtensionNode from '../nodes/ExtensionNode';
 import ListEntryNode from '../nodes/ListEntryNode';
 import CustomDeleteEdge from './CustomDeleteEdge';
 
@@ -72,6 +73,7 @@ export const nodeTypes = {
   queueNode: QueueNode,
   connectorNode: ConnectorNode,
   tenantPropertyNode: TenantPropertyNode,
+  extensionNode: ExtensionNode,
   listEntryNode: ListEntryNode
 };
 

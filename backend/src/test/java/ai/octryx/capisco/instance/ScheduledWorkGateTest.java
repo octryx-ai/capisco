@@ -45,7 +45,13 @@ class ScheduledWorkGateTest {
                     "Deliberately runs on every pod. Each one looks for due jobs and claims them"
                             + " individually, so the work SPREADS across the cluster instead of"
                             + " landing on whichever pod holds a lease. The claim is what makes"
-                            + " that safe - see JobClaim.")
+                            + " that safe - see JobClaim."),
+            new AlwaysOn("OutboxWorker.java",
+                    "Runs on every job pod like the job queue: each message is claimed with one conditional"
+                            + " update under a lease, so sending spreads across pods and never happens twice."),
+            new AlwaysOn("InboundRuntime.java",
+                    "Runs on every job pod: each inbound account is read only by the pod holding its lease,"
+                            + " so accounts spread across pods and a dead pod's accounts move on when its lease ends.")
     );
 
     private static final Pattern SCHEDULED = Pattern.compile(

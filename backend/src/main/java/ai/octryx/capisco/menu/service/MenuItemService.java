@@ -271,6 +271,7 @@ public class MenuItemService {
             saveItem(system, "ACL", "/acl-management", "Lock", 35, true);
             saveItem(system, "Tenants", "/tenants", "Building", 40, true);
             saveItem(system, "Authentication", "/auth-settings", "KeyRound", 45, true);
+            saveItem(system, "Messaging", "/system/messaging", "Inbox", 50, true);
             saveItem(system, "Languages", "/language-management", "Languages", 60, true);
 
             MenuItem dataManagement = saveSection("Data Management", 40, true);

@@ -38,7 +38,10 @@ public final class PublicEndpoints {
             new Entry(HttpMethod.POST, "/oauth/revoke", "MCP OAuth revocation"),
 
             // Code, no data: a script tag sends no bearer.
-            new Entry(HttpMethod.GET, "/module-ui/**", "module UI bundles")
+            new Entry(HttpMethod.GET, "/module-ui/**", "module UI bundles"),
+
+            // A link sends no bearer; the signed token from POST /api/blobs/{id}/link (minutes, one file) is the credential.
+            new Entry(HttpMethod.GET, "/api/blobs/download", "attachment download with a short signed token")
     );
 
 

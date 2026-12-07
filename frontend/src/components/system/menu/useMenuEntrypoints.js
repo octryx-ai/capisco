@@ -14,6 +14,7 @@ export default function useMenuEntrypoints({ t, getBackendUrl, getApiHeaders }) 
     { group: 'System', label: t('navigation.aclManagement', { defaultValue: 'ACL management' }), path: '/acl-management' },
     { group: 'System', label: t('navigation.authSettings', { defaultValue: 'Authentication settings' }), path: '/auth-settings' },
     { group: 'System', label: t('navigation.languages', { defaultValue: 'Languages' }), path: '/language-management' },
+    { group: 'System', label: t('navigation.messaging', { defaultValue: 'Messaging' }), path: '/system/messaging' },
     { group: 'System', label: t('navigation.settings', { defaultValue: 'Settings' }), path: '/settings' },
     { group: 'System', label: t('navigation.help', { defaultValue: 'Help' }), path: '/help' },
     {

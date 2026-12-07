@@ -185,4 +185,20 @@ class ConversationStoreTest {
         worker.runOnce();
         assertEquals("SENT", entries.findByEntryUid(sent.getEntryUid()).orElseThrow().getDeliveryStatus());
     }
+
+    @Test
+    @DisplayName("A conversation about no record is linked once; the same link again is a no-op, another one is refused")
+    void linkRecord() {
+        OpenConversation open = store.create(new NewConversation(SUPPORT, TENANT, "Till offline", null, null, null, null,
+                List.of()), agent(SUPPORT, TENANT));
+        String ref = open.conversation().getPublicRef();
+        assertThrows(ConversationException.class, () -> store.link(ref, "OBJECT", "ticket", "INC-1", agent(SALES, TENANT)),
+                "another workspace's team cannot link it");
+        assertTrue(store.link(ref, "object", "ticket", "INC-1", agent(SUPPORT, TENANT)));
+        assertFalse(store.link(ref, "OBJECT", "ticket", "INC-1", agent(SUPPORT, TENANT)), "the same link changes nothing");
+        assertThrows(ConversationException.class, () -> store.link(ref, "OBJECT", "ticket", "INC-2", agent(SUPPORT, TENANT)));
+        assertThrows(ConversationException.class, () -> store.link(ref, "FILE", "ticket", "INC-1", agent(SUPPORT, TENANT)));
+        assertEquals(List.of(ref), store.forRecord("OBJECT", "ticket", "INC-1", agent(SUPPORT, TENANT)).stream()
+                .map(o -> o.conversation().getPublicRef()).toList());
+    }
 }

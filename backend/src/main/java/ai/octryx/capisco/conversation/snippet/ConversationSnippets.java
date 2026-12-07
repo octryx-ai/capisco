@@ -30,6 +30,7 @@ public class ConversationSnippets {
     private final ConversationStore store;
     private Clock clock = Clock.systemUTC();
     private RecordValues records = (workspace, type, key) -> Map.of();
+    private java.util.function.UnaryOperator<String> names = n -> n;
 
     public ConversationSnippets(ConversationSnippetRepository snippets, ConversationSnippetVersionRepository versions,
                                 ConversationStore store) {
@@ -40,6 +41,11 @@ public class ConversationSnippets {
 
     void useClock(Clock clock) {
         this.clock = clock;
+    }
+
+    @org.springframework.beans.factory.annotation.Autowired(required = false)
+    public void useNames(ai.octryx.capisco.conversation.service.PersonNames names) {
+        this.names = names::of;
     }
 
     @org.springframework.beans.factory.annotation.Autowired(required = false)
@@ -103,6 +109,7 @@ public class ConversationSnippets {
             throw ConversationException.notFound();
         }
         Map<String, String> values = SnippetText.values(open, viewer, prompts == null ? Map.of() : prompts, promptsOf(s), clock);
+        values.put("me.name", Objects.toString(names.apply(viewer.username()), ""));
         var c = open.conversation();
         if ("OBJECT".equals(c.getRecordKind()) && c.getRecordType() != null && c.getRecordKey() != null) {
             records.of(c.getWorkspaceId(), c.getRecordType(), c.getRecordKey()).forEach((k, v) -> values.put("record." + k, v));

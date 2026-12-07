@@ -4,6 +4,7 @@ import { Pencil, Plus, Trash2, Save, X } from 'lucide-react';
 import { useAuth } from '../../context/AuthContext';
 import { DialogShell, PageHeader } from '../ui';
 import { CxEmpty, Notice } from '../ui/SettingsSection';
+import { CalendarHoursEditor } from './CalendarHoursEditor';
 
 /** Working calendars define the regional holidays and working days used to calculate deadlines. */
 const WEEKDAYS = [
@@ -86,7 +87,7 @@ const BusinessCalendarsPage = () => {
     <div className="cx-form-page">
       <PageHeader
         title={t('businessCalendars.title', { defaultValue: 'Business calendars' })}
-        description={t('businessCalendars.subtitle', { defaultValue: 'Which days count as working days. Deadlines in workflows use these.' })}
+        description={t('businessCalendars.subtitle', { defaultValue: 'Which days and hours count as working time. Deadlines and service targets use these.' })}
         count={calendarList.length}
       >
         <button type="button" onClick={() => setEdited({ ...EMPTY })} className="cx-btn cx-btn--primary">
@@ -242,6 +243,8 @@ const BusinessCalendarsPage = () => {
                   })}
                 </div>
               </div>
+
+              <CalendarHoursEditor value={edited} onChange={next => setEdited({ ...edited, ...next })} />
 
               <div className="cx-field">
                 <span className="cx-field__label">

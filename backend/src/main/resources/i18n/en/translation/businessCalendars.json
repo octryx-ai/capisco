@@ -11,7 +11,17 @@
   "businessCalendars.none": "No calendars yet",
   "businessCalendars.saveFailed": "Could not save",
   "businessCalendars.saved": "Calendar saved",
-  "businessCalendars.subtitle": "Which days count as working days. Deadlines in workflows use these.",
+  "businessCalendars.subtitle": "Which days and hours count as working time. Deadlines and service targets use these.",
   "businessCalendars.title": "Business calendars",
-  "businessCalendars.weekend": "Non-working days"
+  "businessCalendars.weekend": "Non-working days",
+  "businessCalendars.timeZone": "Time zone",
+  "businessCalendars.hours": "Working hours",
+  "businessCalendars.hoursHint": "e.g. 09:00-12:00, 13:00-18:00; empty = the whole day",
+  "businessCalendars.day.MONDAY": "Monday",
+  "businessCalendars.day.TUESDAY": "Tuesday",
+  "businessCalendars.day.WEDNESDAY": "Wednesday",
+  "businessCalendars.day.THURSDAY": "Thursday",
+  "businessCalendars.day.FRIDAY": "Friday",
+  "businessCalendars.day.SATURDAY": "Saturday",
+  "businessCalendars.day.SUNDAY": "Sunday"
 }

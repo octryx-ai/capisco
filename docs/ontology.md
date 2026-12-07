@@ -164,6 +164,8 @@ Where the fields are used:
 - **Workflows** - **Read object fields** (`object.get-fields`) returns `values` by key; the workspace event
   `object.fields-changed` (fields, new values, actor) starts subscribed workflows after every change, so rules such
   as "priority became critical" are ordinary workflows.
+- **Service targets** - clocks of first response, resolution and the like run on objects; see
+  [service-targets.md](service-targets.md).
 - **Snippets** - `{{record.<field>}}` fills in a field of the object a conversation is about (record kind `OBJECT`),
   as the writer may see it; empty when there is none.
 

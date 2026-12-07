@@ -32,6 +32,18 @@ public class BusinessCalendar {
     @Column(name = "holidays", columnDefinition = "JSONB")
     private List<String> holidays;
 
+    /** IANA time zone the hours are meant in, e.g. "Asia/Bangkok"; empty means UTC. */
+    @Column(name = "time_zone", length = 60)
+    private String timeZone;
+
+    /**
+     * Working hours per weekday as "MONDAY": ["08:00-12:00", "13:00-17:00"]; a day left out works all day. Empty
+     * means whole working days, as before working hours existed.
+     */
+    @Type(JsonType.class)
+    @Column(name = "working_hours", columnDefinition = "JSONB")
+    private java.util.Map<String, List<String>> workingHours;
+
     @Column(name = "tenant_id", length = 100)
     private String tenantId;
 
@@ -72,6 +84,10 @@ public class BusinessCalendar {
     public void setWeekendDays(String weekendDays) { this.weekendDays = weekendDays; }
     public List<String> getHolidays() { return holidays; }
     public void setHolidays(List<String> holidays) { this.holidays = holidays; }
+    public String getTimeZone() { return timeZone; }
+    public void setTimeZone(String timeZone) { this.timeZone = timeZone; }
+    public java.util.Map<String, List<String>> getWorkingHours() { return workingHours; }
+    public void setWorkingHours(java.util.Map<String, List<String>> workingHours) { this.workingHours = workingHours; }
     public String getTenantId() { return tenantId; }
     public void setTenantId(String tenantId) { this.tenantId = tenantId; }
     public boolean isActive() { return active; }

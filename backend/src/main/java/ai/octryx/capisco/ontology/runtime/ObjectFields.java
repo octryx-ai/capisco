@@ -84,7 +84,8 @@ public class ObjectFields {
      * The readable fields of a type and their shown values for many objects of it, for a list; with {@code field} and
      * {@code value} also the objects whose field holds that value (at most 1,000).
      */
-    public record ListFields(List<ObjectField> fields, Map<String, Map<String, String>> shown, List<String> matching) { }
+    public record ListFields(List<ObjectField> fields, Map<String, Map<String, String>> shown, List<String> matching,
+                             Long workspaceId) { }
 
     public ListFields forList(VisibleOntology ontology, ObjectType type, Collection<String> ids, String field, String value) {
         OntologyScope ws = owners.scope(ontology.workspace());
@@ -113,7 +114,16 @@ public class ObjectFields {
             }
             shown.put(id, row);
         });
-        return new ListFields(readable.stream().map(FieldScope.Declared::field).toList(), shown, matching);
+        return new ListFields(readable.stream().map(FieldScope.Declared::field).toList(), shown, matching, ws.workspaceId());
+    }
+
+    /** An object the caller may see: the workspace it is used in, its type with its super types, and its id. */
+    public record Subject(long workspaceId, String type, List<String> typeKeys, String id) { }
+
+    public Subject subject(String workspace, String typeKey, String id) {
+        Bound b = bind(workspace, typeKey, id);
+        List<String> chain = b.ontology().hierarchy().chain(b.scope().type().key()).stream().map(ObjectType::key).toList();
+        return new Subject(b.scope().workspaceId(), b.scope().type().key(), chain, b.scope().objectId());
     }
 
     /** Every stored value of one object, for a run without a user. */

@@ -6,6 +6,7 @@ import { useAuth } from '../../context/AuthContext';
 import { AppIcon } from '../../appbuilder/utils/AppIcon';
 import { ContentKind, creatorLink, editorLink } from './editorLinks';
 import WorkspaceOntologySection from './WorkspaceOntologySection';
+import ServiceTargetPoliciesSection from '../ServiceTargets/ServiceTargetPoliciesSection';
 import { fetchContent, Named, settingsError, WorkspaceContentData, WorkspaceSettings } from './workspaceSettingsApi';
 
 interface Props {
@@ -94,6 +95,7 @@ const ContentTab: React.FC<Props> = ({ settings }) => {
         </ul>
       </section>
       <WorkspaceOntologySection workspaceKey={key} />
+      <ServiceTargetPoliciesSection workspaceKey={key} />
       <OwnedSection title={t('workspaceSettings.content.workflows', { defaultValue: 'Workflows' })} kind="workflow"
         items={content.workflows} workspaceKey={key} />
       <OwnedSection title={t('workspaceSettings.content.datasets', { defaultValue: 'Datasets' })} kind="dataset"

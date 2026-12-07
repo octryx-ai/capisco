@@ -13,8 +13,8 @@ import org.springframework.stereotype.Component;
 import java.util.*;
 
 /**
- * Objects of one type for a page: id, title and the record fields the reader may see, one column {@code field.<key>}
- * per field. With {@code field} and {@code value} it lists the objects whose field holds that value.
+ * Objects of one type for a page: id, title, one column {@code field.<key>} per record field the reader may see and the
+ * columns of other parts such as service targets. With {@code field} and {@code value} it lists objects by a field value.
  */
 @Component
 public class ObjectListProvider implements PageDataProvider {
@@ -25,12 +25,15 @@ public class ObjectListProvider implements PageDataProvider {
     private final ObjectSearch search;
     private final ObjectFields fields;
     private final ObjectRows rows;
+    private final List<ObjectListColumns> more;
 
-    public ObjectListProvider(OntologyRuntime runtime, ObjectSearch search, ObjectFields fields, ObjectRows rows) {
+    public ObjectListProvider(OntologyRuntime runtime, ObjectSearch search, ObjectFields fields, ObjectRows rows,
+                              List<ObjectListColumns> more) {
         this.runtime = runtime;
         this.search = search;
         this.fields = fields;
         this.rows = rows;
+        this.more = more == null ? List.of() : more;
     }
 
     @Override public String id() { return "ontology.objects"; }
@@ -68,17 +71,34 @@ public class ObjectListProvider implements PageDataProvider {
         }
         ObjectFields.ListFields list = fields.forList(ontology, type, found.stream().map(f -> f[1]).toList(), field, params.get("value"));
         if (list.matching() != null) found.addAll(titled(ontology, type, list.matching(), max));
+        List<String[]> shown = found.subList(0, Math.min(max, found.size()));
+        Map<String, Map<String, Object>> extra = new HashMap<>();
+        if (list.workspaceId() != null) {
+            List<String> types = typeKeys(ontology, type);
+            List<String> ids = shown.stream().map(h -> h[1]).toList();
+            more.forEach(m -> m.columns(list.workspaceId(), types, ids).forEach((id, cols) ->
+                    extra.computeIfAbsent(id, k -> new LinkedHashMap<>()).putAll(cols)));
+        }
         List<Map<String, Object>> out = new ArrayList<>();
-        for (String[] hit : found.subList(0, Math.min(max, found.size()))) {
+        for (String[] hit : shown) {
             Map<String, Object> row = new LinkedHashMap<>();
             row.put("object_type", hit[0]);
             row.put("object_id", hit[1]);
             row.put("title", hit[2]);
             Map<String, String> values = list.shown().getOrDefault(hit[1], Map.of());
             for (ObjectField f : list.fields()) row.put("field." + f.key(), values.get(f.key()));
+            row.putAll(extra.getOrDefault(hit[1], Map.of()));
             out.add(row);
         }
         return new PageProviderContract.Rows(out, found.size() > max, out.size() + " " + type.plural());
+    }
+
+    /** The type, its super types and its subtypes: where clocks and other extras of its objects may be kept. */
+    private static List<String> typeKeys(VisibleOntology ontology, ObjectType type) {
+        TypeHierarchy hierarchy = ontology.hierarchy();
+        Set<String> out = new LinkedHashSet<>(hierarchy.chainKeys(type.key()));
+        hierarchy.specializations(type.key()).forEach(t -> out.add(t.key()));
+        return List.copyOf(out);
     }
 
     /** The visible objects among the ids, with titles, read through the type's dataset rules. */

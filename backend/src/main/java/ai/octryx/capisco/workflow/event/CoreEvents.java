@@ -17,6 +17,10 @@ public class CoreEvents {
     public static final String SPLIT = "conversation.split";
     public static final String CUSTOM = "event.custom";
     public static final String FIELDS_CHANGED = "object.fields-changed";
+    public static final String TARGET_WARNING = "target.warning";
+    public static final String TARGET_BREACHED = "target.breached";
+
+    private static final List<String> TARGET_FIELDS = List.of("objectType", "objectId", "target", "label", "policy", "dueAt");
 
     @Bean
     public CoreEventTypes coreEventTypes() {
@@ -32,6 +36,10 @@ public class CoreEvents {
                 WorkflowTriggerType.workspaceEvent(CUSTOM, "workspaceEvents.custom", "workspaceEvents.custom.description",
                         List.of("name", "data", "conversation", "record")),
                 WorkflowTriggerType.workspaceEvent(FIELDS_CHANGED, "workspaceEvents.fieldsChanged",
-                        "workspaceEvents.fieldsChanged.description", List.of("objectType", "objectId", "fields", "values", "actor"))));
+                        "workspaceEvents.fieldsChanged.description", List.of("objectType", "objectId", "fields", "values", "actor")),
+                WorkflowTriggerType.workspaceEvent(TARGET_WARNING, "workspaceEvents.targetWarning",
+                        "workspaceEvents.targetWarning.description", TARGET_FIELDS),
+                WorkflowTriggerType.workspaceEvent(TARGET_BREACHED, "workspaceEvents.targetBreached",
+                        "workspaceEvents.targetBreached.description", TARGET_FIELDS)));
     }
 }

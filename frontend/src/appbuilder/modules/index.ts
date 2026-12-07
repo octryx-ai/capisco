@@ -9,6 +9,7 @@ import { DelimitedTableModule } from './delimitedtable';
 import { CommentModule } from './comment';
 import { ConversationModule } from './conversation';
 import { ObjectFieldsModule } from './objectfields';
+import { ServiceTargetsModule } from './servicetargets';
 import { DocumentModule } from './document';
 import { AGGridModule } from './aggrid';
 import { ContentViewTableModule } from './contentviewtable';
@@ -155,6 +156,7 @@ const modules = [
   CommentModule,
   ConversationModule,
   ObjectFieldsModule,
+  ServiceTargetsModule,
   DocumentModule,
   ChartModule,
   ContentViewTableModule,

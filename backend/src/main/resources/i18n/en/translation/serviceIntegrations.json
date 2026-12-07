@@ -76,5 +76,8 @@
   "serviceIntegrations.writeRoles": "May write (roles, empty = ADMIN only)",
   "serviceIntegrations.headers": "Headers (name=value per line, {param} allowed, e.g. Idempotency-Key={key})",
   "serviceIntegrations.paramTypes": "Value types (name=integer, number or boolean per line; others are text)",
-  "serviceIntegrations.policyLoopback": "loopback {{hosts}}"
+  "serviceIntegrations.policyLoopback": "loopback {{hosts}}",
+  "serviceIntegrations.search": "Search connectors",
+  "serviceIntegrations.noMatches": "No matching connectors",
+  "serviceIntegrations.revision": "Revision {{revision}}"
 }

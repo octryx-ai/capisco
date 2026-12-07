@@ -161,5 +161,6 @@
   "lists.createDefinition": "Create List Definition",
   "lists.breadcrumbRoot": "Lists",
   "lists.searchEntries": "Search entries...",
-  "lists.backToLists": "All lists"
+  "lists.backToLists": "All lists",
+  "lists.empty.title": "No lists found"
 }

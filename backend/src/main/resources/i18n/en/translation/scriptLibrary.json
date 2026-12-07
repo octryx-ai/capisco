@@ -166,5 +166,6 @@
   "componentProps.script.version.versionNamePlaceholder": "e.g. Fix calculation bug",
   "componentProps.script.subtitle": "Write, version and execute JavaScript snippets in the server sandbox.",
   "componentProps.script.name.notJavaScript": "Scripts are JavaScript: use no extension or \".js\" (not \".{ext}\").",
-  "componentProps.script.name.notJavaScriptBadge": "not a JavaScript name"
+  "componentProps.script.name.notJavaScriptBadge": "not a JavaScript name",
+  "componentProps.script.editor.noOutput": "No results yet"
 }

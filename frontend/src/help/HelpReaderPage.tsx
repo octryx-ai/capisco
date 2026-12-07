@@ -2,7 +2,7 @@ import { useEffect, useId, useState } from 'react';
 import { Link, useNavigate, useParams, useSearchParams } from 'react-router-dom';
 import { useTranslation } from 'react-i18next';
 import { ArrowLeft, HelpCircle, Pencil, Search } from 'lucide-react';
-import { EmptyState, Loading, Panel } from '../components/ui';
+import { CxEmpty, Loading, CxCard } from '../components/ui';
 import { useAuth } from '../context/AuthContext';
 import { useHelpApi, uiLanguage, type HelpDocument, type HelpHit } from './api';
 import { useContentLanguages, languageName } from './useContentLanguages';
@@ -127,7 +127,7 @@ export default function HelpReaderPage() {
           autoComplete="off"
         />
       </div>
-      <Panel style={{ padding: 'var(--apb-space-section) calc(var(--apb-space-section) * 1.5)' }}>
+      <CxCard>
         {hits ? (
           hits.length ? (
             <ul aria-label={t('help.results', { defaultValue: 'Search results' })} className="space-y-1">
@@ -152,7 +152,7 @@ export default function HelpReaderPage() {
               ))}
             </ul>
           ) : (
-            <EmptyState icon={Search} title={t('help.noResults', { defaultValue: 'Nothing found' })} description={null} />
+            <CxEmpty icon={Search} title={t('help.noResults', { defaultValue: 'Nothing found' })} description={null} />
           )
         ) : doc === undefined ? (
           <Loading label={null} />
@@ -165,13 +165,13 @@ export default function HelpReaderPage() {
             fallbackLanguage={doc.fallback ? languageName(languages, lang) : null}
           />
         ) : (
-          <EmptyState
+          <CxEmpty
             icon={HelpCircle}
             title={t('help.notFound', { defaultValue: 'This help page does not exist' })}
             description={t('help.searchInstead', { defaultValue: 'Search above to find other help pages.' })}
           />
         )}
-      </Panel>
+      </CxCard>
     </div>
   );
 }

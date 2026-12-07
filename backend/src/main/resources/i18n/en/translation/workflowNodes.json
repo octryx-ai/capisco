@@ -261,5 +261,15 @@
   "componentProps.workflow.sidebar.category.extensions": "Extensions",
   "componentProps.workflow.validation.extension.type": "The node type is missing.",
   "componentProps.workflow.validation.extension.required": "Required: {{fields}}",
-  "componentProps.workflow.extension.unknown": "This node type is not installed here."
+  "componentProps.workflow.extension.unknown": "This node type is not installed here.",
+  "componentProps.workflow.validation.editor": "Validation Editor",
+  "componentProps.workflow.validation.outputValid": "Output Valid",
+  "componentProps.workflow.validation.outputInvalid": "Output Invalid",
+  "componentProps.workflow.validation.rules": "Validation Rules",
+  "componentProps.workflow.validation.add": "Add",
+  "componentProps.workflow.validation.noRules": "No rules",
+  "componentProps.workflow.validation.ruleType": "Type",
+  "componentProps.workflow.validation.value": "Value",
+  "componentProps.workflow.validation.message": "Message",
+  "componentProps.workflow.validation.remove": "Remove"
 }

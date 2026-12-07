@@ -14,6 +14,8 @@ public interface InboundAccountRepository extends JpaRepository<InboundAccount, 
 
     List<InboundAccount> findByEnabledTrue();
 
+    List<InboundAccount> findByAdapterTypeOrderByIdAsc(String adapterType);
+
     /** Takes or renews the lease when it is free, expired or already ours. */
     @Modifying
     @Query("UPDATE InboundAccount a SET a.leaseOwner = :owner, a.leaseUntil = :until WHERE a.id = :id "

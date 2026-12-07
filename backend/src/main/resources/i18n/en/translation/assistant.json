@@ -145,5 +145,6 @@
   "assistant.rulesTitle": "Grants",
   "assistant.rulesHelp": "Who may chat, and with which models. A matching deny wins.",
   "assistant.noRules": "No grants yet",
-  "assistant.noRulesHint": "Nobody can chat until a user or group is granted a model."
+  "assistant.noRulesHint": "Nobody can chat until a user or group is granted a model.",
+  "assistant.proposalRevision": "Page proposal · revision {{version}}"
 }

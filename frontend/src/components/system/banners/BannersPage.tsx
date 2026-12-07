@@ -1,9 +1,11 @@
 import { useCallback, useEffect, useId, useMemo, useState } from 'react';
 import { useTranslation } from 'react-i18next';
 import { toast } from 'react-toastify';
-import { Info, Megaphone, Pencil, Plus, Trash2 } from 'lucide-react';
-import { Field, Input, LanguageTabs, PageHeader } from '../../ui';
-import { CxDialog, CxDialogSection } from '../../ui/CxDialog';
+import { Info, Pencil, Plus, Trash2 } from 'lucide-react';
+import { CxDialog, CxDialogSection, CxField, CxFieldGrid } from '../../ui/CxDialog';
+import { CxBadge, CxIconButton, CxTableCard } from '../../ui/CxTable';
+import { PageHeader } from '../../ui/Layout';
+import { LanguageTabs } from '../../ui/Tabs';
 import { utcInputToISO } from '../../ui/utcDateTime';
 import { useConfirm } from '../../../context/ConfirmContext';
 import { useAuth } from '../../../context/AuthContext';
@@ -12,7 +14,7 @@ import { useHelpApi, uiLanguage, errorStatus, type BannerView, type ContentLangu
 import { useContentLanguages } from '../../../help/useContentLanguages';
 import { BannerRow } from '../../../help/BannerStrip';
 import './BannersPage.css';
-import { KINDS, KIND_TEXT, STATUS_TEXT, TITLE_MAX, MESSAGE_MAX, STATUS_BADGE, minuteInput, empty, bannerStatus, validateBanner, filled } from './bannerModel';
+import { KINDS, KIND_TEXT, STATUS_TEXT, TITLE_MAX, MESSAGE_MAX, minuteInput, empty, bannerStatus, validateBanner, filled } from './bannerModel';
 
 export default function BannersPage() {
   const { t, i18n } = useTranslation();
@@ -22,6 +24,7 @@ export default function BannersPage() {
   const { getBackendUrl, getApiHeaders } = useAuth() as any;
   const { languages, defaultLanguage } = useContentLanguages();
   const [banners, setBanners] = useState<BannerView[] | null>(null);
+  const [search, setSearch] = useState('');
   const [edited, setEdited] = useState<BannerView | null>(null);
   const [apps, setApps] = useState<{ id: number; name: string }[]>([]);
   const [roles, setRoles] = useState<string[]>([]);
@@ -53,7 +56,10 @@ export default function BannersPage() {
       .catch(() => {});
   }, [api, getBackendUrl, getApiHeaders]);
 
-  const appName = (id: number | null) => (id == null ? null : apps.find(a => a.id === id)?.name || `#${id}`);
+  const appName = (id: number | null) =>
+    id == null
+      ? t('bannerAdmin.allApps', { defaultValue: 'All apps' })
+      : apps.find(a => a.id === id)?.name || t('bannerAdmin.unknownApp', { defaultValue: 'Unknown app' });
   const when = (iso: string | null) => (iso ? new Intl.DateTimeFormat(lang, { dateStyle: 'medium', timeStyle: 'short' }).format(new Date(iso)) : null);
   const titleOf = (b: BannerView) => (defaultLanguage && b.texts[defaultLanguage.code]?.title) || Object.values(b.texts)[0]?.title || '';
 
@@ -61,6 +67,7 @@ export default function BannersPage() {
     const ok = await confirm({
       title: t('bannerAdmin.deleteTitle', { defaultValue: 'Delete banner?' }),
       message: t('bannerAdmin.deleteMessage', { defaultValue: '"{{title}}" is removed for everybody.', title: titleOf(b) }),
+      danger: true,
       confirmText: t('common.delete', { defaultValue: 'Delete' })
     });
     if (!ok || !b.uuid) return;
@@ -73,6 +80,9 @@ export default function BannersPage() {
     }
   };
 
+  const query = search.trim().toLowerCase();
+  const rows = (banners || []).filter(b => !query || titleOf(b).toLowerCase().includes(query));
+
   const openNew = () => setEdited(empty());
   const openEdit = (b: BannerView) => setEdited({ ...b, texts: { ...b.texts } });
 
@@ -81,7 +91,8 @@ export default function BannersPage() {
       <PageHeader
         title={t('bannerAdmin.title', { defaultValue: 'Banners' })}
         description={t('bannerAdmin.subtitle', { defaultValue: 'Notices shown above the header to everybody, or to one app or role.' })}
-        count={banners === null ? undefined : banners.length}
+        count={banners?.length}
+        search={{ value: search, onChange: setSearch, placeholder: t('bannerAdmin.search', { defaultValue: 'Search' }) }}
       >
         <button type="button" className="cx-btn cx-btn--primary" onClick={openNew}>
           <Plus size={13} aria-hidden="true" />
@@ -89,123 +100,89 @@ export default function BannersPage() {
         </button>
       </PageHeader>
 
-      <div className="cx-table-card">
-        <table className="cx-table">
-          <caption className="sr-only">{t('bannerAdmin.title', { defaultValue: 'Banners' })}</caption>
-          <colgroup>
-            <col style={{ width: '13%' }} />
-            <col style={{ width: '30%' }} />
-            <col style={{ width: '24%' }} />
-            <col style={{ width: '19%' }} />
-            <col style={{ width: '14%' }} />
-            <col style={{ width: '88px' }} />
-          </colgroup>
-          <thead>
-            <tr>
-              <th scope="col">{t('bannerAdmin.kindLabel', { defaultValue: 'Kind' })}</th>
-              <th scope="col">{t('bannerAdmin.titleField', { defaultValue: 'Title' })}</th>
-              <th scope="col">{t('bannerAdmin.period', { defaultValue: 'Period' })}</th>
-              <th scope="col">{t('bannerAdmin.audience', { defaultValue: 'Audience' })}</th>
-              <th scope="col">{t('bannerAdmin.statusLabel', { defaultValue: 'Status' })}</th>
-              <th scope="col">
-                <span className="sr-only">{t('common.actions', { defaultValue: 'Actions' })}</span>
-              </th>
+      <CxTableCard
+        caption={t('bannerAdmin.title', { defaultValue: 'Banners' })}
+        columns={[
+          { label: t('bannerAdmin.titleField', { defaultValue: 'Title' }), width: '30%' },
+          { label: t('bannerAdmin.kindLabel', { defaultValue: 'Kind' }), width: '13%' },
+          { label: t('bannerAdmin.period', { defaultValue: 'Period' }), width: '24%' },
+          { label: t('bannerAdmin.audience', { defaultValue: 'Audience' }), width: '19%' },
+          { label: t('bannerAdmin.statusLabel', { defaultValue: 'Status' }), width: '14%' },
+          { label: t('common.actions', { defaultValue: 'Actions' }), align: 'right', hidden: true, width: '88px' }
+        ]}
+        empty={
+          banners === null ? (
+            <span role="status">{t('loading', { defaultValue: 'Loading...' })}</span>
+          ) : banners.length === 0 ? (
+            t('bannerAdmin.none', { defaultValue: 'No banners yet' })
+          ) : (
+            t('bannerAdmin.noResults', { defaultValue: 'No results' })
+          )
+        }
+        hasRows={rows.length > 0}
+      >
+        {rows.map(b => {
+          const Icon = KINDS.find(k => k.kind === b.kind)?.icon || Info;
+          const status = bannerStatus(b);
+          const missing = (languages || []).filter(l => !filled(b, l.code)).length;
+          const from = when(b.startsAt) || t('bannerAdmin.now', { defaultValue: 'Now' });
+          const until = when(b.endsAt) || t('bannerAdmin.open', { defaultValue: 'open' });
+          const period = `${from} – ${until}`;
+          const roles = b.roles?.length ? b.roles.join(', ') : t('bannerAdmin.allRoles', { defaultValue: 'all roles' });
+          const audience = `${appName(b.applicationId)} · ${roles}`;
+          const title = titleOf(b);
+          return (
+            <tr key={b.uuid}>
+              <td>
+                <button type="button" className="banner-admin-title" title={title} onClick={() => openEdit(b)}>
+                  <span className="cx-table__name">{title}</span>
+                </button>
+                {missing > 0 && (
+                  <span className="cx-table__desc block">
+                    {t('bannerAdmin.missingLanguages', { defaultValue: '{{count}} language(s) missing', count: missing })}
+                  </span>
+                )}
+              </td>
+              <td>
+                <span className="banner-admin-kind">
+                  <Icon size={13} aria-hidden="true" />
+                  {t(`bannerAdmin.kind.${b.kind}`, { defaultValue: KIND_TEXT[b.kind] || b.kind })}
+                </span>
+              </td>
+              <td>
+                <div className="banner-admin-cell" title={period}>
+                  {period}
+                </div>
+              </td>
+              <td>
+                <div className="banner-admin-cell" title={audience}>
+                  {audience}
+                </div>
+              </td>
+              <td>
+                <CxBadge tone={status === 'ACTIVE' ? 'ok' : status === 'SCHEDULED' ? 'warn' : 'idle'}>
+                  {t(`bannerAdmin.status.${status}`, { defaultValue: STATUS_TEXT[status] || status })}
+                </CxBadge>
+              </td>
+              <td className="text-right">
+                <div className="cx-table__actions">
+                  <CxIconButton
+                    label={t('common.edit', { defaultValue: 'Edit' })}
+                    icon={<Pencil size={13} aria-hidden="true" />}
+                    onClick={() => openEdit(b)}
+                  />
+                  <CxIconButton
+                    label={t('common.delete', { defaultValue: 'Delete' })}
+                    icon={<Trash2 size={13} aria-hidden="true" />}
+                    onClick={() => remove(b)}
+                    danger
+                  />
+                </div>
+              </td>
             </tr>
-          </thead>
-          <tbody>
-            {banners === null ? (
-              <tr className="banner-admin-empty-row">
-                <td colSpan={6}>
-                  <div className="cx-empty" role="status">
-                    <p className="cx-empty__text">{t('loading', { defaultValue: 'Loading...' })}</p>
-                  </div>
-                </td>
-              </tr>
-            ) : banners.length === 0 ? (
-              <tr className="banner-admin-empty-row">
-                <td colSpan={6}>
-                  <div className="cx-empty">
-                    <Megaphone size={18} aria-hidden="true" className="banner-admin-empty-icon" />
-                    <p className="cx-empty__title">{t('bannerAdmin.none', { defaultValue: 'No banners yet' })}</p>
-                    <p className="cx-empty__text">
-                      {t('bannerAdmin.noneHint', { defaultValue: 'A banner tells every user about maintenance, a change or a known problem.' })}
-                    </p>
-                  </div>
-                </td>
-              </tr>
-            ) : (
-              banners.map(b => {
-                const Icon = KINDS.find(k => k.kind === b.kind)?.icon || Info;
-                const status = bannerStatus(b);
-                const missing = (languages || []).filter(l => !filled(b, l.code)).length;
-                const from = when(b.startsAt) || t('bannerAdmin.now', { defaultValue: 'Now' });
-                const until = when(b.endsAt) || t('bannerAdmin.open', { defaultValue: 'open' });
-                const period = `${from} – ${until}`;
-                const apps = appName(b.applicationId) || t('bannerAdmin.allApps', { defaultValue: 'All apps' });
-                const roles = b.roles?.length ? b.roles.join(', ') : t('bannerAdmin.allRoles', { defaultValue: 'all roles' });
-                const audience = `${apps} · ${roles}`;
-                return (
-                  <tr key={b.uuid}>
-                    <td>
-                      <span className="banner-admin-kind">
-                        <Icon size={13} aria-hidden="true" />
-                        {t(`bannerAdmin.kind.${b.kind}`, { defaultValue: KIND_TEXT[b.kind] || b.kind })}
-                      </span>
-                    </td>
-                    <td>
-                      <button type="button" className="cx-table__name banner-admin-title" title={titleOf(b)} onClick={() => openEdit(b)}>
-                        {titleOf(b)}
-                      </button>
-                      {missing > 0 && (
-                        <div className="cx-table__desc">
-                          {t('bannerAdmin.missingLanguages', { defaultValue: '{{count}} language(s) missing', count: missing })}
-                        </div>
-                      )}
-                    </td>
-                    <td>
-                      <div className="banner-admin-cell" title={period}>
-                        {period}
-                      </div>
-                    </td>
-                    <td>
-                      <div className="banner-admin-cell" title={audience}>
-                        {audience}
-                      </div>
-                    </td>
-                    <td>
-                      <span className={STATUS_BADGE[status] || 'cx-badge'}>
-                        {t(`bannerAdmin.status.${status}`, { defaultValue: STATUS_TEXT[status] || status })}
-                      </span>
-                    </td>
-                    <td style={{ textAlign: 'right' }}>
-                      <div className="cx-table__actions">
-                        <button
-                          type="button"
-                          className="cx-btn cx-btn--icon"
-                          onClick={() => openEdit(b)}
-                          aria-label={t('common.edit', { defaultValue: 'Edit' })}
-                          title={t('common.edit', { defaultValue: 'Edit' })}
-                        >
-                          <Pencil size={13} />
-                        </button>
-                        <button
-                          type="button"
-                          className="cx-btn cx-btn--icon cx-btn--danger"
-                          onClick={() => remove(b)}
-                          aria-label={t('common.delete', { defaultValue: 'Delete' })}
-                          title={t('common.delete', { defaultValue: 'Delete' })}
-                        >
-                          <Trash2 size={13} />
-                        </button>
-                      </div>
-                    </td>
-                  </tr>
-                );
-              })
-            )}
-          </tbody>
-        </table>
-      </div>
+          );
+        })}
+      </CxTableCard>
 
       {edited && languages && (
         <BannerDialog
@@ -255,6 +232,7 @@ function BannerDialog({
     setDraft(d => ({ ...d, texts: { ...d.texts, [code]: { title: '', message: '', ...d.texts[code], ...patch } } }));
   const errors = useMemo(() => validateBanner(draft, defaultCode, t), [draft, defaultCode, t]);
   const shownErrors = tried ? errors : {};
+  const titleError = tab === defaultCode ? shownErrors.title : undefined;
   const maintenance = draft.kind === 'MAINTENANCE';
   const text = draft.texts[tab] || { title: '', message: '' };
   const previewText = filled(draft, tab) ? draft.texts[tab] : (defaultCode && draft.texts[defaultCode]) || text;
@@ -376,50 +354,90 @@ function BannerDialog({
               stale: t('helpAdmin.stale', { defaultValue: 'outdated' })
             }}
           />
-          <div role="tabpanel" id={`${idBase}-panel`} aria-labelledby={`${idBase}-tab-${tab}`} className="flex flex-col gap-3" style={{ paddingTop: '12px' }}>
-            <Field
-              label={t('bannerAdmin.titleField', { defaultValue: 'Title' })}
-              required={tab === defaultCode}
-              error={tab === defaultCode ? shownErrors.title : undefined}
-              hint={`${text.title.length}/${TITLE_MAX}`}
-            >
-              <Input value={text.title} maxLength={TITLE_MAX} onChange={(e: any) => setText(tab, { title: e.target.value })} />
-            </Field>
-            <Field
-              label={t('bannerAdmin.message', { defaultValue: 'Message' })}
-              error={shownErrors.message}
-              hint={`${(text.message || '').length}/${MESSAGE_MAX}`}
-            >
-              <textarea
-                className="input w-full"
-                rows={2}
-                maxLength={MESSAGE_MAX}
-                value={text.message || ''}
-                onChange={e => setText(tab, { message: e.target.value })}
-              />
-            </Field>
+          <div role="tabpanel" id={`${idBase}-panel`} aria-labelledby={`${idBase}-tab-${tab}`} className="pt-3">
+            <CxFieldGrid cols={1}>
+              <CxField
+                label={t('bannerAdmin.titleField', { defaultValue: 'Title' })}
+                htmlFor={`${idBase}-title`}
+                required={tab === defaultCode}
+                error={titleError && <span id={`${idBase}-title-detail`}>{titleError}</span>}
+                help={<span id={`${idBase}-title-detail`}>{text.title.length}/{TITLE_MAX}</span>}
+              >
+                <input
+                  id={`${idBase}-title`}
+                  className="cx-dlg-input"
+                  aria-required={tab === defaultCode}
+                  aria-invalid={Boolean(titleError)}
+                  aria-describedby={`${idBase}-title-detail`}
+                  value={text.title}
+                  maxLength={TITLE_MAX}
+                  onChange={e => setText(tab, { title: e.target.value })}
+                />
+              </CxField>
+              <CxField
+                label={t('bannerAdmin.message', { defaultValue: 'Message' })}
+                htmlFor={`${idBase}-message`}
+                error={shownErrors.message && <span id={`${idBase}-message-detail`}>{shownErrors.message}</span>}
+                help={<span id={`${idBase}-message-detail`}>{(text.message || '').length}/{MESSAGE_MAX}</span>}
+              >
+                <textarea
+                  id={`${idBase}-message`}
+                  className="cx-dlg-input"
+                  aria-invalid={Boolean(shownErrors.message)}
+                  aria-describedby={`${idBase}-message-detail`}
+                  rows={2}
+                  maxLength={MESSAGE_MAX}
+                  value={text.message || ''}
+                  onChange={e => setText(tab, { message: e.target.value })}
+                />
+              </CxField>
+            </CxFieldGrid>
           </div>
         </div>
       </CxDialogSection>
 
       <CxDialogSection>
-        <div className="cx-dlg-grid">
-          <Field
+        <CxFieldGrid>
+          <CxField
             label={t('bannerAdmin.startsAt', { defaultValue: 'Start (UTC)' })}
-            hint={localHint(draft.startsAt) || t('bannerAdmin.startsNow', { defaultValue: 'Empty: right away' })}
+            htmlFor={`${idBase}-starts`}
+            help={
+              <span id={`${idBase}-starts-detail`}>
+                {localHint(draft.startsAt) || t('bannerAdmin.startsNow', { defaultValue: 'Empty: right away' })}
+              </span>
+            }
           >
-            <Input {...minuteInput(draft.startsAt)} onChange={(e: any) => set({ startsAt: utcInputToISO(e.target.value) || null })} />
-          </Field>
-          <Field
+            <input
+              id={`${idBase}-starts`}
+              className="cx-dlg-input"
+              aria-describedby={`${idBase}-starts-detail`}
+              {...minuteInput(draft.startsAt)}
+              onChange={e => set({ startsAt: utcInputToISO(e.target.value) || null })}
+            />
+          </CxField>
+          <CxField
             label={t('bannerAdmin.endsAt', { defaultValue: 'End (UTC)' })}
-            error={shownErrors.endsAt}
-            hint={localHint(draft.endsAt) || t('bannerAdmin.endsOpen', { defaultValue: 'Empty: until switched off' })}
+            htmlFor={`${idBase}-ends`}
+            error={shownErrors.endsAt && <span id={`${idBase}-ends-detail`}>{shownErrors.endsAt}</span>}
+            help={
+              <span id={`${idBase}-ends-detail`}>
+                {localHint(draft.endsAt) || t('bannerAdmin.endsOpen', { defaultValue: 'Empty: until switched off' })}
+              </span>
+            }
           >
-            <Input {...minuteInput(draft.endsAt)} onChange={(e: any) => set({ endsAt: utcInputToISO(e.target.value) || null })} />
-          </Field>
-          <Field label={t('bannerAdmin.app', { defaultValue: 'App' })}>
+            <input
+              id={`${idBase}-ends`}
+              className="cx-dlg-input"
+              aria-describedby={`${idBase}-ends-detail`}
+              aria-invalid={Boolean(shownErrors.endsAt)}
+              {...minuteInput(draft.endsAt)}
+              onChange={e => set({ endsAt: utcInputToISO(e.target.value) || null })}
+            />
+          </CxField>
+          <CxField label={t('bannerAdmin.app', { defaultValue: 'App' })} htmlFor={`${idBase}-app`}>
             <select
-              className="input w-full"
+              id={`${idBase}-app`}
+              className="cx-dlg-input"
               value={draft.applicationId ?? ''}
               onChange={e => set({ applicationId: e.target.value ? Number(e.target.value) : null })}
             >
@@ -430,11 +448,23 @@ function BannerDialog({
                 </option>
               ))}
             </select>
-          </Field>
-          <Field label={t('bannerAdmin.link', { defaultValue: 'Link' })} error={shownErrors.linkUrl}>
-            <Input value={draft.linkUrl || ''} placeholder="https://… /help/…" onChange={(e: any) => set({ linkUrl: e.target.value })} />
-          </Field>
-        </div>
+          </CxField>
+          <CxField
+            label={t('bannerAdmin.link', { defaultValue: 'Link' })}
+            htmlFor={`${idBase}-link`}
+            error={shownErrors.linkUrl && <span id={`${idBase}-link-detail`}>{shownErrors.linkUrl}</span>}
+          >
+            <input
+              id={`${idBase}-link`}
+              className="cx-dlg-input"
+              aria-invalid={Boolean(shownErrors.linkUrl)}
+              aria-describedby={shownErrors.linkUrl ? `${idBase}-link-detail` : undefined}
+              value={draft.linkUrl || ''}
+              placeholder="https://… /help/…"
+              onChange={e => set({ linkUrl: e.target.value })}
+            />
+          </CxField>
+        </CxFieldGrid>
 
         {roles.length > 0 && (
           <fieldset className="banner-admin-roles">
@@ -474,12 +504,12 @@ function BannerDialog({
             : t('bannerAdmin.dismissible', { defaultValue: 'Users can close it' })}
         </label>
         {draft.uuid && dismissals > 0 && (
-          <p className="cx-dlg-field__help">
-            {t('bannerAdmin.dismissedBy', { defaultValue: 'Closed by {{count}} user(s).', count: dismissals })}{' '}
-            <button type="button" className="btn-link" onClick={showAgain}>
+          <div className="flex items-center gap-2">
+            <span className="cx-dlg-field__help">{t('bannerAdmin.dismissedBy', { defaultValue: 'Closed by {{count}} user(s).', count: dismissals })}</span>
+            <button type="button" className="cx-btn" onClick={showAgain}>
               {t('bannerAdmin.showAgain', { defaultValue: 'Show again' })}
             </button>
-          </p>
+          </div>
         )}
       </CxDialogSection>
     </CxDialog>

@@ -52,5 +52,8 @@
   "bannerAdmin.title": "Banners",
   "bannerAdmin.titleField": "Title",
   "bannerAdmin.titleRequired": "A title in the default language is required",
-  "bannerAdmin.tooLong": "At most {{max}} characters"
+  "bannerAdmin.tooLong": "At most {{max}} characters",
+  "bannerAdmin.unknownApp": "Unknown app",
+  "bannerAdmin.search": "Search",
+  "bannerAdmin.noResults": "No results"
 }

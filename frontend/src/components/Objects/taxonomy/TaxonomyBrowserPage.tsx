@@ -4,7 +4,8 @@ import { useTranslation } from 'react-i18next';
 import { FolderTree } from 'lucide-react';
 import { useAuth } from '../../../context/AuthContext';
 import useWorkspaces from '../../../hooks/useWorkspaces';
-import { EmptyState, Loading, PageHeader } from '../../ui';
+import { Loading, PageHeader } from '../../ui/Layout';
+import { CxEmpty } from '../../ui/CxTable';
 import { objectApi } from '../objectApi';
 import { FacetTree } from '../FacetTree';
 import { ObjectResultsTable } from '../ObjectResultsTable';
@@ -51,9 +52,9 @@ const TaxonomyBrowserPage: React.FC = () => {
 
   return (
     <div className="obj-page">
-      <PageHeader title={t('objects.taxonomyBrowser', { defaultValue: 'Taxonomies' })} meta={conceptLabel} />
+      <PageHeader title={t('objects.taxonomyBrowser', { defaultValue: 'Taxonomies' })} meta={conceptLabel} count={hits?.length} />
       {taxonomies === null ? <Loading /> : taxonomies.length === 0 ? (
-        <EmptyState icon={FolderTree} title={t('objects.noTaxonomies', { defaultValue: 'No taxonomies published' })} />
+        <CxEmpty>{t('objects.noTaxonomies', { defaultValue: 'No taxonomies published' })}</CxEmpty>
       ) : (
         <div className="obj-browser">
           <nav className="obj-facet" aria-label={t('objects.taxonomyBrowser', { defaultValue: 'Taxonomies' })}>
@@ -71,9 +72,9 @@ const TaxonomyBrowserPage: React.FC = () => {
           </nav>
           {tree ? <FacetTree facet={tree} selected={concept} onSelect={code => selected && go(selected, code)} /> : <Loading inline />}
           <main className="obj-results-area">
-            {!concept && <EmptyState title={t('objects.pickConcept', { defaultValue: 'Select a concept' })} />}
+            {!concept && <CxEmpty>{t('objects.pickConcept', { defaultValue: 'Select a concept' })}</CxEmpty>}
             {concept && hits === null && <Loading inline />}
-            {hits && hits.length === 0 && <EmptyState title={t('objects.noHits', { defaultValue: 'Nothing found' })} />}
+            {hits && hits.length === 0 && <CxEmpty>{t('objects.noHits', { defaultValue: 'Nothing found' })}</CxEmpty>}
             {hits && hits.length > 0 && <ObjectResultsTable hits={hits} workspace={explicit} />}
           </main>
         </div>

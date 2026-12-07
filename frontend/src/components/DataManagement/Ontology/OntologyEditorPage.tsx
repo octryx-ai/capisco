@@ -4,7 +4,7 @@ import { useTranslation } from 'react-i18next';
 import { Navigation, Save, Search, Send, Settings, Share2, Trash2 } from 'lucide-react';
 import { useAuth } from '../../../context/AuthContext';
 import useWorkspaces from '../../../hooks/useWorkspaces';
-import { Button, PageHeader, Tabs } from '../../ui';
+import { CxButton, PageHeader, Tabs } from '../../ui';
 import { workspaceSettingsPath } from '../../WorkspaceSettings/workspaceRights';
 import { ontologyApi } from './ontologyApi';
 import { countStatuses } from './ontologyDraft';
@@ -97,34 +97,34 @@ const OntologyEditorPage: React.FC = () => {
           </Link>
         )}
         {admin && workspace === GLOBAL_SCOPE && (
-          <Button size="sm" kind="ghost" aria-expanded={assigning} onClick={() => setAssigning(open => !open)}>
+          <CxButton size="sm" kind="ghost" aria-expanded={assigning} onClick={() => setAssigning(open => !open)}>
             <Share2 className="h-3.5 w-3.5 mr-1" aria-hidden="true" />
             {t('ontology.global.assign', { defaultValue: 'Assign to workspaces' })}
-          </Button>
+          </CxButton>
         )}
         {missingNavigation && (
-          <Button size="sm" kind="ghost" disabled={editor.busy}
+          <CxButton size="sm" kind="ghost" disabled={editor.busy}
             onClick={() => workspace && api.addNavigation(workspace).then(setNavigation).catch(() => undefined)}>
             <Navigation className="h-3.5 w-3.5 mr-1" aria-hidden="true" />
             {t('ontology.addNavigation', { defaultValue: 'Add Objects to navigation' })}
-          </Button>
+          </CxButton>
         )}
         {draft && (
-          <Button size="sm" kind="ghost" disabled={editor.busy} onClick={editor.discard}>
+          <CxButton size="sm" kind="ghost" disabled={editor.busy} onClick={editor.discard}>
             <Trash2 className="h-3.5 w-3.5 mr-1" aria-hidden="true" />
             {t('ontology.discard', { defaultValue: 'Discard draft' })}
-          </Button>
+          </CxButton>
         )}
         {editor.dirty && (
-          <Button size="sm" kind="default" disabled={editor.busy} onClick={editor.save}>
+          <CxButton size="sm" kind="default" disabled={editor.busy} onClick={editor.save}>
             <Save className="h-3.5 w-3.5 mr-1" aria-hidden="true" />
             {t('ontology.save', { defaultValue: 'Save' })}
-          </Button>
+          </CxButton>
         )}
-        <Button size="sm" kind="primary" disabled={editor.busy || (!draft && !editor.dirty)} onClick={editor.publish}>
+        <CxButton size="sm" kind="primary" disabled={editor.busy || (!draft && !editor.dirty)} onClick={editor.publish}>
           <Send className="h-3.5 w-3.5 mr-1" aria-hidden="true" />
           {t('ontology.publish', { defaultValue: 'Publish' })}
-        </Button>
+        </CxButton>
       </PageHeader>
 
       {editor.errors.length > 0 && (

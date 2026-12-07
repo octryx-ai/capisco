@@ -1,20 +1,22 @@
-import { useCallback, useEffect, useMemo, useState } from 'react';
-import { useNavigate } from 'react-router-dom';
+import { useCallback, useEffect, useId, useMemo, useState } from 'react';
+import { Link, useNavigate } from 'react-router-dom';
 import { useTranslation } from 'react-i18next';
 import { toast } from 'react-toastify';
-import { BookOpen, Pencil, Plus, Trash2 } from 'lucide-react';
-import { Button, Code, Dialog, EmptyState, Field, Input, Loading, PageHeader, RowTitle, Status, Table, TBody, TD, TH, THead, TR } from '../../ui';
+import { Pencil, Plus, Trash2 } from 'lucide-react';
+import { CxDialog, CxDialogSection, CxField, CxFieldGrid } from '../../ui/CxDialog';
+import { CxBadge, CxIconButton, CxTableCard } from '../../ui/CxTable';
+import { Loading, PageHeader } from '../../ui/Layout';
 import { useConfirm } from '../../../context/ConfirmContext';
 import { errorCode, useHelpApi, type HelpPageSummary, type HelpTargets } from '../../../help/api';
 import { useContentLanguages } from '../../../help/useContentLanguages';
-import { describeAssignment, slugify, SLUG, targetOptions } from './helpTargets';
+import { assignmentKey, slugify, SLUG, targetOptions } from './helpTargets';
 
 /** Published, published with newer drafts, or never published - in one word. */
-export function pageState(p: HelpPageSummary): { tone: 'ok' | 'warning' | 'idle'; state: 'draft' | 'changes' | 'published' } {
+export function pageState(p: HelpPageSummary): { tone: 'ok' | 'warn' | 'idle'; state: 'draft' | 'changes' | 'published' } {
   const published = p.published ?? p.publishedRevision != null;
   const pending = Object.values(p.translationStatus || {}).some(s => s.unpublishedChanges);
   if (!published) return { tone: 'idle', state: 'draft' };
-  if (pending) return { tone: 'warning', state: 'changes' };
+  if (pending) return { tone: 'warn', state: 'changes' };
   return { tone: 'ok', state: 'published' };
 }
 
@@ -26,6 +28,7 @@ export default function HelpPagesPage() {
   const { languages, defaultLanguage } = useContentLanguages();
   const [pages, setPages] = useState<HelpPageSummary[] | null>(null);
   const [targets, setTargets] = useState<HelpTargets>({ applications: [], pages: [], menuItems: [] });
+  const [search, setSearch] = useState('');
   const [creating, setCreating] = useState(false);
 
   const load = useCallback(
@@ -51,6 +54,7 @@ export default function HelpPagesPage() {
     const ok = await confirm({
       title: t('helpAdmin.deleteTitle', { defaultValue: 'Delete help page?' }),
       message: t('helpAdmin.deleteMessage', { defaultValue: '"{{title}}" is removed in every language, with its images and assignments.', title: titleOf(p) }),
+      danger: true,
       confirmText: t('common.delete', { defaultValue: 'Delete' })
     });
     if (!ok) return;
@@ -63,116 +67,103 @@ export default function HelpPagesPage() {
     }
   };
 
+  const query = search.trim().toLowerCase();
+  const rows = (pages || []).filter(p => !query || `${titleOf(p)} ${p.slug}`.toLowerCase().includes(query));
+
   return (
-    <div className="space-y-4">
+    <div>
       <PageHeader
-        eyebrow="System"
         title={t('helpAdmin.title', { defaultValue: 'Help pages' })}
         description={t('helpAdmin.subtitle', { defaultValue: 'Documentation that opens beside an app, a page or a menu entry.' })}
+        count={pages?.length}
+        search={{ value: search, onChange: setSearch, placeholder: t('helpAdmin.search', { defaultValue: 'Search' }) }}
       >
-        <Button kind="primary" size="sm" onClick={() => setCreating(true)}>
-          <Plus size={14} className="mr-1" />
+        <button type="button" className="cx-btn cx-btn--primary" onClick={() => setCreating(true)}>
+          <Plus size={14} aria-hidden="true" />
           {t('helpAdmin.new', { defaultValue: 'New help page' })}
-        </Button>
+        </button>
       </PageHeader>
 
       {pages === null ? (
         <Loading />
-      ) : pages.length === 0 ? (
-        <EmptyState
-          icon={BookOpen}
-          title={t('helpAdmin.none', { defaultValue: 'No help pages yet' })}
-          description={t('helpAdmin.noneHint', { defaultValue: 'Write the first page and assign it to an app - it opens behind the "?" in the header.' })}
-        >
-          <Button kind="primary" onClick={() => setCreating(true)}>
-            <Plus size={16} className="mr-2" />
-            {t('helpAdmin.new', { defaultValue: 'New help page' })}
-          </Button>
-        </EmptyState>
       ) : (
-        <Table caption={t('helpAdmin.title', { defaultValue: 'Help pages' })}>
-          <THead>
-            <tr>
-              <TH>{t('helpAdmin.titleField', { defaultValue: 'Title' })}</TH>
-              <TH>{t('helpAdmin.assignedTo', { defaultValue: 'Assigned to' })}</TH>
-              <TH>{t('helpAdmin.languages', { defaultValue: 'Languages' })}</TH>
-              <TH>{t('helpAdmin.stateLabel', { defaultValue: 'State' })}</TH>
-              <TH>
-                <span className="sr-only">{t('common.actions', { defaultValue: 'Actions' })}</span>
-              </TH>
-            </tr>
-          </THead>
-          <TBody>
-            {pages.map(p => {
-              const state = pageState(p);
-              const assigned = p.assignments.map(a => describeAssignment(a, options));
-              return (
-                <TR key={p.uuid}>
-                  <TD>
-                    <RowTitle title={titleOf(p)} onClick={() => open(p)} />
-                    <Code>{p.slug}</Code>
-                  </TD>
-                  <TD style={{ fontSize: '12px' }}>
-                    {p.isDefault && (
-                      <div style={{ color: 'var(--apb-heading)', fontWeight: 500 }}>{t('helpAdmin.general', { defaultValue: 'General help' })}</div>
-                    )}
-                    {assigned.slice(0, 2).map(o => (
-                      <div key={o.key} className="truncate" style={{ maxWidth: '28ch' }}>
-                        {o.label}
-                        {o.context && (
-                          <span style={{ color: 'var(--apb-muted)' }}>
-                            {' · '}
-                            {o.context}
-                          </span>
-                        )}
-                      </div>
-                    ))}
-                    {assigned.length > 2 && (
-                      <div style={{ color: 'var(--apb-muted)' }}>{t('helpAdmin.andMore', { defaultValue: '+{{count}} more', count: assigned.length - 2 })}</div>
-                    )}
-                    {!p.isDefault && !assigned.length && (
-                      <span style={{ color: 'var(--apb-muted)' }}>{t('helpAdmin.unassigned', { defaultValue: 'Not assigned' })}</span>
-                    )}
-                  </TD>
-                  <TD>
-                    <LanguageStates page={p} codes={(languages || []).map(l => l.code)} />
-                  </TD>
-                  <TD>
-                    <Status tone={state.tone}>
-                      {state.state === 'draft'
-                        ? t('helpAdmin.state.draft', { defaultValue: 'Draft' })
-                        : state.state === 'changes'
-                          ? t('helpAdmin.state.changes', { defaultValue: 'Unpublished changes' })
-                          : t('helpAdmin.state.published', { defaultValue: 'Published' })}
-                    </Status>
-                  </TD>
-                  <TD align="right">
-                    <span className="inline-flex items-center gap-1">
-                      <button
-                        type="button"
-                        className="btn-icon"
-                        onClick={() => open(p)}
-                        aria-label={t('common.edit', { defaultValue: 'Edit' })}
-                        title={t('common.edit', { defaultValue: 'Edit' })}
-                      >
-                        <Pencil size={14} />
-                      </button>
-                      <button
-                        type="button"
-                        className="btn-icon-danger"
-                        onClick={() => remove(p)}
-                        aria-label={t('common.delete', { defaultValue: 'Delete' })}
-                        title={t('common.delete', { defaultValue: 'Delete' })}
-                      >
-                        <Trash2 size={14} />
-                      </button>
-                    </span>
-                  </TD>
-                </TR>
-              );
-            })}
-          </TBody>
-        </Table>
+        <CxTableCard
+          caption={t('helpAdmin.title', { defaultValue: 'Help pages' })}
+          columns={[
+            { label: t('helpAdmin.titleField', { defaultValue: 'Title' }) },
+            { label: t('helpAdmin.assignedTo', { defaultValue: 'Assigned to' }) },
+            { label: t('helpAdmin.languages', { defaultValue: 'Languages' }) },
+            { label: t('helpAdmin.stateLabel', { defaultValue: 'State' }) },
+            { label: t('common.actions', { defaultValue: 'Actions' }), align: 'right', hidden: true, width: '88px' }
+          ]}
+          empty={
+            pages.length === 0
+              ? t('helpAdmin.none', { defaultValue: 'No help pages yet' })
+              : t('helpAdmin.noResults', { defaultValue: 'No results' })
+          }
+          hasRows={rows.length > 0}
+        >
+          {rows.map(p => {
+            const state = pageState(p);
+            const assigned = p.assignments.map(a => {
+              const key = assignmentKey(a);
+              const option = options.find(o => o.key === key);
+              return { key, label: option?.label || t('helpAdmin.unknownTarget', { defaultValue: 'Unknown target' }), context: option?.context };
+            });
+            return (
+              <tr key={p.uuid}>
+                <td>
+                  <Link to={`/system/help/${p.uuid}`}>
+                    <span className="cx-table__name">{titleOf(p)}</span>
+                  </Link>
+                  <span className="cx-table__desc block">{p.slug}</span>
+                </td>
+                <td className="text-xs">
+                  {p.isDefault && <div className="font-medium">{t('helpAdmin.general', { defaultValue: 'General help' })}</div>}
+                  {assigned.slice(0, 2).map(o => (
+                    <div key={o.key} className="truncate" style={{ maxWidth: '28ch' }}>
+                      {o.label}
+                      {o.context && <span className="cx-table__desc"> · {o.context}</span>}
+                    </div>
+                  ))}
+                  {assigned.length > 2 && (
+                    <div className="cx-table__desc">{t('helpAdmin.andMore', { defaultValue: '+{{count}} more', count: assigned.length - 2 })}</div>
+                  )}
+                  {!p.isDefault && !assigned.length && (
+                    <span className="cx-table__desc">{t('helpAdmin.unassigned', { defaultValue: 'Not assigned' })}</span>
+                  )}
+                </td>
+                <td>
+                  <LanguageStates page={p} codes={(languages || []).map(l => l.code)} />
+                </td>
+                <td>
+                  <CxBadge tone={state.tone}>
+                    {state.state === 'draft'
+                      ? t('helpAdmin.state.draft', { defaultValue: 'Draft' })
+                      : state.state === 'changes'
+                        ? t('helpAdmin.state.changes', { defaultValue: 'Unpublished changes' })
+                        : t('helpAdmin.state.published', { defaultValue: 'Published' })}
+                  </CxBadge>
+                </td>
+                <td className="text-right">
+                  <div className="cx-table__actions">
+                    <CxIconButton
+                      label={t('common.edit', { defaultValue: 'Edit' })}
+                      icon={<Pencil size={14} aria-hidden="true" />}
+                      onClick={() => open(p)}
+                    />
+                    <CxIconButton
+                      label={t('common.delete', { defaultValue: 'Delete' })}
+                      icon={<Trash2 size={14} aria-hidden="true" />}
+                      onClick={() => remove(p)}
+                      danger
+                    />
+                  </div>
+                </td>
+              </tr>
+            );
+          })}
+        </CxTableCard>
       )}
 
       {creating && defaultLanguage && (
@@ -187,11 +178,11 @@ export default function HelpPagesPage() {
   );
 }
 
-/** Per language a code and a dot: filled = published, ring = draft only, none = missing. */
+/** Show the publication state for each active language. */
 function LanguageStates({ page, codes }: { page: HelpPageSummary; codes: string[] }) {
   const { t } = useTranslation();
   return (
-    <span className="inline-flex items-center gap-3">
+    <span className="inline-flex flex-wrap items-center gap-1">
       {codes.map(code => {
         const s = page.translationStatus?.[code];
         const draft = s ? s.draft : Boolean(page.contents[code]?.draftHtml);
@@ -202,26 +193,10 @@ function LanguageStates({ page, codes }: { page: HelpPageSummary; codes: string[
             ? t('helpAdmin.state.draft', { defaultValue: 'Draft' })
             : t('helpAdmin.missing', { defaultValue: 'missing' });
         return (
-          <span
-            key={code}
-            className="inline-flex items-center"
-            title={word}
-            style={{ gap: '5px', fontSize: '11px', color: draft || published ? 'var(--apb-text)' : 'var(--apb-muted)' }}
-          >
-            <i
-              aria-hidden="true"
-              style={{
-                width: '6px',
-                height: '6px',
-                borderRadius: '999px',
-                color: 'var(--apb-text)',
-                background: published ? 'var(--apb-state-ok)' : 'transparent',
-                border: published ? 'none' : `1.5px solid ${draft ? 'var(--apb-text)' : 'var(--apb-border-field)'}`
-              }}
-            />
+          <CxBadge key={code} tone={published ? 'ok' : draft ? 'info' : 'idle'} title={word}>
             {code.toUpperCase()}
-            <span className="sr-only">{word}</span>
-          </span>
+            <span className="sr-only"> {word}</span>
+          </CxBadge>
         );
       })}
     </span>
@@ -241,6 +216,7 @@ function CreateDialog({
 }) {
   const { t } = useTranslation();
   const api = useHelpApi();
+  const id = useId();
   const [title, setTitle] = useState('');
   const [slug, setSlug] = useState('');
   const [slugTouched, setSlugTouched] = useState(false);
@@ -273,42 +249,67 @@ function CreateDialog({
   };
 
   return (
-    <Dialog
+    <CxDialog
       open
       onClose={onClose}
-      width="28rem"
+      size="sm"
       title={t('helpAdmin.new', { defaultValue: 'New help page' })}
+      onSubmit={e => {
+        e.preventDefault();
+        if (!saving) create();
+      }}
       footer={
         <>
-          <Button onClick={onClose}>{t('common.cancel', { defaultValue: 'Cancel' })}</Button>
-          <Button kind="primary" onClick={create} disabled={saving}>
+          <button type="button" className="cx-btn" onClick={onClose}>
+            {t('common.cancel', { defaultValue: 'Cancel' })}
+          </button>
+          <button type="submit" className="cx-btn cx-btn--primary" disabled={saving}>
             {t('helpAdmin.createAndEdit', { defaultValue: 'Create and write' })}
-          </Button>
+          </button>
         </>
       }
     >
-      <form
-        className="flex flex-col gap-3"
-        onSubmit={e => {
-          e.preventDefault();
-          create();
-        }}
-      >
-        <Field label={`${t('helpAdmin.titleField', { defaultValue: 'Title' })} · ${defaultName}`} required error={error.title}>
-          <Input autoFocus value={title} maxLength={160} onChange={(e: any) => setTitle(e.target.value)} />
-        </Field>
-        <Field label={t('helpAdmin.slug', { defaultValue: 'Address' })} error={error.slug} hint={`/help/${effectiveSlug || '…'}`}>
-          <Input
-            value={effectiveSlug}
-            maxLength={80}
-            onChange={(e: any) => {
-              setSlugTouched(true);
-              setSlug(e.target.value.toLowerCase());
-            }}
-          />
-        </Field>
-        <button type="submit" className="hidden" aria-hidden="true" tabIndex={-1} />
-      </form>
-    </Dialog>
+      <CxDialogSection>
+        <CxFieldGrid cols={1}>
+          <CxField
+            label={`${t('helpAdmin.titleField', { defaultValue: 'Title' })} · ${defaultName}`}
+            htmlFor={`${id}-title`}
+            required
+            error={error.title && <span id={`${id}-title-detail`}>{error.title}</span>}
+          >
+            <input
+              id={`${id}-title`}
+              className="cx-dlg-input"
+              autoFocus
+              aria-required="true"
+              aria-invalid={Boolean(error.title)}
+              aria-describedby={error.title ? `${id}-title-detail` : undefined}
+              value={title}
+              maxLength={160}
+              onChange={e => setTitle(e.target.value)}
+            />
+          </CxField>
+          <CxField
+            label={t('helpAdmin.slug', { defaultValue: 'Address' })}
+            htmlFor={`${id}-slug`}
+            error={error.slug && <span id={`${id}-slug-detail`}>{error.slug}</span>}
+            help={<span id={`${id}-slug-detail`}>/help/{effectiveSlug || '…'}</span>}
+          >
+            <input
+              id={`${id}-slug`}
+              className="cx-dlg-input"
+              aria-invalid={Boolean(error.slug)}
+              aria-describedby={`${id}-slug-detail`}
+              value={effectiveSlug}
+              maxLength={80}
+              onChange={e => {
+                setSlugTouched(true);
+                setSlug(e.target.value.toLowerCase());
+              }}
+            />
+          </CxField>
+        </CxFieldGrid>
+      </CxDialogSection>
+    </CxDialog>
   );
 }

@@ -3,13 +3,15 @@ import { useLocation, useNavigate } from 'react-router-dom';
 import { useTranslation } from 'react-i18next';
 import axios from 'axios';
 import { useAuth } from '../../context/AuthContext';
-import { Plus, RefreshCw, X as XIcon, List, Puzzle, PanelTop, FileText, Sparkles, LayoutTemplate } from 'lucide-react';
+import { Plus, RefreshCw, List, Puzzle, PanelTop, FileText, Sparkles } from 'lucide-react';
 import '../ui/capisco-tables.css';
 import './appBuilderPages.css';
 import PagePermissionsDialog from '../../appbuilder/components/PagePermissionsDialog';
 import PageCheckDialog from '../../appbuilder/components/PageCheckDialog';
 import { GenerateDashboardModal } from '../../appbuilder/components/panels/GenerateDashboardModal';
-import { PageHeader, EmptyState } from '../ui';
+import { PageHeader, Loading } from '../ui/Layout';
+import { CxEmpty, CxIconButton } from '../ui/CxTable';
+import { Notice } from '../ui/SettingsSection';
 import { usePageRename } from './pages/usePageRename';
 import { usePageVersions } from './pages/usePageVersions';
 import PageRow from './pages/PageRow';
@@ -194,6 +196,7 @@ const AppBuilderPages = () => {
       {/* Studio catalog header - the compact Capisco header shared with /workflows */}
       <PageHeader
         title={t('builder.pagesTitle', { defaultValue: 'App Builder Pages' })}
+        description={t('builder.empty.description', { defaultValue: 'Create a first page, describe one in words, or start an application to group pages.' })}
         count={builder.workspaceId ? pages.filter(p => shownApps.some(a => a.id === p.applicationId)).length : pages.length}
         meta={
           <>
@@ -220,16 +223,12 @@ const AppBuilderPages = () => {
         }}
       >
         <BuilderWorkspaceLabel picked={builder.picked} workspace={builder.pickedWorkspace} />
-        <button
-          type="button"
-          onClick={loadPages}
+        <CxIconButton
+          label={t('builder.refresh', { defaultValue: 'Refresh' })}
+          icon={<RefreshCw size={13} className={loading ? 'animate-spin' : ''} />}
           disabled={loading}
-          className="cx-btn cx-btn--icon"
-          title={t('builder.refresh', { defaultValue: 'Refresh' })}
-          aria-label={t('builder.refresh', { defaultValue: 'Refresh' })}
-        >
-          <RefreshCw size={13} className={loading ? 'animate-spin' : ''} />
-        </button>
+          onClick={loadPages}
+        />
         <button type="button" onClick={() => navigate('/appbuilder/list-management')} className="cx-btn">
           <List size={13} /> {t('builder.listManagement', { defaultValue: 'Reference lists' })}
         </button>
@@ -254,25 +253,19 @@ const AppBuilderPages = () => {
       </PageHeader>
 
       {error && (
-        <div className="bg-red-50 border border-red-200 dark:border-red-800 text-red-800 rounded-md p-4 flex justify-between items-start">
-          <span>{String(error)}</span>
-          <button onClick={() => setError(null)} className="btn-icon-danger ml-4">
-            <XIcon size={16} />
-          </button>
-        </div>
+        <Notice tone="danger" role="alert" onClose={() => setError(null)}>
+          {String(error)}
+        </Notice>
       )}
 
       {/* Pages grouped by application */}
       {loading ? (
-        <div className="text-center p-6 text-gray-500 dark:text-gray-400 text-sm">{t('builder.loadingPages', { defaultValue: 'Loading pages...' })}</div>
+        <Loading label={t('builder.loadingPages', { defaultValue: 'Loading pages...' })} />
       ) : pages.length === 0 && !applications.some(a => a.active !== false) ? (
-        <div className="cx-panel" data-testid="appbuilder-empty">
-          <EmptyState
-            icon={LayoutTemplate}
-            title={t('builder.empty.title', { defaultValue: 'No pages yet' })}
-            description={t('builder.empty.description', { defaultValue: 'Create a first page, describe one in words, or start an application to group pages.' })}
-          >
-            <div className="flex flex-wrap justify-center gap-2">
+        <div data-testid="appbuilder-empty">
+          <CxEmpty>
+            {t('builder.empty.title', { defaultValue: 'No pages yet' })}
+            <div className="mt-2 flex flex-wrap gap-2">
               <button type="button" onClick={() => openCreatePage('none')} className="cx-btn cx-btn--primary">
                 <Plus size={13} /> {t('builder.empty.createPage', { defaultValue: 'Create first page' })}
               </button>
@@ -283,7 +276,7 @@ const AppBuilderPages = () => {
                 <Plus size={13} /> {t('builder.empty.newApplication', { defaultValue: 'New application' })}
               </button>
             </div>
-          </EmptyState>
+          </CxEmpty>
         </div>
       ) : (
         <>

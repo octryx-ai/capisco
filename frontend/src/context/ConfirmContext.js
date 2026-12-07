@@ -1,7 +1,7 @@
 import React, { createContext, useCallback, useContext, useRef, useState } from 'react';
 import { useTranslation } from 'react-i18next';
 import { AlertTriangle, X } from 'lucide-react';
-import { DialogShell, Button } from '../components/ui';
+import { DialogShell, CxButton } from '../components/ui';
 
 /**
  * Confirmations as an own dialog instead of window.confirm, which cannot be translated or styled and is sometimes
@@ -65,14 +65,14 @@ export const ConfirmProvider = ({ children }) => {
             <p className="text-gray-700 mb-6 whitespace-pre-line">{question.message}</p>
 
             <div className="flex justify-end gap-2">
-              <Button type="button" onClick={() => close(false)}>
+              <CxButton type="button" onClick={() => close(false)}>
                 {question.cancelText || t('common.cancel', { defaultValue: 'Cancel' })}
-              </Button>
-              <Button type="button" kind={dangerous ? 'danger' : 'primary'} onClick={() => close(true)} autoFocus>
+              </CxButton>
+              <CxButton type="button" kind={dangerous ? 'danger' : 'primary'} onClick={() => close(true)} autoFocus>
                 {question.confirmText || (dangerous
                   ? t('common.delete', { defaultValue: 'Delete' })
                   : t('common.ok', { defaultValue: 'OK' }))}
-              </Button>
+              </CxButton>
             </div>
           </div>
         </DialogShell>

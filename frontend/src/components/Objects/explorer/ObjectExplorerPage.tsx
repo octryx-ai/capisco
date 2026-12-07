@@ -4,7 +4,9 @@ import { useTranslation } from 'react-i18next';
 import { ArrowLeft, ExternalLink, Plus, RotateCcw, Network } from 'lucide-react';
 import { useAuth } from '../../../context/AuthContext';
 import useWorkspaces from '../../../hooks/useWorkspaces';
-import { Button, EmptyState, Loading, PageHeader } from '../../ui';
+import { Loading, PageHeader } from '../../ui/Layout';
+import { CxCard, CxEmpty, CxIconButton } from '../../ui/CxTable';
+import '../../ui/capisco-dialog.css';
 import { ObjectGraphCanvas } from '../graph/ObjectGraphCanvas';
 import { objectApi } from '../objectApi';
 import { objectPath } from '../objectLinks';
@@ -48,45 +50,43 @@ const ObjectExplorerPage: React.FC = () => {
   const query = explicit ? `?workspace=${encodeURIComponent(explicit)}` : '';
 
   if (problem) {
-    return <div className="obj-page"><EmptyState title={t('objects.notFound', { defaultValue: 'This object does not exist or is not visible to you.' })} /></div>;
+    return <div className="obj-page"><CxEmpty>{t('objects.notFound', { defaultValue: 'This object does not exist or is not visible to you.' })}</CxEmpty></div>;
   }
   return (
     <div className="obj-page">
       <PageHeader title={t('objects.explorer', { defaultValue: 'Explore' })} meta={graph.nodes[0]?.title}
         filters={
-          <label className="obj-limit">
+          <label className="inline-flex items-center gap-1 whitespace-nowrap text-xs">
             {t('objects.stepLimit', { defaultValue: 'Per step' })}
-            <select value={limit} onChange={e => setLimit(Number(e.target.value))}>
+            <select className="cx-dlg-input" value={limit} onChange={e => setLimit(Number(e.target.value))}>
               {LIMITS.map(l => <option key={l} value={l}>{l}</option>)}
             </select>
           </label>
         }>
-        <Link className="btn-ghost btn-sm" to={`/objects/${encodeURIComponent(type)}/${encodeURIComponent(id)}${query}`}>
+        <Link className="cx-btn" to={`/objects/${encodeURIComponent(type)}/${encodeURIComponent(id)}${query}`}>
           <ArrowLeft className="h-3.5 w-3.5 mr-1" aria-hidden="true" />
           {t('objects.backToObject', { defaultValue: 'Object page' })}
         </Link>
-        <Button size="sm" kind="ghost" disabled={busy} onClick={session.reset}>
-          <RotateCcw className="h-3.5 w-3.5 mr-1" aria-hidden="true" />
-          {t('objects.reset', { defaultValue: 'Reset' })}
-        </Button>
+        <CxIconButton label={t('objects.reset', { defaultValue: 'Reset' })} icon={<RotateCcw size={14} aria-hidden="true" />}
+          disabled={busy} onClick={session.reset} />
       </PageHeader>
       <div className="obj-explorer">
         <ObjectGraphCanvas nodes={cards(graph)} edges={graph.edges} selected={selected} onSelect={setSelected} onOpen={open}
           positions={session.saved} onMoved={session.moved}
           label={t('objects.explorerLabel', { defaultValue: 'Objects and their relations' })} />
-        <aside className="obj-card obj-explorer__side" aria-label={t('objects.selected', { defaultValue: 'Selected object' })}>
-          {!current ? <p className="obj-muted">{t('objects.pickNode', { defaultValue: 'Select an object.' })}</p> : (
-            <>
+        <aside className="obj-explorer__side" aria-label={t('objects.selected', { defaultValue: 'Selected object' })}>
+          {!current ? <CxEmpty>{t('objects.pickNode', { defaultValue: 'Select an object.' })}</CxEmpty> : (
+            <CxCard>
               <div className="obj-explorer__head">
                 <TypeIcon icon={current.type.icon} size={18} />
                 <div>
                   <div className="obj-muted">{current.type.name}</div>
                   <strong>{current.title}</strong>
                 </div>
-                <Button size="sm" kind="default" className="obj-push" onClick={() => open(current.id)}>
+                <button type="button" className="cx-btn obj-push" onClick={() => open(current.id)}>
                   <ExternalLink className="h-3.5 w-3.5 mr-1" aria-hidden="true" />
                   {t('objects.open', { defaultValue: 'Open' })}
-                </Button>
+                </button>
               </div>
               {!view ? <Loading inline /> : (
                 <>
@@ -97,7 +97,7 @@ const ObjectExplorerPage: React.FC = () => {
                   </dl>
                   <div className="obj-explorer__steps-head">
                     <h3 className="obj-day__label">{t('objects.relations', { defaultValue: 'Relations' })}</h3>
-                    <button type="button" className="btn-ghost btn-sm" onClick={() => session.expandAll(current.id)}
+                    <button type="button" className="cx-btn" onClick={() => session.expandAll(current.id)}
                       disabled={busy || graph.nodes.length >= MAX_NODES || !view.relations.some(r => !r.unavailable && r.total > 0)}>
                       <Network className="h-3.5 w-3.5 mr-1" aria-hidden="true" />
                       {t('objects.expandAll', { defaultValue: 'Expand all' })}
@@ -114,17 +114,15 @@ const ObjectExplorerPage: React.FC = () => {
                         <TypeIcon icon={r.type.icon} size={14} />
                         <span className="obj-facet__label">{r.name}</span>
                         <span className="obj-count">{r.unavailable ? '–' : r.total}</span>
-                        <button type="button" className="btn-ghost btn-sm" disabled={busy || r.unavailable || r.total === 0}
-                          aria-label={t('objects.expand', { defaultValue: 'Expand {{relation}}', relation: r.name })}
-                          onClick={() => session.step(current.id, r.relation, r.direction)}>
-                          <Plus className="h-3.5 w-3.5" aria-hidden="true" />
-                        </button>
+                        <CxIconButton label={t('objects.expand', { defaultValue: 'Expand {{relation}}', relation: r.name })}
+                          icon={<Plus size={14} aria-hidden="true" />} disabled={busy || r.unavailable || r.total === 0}
+                          onClick={() => session.step(current.id, r.relation, r.direction)} />
                       </li>
                     ))}
                   </ul>
                 </>
               )}
-            </>
+            </CxCard>
           )}
         </aside>
       </div>

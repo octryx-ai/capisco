@@ -4,6 +4,7 @@ import ai.octryx.capisco.conversation.access.ConversationViewer;
 import ai.octryx.capisco.conversation.access.ConversationVisibility;
 import ai.octryx.capisco.conversation.model.Conversation;
 import ai.octryx.capisco.conversation.model.ConversationEntry;
+import ai.octryx.capisco.conversation.model.ConversationParticipant;
 import ai.octryx.capisco.conversation.model.EntryKind;
 import ai.octryx.capisco.conversation.model.EntryVisibility;
 import ai.octryx.capisco.conversation.model.ParticipantRole;
@@ -11,18 +12,16 @@ import ai.octryx.capisco.conversation.repository.ConversationEntryRepository;
 import ai.octryx.capisco.conversation.repository.ConversationRepository;
 import ai.octryx.capisco.messaging.inbound.InboundAccount;
 import ai.octryx.capisco.messaging.inbound.InboundAccountRepository;
-import ai.octryx.capisco.moduleapi.messaging.AppendResult;
-import ai.octryx.capisco.moduleapi.messaging.ConversationGateway;
-import ai.octryx.capisco.moduleapi.messaging.InboundEntry;
+import ai.octryx.capisco.moduleapi.messaging.*;
 import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Transactional;
 
 import java.util.*;
 
 /**
- * The conversation store for modules, always acting for one inbound account and never outside its tenant and
- * workspace. Threading tries the referenced external ids right to left, then the conversation reference, and else
- * starts a new conversation.
+ * The conversation store for modules, always acting for one inbound account (or, to send, one workspace) and never
+ * outside its tenant and workspace. Threading tries the referenced external ids right to left, then the conversation
+ * reference, and else starts a new conversation, unless the module placed the entry itself.
  */
 @Service
 @Transactional
@@ -33,14 +32,19 @@ public class ModuleConversations implements ConversationGateway {
     private final ConversationWriter writer;
     private final ConversationRepository conversations;
     private final ConversationEntryRepository entries;
+    private final ModuleConversationFiles files;
+    private final ModuleConversationSends sends;
 
     public ModuleConversations(InboundAccountRepository accounts, ConversationStore store, ConversationWriter writer,
-                               ConversationRepository conversations, ConversationEntryRepository entries) {
+                               ConversationRepository conversations, ConversationEntryRepository entries,
+                               ModuleConversationFiles files, ModuleConversationSends sends) {
         this.accounts = accounts;
         this.store = store;
         this.writer = writer;
         this.conversations = conversations;
         this.entries = entries;
+        this.files = files;
+        this.sends = sends;
     }
 
     @Override
@@ -52,18 +56,27 @@ public class ModuleConversations implements ConversationGateway {
         OpenConversation target = null;
         List<String> refs = new ArrayList<>(in.references());
         Collections.reverse(refs);
-        for (String ref : refs) {
-            for (ConversationEntry known : entries.findByChannelAndExternalId(channel, ref)) {
-                Optional<OpenConversation> open = inScope(conversations.findById(known.getConversationId()), account, actor);
-                if (open.isPresent()) {
-                    target = open.get();
-                    parent = known;
-                    break;
-                }
-            }
-            if (target != null) break;
+        if (in.placement() == InboundEntry.Placement.INTO) {
+            target = inScope(store.resolve(in.conversationReference()), account, actor)
+                    .orElseThrow(ConversationException::notFound);
         }
-        if (target == null && in.conversationReference() != null) {
+        if (in.placement() != InboundEntry.Placement.NEW) {
+            for (String ref : refs) {
+                for (ConversationEntry known : entries.findByChannelAndExternalId(channel, ref)) {
+                    Optional<OpenConversation> open = inScope(conversations.findById(known.getConversationId()),
+                            account, actor);
+                    boolean fits = open.isPresent() && (target == null
+                            || open.get().conversation().getId().equals(target.conversation().getId()));
+                    if (fits && ConversationVisibility.isPublic(known)) {
+                        target = open.get();
+                        parent = known;
+                        break;
+                    }
+                }
+                if (parent != null) break;
+            }
+        }
+        if (target == null && in.placement() == InboundEntry.Placement.THREAD && in.conversationReference() != null) {
             target = inScope(store.resolve(in.conversationReference()), account, actor).orElse(null);
         }
         boolean created = false;
@@ -90,7 +103,8 @@ public class ModuleConversations implements ConversationGateway {
                 store.join(target.conversation().getId(), new NewParticipant(cc, null, ParticipantRole.CC, true));
             }
         }
-        return new AppendResult(target.conversation().getPublicRef(), entry.getEntryUid(), created, false);
+        List<String> stored = files.storeReceived(entry, in.attachments(), actor.username());
+        return new AppendResult(target.conversation().getPublicRef(), entry.getEntryUid(), created, false, stored);
     }
 
     @Override
@@ -106,9 +120,62 @@ public class ModuleConversations implements ConversationGateway {
         InboundAccount account = account(accountId);
         OpenConversation open = inScope(store.resolve(reference), account, actor(account))
                 .orElseThrow(ConversationException::notFound);
-        return store.entries(open).stream().filter(ConversationVisibility::isPublic)
-                .map(e -> new PublicEntry(e.getEntryUid(), e.getExternalId(), e.getKind().wire(), e.getAuthorName(),
-                        e.getSubject(), e.getBodyText())).toList();
+        return ModuleConversationSends.publicEntries(store.entries(open));
+    }
+
+    @Override
+    @Transactional(readOnly = true)
+    public List<String> locate(long accountId, String channel, String externalId) {
+        if (externalId == null || externalId.isBlank()) return List.of();
+        InboundAccount account = account(accountId);
+        ConversationViewer actor = actor(account);
+        LinkedHashSet<String> found = new LinkedHashSet<>();
+        for (ConversationEntry known : entries.findByChannelAndExternalId(channel, externalId.trim())) {
+            inScope(conversations.findById(known.getConversationId()), account, actor)
+                    .ifPresent(o -> found.add(o.conversation().getPublicRef()));
+        }
+        return List.copyOf(found);
+    }
+
+    @Override
+    @Transactional(readOnly = true)
+    public List<String> participants(long accountId, String reference) {
+        InboundAccount account = account(accountId);
+        return inScope(store.resolve(reference), account, actor(account))
+                .map(o -> o.participants().stream().map(ConversationParticipant::getAddress).toList())
+                .orElse(List.of());
+    }
+
+    @Override
+    public void recordEvent(long accountId, String reference, String eventType, String text) {
+        InboundAccount account = account(accountId);
+        ConversationViewer actor = actor(account);
+        OpenConversation open = inScope(store.resolve(reference), account, actor)
+                .orElseThrow(ConversationException::notFound);
+        String type = eventType == null || eventType.isBlank() ? "module" : eventType.strip();
+        writer.event(open.conversation(), ConversationStore.clip(type, 60), ConversationStore.clip(text, 4000),
+                actor.username());
+    }
+
+    @Override
+    public Optional<ReplyContext> replyContext(long workspaceId, String reference) {
+        return sends.replyContext(workspaceId, reference);
+    }
+
+    @Override
+    public OutboundEntry.Sent appendOutbound(OutboundEntry entry) {
+        return sends.appendOutbound(entry);
+    }
+
+    @Override
+    public boolean updateDelivery(long workspaceId, String entryId, String status, String eventText) {
+        return sends.updateDelivery(workspaceId, entryId, status, eventText);
+    }
+
+    @Override
+    @Transactional(readOnly = true)
+    public Optional<FileContent> attachment(long workspaceId, String fileId) {
+        return files.readForWorkspace(workspaceId, fileId);
     }
 
     private InboundAccount account(long accountId) {

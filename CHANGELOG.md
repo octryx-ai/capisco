@@ -25,6 +25,19 @@
   `SettingField` list under Administration → Messaging. See docs/modules.md.
 - `PageDataProvider.read(params, limit, pageId)`: providers whose rows depend on the page override it; the
   two-argument `read` stays the default.
+- More host services for messaging modules: a record store of their own (`ModuleRecords`, table `module_record`),
+  sealing with the secret encryption (`SecretSeal`), the connector egress policy for their own connections
+  (`NetworkAccess`), variable resolution and a read-only user lookup. A module places received entries itself when
+  it threads on its own (`InboundEntry.placement`), hands over attachments, looks up external ids and participants,
+  writes internal events, and sends public messages into a conversation of a workspace with the outbox in the same
+  transaction (`appendOutbound`, `replyContext`, `attachment`). See docs/modules.md.
+- Settings screens from modules (`AdminSectionProvider`): record lists with forms, buttons and read-only lines,
+  rendered as one tab per module under Administration → Messaging; personal screens appear on the profile page.
+  An external authorisation returns to `/system/messaging/return/<section>` and is finished with the session.
+- Inbound adapters may set a poll interval per account and offer a connection test (button **Test** on the
+  accounts list).
+- Mail lives in the separate mail module (IMAP, SMTP, OAuth, threading, identities, signatures); see
+  docs/mail-setup.md.
 
 
 ### Connectors

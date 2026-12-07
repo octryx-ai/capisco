@@ -93,6 +93,12 @@ public class MessagingAdminController {
         return view(account);
     }
 
+    @PostMapping("/accounts/{id}/test")
+    public Map<String, Object> test(@PathVariable long id) {
+        var check = runtime.test(id);
+        return Map.of("ok", check.ok(), "message", String.valueOf(check.message()), "details", check.details());
+    }
+
     @DeleteMapping("/accounts/{id}")
     public ResponseEntity<Void> delete(@PathVariable long id) {
         runtime.stop(id);
@@ -104,7 +110,7 @@ public class MessagingAdminController {
     public List<Map<String, Object>> triggerTypes() {
         return extensions.triggerTypes().values().stream().map(t -> Map.<String, Object>of("id", t.id(),
                 "label", texts.resolve(t.label()), "description", texts.resolve(t.description()),
-                "payloadFields", t.payloadFields())).toList();
+                "payloadFields", t.payloadFields(), "workspaceHook", t.workspaceHook())).toList();
     }
 
     @GetMapping("/subscriptions")
@@ -114,11 +120,15 @@ public class MessagingAdminController {
 
     @PostMapping("/subscriptions")
     public ResponseEntity<Map<String, Object>> subscribe(@RequestBody SubscriptionRequest request, Authentication auth) {
-        if (request.triggerType() == null || !extensions.triggerTypes().containsKey(request.triggerType())) {
+        var type = request.triggerType() == null ? null : extensions.triggerTypes().get(request.triggerType());
+        if (type == null) {
             throw new IllegalArgumentException("Unknown trigger type");
         }
-        if (request.workflowId() == null || workflows.findById(request.workflowId()).isEmpty()) {
-            throw new IllegalArgumentException("Unknown workflow");
+        if (request.workflowId() == null) throw new IllegalArgumentException("Unknown workflow");
+        var workflow = workflows.findById(request.workflowId())
+                .orElseThrow(() -> new IllegalArgumentException("Unknown workflow"));
+        if (type.workspaceHook() && (request.accountId() != null || !WorkspaceWorkflowHooks.eligible(workflow))) {
+            throw new IllegalArgumentException("This hook requires a workspace user workflow without an inbound account");
         }
         TriggerSubscription sub = new TriggerSubscription();
         sub.setTriggerType(request.triggerType());

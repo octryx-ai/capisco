@@ -1,6 +1,5 @@
 import React from 'react';
 import { useTranslation } from 'react-i18next';
-import { Code } from '../../ui';
 import { TypeIcon } from '../../Objects/TypeIcon';
 import { DecisionButtons, SuggestionBadge } from './SuggestionBadge';
 import { LibraryIconPicker } from './LibraryIconPicker';
@@ -47,8 +46,8 @@ export const ObjectTypeEditor: React.FC<ObjectTypeEditorProps> = ({ editor, type
       <p className="ont-hint">
         {type.abstractType ? t('ontology.type.abstract', { defaultValue: 'Abstract · rows of its subtypes' }) : (
           <>
-            <Code>{type.table || '-'}</Code> · {type.dataSourceName || '-'} · {t('ontology.type.key', { defaultValue: 'key' })} <Code>{type.keyColumn}</Code>
-            {type.datasetKey ? <> · {t('ontology.type.datasetShort', { defaultValue: 'dataset' })} <Code>{type.datasetKey}</Code></> : null}
+            <code className="cx-code">{type.table || '-'}</code> · {type.dataSourceName || '-'} · {t('ontology.type.key', { defaultValue: 'key' })} <code className="cx-code">{type.keyColumn}</code>
+            {type.datasetKey ? <> · {t('ontology.type.datasetShort', { defaultValue: 'dataset' })} <code className="cx-code">{type.datasetKey}</code></> : null}
           </>
         )}
         {type.provenance ? ` · ${provenanceLine(type.provenance)}` : ''}

@@ -66,9 +66,10 @@ Two nodes in the editor's **Extensions** group write entries:
 | Add message (`conversation.add-message`) | conversation reference or the entry answered, kind (`out` sent, `in` received), visibility, recipients, subject, text, channel |
 | Add note (`conversation.add-note`) | conversation reference or the entry answered, text |
 
-A node acts for the workflow's workspace, within the tenants of the user the run acts for. With a **channel** (e.g.
-`mail` from a mail module) a public sent message is queued in the outbox in the same transaction; without one it is
-only stored. Recipients left empty mean the conversation's external participants. From the widget's composer the
+A node acts for the workflow's workspace, within the tenants of the user the run acts for. With a **channel** a public
+sent message is queued in the outbox in the same transaction; without one it is only stored. Mail needs a sender
+identity and signature, so it is sent with the mail module's own node **Send mail** (see
+[mail-setup.md](mail-setup.md)); the `mail` channel refuses messages without an identity. Recipients left empty mean the conversation's external participants. From the widget's composer the
 input `${entry.id}` and `${composer.text}` fit the settings `entryId` and `text`.
 
 ## Merge and split

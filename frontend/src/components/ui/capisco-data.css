@@ -304,3 +304,46 @@
 
 /* In a stacked page the gap spaces the header; its own margin would double it. */
 .data-management-stack > .cx-header { margin-bottom: 0; }
+
+/* Card, empty line and danger/info badges of the one design (see docs/design.md). */
+.cx-empty {
+  padding: 16px;
+  text-align: center;
+  font-size: 13px;
+  color: var(--apb-muted);
+}
+
+.cx-card__head {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 8px;
+  padding: 10px 16px;
+  border-bottom: 1px solid var(--apb-border);
+}
+
+.cx-card__title {
+  margin: 0;
+  font-size: 13px;
+  font-weight: 600;
+  color: var(--apb-heading, var(--apb-text));
+}
+
+.cx-card__actions {
+  display: flex;
+  align-items: center;
+  gap: 6px;
+}
+
+.cx-card__body {
+  padding: 12px 16px;
+}
+
+.cx-empty__icon { display: inline-flex; margin-bottom: 6px; color: var(--apb-muted); }
+.cx-empty__title { font-weight: 600; color: var(--apb-heading, var(--apb-text)); }
+.cx-empty__text { margin-top: 2px; }
+.cx-empty__actions { display: flex; justify-content: center; gap: 8px; margin-top: 10px; }
+.cx-btn--sm { height: 26px; padding: 0 8px; font-size: 12px; }
+.cx-btn--ghost { background: transparent; border-color: transparent; }
+.cx-btn--ghost:hover:not(:disabled) { background: var(--apb-surface-muted, rgba(15, 23, 42, 0.05)); }
+.cx-code { font-family: var(--apb-font-mono, ui-monospace, SFMono-Regular, Menlo, monospace); font-size: 12px; padding: 0 4px; border-radius: 4px; background: var(--apb-surface-muted, rgba(15, 23, 42, 0.05)); }

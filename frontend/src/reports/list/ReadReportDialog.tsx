@@ -1,6 +1,6 @@
 import React, { useEffect, useState } from 'react';
 import { useTranslation } from 'react-i18next';
-import { Dialog } from '../../components/ui';
+import { CxDialog } from '../../components/ui';
 import type { ReportParameter } from '../model/types';
 import { paramsFromForm } from '../params/reportParams';
 import { createPdf, listVisibleTenants, type ReportListEntry } from '../api/reportsApi';
@@ -44,9 +44,9 @@ export const ReadReportDialog: React.FC<{ report: ReportListEntry | null; onClos
   };
 
   return (
-    <Dialog open={!!report} onClose={onClose} width={url ? '64rem' : '32rem'}
+    <CxDialog open={!!report} onClose={onClose} size={url ? 'lg' : 'sm'}
       title={report?.title || report?.name || ''}
-      description={t('reports.read.description', { defaultValue: 'Choose the values; the PDF shows the data you may see.' })}
+      subtitle={t('reports.read.description', { defaultValue: 'Choose the values; the PDF shows the data you may see.' })}
       footer={<>
         {url && <a className="rb-btn" href={url} download={fileName}>{t('reports.pdf.download', { defaultValue: 'Download' })}</a>}
         <button type="button" className="rb-btn" onClick={onClose}>{t('reports.common.close', { defaultValue: 'Close' })}</button>
@@ -59,6 +59,6 @@ export const ReadReportDialog: React.FC<{ report: ReportListEntry | null; onClos
         {error && <p className="rb-notice rb-notice--error" role="alert">{error}</p>}
         {url && <iframe className="rb-pdf" src={url} title={t('reports.pdf.title', { defaultValue: 'PDF preview' })} />}
       </div>
-    </Dialog>
+    </CxDialog>
   );
 };

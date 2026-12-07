@@ -2,7 +2,7 @@ import React, { useEffect, useId, useRef, useState } from 'react';
 import { Link, useHref, useLocation } from 'react-router-dom';
 import { useTranslation } from 'react-i18next';
 import { ArrowLeft, ExternalLink, HelpCircle, Pencil, Search, X } from 'lucide-react';
-import { EmptyState, Loading } from '../components/ui';
+import { CxEmpty, Loading } from '../components/ui';
 import { useAuth } from '../context/AuthContext';
 import { useCurrentLocation } from '../hooks/useCurrentLocation';
 import { HELP_WIDTH_STEP, useHelpWidth } from './helpWidth';
@@ -245,13 +245,13 @@ function HelpPanelBody({ close }: { close: () => void }) {
             }}
           />
         ) : shown.state === 'error' ? (
-          <EmptyState
+          <CxEmpty
             icon={HelpCircle}
             title={t('help.loadFailed', { defaultValue: 'Help could not be loaded' })}
             description={t('help.tryAgain', { defaultValue: 'Please try again in a moment.' })}
           />
         ) : (
-          <EmptyState
+          <CxEmpty
             icon={HelpCircle}
             title={t('help.noneHere', { defaultValue: 'No help for this page yet' })}
             description={t('help.searchInstead', { defaultValue: 'Search above to find other help pages.' })}
@@ -365,7 +365,7 @@ export function ResizeHandle({
 function SearchHits({ hits, onOpen }: { hits: HelpHit[]; onOpen: (slug: string) => void }) {
   const { t } = useTranslation();
   if (!hits.length) {
-    return <EmptyState icon={Search} title={t('help.noResults', { defaultValue: 'Nothing found' })} description={null} />;
+    return <CxEmpty icon={Search} title={t('help.noResults', { defaultValue: 'Nothing found' })} description={null} />;
   }
   return (
     <ul aria-label={t('help.results', { defaultValue: 'Search results' })} className="-mx-2">

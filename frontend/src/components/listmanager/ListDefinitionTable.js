@@ -1,18 +1,13 @@
 import React from 'react';
 import { useTranslation } from 'react-i18next';
-import { Edit, Trash2, Settings, Eye, Share2 } from 'lucide-react';
-import { Status } from '../ui';
+import { Pencil, Trash2, Settings, Eye, Share2 } from 'lucide-react';
+import { CxBadge, CxIconButton, CxTableCard } from '../ui/CxTable';
 import ListPaginationBar from './ListPaginationBar';
 
-/*
- * A state is a dot and a word, not a coloured pill: the green comes to 3.33:1, so the word carries the meaning.
- * The dot only points at it.
- */
 const toneOf = (status) => {
   switch (status) {
     case 'ACTIVE': return 'ok';
-    case 'INACTIVE': return 'warning';
-    case 'ARCHIVED': return 'idle';
+    case 'INACTIVE': return 'warn';
     default: return 'idle';
   }
 };
@@ -23,143 +18,98 @@ const ListDefinitionTable = ({
   onManageColumns, onManageReleases, onEdit, onDelete
 }) => {
   const { t } = useTranslation();
+  const columns = [
+    { label: t('lists.col.name', { defaultValue: 'List' }) },
+    { label: t('lists.col.key', { defaultValue: 'Key' }), width: '17%' },
+    { label: t('lists.col.entries', { defaultValue: 'Entries' }), align: 'right', width: '76px' },
+    { label: t('lists.col.columns', { defaultValue: 'Columns' }), align: 'right', width: '82px' },
+    ...(isAdmin ? [{ label: t('lists.col.tenant', { defaultValue: 'Tenant' }), width: '9%' }] : []),
+    { label: t('lists.col.status', { defaultValue: 'Status' }), width: '90px' },
+    { label: t('lists.col.created', { defaultValue: 'Created' }), width: '96px' },
+    { label: t('lists.col.actions', { defaultValue: 'Actions' }), align: 'right', width: '184px' }
+  ];
   return (
-    <div className="cx-table-card">
-      <div className="overflow-x-auto">
-        <table className="cx-table">
-          <colgroup>
-            <col style={{ width: '24%' }} />
-            <col style={{ width: '17%' }} />
-            <col style={{ width: '76px' }} />
-            <col style={{ width: '82px' }} />
-            {isAdmin && <col style={{ width: '9%' }} />}
-            <col style={{ width: '90px' }} />
-            <col style={{ width: '96px' }} />
-            <col style={{ width: '170px' }} />
-          </colgroup>
-          <thead>
-            <tr>
-              <th scope="col">{t('lists.col.name', { defaultValue: 'List' })}</th>
-              <th scope="col">{t('lists.col.key', { defaultValue: 'Key' })}</th>
-              <th scope="col" style={{ textAlign: 'right' }}>{t('lists.col.entries', { defaultValue: 'Entries' })}</th>
-              <th scope="col" style={{ textAlign: 'right' }}>{t('lists.col.columns', { defaultValue: 'Columns' })}</th>
-              {isAdmin && <th scope="col">{t('lists.col.tenant', { defaultValue: 'Tenant' })}</th>}
-              <th scope="col">{t('lists.col.status', { defaultValue: 'Status' })}</th>
-              <th scope="col">{t('lists.col.created', { defaultValue: 'Created' })}</th>
-              <th scope="col" style={{ textAlign: 'right' }}>{t('lists.col.actions', { defaultValue: 'Actions' })}</th>
-            </tr>
-          </thead>
-          <tbody>
-            {listDefinitions.map((definition) => (
-              <tr
-                key={definition.id}
-                className="cx-row--link"
-                onClick={(e) => {
-                  // The whole row opens the list; the buttons in it do their own thing.
-                  if (e.target.closest('button, a, input, select')) return;
-                  onListSelect(definition);
-                }}
+    <div>
+      <CxTableCard caption={t('lists.col.name', { defaultValue: 'List' })} columns={columns}
+        hasRows={listDefinitions.length > 0} empty={t('lists.empty.title', { defaultValue: 'No lists found' })}>
+        {listDefinitions.map((definition) => (
+          <tr
+            key={definition.id}
+            className="cx-row--link"
+            onClick={(e) => {
+              // The whole row opens the list; the buttons in it do their own thing.
+              if (e.target.closest('button, a, input, select')) return;
+              onListSelect(definition);
+            }}
+          >
+            <td>
+              <button
+                type="button"
+                onClick={() => onListSelect(definition)}
+                className="text-left max-w-full"
+                style={{ background: 'transparent', border: 0, padding: 0, cursor: 'pointer' }}
               >
-                <td>
-                  <button
-                    type="button"
-                    onClick={() => onListSelect(definition)}
-                    className="cx-table__name text-left max-w-full"
-                    style={{ background: 'transparent', border: 0, padding: 0, cursor: 'pointer' }}
-                  >
-                    {definition.name}
-                  </button>
-                  {definition.description && (
-                    <div className="cx-table__desc" title={definition.description}>
-                      {definition.description}
-                    </div>
-                  )}
-                </td>
-                <td>
-                  {definition.uniqueIdentifier ? (
-                    <code
-                      className="text-xs font-mono truncate block"
-                      style={{ color: 'var(--apb-text)' }}
-                      title={definition.uniqueIdentifier}
-                    >
-                      {definition.uniqueIdentifier}
-                    </code>
-                  ) : (
-                    <span style={{ color: 'var(--apb-muted)' }}>—</span>
-                  )}
-                </td>
-                <td className="tabular-nums whitespace-nowrap" style={{ textAlign: 'right' }}>
-                  {definition.entryCount || 0}
-                </td>
-                <td className="tabular-nums whitespace-nowrap" style={{ textAlign: 'right' }}>
-                  {definition.columnCount ?? definition.columnDefinitions?.length ?? 0}
-                </td>
+                <span className="cx-table__name">{definition.name}</span>
+              </button>
+              {definition.description && (
+                <span className="cx-table__desc block" title={definition.description}>
+                  {definition.description}
+                </span>
+              )}
+            </td>
+            <td>
+              {definition.uniqueIdentifier ? (
+                <code
+                  className="text-xs font-mono truncate block"
+                  style={{ color: 'var(--apb-text)' }}
+                  title={definition.uniqueIdentifier}
+                >
+                  {definition.uniqueIdentifier}
+                </code>
+              ) : (
+                <span style={{ color: 'var(--apb-muted)' }}>—</span>
+              )}
+            </td>
+            <td className="tabular-nums whitespace-nowrap" style={{ textAlign: 'right' }}>
+              {definition.entryCount || 0}
+            </td>
+            <td className="tabular-nums whitespace-nowrap" style={{ textAlign: 'right' }}>
+              {definition.columnCount ?? definition.columnDefinitions?.length ?? 0}
+            </td>
+            {isAdmin && (
+              <td className="whitespace-nowrap" style={{ color: 'var(--apb-muted)' }}>
+                {definition.tenantName || '—'}
+              </td>
+            )}
+            <td className="whitespace-nowrap">
+              <CxBadge tone={toneOf(definition.status)}>
+                {t(`lists.status.${String(definition.status || '').toLowerCase()}`, {
+                  defaultValue: definition.status
+                })}
+              </CxBadge>
+            </td>
+            <td className="tabular-nums whitespace-nowrap" style={{ color: 'var(--apb-muted)' }}>
+              {definition.createdAt ? new Date(definition.createdAt).toLocaleDateString() : '—'}
+            </td>
+            <td style={{ textAlign: 'right' }}>
+              <div className="cx-table__actions">
+                <CxIconButton label={t('lists.viewEntries', { defaultValue: 'Entries' })} icon={<Eye size={13} aria-hidden="true" />}
+                  onClick={() => onListSelect(definition)} />
+                <CxIconButton label={t('lists.manageColumns', { defaultValue: 'Manage columns' })} icon={<Settings size={13} aria-hidden="true" />}
+                  onClick={() => onManageColumns(definition)} />
                 {isAdmin && (
-                  <td className="whitespace-nowrap" style={{ color: 'var(--apb-muted)' }}>
-                    {definition.tenantName || '—'}
-                  </td>
+                  <CxIconButton label={t('lists.manageReleases', { defaultValue: 'Which tenants hold this list' })} icon={<Share2 size={13} aria-hidden="true" />}
+                  onClick={() => onManageReleases(definition)} />
                 )}
-                <td className="whitespace-nowrap">
-                  <Status tone={toneOf(definition.status)}>
-                    {t(`lists.status.${String(definition.status || '').toLowerCase()}`, {
-                      defaultValue: definition.status
-                    })}
-                  </Status>
-                </td>
-                <td className="tabular-nums whitespace-nowrap" style={{ color: 'var(--apb-muted)' }}>
-                  {definition.createdAt ? new Date(definition.createdAt).toLocaleDateString() : '—'}
-                </td>
-                <td style={{ textAlign: 'right' }}>
-                  <div className="cx-table__actions">
-                    <button
-                      type="button"
-                      onClick={() => onListSelect(definition)}
-                      className="cx-btn cx-btn--icon"
-                      title={t('lists.viewEntries', { defaultValue: 'Entries' })}
-                    >
-                      <Eye size={13} />
-                    </button>
-                    <button
-                      type="button"
-                      onClick={() => onManageColumns(definition)}
-                      className="cx-btn cx-btn--icon"
-                      title={t('lists.manageColumns', { defaultValue: 'Manage columns' })}
-                    >
-                      <Settings size={13} />
-                    </button>
-                    {isAdmin && (
-                      <button
-                        type="button"
-                        onClick={() => onManageReleases(definition)}
-                        className="cx-btn cx-btn--icon"
-                        title={t('lists.manageReleases', { defaultValue: 'Which tenants hold this list' })}
-                      >
-                        <Share2 size={13} />
-                      </button>
-                    )}
-                    <button
-                      type="button"
-                      onClick={() => onEdit(definition)}
-                      className="cx-btn cx-btn--icon"
-                      title={t('lists.editDefinition', { defaultValue: 'Edit Definition' })}
-                    >
-                      <Edit size={13} />
-                    </button>
-                    <button
-                      type="button"
-                      onClick={() => onDelete(definition)}
-                      className="cx-btn cx-btn--icon cx-btn--danger"
-                      title={t('lists.deleteDefinition', { defaultValue: 'Delete Definition' })}
-                    >
-                      <Trash2 size={13} />
-                    </button>
-                  </div>
-                </td>
-              </tr>
-            ))}
-          </tbody>
-        </table>
-      </div>
+                <CxIconButton label={t('lists.editDefinition', { defaultValue: 'Edit Definition' })} icon={<Pencil size={13} aria-hidden="true" />}
+                  onClick={() => onEdit(definition)} />
+                <CxIconButton label={t('lists.deleteDefinition', { defaultValue: 'Delete Definition' })} icon={<Trash2 size={13} aria-hidden="true" />}
+                  onClick={() => onDelete(definition)} />
+              </div>
+            </td>
+          </tr>
+        ))}
+      </CxTableCard>
 
       {pagination.totalPages > 1 && (
         <ListPaginationBar pagination={pagination} onPageChange={onPageChange} />

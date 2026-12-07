@@ -1,9 +1,11 @@
-import React, { useEffect, useRef, useState } from 'react';
+import React, { useEffect, useId, useRef, useState } from 'react';
 import { Link, useNavigate } from 'react-router-dom';
 import { useTranslation } from 'react-i18next';
 import { Plus, Send, Square, Trash2 } from 'lucide-react';
 import { useAssistant } from './AssistantState';
-import Button from '../components/ui/Button';
+import { CxField } from '../components/ui/CxDialog';
+import { CxBadge, CxCard, CxEmpty, CxIconButton } from '../components/ui/CxTable';
+import { Segmented } from '../components/ui/Layout';
 
 function Proposal({ proposal: p }: { proposal: any }) {
   const a = useAssistant(),
@@ -25,15 +27,15 @@ function Proposal({ proposal: p }: { proposal: any }) {
   const before = JSON.stringify(p.before, null, 2),
     after = JSON.stringify(p.after, null, 2);
   return (
-    <section className="mt-3 border border-gray-200 dark:border-gray-700 rounded-[var(--apb-radius)] p-3">
-      <p className="font-medium">{t('assistant.pageProposal', { page: p.pageId, version: p.baseVersion })}</p>
-      <p className="text-xs text-gray-500 dark:text-gray-400">{t('assistant.validated')}</p>
-      <div className="flex gap-2 my-2" role="group" aria-label={t('assistant.proposalViews')}>
-        {['preview', 'diff'].map(v => (
-          <button type="button" key={v} aria-pressed={view === v} className="px-2 py-1 border rounded" onClick={() => setView(v)}>
-            {t(`assistant.${v}`)}
-          </button>
-        ))}
+    <CxCard className="mt-3" title={t('assistant.proposalRevision', { defaultValue: 'Page proposal · revision {{version}}', version: p.baseVersion })}>
+      <div className="mb-2 flex flex-wrap items-center gap-2">
+        <CxBadge tone="ok">{t('assistant.validated')}</CxBadge>
+        <Segmented
+          ariaLabel={t('assistant.proposalViews')}
+          value={view}
+          onChange={setView}
+          options={['preview', 'diff'].map(value => ({ value, label: t(`assistant.${value}`) }))}
+        />
       </div>
       {view === 'preview' ? (
         <div className="grid gap-2 bg-[var(--apb-surface-2)] text-[var(--apb-text)] p-3 rounded" aria-label={t('assistant.preview')}>
@@ -43,7 +45,7 @@ function Proposal({ proposal: p }: { proposal: any }) {
             return (
               <div key={i} className="p-3 rounded border border-gray-300 dark:border-gray-600">
                 <p className="text-xs text-gray-500 dark:text-gray-400">
-                  {c.op === 'add' ? t('assistant.newComponent') : t('assistant.changedComponent')} · {widget?.type} · {widget?.id}
+                  {c.op === 'add' ? t('assistant.newComponent') : t('assistant.changedComponent')} · {widget?.type}
                 </p>
                 <p className="font-medium">{widget?.content || widget?.properties?.label || widget?.properties?.title || c.value}</p>
                 {widget?.properties?.queryName ? (
@@ -65,11 +67,11 @@ function Proposal({ proposal: p }: { proposal: any }) {
         <div className="grid grid-cols-1 md:grid-cols-2 gap-2">
           <div>
             <p>{t('assistant.before')}</p>
-            <pre className="text-xs max-h-72 overflow-auto p-2 bg-gray-50 dark:bg-gray-800 whitespace-pre-wrap">{before}</pre>
+            <pre className="text-xs max-h-72 overflow-auto p-2 bg-gray-50 dark:bg-gray-800 whitespace-pre-wrap"><code>{before}</code></pre>
           </div>
           <div>
             <p>{t('assistant.after')}</p>
-            <pre className="text-xs max-h-72 overflow-auto p-2 bg-gray-50 dark:bg-gray-800 whitespace-pre-wrap">{after}</pre>
+            <pre className="text-xs max-h-72 overflow-auto p-2 bg-gray-50 dark:bg-gray-800 whitespace-pre-wrap"><code>{after}</code></pre>
           </div>
         </div>
       )}
@@ -82,15 +84,15 @@ function Proposal({ proposal: p }: { proposal: any }) {
         {p.status === 'ACCEPTED' ? (
           <span>{t('assistant.draftSaved', { version: p.draftVersion })}</span>
         ) : (
-          <Button type="button" kind="primary" disabled={busy} onClick={accept}>
+          <button type="button" className="cx-btn cx-btn--primary" disabled={busy} onClick={accept}>
             {t('assistant.accept')}
-          </Button>
+          </button>
         )}
-        <Link to={`/appbuilder/${p.pageId}/edit`} onClick={a.close} className="text-blue-700 dark:text-blue-300 underline">
+        <Link to={`/appbuilder/${p.pageId}/edit`} onClick={a.close} className="cx-btn">
           {t('assistant.openEditor')}
         </Link>
       </div>
-    </section>
+    </CxCard>
   );
 }
 export default function AssistantChat() {
@@ -99,6 +101,7 @@ export default function AssistantChat() {
     navigate = useNavigate();
   const [prompt, setPrompt] = useState(''),
     [deleting, setDeleting] = useState(false);
+  const scopeHintId = useId();
   const bottom = useRef<HTMLDivElement>(null);
   const running = a.run && !['COMPLETED', 'FAILED', 'CANCELLED'].includes(a.run.status);
   const ready = a.capabilities?.enabled && a.capabilities?.allowed && a.capabilities?.dataRouteApproved && Boolean(a.model);
@@ -123,7 +126,7 @@ export default function AssistantChat() {
           aria-label={t('assistant.conversations')}
           value={a.conversationId || ''}
           disabled={running || a.loading}
-          className="flex-1 min-w-0 bg-white dark:bg-gray-800 rounded border border-gray-300 dark:border-gray-600 p-2"
+          className="cx-dlg-input flex-1 min-w-0"
           onChange={e => (e.target.value ? a.select(e.target.value) : a.fresh())}
         >
           <option value="">{t('assistant.newConversation')}</option>
@@ -133,30 +136,32 @@ export default function AssistantChat() {
             </option>
           ))}
         </select>
-        <button type="button" aria-label={t('assistant.newConversation')} disabled={running || a.loading} onClick={a.fresh} className="p-2">
-          <Plus size={18} />
-        </button>
-        <button
-          type="button"
-          aria-label={t('assistant.delete')}
+        <CxIconButton
+          label={t('assistant.newConversation')}
+          icon={<Plus size={15} />}
+          disabled={running || a.loading}
+          onClick={a.fresh}
+        />
+        <CxIconButton
+          label={t('assistant.delete')}
+          icon={<Trash2 size={15} />}
           disabled={!a.conversationId || running || a.loading}
           onClick={() => setDeleting(true)}
-          className="p-2 disabled:opacity-40"
-        >
-          <Trash2 size={18} />
-        </button>
+        />
       </div>
       {deleting ? (
-        <div className="p-3 border-b" role="group" aria-label={t('assistant.deleteTitle')}>
-          <p>{t('assistant.deleteConfirm')}</p>
-          <div className="flex gap-2 mt-2">
-            <Button type="button" kind="danger" onClick={remove}>
-              {t('assistant.delete')}
-            </Button>
-            <Button type="button" onClick={() => setDeleting(false)}>
-              {t('assistant.close')}
-            </Button>
-          </div>
+        <div className="mx-3 mt-2" role="group" aria-label={t('assistant.deleteTitle')}>
+          <CxCard title={t('assistant.deleteTitle')}>
+            <p>{t('assistant.deleteConfirm')}</p>
+            <div className="mt-2 flex justify-end gap-2">
+              <button type="button" className="cx-btn" onClick={() => setDeleting(false)}>
+                {t('assistant.close')}
+              </button>
+              <button type="button" className="cx-btn cx-btn--danger" onClick={remove}>
+                {t('assistant.delete')}
+              </button>
+            </div>
+          </CxCard>
         </div>
       ) : null}
       <div className="flex-1 overflow-y-auto p-4 space-y-4" role="log" aria-live="polite" aria-label={t('assistant.messages')}>
@@ -167,10 +172,7 @@ export default function AssistantChat() {
           </div>
         ) : null}
         {!a.messages.length ? (
-          <div>
-            <p className="font-medium">{t('assistant.welcome')}</p>
-            <p className="text-sm text-gray-500 dark:text-gray-400 mt-2">{t('assistant.scopeNotice')}</p>
-          </div>
+          <CxEmpty>{t('assistant.welcome')}</CxEmpty>
         ) : null}
         {a.messages.map((m: any, i: number) => (
           <article
@@ -203,10 +205,10 @@ export default function AssistantChat() {
             {(m.sqlSuggestions || []).map((s: any, j: number) => (
               <section key={j} className="border rounded p-3 mt-3">
                 <p>{t('assistant.sqlSuggestion', { source: s.source })}</p>
-                <pre className="whitespace-pre-wrap text-xs my-2">{s.sql}</pre>
+                <pre className="whitespace-pre-wrap text-xs my-2"><code>{s.sql}</code></pre>
                 <button
                   type="button"
-                  className="text-blue-700 dark:text-blue-300 underline"
+                  className="cx-btn"
                   onClick={() => {
                     a.close();
                     navigate('/data-management/workbench', { state: { assistantSql: s.sql, assistantDataSourceId: s.dataSourceId } });
@@ -230,7 +232,7 @@ export default function AssistantChat() {
             <p className="text-red-700 dark:text-red-300">
               {t(`assistant.${String(a.error).replace(/^assistant\./, '')}`, { defaultValue: t('assistant.failed') })}
             </p>
-            <button type="button" onClick={a.refresh} className="underline">
+            <button type="button" onClick={a.refresh} className="cx-btn">
               {t('assistant.retry')}
             </button>
           </div>
@@ -238,14 +240,13 @@ export default function AssistantChat() {
         <div ref={bottom} />
       </div>
       <form onSubmit={send} className="p-4 border-t border-gray-200 dark:border-gray-700 space-y-2">
-        <label className="block text-sm">
-          {t('assistant.model')}
+        <CxField label={t('assistant.model')} htmlFor="assistant-model">
           <select
-            aria-label={t('assistant.model')}
+            id="assistant-model"
             value={a.model || ''}
             disabled={running || a.loading}
             onChange={e => a.setModel(e.target.value)}
-            className="mt-1 w-full rounded border border-gray-300 dark:border-gray-600 bg-white text-gray-900 dark:bg-gray-800 dark:text-gray-100 p-2"
+            className="cx-dlg-input"
           >
             {(a.capabilities?.models || []).map((m: any) => (
               <option key={m.alias} value={m.alias}>
@@ -253,11 +254,12 @@ export default function AssistantChat() {
               </option>
             ))}
           </select>
-        </label>
+        </CxField>
         <div className="text-xs text-gray-600 dark:text-gray-300 flex flex-wrap gap-3">
-          <label>
-            <input type="checkbox" checked={a.includeContext} onChange={e => a.setIncludeContext(e.target.checked)} /> {t('assistant.useContext')}
-            {a.context.pageId ? ` (#${a.context.pageId})` : ''}
+          <label title={t('assistant.scopeNotice')}>
+            <input type="checkbox" aria-describedby={scopeHintId} checked={a.includeContext} onChange={e => a.setIncludeContext(e.target.checked)} />{' '}
+            {t('assistant.useContext')}
+            <span id={scopeHintId} className="sr-only">{t('assistant.scopeNotice')}</span>
           </label>
           <label>
             <input
@@ -280,32 +282,30 @@ export default function AssistantChat() {
         {a.selectionFeedback?.approved > 0 && a.selectionFeedback.complete ? (
           <p className="text-xs text-gray-600 dark:text-gray-300">{t('assistant.completeSelection', { count: a.selectionFeedback.approved })}</p>
         ) : null}
-        <label className="sr-only" htmlFor="assistant-prompt">
-          {t('assistant.prompt')}
-        </label>
-        <textarea
-          id="assistant-prompt"
-          maxLength={6000}
-          rows={3}
-          value={prompt}
-          disabled={!ready || running || a.loading}
-          onChange={e => setPrompt(e.target.value)}
-          placeholder={t('assistant.promptPlaceholder')}
-          className="w-full bg-white text-gray-900 dark:bg-gray-800 dark:text-gray-100 border border-gray-300 dark:border-gray-600 rounded-[var(--apb-radius)]
-            p-3 resize-y disabled:opacity-50"
-        />
+        <CxField label={t('assistant.prompt')} htmlFor="assistant-prompt">
+          <textarea
+            id="assistant-prompt"
+            maxLength={6000}
+            rows={3}
+            value={prompt}
+            disabled={!ready || running || a.loading}
+            onChange={e => setPrompt(e.target.value)}
+            placeholder={t('assistant.promptPlaceholder')}
+            className="cx-dlg-input resize-y"
+          />
+        </CxField>
         <div className="flex gap-3 items-center justify-between">
           <p className="text-xs text-gray-500 dark:text-gray-400">{t('assistant.privacy', { days: a.capabilities?.retentionDays || 7 })}</p>
           {running ? (
-            <button type="button" onClick={a.cancel} className="flex items-center gap-2 border rounded px-3 py-2">
+            <button type="button" onClick={a.cancel} className="cx-btn">
               <Square size={14} />
               {t('assistant.stop')}
             </button>
           ) : (
-            <Button type="submit" kind="primary" disabled={!ready || a.loading || !prompt.trim()} className="flex items-center gap-2">
+            <button type="submit" className="cx-btn cx-btn--primary" disabled={!ready || a.loading || !prompt.trim()}>
               <Send size={16} />
               {t('assistant.send')}
-            </Button>
+            </button>
           )}
         </div>
       </form>

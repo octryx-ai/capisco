@@ -56,7 +56,19 @@ export default tseslint.config(
       'preserve-caught-error': 'off',
       '@typescript-eslint/no-unused-expressions': 'off',
       '@typescript-eslint/no-empty-object-type': 'off',
-      '@typescript-eslint/no-require-imports': 'off'
+      '@typescript-eslint/no-require-imports': 'off',
+      // One design (docs/design.md): the old primitives are gone; these names may not come back from the ui folder.
+      'no-restricted-imports': ['error', {
+        patterns: [{
+          group: ['**/ui', '**/ui/index', '**/components/ui'],
+          importNames: ['Table', 'TBody', 'THead', 'TH', 'TD', 'TR', 'RowTitle', 'Status', 'Code', 'Toolbar', 'Field',
+            'Input', 'EmptyState', 'Panel', 'Button', 'Dialog'],
+          message: 'Use the Foundry building blocks (CxTableCard, CxBadge, CxButton, CxDialog, CxField, CxEmpty, CxCard).'
+        }, {
+          group: ['**/ui/Table', '**/ui/Status', '**/ui/Field', '**/ui/Button', '**/ui/Dialog'],
+          message: 'Removed; use the Foundry building blocks from components/ui.'
+        }]
+      }]
     }
   },
   {

@@ -1,7 +1,8 @@
 import React, { useMemo, useState } from 'react';
 import { useTranslation } from 'react-i18next';
-import { Boxes, Plus } from 'lucide-react';
-import { EmptyState, Segmented } from '../../ui';
+import { Plus } from 'lucide-react';
+import { PageHeader, Segmented } from '../../ui/Layout';
+import { CxCard, CxEmpty, CxTableCard } from '../../ui/CxTable';
 import { TypeIcon } from '../../Objects/TypeIcon';
 import { ObjectGraphCanvas } from '../../Objects/graph/ObjectGraphCanvas';
 import { BulkDecisionBar } from './BulkDecisionBar';
@@ -32,49 +33,58 @@ export const TypesTab: React.FC<TypesTabProps> = ({ editor, onReview }) => {
       titleColumn: 'id', properties: [], status: 'ACCEPTED', abstractType: true }] });
   };
 
-  if (!model.objectTypes.length) {
-    return <EmptyState icon={Boxes} title={t('ontology.type.none', { defaultValue: 'No object types yet' })}
-      description={t('ontology.type.noneHint', { defaultValue: 'Detect on a data source above.' })} />;
-  }
   return (
     <div className="ont-types">
       <div className="ont-types__main">
-        <div className="ont-toolbar ont-toolbar--tight">
-          <Segmented ariaLabel={t('ontology.view', { defaultValue: 'View' })} value={view} onChange={setView}
-            options={[{ value: 'graph', label: t('ontology.view.graph', { defaultValue: 'Graph' }) }, { value: 'list', label: t('ontology.view.list', { defaultValue: 'List' }) }]} />
+        <PageHeader title={t('ontology.tab.types', { defaultValue: 'Object types' })} count={model.objectTypes.length}
+          description={t('ontology.type.noneHint', { defaultValue: 'Detect on a data source above.' })}
+          filters={<Segmented ariaLabel={t('ontology.view', { defaultValue: 'View' })} value={view} onChange={setView}
+            options={[{ value: 'graph', label: t('ontology.view.graph', { defaultValue: 'Graph' }) }, { value: 'list', label: t('ontology.view.list', { defaultValue: 'List' }) }]} />}>
           <BulkDecisionBar kind="type" noun={t('ontology.bulk.types', { defaultValue: 'types' })} items={model.objectTypes} busy={editor.busy} onDecideAll={editor.decideAll} />
           <BulkDecisionBar kind="specialization" noun={t('ontology.bulk.isa', { defaultValue: 'is-a links' })} items={model.specializations} busy={editor.busy} onDecideAll={editor.decideAll} />
-          <button type="button" className="btn-ghost ont-small ont-push" onClick={addAbstract}>
-            <Plus className="h-3.5 w-3.5 mr-1" aria-hidden="true" />
-            {t('ontology.type.addAbstract', { defaultValue: 'Super type' })}
-          </button>
-        </div>
-        {view === 'graph' ? (
+          {model.objectTypes.length > 0 && (
+            <button type="button" className="cx-btn cx-btn--primary" onClick={addAbstract}>
+              <Plus size={14} aria-hidden="true" />
+              {t('ontology.type.addAbstract', { defaultValue: 'Super type' })}
+            </button>
+          )}
+        </PageHeader>
+        {model.objectTypes.length === 0 ? (
+          <CxEmpty>{t('ontology.type.none', { defaultValue: 'No object types yet' })}</CxEmpty>
+        ) : view === 'graph' ? (
           <ObjectGraphCanvas nodes={graph.nodes} edges={graph.edges} selected={current?.key} onSelect={setSelected}
             label={t('ontology.graph.label', { defaultValue: 'Object types, relations and is-a links' })} />
         ) : (
-          <ul className="ont-list ont-list--plain" aria-label={t('ontology.tab.types', { defaultValue: 'Object types' })}>
+          <CxTableCard caption={t('ontology.tab.types', { defaultValue: 'Object types' })} hasRows empty={null}
+            columns={[
+              { label: t('ontology.type.name', { defaultValue: 'Name' }) },
+              { label: t('ontology.relation.decision', { defaultValue: 'Decision' }), width: '9rem' }
+            ]}>
             {model.objectTypes.map(type => (
-              <li key={type.key || type.name}>
-                <button type="button" className={`ont-list__item${current?.key === type.key ? ' is-selected' : ''}`}
-                  aria-current={current?.key === type.key} onClick={() => setSelected(type.key)}>
-                  <TypeIcon icon={type.icon} size={16} />
-                  <span className="ont-list__name">{type.name}</span>
-                  <span className="ont-hint">{type.abstractType ? t('ontology.type.abstractShort', { defaultValue: 'abstract' }) : type.table}</span>
-                  <SuggestionBadge status={type.status} provenance={type.provenance} />
-                </button>
-              </li>
+              <tr key={type.key || type.name}>
+                <td>
+                  <button type="button" className="cx-btn max-w-full [&[aria-current=true]]:bg-[var(--apb-hover)]"
+                    aria-current={current?.key === type.key} onClick={() => setSelected(type.key)}>
+                    <TypeIcon icon={type.icon} size={16} />
+                    <span className="cx-table__name">{type.name}</span>
+                  </button>
+                  <span className="cx-table__desc block">{type.abstractType ? t('ontology.type.abstractShort', { defaultValue: 'abstract' }) : type.table}</span>
+                </td>
+                <td><SuggestionBadge status={type.status} provenance={type.provenance} /></td>
+              </tr>
             ))}
-          </ul>
+          </CxTableCard>
         )}
       </div>
-      <aside className="ont-side" aria-label={t('ontology.type.panel', { defaultValue: 'Selected type' })}>
+      <aside className="ont-side !border-0 !bg-transparent !p-0" aria-label={t('ontology.type.panel', { defaultValue: 'Selected type' })}>
         {current ? (
-          <ObjectTypeEditor editor={editor} type={current} onChange={next => editor.edit(withType(model, next))}
-            onDecide={decision => editor.decide('type', current.key, decision)}
-            onReview={column => onReview({ type: current.key, column })} />
+          <CxCard>
+            <ObjectTypeEditor editor={editor} type={current} onChange={next => editor.edit(withType(model, next))}
+              onDecide={decision => editor.decide('type', current.key, decision)}
+              onReview={column => onReview({ type: current.key, column })} />
+          </CxCard>
         ) : (
-          <EmptyState icon={Boxes} title={t('ontology.type.pick', { defaultValue: 'Select a type' })} />
+          <CxEmpty>{t('ontology.type.pick', { defaultValue: 'Select a type' })}</CxEmpty>
         )}
       </aside>
     </div>

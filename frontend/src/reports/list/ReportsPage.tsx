@@ -8,7 +8,7 @@ import { createReportPage, duplicateReport, listReports, saveLayout, type Report
 import { defaultReport } from '../model/defaults';
 import { emptyBody } from '../blocks/bodyOps';
 import { ReadReportDialog } from './ReadReportDialog';
-import { PageHeader, Status, Loading } from '../../components/ui';
+import { PageHeader, CxBadge, Loading } from '../../components/ui';
 import '../workspace/workspace.css';
 import type { TFunc } from '../../utils/translateFunction';
 
@@ -200,13 +200,13 @@ export const ReportsPage: React.FC = () => {
                     <td className="px-4 py-2.5 whitespace-nowrap">
                       <div className="flex items-center gap-2">
                         {r.activeVersion ? (
-                          <Status tone="ok">
+                          <CxBadge tone="ok">
                             {t('reports.list.published', { defaultValue: 'Published {{v}}', v: r.activeVersionLabel || r.activeVersion })}
-                          </Status>
+                          </CxBadge>
                         ) : (
-                          <Status tone="warning">
+                          <CxBadge tone="warn">
                             {t('reports.list.draftOnly', { defaultValue: 'Draft only' })}
-                          </Status>
+                          </CxBadge>
                         )}
                         {r.draftVersion && r.activeVersion ? (
                           <span className="text-xs text-gray-500 dark:text-gray-400">

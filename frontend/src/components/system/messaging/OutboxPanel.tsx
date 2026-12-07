@@ -1,10 +1,9 @@
 import { useCallback, useEffect, useState } from 'react';
 import { useTranslation } from 'react-i18next';
-import { RefreshCw } from 'lucide-react';
-import { Button } from '../../ui/Button';
-import { EmptyState, Segmented, Toolbar } from '../../ui/Layout';
-import { Status } from '../../ui/Status';
-import { Table, TBody, TD, TH, THead, TR } from '../../ui/Table';
+import { RefreshCw, Users } from 'lucide-react';
+import { CxDialog } from '../../ui/CxDialog';
+import { Segmented } from '../../ui/Layout';
+import { HeaderActions, IconAction, StatusBadge, TableCard, formatTime } from './messagingUi';
 import { useMessagingApi } from './useMessagingApi';
 
 interface OutboxRecipient {
@@ -25,8 +24,8 @@ interface OutboxRow {
   recipients?: OutboxRecipient[];
 }
 
-const TONE: Record<string, 'ok' | 'warning' | 'danger' | 'idle'> = {
-  SENT: 'ok', PARTIAL: 'warning', PENDING: 'idle', SENDING: 'idle', UNCERTAIN: 'warning', FAILED: 'danger', CANCELLED: 'idle'
+const TONE: Record<string, 'ok' | 'warn' | 'danger' | 'idle'> = {
+  SENT: 'ok', DELIVERED: 'ok', PARTIAL: 'warn', PENDING: 'idle', SENDING: 'idle', UNCERTAIN: 'warn', FAILED: 'danger', CANCELLED: 'idle'
 };
 
 /** Which decisions a person may take on a message in this status. */
@@ -78,56 +77,61 @@ export function OutboxPanel() {
   };
 
   return (
-    <div className="msg-page">
-      <Toolbar right={<Button size="sm" onClick={load}><RefreshCw size={14} aria-hidden="true" /> {t('common.refresh', { defaultValue: 'Refresh' })}</Button>}>
+    <div className="msg-stack">
+      <HeaderActions>
         <Segmented ariaLabel={t('messaging.outboxFilter', { defaultValue: 'Show' })} value={filter} onChange={setFilter}
                    options={[
                      { value: 'attention', label: t('messaging.needsAttention', { defaultValue: 'Open and uncertain' }) },
                      { value: 'all', label: t('messaging.all', { defaultValue: 'All' }) }
                    ]} />
-      </Toolbar>
-      {notice && <p className="msg-notice msg-notice--error" role="alert">{notice}</p>}
-      {rows.length === 0 ? (
-        <EmptyState title={t('messaging.outboxEmpty', { defaultValue: 'Nothing waits in the outbox' })} />
-      ) : (
-        <Table caption={t('messaging.outbox', { defaultValue: 'Outbox' })}>
-          <THead>
-            <TR>
-              <TH>#</TH>
-              <TH>{t('messaging.channel', { defaultValue: 'Channel' })}</TH>
-              <TH>{t('messaging.status', { defaultValue: 'Status' })}</TH>
-              <TH align="right">{t('messaging.attempts', { defaultValue: 'Attempts' })}</TH>
-              <TH>{t('messaging.lastError', { defaultValue: 'Last note' })}</TH>
-              <TH>{t('common.actions', { defaultValue: 'Actions' })}</TH>
-            </TR>
-          </THead>
-          <TBody>
-            {rows.map(row => (
-              <TR key={row.id}>
-                <TD numeric>{row.id}</TD>
-                <TD>{row.channel}</TD>
-                <TD><Status tone={TONE[row.status] || 'idle'}>{row.status}</Status></TD>
-                <TD numeric align="right">{row.attempts} / {row.maxAttempts}</TD>
-                <TD>
-                  <span className="msg-muted">{row.lastError || '—'}</span>
-                  {open?.id === row.id && open.recipients && (
-                    <ul className="msg-recipients">
-                      {open.recipients.map(r => <li key={r.address}>{r.address}: {r.status}{r.detail ? ` (${r.detail})` : ''}</li>)}
-                    </ul>
-                  )}
-                </TD>
-                <TD>
-                  <div className="msg-row-actions">
-                    <Button kind="ghost" size="sm" onClick={() => show(row)}>{t('messaging.recipients', { defaultValue: 'Recipients' })}</Button>
-                    {decisionsFor(row.status).map(d => (
-                      <Button key={d} kind="ghost" size="sm" onClick={() => decide(row, d)}>{labels[d]}</Button>
-                    ))}
-                  </div>
-                </TD>
-              </TR>
+        <IconAction label={t('common.refresh', { defaultValue: 'Refresh' })} icon={<RefreshCw size={13} />} onClick={load} />
+      </HeaderActions>
+      {notice && <div className="msg-alert" role="alert">{notice}</div>}
+      <TableCard caption={t('messaging.outbox', { defaultValue: 'Outbox' })} hasRows={rows.length > 0}
+                 empty={t('messaging.outboxEmpty', { defaultValue: 'Nothing waits in the outbox' })}
+                 columns={[
+                   { label: '#', width: '70px' },
+                   { label: t('messaging.channel', { defaultValue: 'Channel' }), width: '120px' },
+                   { label: t('messaging.status', { defaultValue: 'Status' }), width: '120px' },
+                   { label: t('messaging.attempts', { defaultValue: 'Attempts' }), align: 'right', width: '90px' },
+                   { label: t('messaging.created', { defaultValue: 'Created' }), width: '150px' },
+                   { label: t('messaging.lastError', { defaultValue: 'Last note' }) },
+                   { label: t('common.actions', { defaultValue: 'Actions' }), hidden: true, width: '260px' }
+                 ]}>
+        {rows.map(row => (
+          <tr key={row.id}>
+            <td className="msg-num">{row.id}</td>
+            <td>{row.channel}</td>
+            <td><StatusBadge tone={TONE[row.status] || 'idle'}>{row.status.toLowerCase()}</StatusBadge></td>
+            <td className="msg-num" style={{ textAlign: 'right' }}>{row.attempts} / {row.maxAttempts}</td>
+            <td className="msg-num">{formatTime(row.createdAt)}</td>
+            <td><span className="msg-sub msg-sub--inline" title={row.lastError || undefined}>{row.lastError || '—'}</span></td>
+            <td>
+              <div className="cx-table__actions msg-row-actions">
+                {decisionsFor(row.status).map(d => (
+                  <button key={d} type="button" className="cx-btn msg-btn-sm" onClick={() => decide(row, d)}>{labels[d]}</button>
+                ))}
+                <IconAction label={t('messaging.recipients', { defaultValue: 'Recipients' })} icon={<Users size={13} />} onClick={() => show(row)} />
+              </div>
+            </td>
+          </tr>
+        ))}
+      </TableCard>
+      {open && (
+        <CxDialog title={t('messaging.recipientsOf', { defaultValue: 'Recipients of #{{id}}', id: open.id })} size="md" onClose={() => setOpen(null)}
+                  footer={<button type="button" className="cx-btn cx-btn--primary" onClick={() => setOpen(null)}>{t('common.close', { defaultValue: 'Close' })}</button>}>
+          <TableCard caption={t('messaging.recipients', { defaultValue: 'Recipients' })} hasRows={(open.recipients || []).length > 0}
+                     empty={t('messaging.noRecipients', { defaultValue: 'No recipients' })}
+                     columns={[{ label: t('messaging.address', { defaultValue: 'Address' }) }, { label: t('messaging.status', { defaultValue: 'Status' }) }, { label: t('messaging.detail', { defaultValue: 'Detail' }) }]}>
+            {(open.recipients || []).map(r => (
+              <tr key={r.address}>
+                <td>{r.address}</td>
+                <td><StatusBadge tone={TONE[r.status] || 'idle'}>{r.status.toLowerCase()}</StatusBadge></td>
+                <td className="msg-sub--inline">{r.detail || '—'}</td>
+              </tr>
             ))}
-          </TBody>
-        </Table>
+          </TableCard>
+        </CxDialog>
       )}
     </div>
   );

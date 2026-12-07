@@ -41,6 +41,16 @@ public class ConversationWriter {
     }
 
     public ConversationEntry add(OpenConversation open, NewEntry request, ConversationViewer viewer) {
+        return addQueued(open, request, viewer, Map.of()).entry();
+    }
+
+    /** The written entry and, for a queued message, its outbox id (else null). */
+    public record Written(ConversationEntry entry, Long outboxId) {
+    }
+
+    /** Like {@link #add}, with extra channel data for the outbox payload ({@code channelPayload}). */
+    public Written addQueued(OpenConversation open, NewEntry request, ConversationViewer viewer,
+                             Map<String, Object> channelPayload) {
         Conversation c = open.conversation();
         EntryKind kind = request.kind() == null ? EntryKind.MESSAGE_IN : request.kind();
         EntryVisibility visibility = visibilityOf(kind, request.visibility());
@@ -54,7 +64,7 @@ public class ConversationWriter {
         if (channel != null && externalId != null) {
             Optional<ConversationEntry> known = entries.findByChannelAndExternalId(channel, externalId).stream()
                     .filter(e -> e.getConversationId().equals(c.getId())).findFirst();
-            if (known.isPresent()) return known.get();
+            if (known.isPresent()) return new Written(known.get(), null);
         }
         ConversationEntry parent = parentOf(open, request.parentEntryId());
         List<String> recipients = recipients(open, kind, visibility, request.recipients());
@@ -84,8 +94,8 @@ public class ConversationWriter {
         joinParticipants(c, kind, visibility, saved, recipients);
         c.setUpdatedAt(store.now());
         conversations.save(c);
-        if (queue) enqueue(c, saved, parent, recipients, viewer);
-        return saved;
+        Long outboxId = queue ? enqueue(c, saved, parent, recipients, viewer, channelPayload) : null;
+        return new Written(saved, outboxId);
     }
 
     /** A system event in the history, internal unless stated otherwise. */
@@ -146,8 +156,8 @@ public class ConversationWriter {
         }
     }
 
-    private void enqueue(Conversation c, ConversationEntry e, ConversationEntry parent, List<String> recipients,
-                         ConversationViewer viewer) {
+    private long enqueue(Conversation c, ConversationEntry e, ConversationEntry parent, List<String> recipients,
+                         ConversationViewer viewer, Map<String, Object> channelPayload) {
         if (recipients.isEmpty()) {
             throw ConversationException.invalid("conversation.recipientsRequired", "A public message needs recipients");
         }
@@ -160,7 +170,8 @@ public class ConversationWriter {
         payload.put("inReplyTo", parent == null ? null : parent.getExternalId());
         payload.put("references", ancestry(parent));
         payload.put("author", e.getAuthorName());
-        outbox.enqueue(new OutboxService.Request(c.getTenantId(), e.getChannel(), e.getEntryUid(), payload,
+        if (channelPayload != null && !channelPayload.isEmpty()) payload.put("channelPayload", channelPayload);
+        return outbox.enqueue(new OutboxService.Request(c.getTenantId(), e.getChannel(), e.getEntryUid(), payload,
                 recipients, e.getEntryUid(), viewer.username()));
     }
 

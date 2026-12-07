@@ -163,5 +163,6 @@
   "ontology.view.graph": "Graph",
   "ontology.view.list": "List",
   "ontology.workspace": "Workspace",
-  "ontology.workspaceSettings": "Workspace settings"
+  "ontology.workspaceSettings": "Workspace settings",
+  "ontology.taxonomy.concepts": "Concepts"
 }

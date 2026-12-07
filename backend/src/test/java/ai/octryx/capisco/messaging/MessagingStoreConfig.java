@@ -31,7 +31,8 @@ import java.util.UUID;
 @EnableJpaRepositories(basePackageClasses = {ConversationRepository.class, OutboxMessageRepository.class,
         InboundAccountRepository.class})
 @Import({ConversationStore.class, ConversationWriter.class, ConversationMerges.class, ModuleConversations.class,
-        EntryDeliveryStatus.class, OutboxService.class, OutboxWorker.class})
+        ModuleConversationSends.class, ModuleConversationFiles.class, EntryDeliveryStatus.class, OutboxService.class,
+        OutboxWorker.class})
 public class MessagingStoreConfig {
 
     @Bean

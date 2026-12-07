@@ -2,8 +2,10 @@ import React, { useState } from 'react';
 import { useTranslation } from 'react-i18next';
 import { KeyRound } from 'lucide-react';
 import { useAuth } from '../../context/AuthContext';
-import { PageHeader, Input } from '../ui';
-import { SettingsSection, SettingsRow, Notice } from '../ui/SettingsSection';
+import { PageHeader } from '../ui/Layout';
+import { CxCard } from '../ui/CxTable';
+import { CxField, CxFieldGrid } from '../ui/CxDialog';
+import { Notice } from '../ui/SettingsSection';
 
 /** Kept in step with OwnPasswordService.MIN_LENGTH on the server. */
 export const MIN_PASSWORD_LENGTH = 12;
@@ -69,43 +71,42 @@ const PasswordChangeRequired = () => {
         <PageHeader
           title={t('auth.passwordChange.title', 'Set a new password')}
           meta={user?.username}
+          description={t('auth.passwordChange.intro',
+            'Your password was set by an administrator. Choose your own password before you continue.')}
         />
         <form onSubmit={submit} noValidate>
-          <SettingsSection
-            title={t('auth.passwordChange.sectionTitle', 'Password')}
-            help={t('auth.passwordChange.intro',
-              'Your password was set by an administrator. Choose your own password before you continue.')}
-            footer={(
-              <div className="cx-savebar">
-                <span className="cx-savebar__note">
-                  {t('auth.passwordChange.rule', 'At least {{min}} characters.', { min: MIN_PASSWORD_LENGTH })}
-                </span>
-                <button type="button" className="cx-btn" onClick={logout} disabled={busy}>
-                  {t('auth.passwordChange.signOut', 'Sign out')}
-                </button>
-                <button type="submit" className="cx-btn cx-btn--primary" disabled={busy}>
-                  <KeyRound size={13} aria-hidden="true" />
-                  {busy
-                    ? t('auth.passwordChange.saving', 'Saving...')
-                    : t('auth.passwordChange.submit', 'Set password and continue')}
-                </button>
-              </div>
-            )}
-          >
+          <CxCard title={t('auth.passwordChange.sectionTitle', 'Password')}>
             {error && <Notice tone="danger" role="alert">{error}</Notice>}
-            <SettingsRow label={t('auth.passwordChange.current', 'Current password')} htmlFor="pwc-current">
-              <Input id="pwc-current" type="password" autoComplete="current-password" value={current}
-                     onChange={(e) => setCurrent(e.target.value)} disabled={busy} autoFocus />
-            </SettingsRow>
-            <SettingsRow label={t('auth.passwordChange.new', 'New password')} htmlFor="pwc-new">
-              <Input id="pwc-new" type="password" autoComplete="new-password" value={next}
-                     onChange={(e) => setNext(e.target.value)} disabled={busy} />
-            </SettingsRow>
-            <SettingsRow label={t('auth.passwordChange.confirm', 'Repeat new password')} htmlFor="pwc-confirm">
-              <Input id="pwc-confirm" type="password" autoComplete="new-password" value={confirm}
-                     onChange={(e) => setConfirm(e.target.value)} disabled={busy} />
-            </SettingsRow>
-          </SettingsSection>
+            <CxFieldGrid cols={1}>
+              <CxField label={t('auth.passwordChange.current', 'Current password')} htmlFor="pwc-current">
+                <input className="cx-dlg-input" id="pwc-current" type="password" autoComplete="current-password" value={current}
+                       onChange={(e) => setCurrent(e.target.value)} disabled={busy} autoFocus />
+              </CxField>
+              <CxField
+                label={t('auth.passwordChange.new', 'New password')}
+                htmlFor="pwc-new"
+                help={t('auth.passwordChange.rule', 'At least {{min}} characters.', { min: MIN_PASSWORD_LENGTH })}
+              >
+                <input className="cx-dlg-input" id="pwc-new" type="password" autoComplete="new-password" value={next}
+                       onChange={(e) => setNext(e.target.value)} disabled={busy} />
+              </CxField>
+              <CxField label={t('auth.passwordChange.confirm', 'Repeat new password')} htmlFor="pwc-confirm">
+                <input className="cx-dlg-input" id="pwc-confirm" type="password" autoComplete="new-password" value={confirm}
+                       onChange={(e) => setConfirm(e.target.value)} disabled={busy} />
+              </CxField>
+            </CxFieldGrid>
+            <div className="mt-4 flex justify-end gap-2">
+              <button type="button" className="cx-btn" onClick={logout} disabled={busy}>
+                {t('auth.passwordChange.signOut', 'Sign out')}
+              </button>
+              <button type="submit" className="cx-btn cx-btn--primary" disabled={busy}>
+                <KeyRound size={13} aria-hidden="true" />
+                {busy
+                  ? t('auth.passwordChange.saving', 'Saving...')
+                  : t('auth.passwordChange.submit', 'Set password and continue')}
+              </button>
+            </div>
+          </CxCard>
         </form>
       </div>
     </div>

@@ -130,6 +130,24 @@ class InboundRuntimeTest {
     }
 
     @Test
+    @DisplayName("Each account polls at its own interval, and the connection test resolves its secrets")
+    void accountIntervalAndTest() {
+        long id = administration.create(new InboundAccounts.AccountRequest("scripted", "Fast inbox", 1L, 10L, true,
+                Map.of("host", "mail.example.test", "password", "${MAIL_PASSWORD}", "interval", "5")), "admin").getId();
+        var runtime = instance(start);
+        runtime.runOnce();
+        runtime.runOnce();
+        assertEquals(1, adapter.polls);
+        runtime.useForTests(Runnable::run, Clock.fixed(start.plusSeconds(6), ZoneOffset.UTC));
+        runtime.runOnce();
+        assertEquals(2, adapter.polls, "due after the account's 5 seconds, not the adapter's 60");
+        var check = runtime.test(id);
+        assertTrue(check.ok());
+        assertEquals(List.of("password resolved"), check.details());
+        runtime.shutdown();
+    }
+
+    @Test
     @DisplayName("Only the lease holder reads an account; another instance takes over when the lease expires")
     void leasePerAccount() {
         long id = account();

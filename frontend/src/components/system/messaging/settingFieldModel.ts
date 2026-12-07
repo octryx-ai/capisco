@@ -2,7 +2,7 @@
 export interface SettingField {
   name: string;
   label: string;
-  type: 'TEXT' | 'MULTILINE' | 'NUMBER' | 'BOOLEAN' | 'SELECT' | 'SECRET';
+  type: 'TEXT' | 'MULTILINE' | 'NUMBER' | 'BOOLEAN' | 'SELECT' | 'SECRET' | 'WORKSPACE';
   required: boolean;
   options: string[];
   defaultValue?: string | null;
@@ -42,3 +42,9 @@ export const formProblem = (fields: SettingField[], values: SettingValues): { fi
 /** Only filled values are sent; the server fills defaults and checks again. */
 export const filledValues = (values: SettingValues): SettingValues =>
   Object.fromEntries(Object.entries(values).filter(([, v]) => v.trim() !== '').map(([k, v]) => [k, v.trim()]));
+
+/** A select option written `value|label` as its stored value and shown label; a plain option is both. */
+export const optionParts = (option: string): { value: string; label: string } => {
+  const bar = option.indexOf('|');
+  return bar < 0 ? { value: option, label: option } : { value: option.slice(0, bar), label: option.slice(bar + 1) };
+};

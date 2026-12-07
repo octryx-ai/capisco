@@ -1,7 +1,7 @@
 import React, { useEffect, useState } from 'react';
 import { useTranslation } from 'react-i18next';
 import { Save, X } from 'lucide-react';
-import { Button } from '../../ui';
+import { CxButton } from '../../ui';
 import { errorsOf } from './ontologyApi';
 import type { OntologyApi } from './ontologyApi';
 import type { GlobalAssignment } from './ontologyTypes';
@@ -64,10 +64,10 @@ export const GlobalAssignmentPanel: React.FC<GlobalAssignmentPanelProps> = ({ ap
         </div>
       )}
       <div>
-        <Button size="sm" kind="primary" disabled={busy || !current} onClick={save}>
+        <CxButton size="sm" kind="primary" disabled={busy || !current} onClick={save}>
           <Save className="h-3.5 w-3.5 mr-1" aria-hidden="true" />
           {t('ontology.global.save', { defaultValue: 'Save assignment' })}
-        </Button>
+        </CxButton>
       </div>
       {message && <p className={message.error ? 'ont-errors' : 'ont-hint'} role="status">{message.text}</p>}
     </section>

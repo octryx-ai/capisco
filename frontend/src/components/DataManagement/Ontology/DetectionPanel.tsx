@@ -1,7 +1,7 @@
 import React, { useEffect, useState } from 'react';
 import { useTranslation } from 'react-i18next';
 import { Radar, Square } from 'lucide-react';
-import { Button } from '../../ui';
+import { CxButton } from '../../ui';
 import type { OntologyApi } from './ontologyApi';
 import type { DetectionJob, DetectionSource } from './ontologyTypes';
 
@@ -61,15 +61,15 @@ export const DetectionPanel: React.FC<DetectionPanelProps> = ({ api, workspace, 
         disabled={!admin || !source || running || !source.overlapCheck}
         onChange={e => updateSource({ sampleSize: Number(e.target.value) || 10000 })} />
       {running ? (
-        <Button kind="default" size="sm" onClick={onCancel}>
+        <CxButton kind="default" size="sm" onClick={onCancel}>
           <Square className="h-3.5 w-3.5 mr-1.5" aria-hidden="true" />
           {t('ontology.detection.cancel', { defaultValue: 'Cancel detection' })}
-        </Button>
+        </CxButton>
       ) : (
-        <Button kind="default" size="sm" disabled={!source || busy} onClick={() => source && onDetect(source.id)}>
+        <CxButton kind="default" size="sm" disabled={!source || busy} onClick={() => source && onDetect(source.id)}>
           <Radar className="h-3.5 w-3.5 mr-1.5" aria-hidden="true" />
           {t('ontology.detection.start', { defaultValue: 'Detect' })}
-        </Button>
+        </CxButton>
       )}
       {job && (
         <span className={`ont-job ont-job--${job.state.toLowerCase()}`} role="status">

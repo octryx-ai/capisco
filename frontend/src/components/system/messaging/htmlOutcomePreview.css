@@ -1,0 +1,19 @@
+.msg-html-preview__controls {
+  display: flex;
+  gap: 0.5rem;
+  margin-bottom: 0.75rem;
+}
+
+.msg-html-preview__frame {
+  display: block;
+  width: 100%;
+  height: min(29rem, 53vh);
+  margin: 0 auto;
+  border: 1px solid var(--cx-border, #d9dde5);
+  background: white;
+  color-scheme: light;
+}
+
+.msg-html-preview__frame--phone {
+  width: min(100%, 375px);
+}

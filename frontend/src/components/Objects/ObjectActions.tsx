@@ -1,7 +1,7 @@
 import React, { useState } from 'react';
 import { useTranslation } from 'react-i18next';
 import { Play } from 'lucide-react';
-import { Button } from '../ui';
+import { CxButton } from '../ui';
 import type { ObjectApi } from './objectApi';
 import type { ActionInfo } from './objectTypes';
 
@@ -33,10 +33,10 @@ export const ObjectActions: React.FC<ObjectActionsProps> = ({ api, workspace, ty
   return (
     <div className="obj-actions">
       {actions.map(action => (
-        <Button key={action.key} size="sm" kind="default" disabled={running !== null} onClick={() => run(action)}>
+        <CxButton key={action.key} size="sm" kind="default" disabled={running !== null} onClick={() => run(action)}>
           <Play className="h-3.5 w-3.5 mr-1" aria-hidden="true" />
           {action.label}
-        </Button>
+        </CxButton>
       ))}
       {result && <span role="status" className={result.ok ? 'obj-ok' : 'obj-error-inline'}>{result.text}</span>}
     </div>

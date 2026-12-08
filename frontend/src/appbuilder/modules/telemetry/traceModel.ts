@@ -74,7 +74,11 @@ export const criticalPath = (spans: PlacedSpan[]): Set<string> => {
 
 const PALETTE = ['#2d72d2', '#238551', '#c87619', '#7961db', '#147eb3', '#d1980b', '#c22762', '#29a634', '#9d3f9d', '#00a396'];
 
-/** A stable colour per service name. */
+/** One colour per service of a trace, in the order they first appear, so no two services of a trace share one. */
+export const serviceColors = (services: string[]): Map<string, string> =>
+  new Map([...new Set(services)].map((s, i) => [s, PALETTE[i % PALETTE.length]]));
+
+/** A stable colour per service name, for places that show one service at a time. */
 export const serviceColor = (service: string): string => {
   let h = 0;
   for (let i = 0; i < service.length; i++) h = (h * 31 + service.charCodeAt(i)) >>> 0;

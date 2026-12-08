@@ -4,6 +4,7 @@
   "props.logview.defaultRange": "Range",
   "props.logview.facetFields": "Facets (fields, comma-separated)",
   "props.logview.facetFieldsHint": "severity, service, host, attr.<key> or resource.<key>; empty = no facet panel.",
+  "props.logview.initialFilters": "Start with filters (JSON, optional)",
   "props.logview.initialSearch": "Start with search (optional)",
   "props.logview.limit": "Lines",
   "props.logview.lineActions": "Actions on a line (JSON)",

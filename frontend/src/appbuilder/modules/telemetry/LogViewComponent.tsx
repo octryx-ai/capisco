@@ -13,6 +13,17 @@ import './telemetry.css';
 
 const fields = (text: unknown): string[] => String(text || '').split(',').map((s) => s.trim()).filter(Boolean);
 
+/** Filters the view starts with, as JSON field -> values; anything else is ignored. */
+const startFilters = (text: unknown): Record<string, string[]> => {
+  try {
+    const raw = JSON.parse(String(text || '{}'));
+    if (!raw || typeof raw !== 'object' || Array.isArray(raw)) return {};
+    return Object.fromEntries(Object.entries(raw).map(([k, v]) => [k, (Array.isArray(v) ? v : [v]).map(String)]));
+  } catch {
+    return {};
+  }
+};
+
 /** Search, filter and read the log lines of a telemetry source; a line opens its fields, context, trace and actions. */
 export const LogViewComponent: React.FC<ComponentRenderProps> = ({ component, editMode }) => {
   const { t } = useTranslation();
@@ -22,7 +33,8 @@ export const LogViewComponent: React.FC<ComponentRenderProps> = ({ component, ed
   const v = useLogView({
     queryName: p.queryName, facetFields, defaultRange: String(p.defaultRange || '-1h'),
     limit: Math.min(5000, Number(p.limit) || 300), liveSeconds: Number(p.liveSeconds) || 5,
-    initialQuery: substituteVars(String(p.initialSearch || ''), null), initialTraceId: substituteVars(String(p.traceId || ''), null)
+    initialQuery: substituteVars(String(p.initialSearch || ''), null), initialTraceId: substituteVars(String(p.traceId || ''), null),
+    initialFilters: startFilters(p.initialFilters)
   });
   const [openKey, setOpenKey] = useState<string | null>(null);
   const [context, setContext] = useState<{ key: string; rows: LogRow[] } | null>(null);

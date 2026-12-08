@@ -22,6 +22,8 @@ export function LogViewProperties(p: ComponentPropertiesProps) {
     },
     { kind: 'number', key: 'liveSeconds', placeholder: '5', label: t('props.logview.liveSeconds', { defaultValue: 'Live: reload every (seconds)' }) },
     { key: 'initialSearch', placeholder: 'timeout', label: t('props.logview.initialSearch', { defaultValue: 'Start with search (optional)' }) },
+    { kind: 'code', key: 'initialFilters', rows: 2, placeholder: '{"severity":["ERROR","WARN"]}',
+      label: t('props.logview.initialFilters', { defaultValue: 'Start with filters (JSON, optional)' }) },
     { key: 'traceId', placeholder: '{{params.trace}}', label: t('props.logview.traceId', { defaultValue: 'Only this trace (optional)' }) }
   ];
   const act: FieldItem[] = [

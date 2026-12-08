@@ -1,7 +1,7 @@
 import React, { useMemo, useState } from 'react';
 import { useTranslation } from 'react-i18next';
 import { attributePairs } from './logModel';
-import { criticalPath, durationText, isError, placeSpans, serviceColor, type SpanRow } from './traceModel';
+import { criticalPath, durationText, isError, placeSpans, serviceColors, type SpanRow } from './traceModel';
 import { GraphNodeWorkflowAction } from '../graph/GraphNodeWorkflowAction';
 import type { NodeAction } from '../graph/graphNodeActions';
 
@@ -20,6 +20,8 @@ export const TraceWaterfall: React.FC<Props> = ({ id, rows, logHref, actions }) 
   const [open, setOpen] = useState<string | null>(null);
   const total = Math.max(1, ...spans.map((s) => s.end));
   const services = useMemo(() => [...new Set(spans.map((s) => s.service))], [spans]);
+  const colors = useMemo(() => serviceColors(services), [services]);
+  const serviceColor = (s: string) => colors.get(s) || '#8f99a8';
   const errors = spans.filter((s) => isError(s.status)).length;
   const root = spans[0];
   if (!spans.length) return <p className="apb-tel-status">{t('widget.telemetry.noSpans', { defaultValue: 'No spans for this trace.' })}</p>;

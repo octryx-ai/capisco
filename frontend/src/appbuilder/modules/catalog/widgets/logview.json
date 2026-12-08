@@ -74,6 +74,15 @@
       "description": "Search text the view starts with; ${param.x} allowed."
     },
     {
+      "name": "initialFilters",
+      "in": "properties",
+      "type": "string",
+      "default": "",
+      "setByCreateNew": true,
+      "required": false,
+      "description": "Filters the view starts with, as JSON field -> values, e.g. {\"severity\":[\"ERROR\",\"WARN\"]}; the user can remove them."
+    },
+    {
       "name": "traceId",
       "in": "properties",
       "type": "string",

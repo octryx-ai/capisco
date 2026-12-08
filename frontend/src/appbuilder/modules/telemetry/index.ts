@@ -26,6 +26,7 @@ export const LogViewModule: ComponentModule = {
       limit: 300,
       liveSeconds: 5,
       initialSearch: '',
+      initialFilters: '',
       traceId: '',
       traceLink: '',
       lineActions: ''

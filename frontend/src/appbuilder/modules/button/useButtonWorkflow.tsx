@@ -1,3 +1,4 @@
+import { responseMessage } from '../aggrid/components/workflowResponseView';
 import type { TFunc } from '../../../utils/translateFunction';
 import type { ContainerComponent } from '../../types/component';
 import type { EventChainExecutionResult } from '../../events/types';
@@ -177,11 +178,13 @@ export function useButtonWorkflow({
             success: true,
             message:
               successText ||
+              responseMessage(result?.response) ||
               t('widget.button.ranSuccessfully', {
                 defaultValue: '{{workflow}} ran successfully',
                 workflow: workflowLabel
               }),
             data: result?.data,
+            response: result?.response,
             workflow: workflowLabel
           });
         } else {

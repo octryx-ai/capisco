@@ -11,6 +11,7 @@ export interface LogViewOptions {
   liveSeconds: number;
   initialQuery?: string;
   initialTraceId?: string;
+  initialFilters?: Record<string, string[]>;
 }
 
 const RELATIVE = /^-(\d+)([smhd])$/;
@@ -28,7 +29,7 @@ export const useLogView = (o: LogViewOptions) => {
   const { call, ready } = useTelemetryCall(o.queryName);
   const [range, setRange] = useState<string | { from: number; to: number }>(o.defaultRange || '-1h');
   const [search, setSearch] = useState(o.initialQuery || '');
-  const [include, setInclude] = useState<Record<string, string[]>>({});
+  const [include, setInclude] = useState<Record<string, string[]>>(o.initialFilters || {});
   const [exclude, setExclude] = useState<Record<string, string[]>>({});
   const [traceId, setTraceId] = useState(o.initialTraceId || '');
   const [live, setLive] = useState(false);

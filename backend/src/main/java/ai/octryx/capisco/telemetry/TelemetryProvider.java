@@ -68,6 +68,9 @@ public class TelemetryProvider implements PageDataProvider {
 
     @Override public long minRefreshMs() { return 2000; }
 
+    /** The page chooses the source; a viewer cannot point the query at another one. */
+    @Override public java.util.Set<String> pinnedParams() { return java.util.Set.of("source"); }
+
     @Override
     public PageProviderContract.Rows read(Map<String, String> params, int limit) {
         return read(params, limit, null);

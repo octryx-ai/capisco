@@ -10,6 +10,7 @@ import { CommentModule } from './comment';
 import { ConversationModule } from './conversation';
 import { ObjectFieldsModule } from './objectfields';
 import { ServiceTargetsModule } from './servicetargets';
+import { LogViewModule, TraceViewModule } from './telemetry';
 import { DocumentModule } from './document';
 import { AGGridModule } from './aggrid';
 import { ContentViewTableModule } from './contentviewtable';
@@ -157,6 +158,8 @@ const modules = [
   ConversationModule,
   ObjectFieldsModule,
   ServiceTargetsModule,
+  LogViewModule,
+  TraceViewModule,
   DocumentModule,
   ChartModule,
   ContentViewTableModule,

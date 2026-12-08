@@ -51,6 +51,13 @@ busy the connection pools are.
 (on this instance and on all instances) with a cancel button; `EXPLAIN` and re-run of a logged query; and a trace that
 can be switched on for a while.
 
+Two page data providers put the same on a page, for one table (as its name appears in the SQL):
+
+- **`data.usage`** (`table`, `days` 1-90, default 30): per user the queries that named the table, how many failed,
+  the last one and the average time. Administrators see every user, everybody else only themselves.
+- **`data.access`** (`table`): the datasets whose table or query names it, their workspace and the groups of their
+  access lists (readers and writers). Administrators see every dataset, builders those of their workspaces.
+
 ## Schema modelling
 
 Schema modelling (`/data-management/modelling`): a model of tables that Capisco can plan into a

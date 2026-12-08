@@ -159,6 +159,8 @@
   "widget.iframe.openExternal": "Open the external application",
   "widget.iframe.openInNewTab": "open in a new tab",
   "widget.iframe.reloadFrame": "Reload the frame",
+  "widget.iframe.fullscreen": "Full screen",
+  "widget.iframe.exitFullscreen": "Back to the page (Esc)",
   "widget.iframe.urlIncomplete": "The URL is not complete yet",
   "widget.iframe.waitingFor": "Waiting for values for: {{fields}}",
   "widget.image.unavailable": "Image not available",

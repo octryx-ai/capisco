@@ -85,12 +85,28 @@ export const IframeProperties: React.FC<ComponentPropertiesProps> = ({ component
             ))}
           </select>
         </PropField>
-        {mode !== 'button' &&
+        {mode !== 'button' && (
+          <PropField label={t('props.iframe.fill', { defaultValue: 'Size of the frame' })}>
+            <select value={(props.fill as string) || ''} onChange={event => update('fill', event.target.value)}>
+              <option value="">{t('props.iframe.fillFixed', { defaultValue: 'Fixed height' })}</option>
+              <option value="window">{t('props.iframe.fillWindow', { defaultValue: 'Fill the window below' })}</option>
+            </select>
+          </PropField>
+        )}
+        {mode !== 'button' && props.fill !== 'window' &&
           text(
             'height',
             t('props.iframe.frameHeight', { defaultValue: 'Height of the frame' }),
             t('props.iframe.frameHeightPlaceholder', { defaultValue: '100% or e.g. 600px' })
           )}
+        {mode !== 'button' && (
+          <PropField label={t('props.iframe.showHint', { defaultValue: 'Hint "forbids embedding"' })}>
+            <select value={props.showHint === 'false' ? 'false' : 'true'} onChange={event => update('showHint', event.target.value)}>
+              <option value="true">{t('props.iframe.showHintOn', { defaultValue: 'Show' })}</option>
+              <option value="false">{t('props.iframe.showHintOff', { defaultValue: 'Hide (the app allows embedding)' })}</option>
+            </select>
+          </PropField>
+        )}
         {mode !== 'inline' && (
           <>
             <PropField label={t('props.iframe.openIn', { defaultValue: 'Open in' })}>

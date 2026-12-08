@@ -1,4 +1,4 @@
-import React, { useCallback, useMemo, useState } from 'react';
+import React, { useCallback, useEffect, useMemo, useState } from 'react';
 import { useTranslation } from 'react-i18next';
 import type { ComponentRenderProps } from '../registry';
 import { parseNodeActions } from '../graph/graphNodeActions';
@@ -37,6 +37,13 @@ export const LogViewComponent: React.FC<ComponentRenderProps> = ({ component, ed
   const facetFields = useMemo(() => fields(p.facetFields ?? 'severity,service,host'), [p.facetFields]);
   const actions = useMemo(() => parseNodeActions(p.lineActions), [p.lineActions]);
   const [box, width] = useWidth();
+  // page parameters set later (a selected row, a button's result) are part of the start search: render again
+  const [, setParamsVersion] = useState(0);
+  useEffect(() => {
+    const onParam = () => setParamsVersion(v => v + 1);
+    document.addEventListener('page-param-changed', onParam);
+    return () => document.removeEventListener('page-param-changed', onParam);
+  }, []);
   const v = useLogView({
     queryName: p.queryName, facetFields, defaultRange: String(p.defaultRange || '-1h'),
     limit: Math.min(5000, Number(p.limit) || 300), liveSeconds: Number(p.liveSeconds) || 5,

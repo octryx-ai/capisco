@@ -1,16 +1,40 @@
-import React, { useCallback, useEffect, useMemo, useState } from 'react';
+import React, { useCallback, useEffect, useMemo, useRef, useState } from 'react';
 import { useTranslation } from 'react-i18next';
-import { ExternalLink, AlertTriangle, RefreshCw } from 'lucide-react';
+import { ExternalLink, AlertTriangle, RefreshCw, Maximize2, Minimize2 } from 'lucide-react';
 import { ComponentRenderProps } from '../registry';
 import { resolveAll, resolveI18n } from '../../utils/textResolve';
 import { safeUrl } from '../../utils/safeHtml';
 
 /**
- * Embed or open an external application. The URL is built from a template with placeholders, e.g.
- * https://host/path?
+ * Embed or open an external application. The URL is built from a template with placeholders; with fill 'window' the
+ * app takes the rest of the window, and the full-screen button shows it alone until Esc.
  */
 
 const DEFAULT_SANDBOX = 'allow-scripts allow-forms allow-popups allow-same-origin';
+
+/**
+ * Height that fills the window below the frame's top edge (fill 'window'), following window resizes and content
+ * above it changing height; null when the widget keeps its configured height.
+ */
+const useWindowFill = (enabled: boolean, box: React.RefObject<HTMLDivElement>): number | null => {
+  const [height, setHeight] = useState<number | null>(null);
+  useEffect(() => {
+    if (!enabled) return undefined;
+    const measure = () => {
+      const top = box.current ? box.current.getBoundingClientRect().top : 0;
+      setHeight(Math.max(420, Math.floor(window.innerHeight - Math.max(0, top) - 24)));
+    };
+    measure();
+    window.addEventListener('resize', measure);
+    const observer = typeof ResizeObserver !== 'undefined' ? new ResizeObserver(measure) : null;
+    observer?.observe(document.body);
+    return () => {
+      window.removeEventListener('resize', measure);
+      observer?.disconnect();
+    };
+  }, [enabled, box]);
+  return height;
+};
 
 export const IframeComponent: React.FC<ComponentRenderProps> = ({ component, editMode }) => {
   const { t } = useTranslation();
@@ -24,6 +48,34 @@ export const IframeComponent: React.FC<ComponentRenderProps> = ({ component, edi
 
   const [row, setRow] = useState<any>(null);
   const [reloadKey, setReloadKey] = useState(0);
+  const box = useRef<HTMLDivElement>(null);
+  const frameBox = useRef<HTMLDivElement>(null);
+  const [fullscreen, setFullscreen] = useState(false);
+  const fillHeight = useWindowFill(props.fill === 'window' && !editMode, frameBox);
+  const showHint = props.showHint !== 'false';
+
+  useEffect(() => {
+    const onChange = () => setFullscreen(document.fullscreenElement === box.current);
+    document.addEventListener('fullscreenchange', onChange);
+    return () => document.removeEventListener('fullscreenchange', onChange);
+  }, []);
+
+  /** The whole widget (title bar and app) fills the screen; Esc or the same button returns to the page. */
+  const toggleFullscreen = useCallback(() => {
+    if (document.fullscreenElement) {
+      void document.exitFullscreen?.();
+    } else {
+      void box.current?.requestFullscreen?.().catch(() => undefined);
+    }
+  }, []);
+
+  // A page parameter set later (a button's result, a selection) changes the address: render it again
+  const [paramsVersion, setParamsVersion] = useState(0);
+  useEffect(() => {
+    const onParam = () => setParamsVersion(v => v + 1);
+    document.addEventListener('page-param-changed', onParam);
+    return () => document.removeEventListener('page-param-changed', onParam);
+  }, []);
 
   // React to row selection: the URL usually depends on an id
   useEffect(() => {
@@ -47,7 +99,7 @@ export const IframeComponent: React.FC<ComponentRenderProps> = ({ component, edi
     if (resolved.includes('${') || resolved.includes('{{')) return '';
     // A row value must not turn the frame into javascript: or data: content.
     return safeUrl(resolved) ?? '';
-  }, [template, row]);
+  }, [template, row, paramsVersion]);
 
   /** If a placeholder value is missing the URL is incomplete - do not load. */
   const missingValues = useMemo(() => {
@@ -59,7 +111,7 @@ export const IframeComponent: React.FC<ComponentRenderProps> = ({ component, edi
       return !single || single.trim() === '';
     });
     return resolvedSingle;
-  }, [template, row]);
+  }, [template, row, paramsVersion]);
 
   const ready = !!url && missingValues.length === 0 && (!requireSelection || !!row);
 
@@ -80,7 +132,7 @@ export const IframeComponent: React.FC<ComponentRenderProps> = ({ component, edi
 
   const label = resolveI18n(props.buttonLabel as string, t) || t('widget.iframe.openExternal', { defaultValue: 'Open the external application' });
   const title = resolveI18n(component.content || '', t);
-  const height = String(props.height || '100%');
+  const height = fullscreen ? '100%' : fillHeight !== null ? `${fillHeight}px` : String(props.height || '100%');
 
   const button = (
     <button
@@ -123,7 +175,8 @@ export const IframeComponent: React.FC<ComponentRenderProps> = ({ component, edi
   );
 
   return (
-    <div style={{ display: 'flex', flexDirection: 'column', height: '100%', gap: 8 }}>
+    <div ref={box} style={{ display: 'flex', flexDirection: 'column', height: '100%', gap: 8,
+      ...(fullscreen ? { background: 'var(--apb-surface, #ffffff)', padding: 8 } : {}) }}>
       {(title || mode !== 'inline' || editMode) && (
         <div style={{ display: 'flex', alignItems: 'center', gap: 8 }}>
           {title && <span style={{ fontSize: '14px', fontWeight: 600, color: 'var(--apb-text, #4a5058)' }}>{title}</span>}
@@ -143,6 +196,25 @@ export const IframeComponent: React.FC<ComponentRenderProps> = ({ component, edi
               title={t('widget.iframe.reloadFrame', { defaultValue: 'Reload the frame' })}
             >
               <RefreshCw size={13} />
+            </button>
+          )}
+          {mode !== 'button' && ready && (
+            <button
+              onClick={toggleFullscreen}
+              aria-pressed={fullscreen}
+              style={{
+                color: 'var(--apb-text, #4a5058)',
+                border: '1px solid var(--apb-border, #e8e9ec)',
+                background: 'var(--apb-surface, #ffffff)',
+                borderRadius: 'var(--apb-radius-sm)',
+                padding: '4px 6px',
+                cursor: 'pointer'
+              }}
+              title={fullscreen
+                ? t('widget.iframe.exitFullscreen', { defaultValue: 'Back to the page (Esc)' })
+                : t('widget.iframe.fullscreen', { defaultValue: 'Full screen' })}
+            >
+              {fullscreen ? <Minimize2 size={13} /> : <Maximize2 size={13} />}
             </button>
           )}
         </div>
@@ -191,6 +263,7 @@ export const IframeComponent: React.FC<ComponentRenderProps> = ({ component, edi
               : t('widget.iframe.frameNoUrl', { defaultValue: 'Frame (set the URL in the properties)' })}
           </div>
         ) : ready ? (
+          <div ref={frameBox} style={{ flex: 1, display: 'flex', minHeight: 0 }}>
           <iframe
             key={reloadKey}
             src={url}
@@ -207,10 +280,12 @@ export const IframeComponent: React.FC<ComponentRenderProps> = ({ component, edi
             sandbox={useSandbox ? (props.sandboxFlags as string) || DEFAULT_SANDBOX : undefined}
             referrerPolicy="no-referrer"
             loading="lazy"
+            allow="clipboard-read; clipboard-write; fullscreen"
           />
+          </div>
         ) : null)}
 
-      {mode !== 'button' && !editMode && ready && (
+      {mode !== 'button' && !editMode && ready && showHint && !fullscreen && (
         <div style={{ fontSize: '11px', color: 'var(--apb-muted, #656c7a)' }}>
           {t('props.iframe.blockedHint', { defaultValue: 'If nothing appears, the target application forbids embedding -' })}{' '}
           <button

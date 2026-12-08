@@ -1,0 +1,126 @@
+{
+  "type": "telemetrystat",
+  "label": "Telemetry value",
+  "category": "Data",
+  "purpose": "ONE NUMBER of a telemetry page query over the page's time range, with its trend as a sparkline and a threshold colour: e.g. requests per second (per_second, mean), share of failed calls (errors/calls = share of two sums in %), worst p95 latency (p95_ms, highest) or error log lines (count of a histogram, total). Follows the page's time range and live refresh. Use stat for numbers from SQL, timeseries for the full chart.",
+  "data": {
+    "needsQuery": true,
+    "queryProperty": "queryName",
+    "expects": "many rows",
+    "notes": "A named page query of a telemetry provider with a time column, e.g. telemetry.traces view rates or telemetry.logs view histogram; values are summed over series per bucket first."
+  },
+  "properties": [
+    {
+      "name": "content",
+      "in": "component",
+      "type": "string",
+      "default": "Value",
+      "setByCreateNew": true,
+      "required": false,
+      "description": "Title above the number; 't:key' allowed."
+    },
+    {
+      "name": "queryName",
+      "in": "properties",
+      "type": "string",
+      "default": "",
+      "setByCreateNew": true,
+      "required": false,
+      "description": "Named page query of a telemetry provider with a time column."
+    },
+    {
+      "name": "valueField",
+      "in": "properties",
+      "type": "string",
+      "default": "value",
+      "setByCreateNew": true,
+      "required": false,
+      "description": "Column with the value, or a/b for the share of two sums in percent (errors/calls)."
+    },
+    {
+      "name": "reduce",
+      "in": "properties",
+      "type": "string",
+      "default": "avg",
+      "setByCreateNew": true,
+      "required": false,
+      "description": "Over the range: avg (mean), sum (total), max, min or last."
+    },
+    {
+      "name": "unit",
+      "in": "properties",
+      "type": "string",
+      "default": "short",
+      "setByCreateNew": true,
+      "required": false,
+      "description": "short, percent, percentunit, ms, s, reqps, bytes or none (a/b defaults to percent)."
+    },
+    {
+      "name": "decimals",
+      "in": "properties",
+      "type": "string",
+      "default": "",
+      "setByCreateNew": true,
+      "required": false,
+      "description": "Fixed decimals; empty = automatic."
+    },
+    {
+      "name": "thresholds",
+      "in": "properties",
+      "type": "string",
+      "default": "",
+      "setByCreateNew": true,
+      "required": false,
+      "description": "Colour from a value on, e.g. 1:warning, 5:critical."
+    },
+    {
+      "name": "caption",
+      "in": "properties",
+      "type": "string",
+      "default": "",
+      "setByCreateNew": true,
+      "required": false,
+      "description": "Small text under the number, e.g. 'all services'."
+    },
+    {
+      "name": "defaultRange",
+      "in": "properties",
+      "type": "string",
+      "default": "-1h",
+      "setByCreateNew": true,
+      "required": false,
+      "description": "Range when the page has no time range of its own: -15m, -1h, -6h, -24h or -7d."
+    }
+  ],
+  "events": {
+    "emits": [],
+    "listensTo": [],
+    "eventHandlers": []
+  },
+  "minimalExample": {
+    "type": "telemetrystat",
+    "content": "Requests per second",
+    "properties": {
+      "queryName": "rates",
+      "valueField": "per_second",
+      "unit": "reqps"
+    }
+  },
+  "fullExample": {
+    "type": "telemetrystat",
+    "content": "Failed requests",
+    "properties": {
+      "queryName": "rates",
+      "valueField": "errors/calls",
+      "reduce": "avg",
+      "unit": "percent",
+      "thresholds": "1:warning, 5:critical",
+      "caption": "share of all calls",
+      "defaultRange": "-24h"
+    }
+  },
+  "pitfalls": [
+    "Mean of a latency percentile across services is meaningless; use max for p95_ms.",
+    "A total (sum) over a range without rows shows 0; other reductions show a dash."
+  ]
+}

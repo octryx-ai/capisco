@@ -93,7 +93,7 @@ final class ExportKinds {
             // Not the datasets of a source marked "local only": that source does not travel, so neither does what
             // stands on it.
             new ExportKind("datasets", "datasets",
-                    List.of("uuid", "name", "description", "type", "table_name", "query"), "name",
+                    List.of("uuid", "name", "description", "type", "table_name", "query", "telemetry"), "name",
                     "LEFT JOIN datasources q ON q.id = t.datasource_id " + OWNER_JOIN
                             + " WHERE NOT coalesce(q.local_only, false) ORDER BY ow.workspace_key NULLS FIRST, t.id",
                     List.of(new Reference("datasourceName", "q.name"), OWNER)),

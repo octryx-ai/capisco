@@ -25,6 +25,7 @@ Capisco is an alpha (0.0.x): expect breaking changes, and do not run it with pro
 - [Ontology](ontology.md) - business objects, relations, taxonomies, object pages, record fields; the
   [ontology file](ontology-file.md)
 - [Connectors](connectors.md) - calling other services, egress policy, audit
+- [Telemetry and monitoring](telemetry.md) - logs, traces and metrics on pages: search, time series, service map
 
 ## Team work
 

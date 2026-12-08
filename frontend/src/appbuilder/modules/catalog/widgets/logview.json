@@ -1,0 +1,165 @@
+{
+  "type": "logview",
+  "label": "Log view",
+  "category": "Data",
+  "purpose": "Search, filter and read the LOG LINES of a telemetry source (ClickHouse with the OpenTelemetry tables, Loki, Elasticsearch ... through one provider): a SEARCH LINE with field:value tokens, -field:value exclusions and quoted text plus suggestions, facets with counts and share bars that write into the search line, log volume per severity with axes (drag to zoom the page's time range), a table with chosen columns, and a SIDE WINDOW per line with its fields (filter, leave out, show as column), the lines around it, its TRACE as a waterfall and actions that START WORKFLOWS. Follows the page's time range, live refresh and filters. Use traceview for traces, timeseries for metrics and rates.",
+  "data": {
+    "needsQuery": true,
+    "queryProperty": "queryName",
+    "expects": "many rows",
+    "notes": "Only a named page query of the provider telemetry.logs whose param source names the telemetry source (dataset:<name> or connector:<target>); the widget adds view, q, include, exclude, from, to itself. The source is pinned: viewers cannot point the query elsewhere, and the source's tenant rule applies to every read."
+  },
+  "properties": [
+    {
+      "name": "content",
+      "in": "component",
+      "type": "string",
+      "default": "Logs",
+      "setByCreateNew": true,
+      "required": false,
+      "description": "Widget title; 't:key' allowed. Empty = no title."
+    },
+    {
+      "name": "queryName",
+      "in": "properties",
+      "type": "string",
+      "default": "",
+      "setByCreateNew": true,
+      "required": true,
+      "description": "Named page query of the provider telemetry.logs (param source = dataset:<name> or connector:<target>)."
+    },
+    {
+      "name": "facetFields",
+      "in": "properties",
+      "type": "string",
+      "default": "severity,service,host",
+      "setByCreateNew": true,
+      "required": false,
+      "description": "Fields with value counts in the facet panel, comma-separated: severity, service, host, attr.<key>, resource.<key>. Empty = no facet panel."
+    },
+    {
+      "name": "defaultRange",
+      "in": "properties",
+      "type": "string",
+      "default": "-1h",
+      "setByCreateNew": true,
+      "required": false,
+      "description": "Range when the page has no time range of its own: -15m, -1h, -6h, -24h or -7d."
+    },
+    {
+      "name": "limit",
+      "in": "properties",
+      "type": "number",
+      "default": 300,
+      "setByCreateNew": true,
+      "required": false,
+      "description": "Most lines loaded (up to 5000); the status says when more match."
+    },
+    {
+      "name": "liveSeconds",
+      "in": "properties",
+      "type": "number",
+      "default": 5,
+      "setByCreateNew": true,
+      "required": false,
+      "description": "Live reload interval in seconds when the page has no time range of its own (at least 2)."
+    },
+    {
+      "name": "initialSearch",
+      "in": "properties",
+      "type": "string",
+      "default": "",
+      "setByCreateNew": true,
+      "required": false,
+      "description": "Search the view starts with, in the search language, e.g. severity:ERROR \"timed out\"; ${param.x} allowed."
+    },
+    {
+      "name": "initialFilters",
+      "in": "properties",
+      "type": "string",
+      "default": "",
+      "setByCreateNew": true,
+      "required": false,
+      "description": "Filters the view starts with, as JSON field -> values, e.g. {\"severity\":[\"ERROR\",\"WARN\"]}; the user can remove them."
+    },
+    {
+      "name": "traceId",
+      "in": "properties",
+      "type": "string",
+      "default": "",
+      "setByCreateNew": true,
+      "required": false,
+      "description": "Only the lines of this trace, e.g. {{params.trace}}; the user can remove it."
+    },
+    {
+      "name": "columns",
+      "in": "properties",
+      "type": "string",
+      "default": "",
+      "setByCreateNew": true,
+      "required": false,
+      "description": "Extra columns of the table, comma-separated: attr.<key>, resource.<key> or host; viewers can add more from the side window."
+    },
+    {
+      "name": "traceLink",
+      "in": "properties",
+      "type": "string",
+      "default": "",
+      "setByCreateNew": true,
+      "required": false,
+      "description": "Page link for 'Open trace' with {trace_id}, e.g. /app/ops/trace?trace={trace_id}; empty = no link."
+    },
+    {
+      "name": "traceQueryName",
+      "in": "properties",
+      "type": "string",
+      "default": "",
+      "setByCreateNew": true,
+      "required": false,
+      "description": "Page query of telemetry.traces: the side window of a line shows its trace as a waterfall. Empty = no trace tab."
+    },
+    {
+      "name": "lineActions",
+      "in": "properties",
+      "type": "string",
+      "default": "",
+      "setByCreateNew": true,
+      "required": false,
+      "description": "JSON list of actions on an opened line: {label, workflow:{workflowName}} starts the workflow with the line as selectedRow, like a page button."
+    }
+  ],
+  "events": {
+    "emits": [],
+    "listensTo": [],
+    "eventHandlers": []
+  },
+  "minimalExample": {
+    "type": "logview",
+    "content": "Logs",
+    "properties": {
+      "queryName": "logs"
+    }
+  },
+  "fullExample": {
+    "type": "logview",
+    "content": "Payment errors",
+    "properties": {
+      "queryName": "logs",
+      "facetFields": "severity,service,host,attr.payment.provider",
+      "defaultRange": "-6h",
+      "limit": 500,
+      "liveSeconds": 5,
+      "initialSearch": "timed out",
+      "traceLink": "/app/ops/trace?trace={trace_id}",
+      "lineActions": "[{\"label\":\"Open incident\",\"workflow\":{\"workflowName\":\"Open incident from log line\"}}]",
+      "columns": "attr.http.route",
+      "traceQueryName": "traces"
+    }
+  },
+  "pitfalls": [
+    "The page query must use the provider telemetry.logs; a SQL query does not work.",
+    "Facet fields over masked attributes are refused by the server.",
+    "On a page with 'Time range & filters' the widget follows the page and shows no range of its own; header filters apply only when their name (or field) is a telemetry field such as service or severity.",
+    "Typed search runs on Enter, not on every key."
+  ]
+}

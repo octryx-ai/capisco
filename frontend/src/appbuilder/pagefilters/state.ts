@@ -16,6 +16,13 @@ const subscribe = (l: () => void) => { listeners.add(l); return () => { listener
 const notify = () => listeners.forEach(l => l());
 
 export const getHeaderState = (): HeaderState => current.state;
+export const getHeaderDef = (): PageFiltersDef | null => current.def;
+
+/** A widget asks the header for a change (a chart zoomed into a range); the header applies it like the viewer's pick. */
+export const HEADER_SET = 'appbuilder-header-set';
+export const requestHeaderChange = (patch: Partial<HeaderState>): void => {
+  if (typeof document !== 'undefined') document.dispatchEvent(new CustomEvent(HEADER_SET, { detail: patch }));
+};
 
 /** The values the header publishes right now (the filter bar keeps them when it writes its own). */
 export const headerValues = (): Record<string, string> => {
@@ -76,3 +83,4 @@ export const resetHeader = (): void => {
 };
 
 export const useHeaderState = (): HeaderState => useSyncExternalStore(subscribe, getHeaderState, getHeaderState);
+export const useHeaderDef = (): PageFiltersDef | null => useSyncExternalStore(subscribe, getHeaderDef, getHeaderDef);

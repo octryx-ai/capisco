@@ -10,7 +10,8 @@ import java.util.Map;
 /** Request context and response shapes of the internal workflow execution endpoints. */
 final class InternalWorkflowRequests {
 
-    private static final String[] PASS_THROUGH = {"status", "pauseReason", "pausedNodeId", "approvalId", "jobId", "scheduledTime"};
+    private static final String[] PASS_THROUGH = {"status", "pauseReason", "pausedNodeId", "approvalId", "jobId", "scheduledTime",
+            "response"};
 
     private InternalWorkflowRequests() {
     }

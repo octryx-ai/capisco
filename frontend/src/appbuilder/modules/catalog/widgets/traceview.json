@@ -1,0 +1,124 @@
+{
+  "type": "traceview",
+  "label": "Trace view",
+  "category": "Data",
+  "purpose": "The TRACES of a telemetry source: a search line (service:, status:Error, duration>500ms, free text on the operation), durations over time as a SCATTER (errors red, drag zooms the page's time range, a click opens the trace), a list with duration bars and service colours, and one trace as a WATERFALL in a side window with the span tree, critical path, span details, its LOG LINES and span actions that START WORKFLOWS. With traceId bound to a page parameter it shows that trace straight away. Use logview for log lines, graph on telemetry.traces (view edges) for the service map, timeseries on view rates for RED charts.",
+  "data": {
+    "needsQuery": true,
+    "queryProperty": "queryName",
+    "expects": "many rows",
+    "notes": "Only a named page query of the provider telemetry.traces whose param source names the telemetry source; the widget sets view (list or trace), traceId and the filters itself."
+  },
+  "properties": [
+    {
+      "name": "content",
+      "in": "component",
+      "type": "string",
+      "default": "Traces",
+      "setByCreateNew": true,
+      "required": false,
+      "description": "Widget title; 't:key' allowed. Empty = no title."
+    },
+    {
+      "name": "queryName",
+      "in": "properties",
+      "type": "string",
+      "default": "",
+      "setByCreateNew": true,
+      "required": true,
+      "description": "Named page query of the provider telemetry.traces (param source = dataset:<name> or connector:<target>)."
+    },
+    {
+      "name": "traceId",
+      "in": "properties",
+      "type": "string",
+      "default": "",
+      "setByCreateNew": true,
+      "required": false,
+      "description": "Show this trace instead of the list, e.g. {{params.trace}}."
+    },
+    {
+      "name": "defaultRange",
+      "in": "properties",
+      "type": "string",
+      "default": "-1h",
+      "setByCreateNew": true,
+      "required": false,
+      "description": "Range when the page has no time range of its own: -15m, -1h, -6h, -24h or -7d."
+    },
+    {
+      "name": "limit",
+      "in": "properties",
+      "type": "number",
+      "default": 300,
+      "setByCreateNew": true,
+      "required": false,
+      "description": "Most traces in the list and the scatter (up to 2000)."
+    },
+    {
+      "name": "initialSearch",
+      "in": "properties",
+      "type": "string",
+      "default": "",
+      "setByCreateNew": true,
+      "required": false,
+      "description": "Search the list starts with, e.g. status:Error duration>500ms."
+    },
+    {
+      "name": "logQueryName",
+      "in": "properties",
+      "type": "string",
+      "default": "",
+      "setByCreateNew": true,
+      "required": false,
+      "description": "Page query of telemetry.logs: the trace window gets a tab with the trace's log lines. Empty = no log tab."
+    },
+    {
+      "name": "logLink",
+      "in": "properties",
+      "type": "string",
+      "default": "",
+      "setByCreateNew": true,
+      "required": false,
+      "description": "Page link for 'Logs of this span' with {trace_id} and {span_id}; empty = no link."
+    },
+    {
+      "name": "spanActions",
+      "in": "properties",
+      "type": "string",
+      "default": "",
+      "setByCreateNew": true,
+      "required": false,
+      "description": "JSON list of actions on an opened span: {label, workflow:{workflowName}} starts the workflow with the span as selectedRow."
+    }
+  ],
+  "events": {
+    "emits": [],
+    "listensTo": [],
+    "eventHandlers": []
+  },
+  "minimalExample": {
+    "type": "traceview",
+    "content": "Traces",
+    "properties": {
+      "queryName": "traces"
+    }
+  },
+  "fullExample": {
+    "type": "traceview",
+    "content": "Trace",
+    "properties": {
+      "queryName": "traces",
+      "traceId": "{{params.trace}}",
+      "logLink": "/app/ops/logs?trace={trace_id}",
+      "spanActions": "[{\"label\":\"Open incident\",\"workflow\":{\"workflowName\":\"Open incident from span\"}}]",
+      "logQueryName": "logs",
+      "initialSearch": "status:Error"
+    }
+  },
+  "pitfalls": [
+    "The page query must use the provider telemetry.traces.",
+    "status:Error and service: filter the ROOT span of a trace; a trace whose error sits deeper shows up through its error count.",
+    "On a page with 'Time range & filters' the list follows the page's range."
+  ]
+}

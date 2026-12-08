@@ -38,6 +38,10 @@ workflow nodes, settings, security and endpoints.
 - **Conversations and team work** - conversations on records with internal notes, attachments, an outbox, watchers,
   search, snippets, merge and split, and workspace events that start workflows. Channels such as mail come from
   modules. See [docs/conversations.md](docs/conversations.md) and [docs/team-work.md](docs/team-work.md).
+- **Telemetry and monitoring** - logs, traces and metrics on ordinary pages: a log search with facets and a side
+  window per line, traces as points and waterfalls, time series with a shared crosshair and drag-to-zoom, values with
+  thresholds and a service map, all under the tenant rules. ClickHouse with the OpenTelemetry tables works out of the
+  box; modules add other sources. See [docs/telemetry.md](docs/telemetry.md).
 - **Modules** - jars that add connector types, inbound adapters, message channels, workflow nodes and settings
   screens through a small API. See [docs/modules.md](docs/modules.md).
 - **Administration** - users, groups, roles, tenants, row-level access, applications and navigation, workspaces (each
@@ -126,6 +130,9 @@ What a module can contribute today:
   `WorkflowExtensionProvider`: long-running readers (lease per account, health, backoff), senders for the
   transactional outbox, and workflow trigger and node types. They use the core's conversation, attachment and outbox
   contracts through `MessagingHost`; see [docs/modules.md](docs/modules.md).
+- **Telemetry sources** - a connector that also implements `TelemetryConnector` reads logs, spans and metrics in the
+  shapes of `ai.octryx.capisco.moduleapi.telemetry`; pages then use it as `connector:<target>`, see
+  [docs/telemetry.md](docs/telemetry.md).
 - **Settings screens** - `AdminSectionProvider`: record lists, forms and buttons the host renders under
   Administration → Messaging (personal ones on the profile page). Mail (IMAP, SMTP, OAuth) is such a module; see
   [docs/mail-setup.md](docs/mail-setup.md).

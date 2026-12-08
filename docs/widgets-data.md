@@ -5,7 +5,7 @@ Tables, lists, records, maps, graphs, conversations and object widgets that show
 Generated from the widget catalogue of the App Builder; do not edit by hand. How pages, queries and buttons
 work: [Page queries, buttons and scripts](page-queries.md). All families: [Widgets](widgets.md).
 
-[AG Grid Table](#ag-grid-table-aggrid) · [Approvals](#approvals-approvalpanel) · [Attachments](#attachments-document) · [Authorized context links](#authorized-context-links-contextlinks) · [Badge](#badge-badge) · [Big number](#big-number-bignumber) · [Boxplot](#boxplot-boxplot) · [Chart](#chart-chart) · [Chord](#chord-chord) · [Code viewer](#code-viewer-codeviewer) · [Comments](#comments-comment) · [Confusion matrix](#confusion-matrix-confusion) · [Content View Table](#content-view-table-contentviewtable) · [Conversation](#conversation-conversation) · [Country context](#country-context-countrycontext) · [Country history](#country-history-countryhistory) · [Distribution (histogram)](#distribution-histogram-histogram) · [Event timeline](#event-timeline-eventtimeline) · [External page](#external-page-iframe) · [Field/value table](#fieldvalue-table-keyvalue) · [Flow diagram](#flow-diagram-sankey) · [Funnel](#funnel-funnel) · [Gauge](#gauge-gauge) · [Graph](#graph-graph) · [Grid (heatmap)](#grid-heatmap-heatmap) · [Icon](#icon-icon) · [Image](#image-image) · [Indicator list](#indicator-list-signallist) · [JSON viewer](#json-viewer-jsonviewer) · [List](#list-list) · [Map (geo)](#map-geo-geomap) · [Object fields](#object-fields-objectfields) · [Parallel coordinates](#parallel-coordinates-parcoords) · [Pivot table](#pivot-table-pivot) · [Query monitor](#query-monitor-querymonitor) · [Record milestones](#record-milestones-recordtimeline) · [Record summary](#record-summary-recordsummary) · [Reference comparison](#reference-comparison-referencecomparison) · [ROC curve](#roc-curve-roc) · [Scatter plot](#scatter-plot-scatter) · [Service targets](#service-targets-servicetargets) · [Status timeline](#status-timeline-statetimeline) · [Timeline](#timeline-timeline) · [Tree](#tree-tree) · [Value table](#value-table-delimitedtable) · [Waterfall](#waterfall-waterfall) · [Word cloud](#word-cloud-wordcloud)
+[AG Grid Table](#ag-grid-table-aggrid) · [Approvals](#approvals-approvalpanel) · [Attachments](#attachments-document) · [Authorized context links](#authorized-context-links-contextlinks) · [Badge](#badge-badge) · [Big number](#big-number-bignumber) · [Boxplot](#boxplot-boxplot) · [Chart](#chart-chart) · [Chord](#chord-chord) · [Code viewer](#code-viewer-codeviewer) · [Comments](#comments-comment) · [Confusion matrix](#confusion-matrix-confusion) · [Content View Table](#content-view-table-contentviewtable) · [Conversation](#conversation-conversation) · [Country context](#country-context-countrycontext) · [Country history](#country-history-countryhistory) · [Distribution (histogram)](#distribution-histogram-histogram) · [Event timeline](#event-timeline-eventtimeline) · [External page](#external-page-iframe) · [Field/value table](#fieldvalue-table-keyvalue) · [Flow diagram](#flow-diagram-sankey) · [Funnel](#funnel-funnel) · [Gauge](#gauge-gauge) · [Graph](#graph-graph) · [Grid (heatmap)](#grid-heatmap-heatmap) · [Icon](#icon-icon) · [Image](#image-image) · [Indicator list](#indicator-list-signallist) · [JSON viewer](#json-viewer-jsonviewer) · [List](#list-list) · [Log view](#log-view-logview) · [Map (geo)](#map-geo-geomap) · [Object fields](#object-fields-objectfields) · [Parallel coordinates](#parallel-coordinates-parcoords) · [Pivot table](#pivot-table-pivot) · [Query monitor](#query-monitor-querymonitor) · [Record milestones](#record-milestones-recordtimeline) · [Record summary](#record-summary-recordsummary) · [Reference comparison](#reference-comparison-referencecomparison) · [ROC curve](#roc-curve-roc) · [Scatter plot](#scatter-plot-scatter) · [Service targets](#service-targets-servicetargets) · [Status timeline](#status-timeline-statetimeline) · [Telemetry value](#telemetry-value-telemetrystat) · [Time series](#time-series-timeseries) · [Timeline](#timeline-timeline) · [Trace view](#trace-view-traceview) · [Tree](#tree-tree) · [Value table](#value-table-delimitedtable) · [Waterfall](#waterfall-waterfall) · [Word cloud](#word-cloud-wordcloud)
 
 ## AG Grid Table (`aggrid`)
 
@@ -1707,6 +1707,50 @@ Minimal example:
 }
 ```
 
+## Log view (`logview`)
+
+Search, filter and read the LOG LINES of a telemetry source (ClickHouse with the OpenTelemetry tables, Loki, Elasticsearch ... through one provider): a SEARCH LINE with field:value tokens, -field:value exclusions and quoted text plus suggestions, facets with counts and share bars that write into the search line, log volume per severity with axes (drag to zoom the page's time range), a table with chosen columns, and a SIDE WINDOW per line with its fields (filter, leave out, show as column), the lines around it, its TRACE as a waterfall and actions that START WORKFLOWS. Follows the page's time range, live refresh and filters. Use traceview for traces, timeseries for metrics and rates.
+
+**Data:** a page query (property `queryName`), many rows.
+
+Only a named page query of the provider telemetry.logs whose param source names the telemetry source (dataset:<name> or connector:<target>); the widget adds view, q, include, exclude, from, to itself. The source is pinned: viewers cannot point the query elsewhere, and the source's tenant rule applies to every read.
+
+| Property | Type | Default | Description |
+| --- | --- | --- | --- |
+| `content` | string | `Logs` | Widget title; 't:key' allowed. Empty = no title. |
+| `queryName` (required) | string |  | Named page query of the provider telemetry.logs (param source = dataset:<name> or connector:<target>). |
+| `facetFields` | string | `severity,service,host` | Fields with value counts in the facet panel, comma-separated: severity, service, host, attr.<key>, resource.<key>. Empty = no facet panel. |
+| `defaultRange` | string | `-1h` | Range when the page has no time range of its own: -15m, -1h, -6h, -24h or -7d. |
+| `limit` | number | `300` | Most lines loaded (up to 5000); the status says when more match. |
+| `liveSeconds` | number | `5` | Live reload interval in seconds when the page has no time range of its own (at least 2). |
+| `initialSearch` | string |  | Search the view starts with, in the search language, e.g. severity:ERROR "timed out"; ${param.x} allowed. |
+| `initialFilters` | string |  | Filters the view starts with, as JSON field -> values, e.g. {"severity":["ERROR","WARN"]}; the user can remove them. |
+| `traceId` | string |  | Only the lines of this trace, e.g. {{params.trace}}; the user can remove it. |
+| `columns` | string |  | Extra columns of the table, comma-separated: attr.<key>, resource.<key> or host; viewers can add more from the side window. |
+| `traceLink` | string |  | Page link for 'Open trace' with {trace_id}, e.g. /app/ops/trace?trace={trace_id}; empty = no link. |
+| `traceQueryName` | string |  | Page query of telemetry.traces: the side window of a line shows its trace as a waterfall. Empty = no trace tab. |
+| `lineActions` | string |  | JSON list of actions on an opened line: {label, workflow:{workflowName}} starts the workflow with the line as selectedRow, like a page button. |
+
+**Pitfalls:**
+
+- The page query must use the provider telemetry.logs; a SQL query does not work.
+- Facet fields over masked attributes are refused by the server.
+- On a page with 'Time range & filters' the widget follows the page and shows no range of its own; header filters apply only when their name (or field) is a telemetry field such as service or severity.
+- Typed search runs on Enter, not on every key.
+
+Minimal example:
+
+```json
+{
+  "id": "logview",
+  "type": "logview",
+  "content": "Logs",
+  "properties": {
+    "queryName": "logs"
+  }
+}
+```
+
 ## Map (geo) (`geomap`)
 
 Leaflet map with layers (mapLayer). 'points' (default): circle markers at latitude/longitude (size by value, colour by category, popup per point), optionally a route (points joined in order, with an optional highlight for segments above a speed limit) with a focus point and distance-ring buttons. 'flows': arcs between two places - country codes (ISO2/ISO3/numeric, e.g. origin country -> delivery country) or four coordinate columns - width linear in the value, arrow heads, strongest 400 drawn. 'density': many lat/lon points as hexagons, re-binned in screen pixels on every zoom (zoom-aware), colour = rows or folded value per cell. 'shapes': polygons/lines/points from a column holding GeoJSON, validated and size-capped before drawing, fill by value or category. Background (basemap): bundled Natural Earth country outlines (no request leaves the app) or map tiles (tileUrl). For countries filled by value use choropleth; for the countries of one record countrycontext.
@@ -2295,6 +2339,92 @@ Minimal example:
 }
 ```
 
+## Telemetry value (`telemetrystat`)
+
+ONE NUMBER of a telemetry page query over the page's time range, with its trend as a sparkline and a threshold colour: e.g. requests per second (per_second, mean), share of failed calls (errors/calls = share of two sums in %), worst p95 latency (p95_ms, highest) or error log lines (count of a histogram, total). Follows the page's time range and live refresh. Use stat for numbers from SQL, timeseries for the full chart.
+
+**Data:** a page query (property `queryName`), many rows.
+
+A named page query of a telemetry provider with a time column, e.g. telemetry.traces view rates or telemetry.logs view histogram; values are summed over series per bucket first.
+
+| Property | Type | Default | Description |
+| --- | --- | --- | --- |
+| `content` | string | `Value` | Title above the number; 't:key' allowed. |
+| `queryName` | string |  | Named page query of a telemetry provider with a time column. |
+| `valueField` | string | `value` | Column with the value, or a/b for the share of two sums in percent (errors/calls). |
+| `reduce` | string | `avg` | Over the range: avg (mean), sum (total), max, min or last. |
+| `unit` | string | `short` | short, percent, percentunit, ms, s, reqps, bytes or none (a/b defaults to percent). |
+| `decimals` | string |  | Fixed decimals; empty = automatic. |
+| `thresholds` | string |  | Colour from a value on, e.g. 1:warning, 5:critical. |
+| `caption` | string |  | Small text under the number, e.g. 'all services'. |
+| `defaultRange` | string | `-1h` | Range when the page has no time range of its own: -15m, -1h, -6h, -24h or -7d. |
+
+**Pitfalls:**
+
+- Mean of a latency percentile across services is meaningless; use max for p95_ms.
+- A total (sum) over a range without rows shows 0; other reductions show a dash.
+
+Minimal example:
+
+```json
+{
+  "id": "telemetrystat",
+  "type": "telemetrystat",
+  "content": "Requests per second",
+  "properties": {
+    "queryName": "rates",
+    "valueField": "per_second",
+    "unit": "reqps"
+  }
+}
+```
+
+## Time series (`timeseries`)
+
+A TIME SERIES panel over a telemetry page query in long format (time, series, value): metrics of telemetry.metrics (view series) or calls, errors and latency per service of telemetry.traces (view rates). Lines, areas or bars, stacked or not; a CROSSHAIR shared by every chart of the page with a tooltip of all series; DRAG TO ZOOM sets the page's time range; a legend as names or as a table with min, mean, max and last (click shows only that series); units such as req/s, ms, %, bytes; thresholds as dashed lines. Follows the page's time range and live refresh. Use chart for business data from SQL, telemetrystat for one number.
+
+**Data:** a page query (property `queryName`), many rows.
+
+A named page query of telemetry.metrics (params name, aggregation, optional groupBy) or telemetry.traces with view rates; the widget sets from, to and step (about one bucket per 8 px) unless the query fixes step.
+
+| Property | Type | Default | Description |
+| --- | --- | --- | --- |
+| `content` | string | `Time series` | Widget title; 't:key' allowed. Empty = no title. |
+| `queryName` | string |  | Named page query of telemetry.metrics or telemetry.traces (view rates). |
+| `timeField` | string | `time` | Column with the bucket start (default time). |
+| `seriesField` | string | `series` | Column that names the series (default series; service for rates). |
+| `valueField` | string | `value` | Column with the value, e.g. value, per_second, error_rate, p95_ms. |
+| `display` | string | `line` | line, area or bars. |
+| `stacked` | string | `false` | Stack the series (areas or bars add up). |
+| `unit` | string | `short` | short, percent (0-100), percentunit (0-1), ms, s, reqps, bytes or none. |
+| `decimals` | string |  | Fixed decimals; empty = automatic. |
+| `legend` | string | `list` | list (names), table (min, mean, max, last) or hidden. |
+| `chartHeight` | string | `220` | Height of the plot in px (at least 120, default 220). |
+| `thresholds` | string |  | Dashed lines, e.g. 5:warning, 10:critical. |
+| `defaultRange` | string | `-1h` | Range when the page has no time range of its own: -15m, -1h, -6h, -24h or -7d. |
+
+**Pitfalls:**
+
+- The query must answer rows in long format with a time column; a wide table (one column per series) does not work.
+- Percent of a share (error_rate) must not be stacked: stacked shares add up to more than 100 %.
+- A fixed step in the page query wins over the width-based step; with long ranges keep it coarse (at most 2000 buckets).
+
+Minimal example:
+
+```json
+{
+  "id": "timeseries",
+  "type": "timeseries",
+  "content": "Requests per second",
+  "properties": {
+    "queryName": "rates",
+    "seriesField": "service",
+    "valueField": "per_second",
+    "unit": "reqps"
+  }
+}
+```
+
 ## Timeline (`timeline`)
 
 Vertical list of dated events (marker + connector line, time, title, text; timelineStyle 'outline' = day headers, line icons and status shapes like the event timeline) from MANY rows - e.g. order history, status changes, reviewer actions, shipment events. Use recordtimeline for the few date milestones of ONE record on a horizontal line, statetimeline for durations of states per entity (Gantt-like segments), comment for editable notes.
@@ -2349,6 +2479,45 @@ Minimal example:
     "timeField": "event_ts",
     "titleField": "event_type",
     "textField": "comment"
+  }
+}
+```
+
+## Trace view (`traceview`)
+
+The TRACES of a telemetry source: a search line (service:, status:Error, duration>500ms, free text on the operation), durations over time as a SCATTER (errors red, drag zooms the page's time range, a click opens the trace), a list with duration bars and service colours, and one trace as a WATERFALL in a side window with the span tree, critical path, span details, its LOG LINES and span actions that START WORKFLOWS. With traceId bound to a page parameter it shows that trace straight away. Use logview for log lines, graph on telemetry.traces (view edges) for the service map, timeseries on view rates for RED charts.
+
+**Data:** a page query (property `queryName`), many rows.
+
+Only a named page query of the provider telemetry.traces whose param source names the telemetry source; the widget sets view (list or trace), traceId and the filters itself.
+
+| Property | Type | Default | Description |
+| --- | --- | --- | --- |
+| `content` | string | `Traces` | Widget title; 't:key' allowed. Empty = no title. |
+| `queryName` (required) | string |  | Named page query of the provider telemetry.traces (param source = dataset:<name> or connector:<target>). |
+| `traceId` | string |  | Show this trace instead of the list, e.g. {{params.trace}}. |
+| `defaultRange` | string | `-1h` | Range when the page has no time range of its own: -15m, -1h, -6h, -24h or -7d. |
+| `limit` | number | `300` | Most traces in the list and the scatter (up to 2000). |
+| `initialSearch` | string |  | Search the list starts with, e.g. status:Error duration>500ms. |
+| `logQueryName` | string |  | Page query of telemetry.logs: the trace window gets a tab with the trace's log lines. Empty = no log tab. |
+| `logLink` | string |  | Page link for 'Logs of this span' with {trace_id} and {span_id}; empty = no link. |
+| `spanActions` | string |  | JSON list of actions on an opened span: {label, workflow:{workflowName}} starts the workflow with the span as selectedRow. |
+
+**Pitfalls:**
+
+- The page query must use the provider telemetry.traces.
+- status:Error and service: filter the ROOT span of a trace; a trace whose error sits deeper shows up through its error count.
+- On a page with 'Time range & filters' the list follows the page's range.
+
+Minimal example:
+
+```json
+{
+  "id": "traceview",
+  "type": "traceview",
+  "content": "Traces",
+  "properties": {
+    "queryName": "traces"
   }
 }
 ```

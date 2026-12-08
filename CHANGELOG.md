@@ -1,5 +1,36 @@
 # Changelog
 
+## Unreleased
+
+Monitoring in Capisco: logs, traces and metrics on ordinary pages, from ClickHouse with the OpenTelemetry tables or
+from module sources, under the tenant rules.
+
+### Telemetry
+
+- Shapes in the module API (`ai.octryx.capisco.moduleapi.telemetry`): log line, span, trace summary, service edge,
+  span stats, metric point, with `TelemetryReader` and `TelemetryConnector` for module sources.
+- Datasets get a telemetry shape and column roles (dataset editor, step Columns, card Telemetry; `GET`/`PUT
+  /api/datasets/{id}/telemetry`), with a suggestion for the OpenTelemetry tables and masked attributes.
+- Page providers `telemetry.logs` (lines, facets, histogram, context), `telemetry.traces` (list, trace, edges, rates)
+  and `telemetry.metrics` (series, names). The source is pinned on the page; every read runs through the dataset query
+  path with its access list, tenant rule, limits and query monitor.
+
+### Widgets
+
+- Log view: search line with field:value tokens and suggestions, log volume per severity, facets with share bars,
+  a table with chosen columns and a side window per line (fields, lines around it, trace, workflow actions).
+- Trace view: search line, trace durations as points, list with duration bars, waterfall with critical path and the
+  trace's log lines.
+- Time series (`timeseries`) and Telemetry value (`telemetrystat`): lines, areas or bars, stacked, shared crosshair,
+  legend table, units and thresholds; one number with trend and threshold colour.
+- Panels follow the page's time range, auto refresh and filters; dragging across a time chart zooms the whole page.
+  Any panel opens full screen. One colour per service on the whole page.
+
+### Other changes
+
+- Page time range: a zoom-out button, and widgets can set the range (written into the address).
+- A button that starts a workflow by name shows the answer of the workflow's response node.
+
 ## v0.0.5 (2026-12-08)
 
 Conversations with team work, record fields on ontology types, service targets with working-time clocks, a

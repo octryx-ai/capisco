@@ -228,6 +228,23 @@ export const customAround = (time: HeaderTime, token: string, now = Date.now()):
   return { from: wallText(wallOf(bounds.from, zone)), to: wallText(wallOf(bounds.to, zone)) };
 };
 
+/** A custom range over two instants, in wall minutes of the time range's zone (at least two minutes). */
+export const tokenOfBounds = (time: HeaderTime, from: number, to: number): string => {
+  const zone = zoneOf(time);
+  const start = Math.floor(from / 60_000) * 60_000;
+  const end = Math.max(start + 120_000, Math.ceil(to / 60_000) * 60_000);
+  return customToken({ from: wallText(wallOf(start, zone)), to: wallText(wallOf(end, zone)) });
+};
+
+/** Twice the range around its middle, never past now (the header's "zoom out"). */
+export const zoomedOut = (time: HeaderTime, token: string, now = Date.now()): string => {
+  const bounds = boundsOf(token, zoneOf(time), now);
+  if (!bounds) return token;
+  const span = bounds.to - bounds.from;
+  const to = Math.min(now, bounds.to + span / 2);
+  return tokenOfBounds(time, to - span * 2, to);
+};
+
 // ------------------------------------------------------------------------------------------------------------- live
 
 export const liveOptionsOf = (live: HeaderLive): string[] => {

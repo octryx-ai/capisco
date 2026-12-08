@@ -1,0 +1,168 @@
+{
+  "type": "timeseries",
+  "label": "Time series",
+  "category": "Data",
+  "purpose": "A TIME SERIES panel over a telemetry page query in long format (time, series, value): metrics of telemetry.metrics (view series) or calls, errors and latency per service of telemetry.traces (view rates). Lines, areas or bars, stacked or not; a CROSSHAIR shared by every chart of the page with a tooltip of all series; DRAG TO ZOOM sets the page's time range; a legend as names or as a table with min, mean, max and last (click shows only that series); units such as req/s, ms, %, bytes; thresholds as dashed lines. Follows the page's time range and live refresh. Use chart for business data from SQL, telemetrystat for one number.",
+  "data": {
+    "needsQuery": true,
+    "queryProperty": "queryName",
+    "expects": "many rows",
+    "notes": "A named page query of telemetry.metrics (params name, aggregation, optional groupBy) or telemetry.traces with view rates; the widget sets from, to and step (about one bucket per 8 px) unless the query fixes step."
+  },
+  "properties": [
+    {
+      "name": "content",
+      "in": "component",
+      "type": "string",
+      "default": "Time series",
+      "setByCreateNew": true,
+      "required": false,
+      "description": "Widget title; 't:key' allowed. Empty = no title."
+    },
+    {
+      "name": "queryName",
+      "in": "properties",
+      "type": "string",
+      "default": "",
+      "setByCreateNew": true,
+      "required": false,
+      "description": "Named page query of telemetry.metrics or telemetry.traces (view rates)."
+    },
+    {
+      "name": "timeField",
+      "in": "properties",
+      "type": "string",
+      "default": "time",
+      "setByCreateNew": true,
+      "required": false,
+      "description": "Column with the bucket start (default time)."
+    },
+    {
+      "name": "seriesField",
+      "in": "properties",
+      "type": "string",
+      "default": "series",
+      "setByCreateNew": true,
+      "required": false,
+      "description": "Column that names the series (default series; service for rates)."
+    },
+    {
+      "name": "valueField",
+      "in": "properties",
+      "type": "string",
+      "default": "value",
+      "setByCreateNew": true,
+      "required": false,
+      "description": "Column with the value, e.g. value, per_second, error_rate, p95_ms."
+    },
+    {
+      "name": "display",
+      "in": "properties",
+      "type": "string",
+      "default": "line",
+      "setByCreateNew": true,
+      "required": false,
+      "description": "line, area or bars."
+    },
+    {
+      "name": "stacked",
+      "in": "properties",
+      "type": "string",
+      "default": false,
+      "setByCreateNew": true,
+      "required": false,
+      "description": "Stack the series (areas or bars add up)."
+    },
+    {
+      "name": "unit",
+      "in": "properties",
+      "type": "string",
+      "default": "short",
+      "setByCreateNew": true,
+      "required": false,
+      "description": "short, percent (0-100), percentunit (0-1), ms, s, reqps, bytes or none."
+    },
+    {
+      "name": "decimals",
+      "in": "properties",
+      "type": "string",
+      "default": "",
+      "setByCreateNew": true,
+      "required": false,
+      "description": "Fixed decimals; empty = automatic."
+    },
+    {
+      "name": "legend",
+      "in": "properties",
+      "type": "string",
+      "default": "list",
+      "setByCreateNew": true,
+      "required": false,
+      "description": "list (names), table (min, mean, max, last) or hidden."
+    },
+    {
+      "name": "chartHeight",
+      "in": "properties",
+      "type": "string",
+      "default": 220,
+      "setByCreateNew": true,
+      "required": false,
+      "description": "Height of the plot in px (at least 120, default 220)."
+    },
+    {
+      "name": "thresholds",
+      "in": "properties",
+      "type": "string",
+      "default": "",
+      "setByCreateNew": true,
+      "required": false,
+      "description": "Dashed lines, e.g. 5:warning, 10:critical."
+    },
+    {
+      "name": "defaultRange",
+      "in": "properties",
+      "type": "string",
+      "default": "-1h",
+      "setByCreateNew": true,
+      "required": false,
+      "description": "Range when the page has no time range of its own: -15m, -1h, -6h, -24h or -7d."
+    }
+  ],
+  "events": {
+    "emits": [],
+    "listensTo": [],
+    "eventHandlers": []
+  },
+  "minimalExample": {
+    "type": "timeseries",
+    "content": "Requests per second",
+    "properties": {
+      "queryName": "rates",
+      "seriesField": "service",
+      "valueField": "per_second",
+      "unit": "reqps"
+    }
+  },
+  "fullExample": {
+    "type": "timeseries",
+    "content": "Failed requests (%)",
+    "properties": {
+      "queryName": "rates",
+      "timeField": "time",
+      "seriesField": "service",
+      "valueField": "error_rate",
+      "display": "line",
+      "stacked": false,
+      "unit": "percent",
+      "legend": "table",
+      "chartHeight": 240,
+      "thresholds": "5:critical",
+      "defaultRange": "-6h"
+    }
+  },
+  "pitfalls": [
+    "The query must answer rows in long format with a time column; a wide table (one column per series) does not work.",
+    "Percent of a share (error_rate) must not be stacked: stacked shares add up to more than 100 %.",
+    "A fixed step in the page query wins over the width-based step; with long ranges keep it coarse (at most 2000 buckets)."
+  ]
+}

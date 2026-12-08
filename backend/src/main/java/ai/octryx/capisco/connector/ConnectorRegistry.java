@@ -258,6 +258,24 @@ public class ConnectorRegistry implements PageDataProviderSource, PageActionSour
         return read(id, params, limit, "read");
     }
 
+    /**
+     * The telemetry reader of a registered target whose connector is a {@link
+     * ai.octryx.capisco.moduleapi.telemetry.TelemetryConnector}, after the target's read-role check; empty when there is
+     * no such target. Reads are audited like a connector read ({@code via=telemetry}).
+     */
+    public Optional<ai.octryx.capisco.moduleapi.telemetry.TelemetryReader> telemetry(String targetRef) {
+        if (targetRef == null || targetRef.isBlank()) return Optional.empty();
+        var found = current().operations().values().stream()
+                .filter(b -> targetRef.equals(b.target().targetRef()))
+                .filter(b -> b.connector() instanceof ai.octryx.capisco.moduleapi.telemetry.TelemetryConnector)
+                .findFirst();
+        if (found.isEmpty()) return Optional.empty();
+        Bound b = found.get();
+        requireRole(b.target().config().readRoles(), "denied");
+        auditRead(b, Map.of(), "telemetry", null);
+        return Optional.of(((ai.octryx.capisco.moduleapi.telemetry.TelemetryConnector) b.connector()).telemetry(b.target()));
+    }
+
     /** As above; {@code via} names the caller in the audit trail (page, workflow). */
     public ConnectorRows read(String id, Map<String, String> params, int limit, String via) {
         var b = require(id, OperationKind.READ);

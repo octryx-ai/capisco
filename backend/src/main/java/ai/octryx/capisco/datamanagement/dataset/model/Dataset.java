@@ -74,6 +74,13 @@ public class Dataset {
     public String getDefaultTimeColumn() { return defaultTimeColumn; }
     public void setDefaultTimeColumn(String defaultTimeColumn) { this.defaultTimeColumn = defaultTimeColumn; }
 
+    /** Which telemetry shape the rows have (logs, spans, metrics) and the column of each role, as JSON; null = none. */
+    @Column(name = "telemetry", columnDefinition = "TEXT")
+    private String telemetry;
+
+    public String getTelemetry() { return telemetry; }
+    public void setTelemetry(String telemetry) { this.telemetry = telemetry; }
+
     @Column(updatable = false)
     private LocalDateTime createdAt;
 

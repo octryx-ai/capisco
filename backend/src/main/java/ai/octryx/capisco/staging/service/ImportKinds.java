@@ -217,7 +217,7 @@ final class ImportKinds {
                     List.of("uuid", "name", "title", "description", "purpose", "fields_json"),
                     Map.of())),
             Map.entry("datasets", new ImportKind("Dataset", "datasets", "name", "name",
-                    List.of("uuid", "name", "description", "type", "table_name", "query"),
+                    List.of("uuid", "name", "description", "type", "table_name", "query", "telemetry"),
                     Map.of("created_at", java.sql.Timestamp.valueOf(java.time.LocalDateTime.now())),
                     List.of(new Reference("datasourceName", "datasource_id",
                             "SELECT id FROM datasources WHERE name = :w")))),

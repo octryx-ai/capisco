@@ -5,7 +5,7 @@ plugins {
 }
 
 group = 'ai.octryx'
-version = '0.0.5'
+version = '0.0.6'
 description = 'Capisco'
 java {
     toolchain { languageVersion = JavaLanguageVersion.of(25) }

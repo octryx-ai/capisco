@@ -71,6 +71,8 @@ describe('series model', () => {
     expect(formatValue(850, 'ms')).toBe('850 ms');
     expect(formatValue(2048, 'bytes')).toBe('2 kB');
     expect(valueTicks(0, 7)).toEqual([0, 2, 4, 6, 8]);
+    expect([0.005, 0.01, 0.015].map((v) => formatValue(v, 'reqps'))).toEqual(['0.005 req/s', '0.01 req/s', '0.015 req/s']);
+    expect(valueTicks(0, 0)).toEqual([0, 0.25, 0.5, 0.75, 1]);
   });
 });
 

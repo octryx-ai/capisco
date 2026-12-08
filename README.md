@@ -5,7 +5,7 @@ automate the work behind them with visual workflows, and run it all with users, 
 Self-hosted. Capisco ships empty: no pages, data sources or workflows of its own - you bring the data and build the
 applications.
 
-## Status: v0.0.5
+## Status: v0.0.6
 
 Early and changing: expect rough edges and breaking changes. Do not run this alpha with production data or expose it
 to the internet.
@@ -148,7 +148,7 @@ cd backend
 ./gradlew bootRun -PmodulesDir=/path/to/capisco-modules/prometheus/build/libs
 
 # a built jar: the boot jar starts with Spring Boot's PropertiesLauncher, so a plugins folder is enough
-java -Dloader.path=plugins/ -jar build/libs/capisco-0.0.5.jar
+java -Dloader.path=plugins/ -jar build/libs/capisco-0.0.6.jar
 ```
 
 Settings of a module connector live below `app.connectors.<type>.` (environment `APP_CONNECTORS_<TYPE>_...`).

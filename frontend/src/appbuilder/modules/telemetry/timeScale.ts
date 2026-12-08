@@ -34,7 +34,8 @@ export const momentText = (t: number): string => {
 
 /** Value ticks from 0 (or the minimum, if negative) to a round maximum. */
 export const valueTicks = (min: number, max: number, count = 4, integer = false): number[] => {
-  const lo = Math.min(0, min), hi = max > lo ? max : lo + 1;
+  // nothing above zero (no failures at all): one plain step instead of ticks too small to tell apart
+  const lo = Math.min(0, min), hi = max > lo + 1e-6 ? max : lo + 1;
   const raw = Math.max(integer ? 1 : 0, (hi - lo) / count);
   const mag = 10 ** Math.floor(Math.log10(raw));
   const step = [1, 2, 2.5, 5, 10].map((m) => m * mag).find((s) => s >= raw) || raw;
@@ -48,6 +49,8 @@ export const UNITS: Unit[] = ['short', 'percent', 'percentunit', 'ms', 's', 'req
 
 const short = (v: number, decimals?: number): string => {
   const a = Math.abs(v);
+  // below one: two significant digits, so 0.005 and 0.01 stay apart
+  if (decimals === undefined && a > 0 && a < 1) return String(Number(v.toPrecision(2)));
   const fix = (x: number) => (decimals !== undefined ? x.toFixed(decimals) : x >= 100 ? x.toFixed(0) : x >= 10 ? x.toFixed(1) : x.toFixed(2))
     .replace(/\.0+$/, '').replace(/(\.\d*?)0+$/, '$1');
   if (a >= 1e9) return `${fix(v / 1e9)}B`;

@@ -163,6 +163,11 @@ public class ModuleConversations implements ConversationGateway {
     }
 
     @Override
+    public Map<String, String> recordFields(long workspaceId, String reference) {
+        return sends.recordFields(workspaceId, reference);
+    }
+
+    @Override
     public OutboundEntry.Sent appendOutbound(OutboundEntry entry) {
         return sends.appendOutbound(entry);
     }

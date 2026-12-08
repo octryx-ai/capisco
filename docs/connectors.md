@@ -4,6 +4,26 @@ A connector publishes the operations of an external service as `connector.<targe
 data provider and a workflow step, a WRITE a workflow step and a page action.
 The REST connector covers JSON services; modules add other connector types.
 
+## Setting one up
+
+Administration → **Service connections** has two tabs:
+
+1. **HTTP connections** → **New connection**: a name (workflows and connectors refer to it, not to the address), the
+   address up to the host with an optional fixed path prefix, the authentication (none, a key in a header, ...) and
+   the secret. A stored secret is never shown again; leaving the field empty keeps it.
+2. **Integrations** → **Add connector**: a technical name (the `<target>` in `connector.<target>.<operation>`), the
+   service connection, a label (English text or a translation key), the roles that may read and write (empty means
+   ADMIN only) and the operations - typed in or imported from an OpenAPI 3 document. **Test** runs an operation
+   against the service and is audited.
+
+Administrators assign connectors and service connections to workspaces in the workspace settings (tab **Global**);
+the workspace's members see there what it uses. In the workflow editor a connector's operations appear
+as steps, and its READ operations are page data providers.
+
+**Staging** carries the registration (`modules/connectors/<name>.json`) with the name of its service connection,
+never an address or a secret. The service connection travels on its own, also without its secret: after an import
+the staging page says which connections cannot be used yet, with a **Fill in** link to enter address and secret.
+
 ## Where connectors may go
 
 The installation's egress policy (`CONNECTOR_POLICY_JSON`, operator only, never in the UI) decides which hosts are

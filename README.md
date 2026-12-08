@@ -5,7 +5,7 @@ automate the work behind them with visual workflows, and run it all with users, 
 Self-hosted. Capisco ships empty: no pages, data sources or workflows of its own - you bring the data and build the
 applications.
 
-## Status: v0.0.4
+## Status: v0.0.5
 
 Early and changing: expect rough edges and breaking changes. Do not run this alpha with production data or expose it
 to the internet.
@@ -32,6 +32,14 @@ workflow nodes, settings, security and endpoints.
   opened from the workspace settings and published by the workspace's owners and builders. Users search objects with
   taxonomy facets, open an object page with related objects, concepts, timeline and actions, explore objects as a
   graph and browse taxonomies; grids can link key columns to it. See [docs/ontology.md](docs/ontology.md).
+- **Record fields and service targets** - fields Capisco stores on ontology objects (priority, owner, review date)
+  with rights per field and a history, and service targets that count working time against business calendars,
+  pause, warn and breach. See [docs/ontology.md](docs/ontology.md) and [docs/service-targets.md](docs/service-targets.md).
+- **Conversations and team work** - conversations on records with internal notes, attachments, an outbox, watchers,
+  search, snippets, merge and split, and workspace events that start workflows. Channels such as mail come from
+  modules. See [docs/conversations.md](docs/conversations.md) and [docs/team-work.md](docs/team-work.md).
+- **Modules** - jars that add connector types, inbound adapters, message channels, workflow nodes and settings
+  screens through a small API. See [docs/modules.md](docs/modules.md).
 - **Administration** - users, groups, roles, tenants, row-level access, applications and navigation, workspaces (each
   with an optional start path it opens at), languages and translations, banners, help pages, instance design.
 - **Workspaces** - each workspace owns what is built in it: applications, pages, workflows, datasets, mapping lists and
@@ -133,7 +141,7 @@ cd backend
 ./gradlew bootRun -PmodulesDir=/path/to/capisco-modules/prometheus/build/libs
 
 # a built jar: the boot jar starts with Spring Boot's PropertiesLauncher, so a plugins folder is enough
-java -Dloader.path=plugins/ -jar build/libs/capisco-0.0.4.jar
+java -Dloader.path=plugins/ -jar build/libs/capisco-0.0.5.jar
 ```
 
 Settings of a module connector live below `app.connectors.<type>.` (environment `APP_CONNECTORS_<TYPE>_...`).

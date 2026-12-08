@@ -165,6 +165,7 @@ export const SettingsPanel: React.FC<SettingsPanelProps> = ({ settings, datasets
           >
             <option value="none">{t('editor.canvasSurfaceNone', { defaultValue: 'None (tiles on the page)' })}</option>
             <option value="card">{t('editor.canvasSurfaceCard', { defaultValue: 'One card around the content' })}</option>
+            <option value="edge">{t('editor.canvasSurfaceEdge', { defaultValue: 'Edge to edge (embedded apps take the whole width)' })}</option>
           </select>
         </PropField>
         <PropField

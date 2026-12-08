@@ -1,0 +1,13 @@
+/* Page surface "edge" (viewer only): the page drops the shell's margin, and a row holding an embedded application
+   runs from the navigation to the window's edge without a tile frame; other rows keep the canvas padding. */
+.cs-content:has(.apb-edge-canvas) { padding: 0; }
+.apb-edge-canvas .columns-container:has(iframe) {
+  padding-left: 0 !important;
+  padding-right: 0 !important;
+  margin-left: calc(-1 * var(--apb-edge-gutter, 16px)) !important;
+  width: calc(100% + 2 * var(--apb-edge-gutter, 16px)) !important;
+  max-width: none !important;
+}
+.apb-edge-canvas .apb-tile:has(iframe) { padding: 0 !important; border: 0 !important; border-radius: 0 !important; box-shadow: none !important; }
+.apb-edge-canvas .apb-tile:has(iframe) iframe { border-left: 0 !important; border-right: 0 !important; border-radius: 0 !important; }
+.apb-edge-canvas .apb-tile:has(iframe) .apb-iframe-head { padding: 6px var(--apb-edge-gutter, 16px); }

@@ -34,6 +34,11 @@ A page is a column of **containers**, each holding widgets on a 12-column grid.
 | `mobileBehavior` | `stack` (one column on a phone) or `keep` |
 | free grid | a container whose tiles sit freely on N columns and fixed-height rows |
 
+Page settings `canvasMaxWidth` (with `canvasMaxWidthType` `%` or `px`) and `canvasPadding` size the page; the
+page surface `canvasSurface` is `card` (one card around the content) or `edge`: the page drops the shell's margin
+and a container holding an embedded application (iframe widget) runs from the navigation to the window's edge
+without a tile frame, while the other containers keep the padding - for JupyterLab or MLflow inside a page.
+
 How everything looks is the one Capisco design; see [Design](design.md).
 
 ## Data on a page

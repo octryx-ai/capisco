@@ -202,7 +202,7 @@ export const IframeComponent: React.FC<ComponentRenderProps> = ({ component, edi
     <div ref={box} style={{ display: 'flex', flexDirection: 'column', height: '100%', gap: 8,
       ...(fullscreen ? { background: 'var(--apb-surface, #ffffff)', padding: 8 } : {}) }}>
       {(title || mode !== 'inline' || editMode) && (
-        <div style={{ display: 'flex', alignItems: 'center', gap: 8 }}>
+        <div className="apb-iframe-head" style={{ display: 'flex', alignItems: 'center', gap: 8 }}>
           {title && <span style={{ fontSize: '14px', fontWeight: 600, color: 'var(--apb-text, #4a5058)' }}>{title}</span>}
           {(mode === 'button' || mode === 'both') && button}
           {mode !== 'button' && ready && (

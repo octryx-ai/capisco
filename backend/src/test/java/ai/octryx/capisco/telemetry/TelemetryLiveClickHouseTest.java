@@ -173,6 +173,9 @@ class TelemetryLiveClickHouseTest {
         var edges = r.serviceEdges(window(null, Map.of()));
         assertEquals(Set.of("web>payment:1:1", "web>inventory:1:0"), new HashSet<>(edges.stream()
                 .map(e -> e.source() + ">" + e.target() + ":" + e.calls() + ":" + e.errors()).toList()));
+        var stats = r.spanStats(window(null, Map.of()), Duration.ofMinutes(5));
+        assertEquals(Set.of("web:1:1", "payment:1:1", "inventory:1:0"), new HashSet<>(stats.stream()
+                .map(x -> x.service() + ":" + x.calls() + ":" + x.errors()).toList()), "only the uk spans, per service");
     }
 
     @Test

@@ -56,11 +56,23 @@ it('loads lines, facets and volume of the page query and narrows the search with
   calls.length = 0;
   fireEvent.click(screen.getByRole('button', { name: /^payment\s*3$/ }));
   await waitFor(() => expect(calls.some((c) => c.params.include === '{"service":["payment"]}')).toBe(true));
-  expect(screen.getByText(/service = payment/)).toBeTruthy();
+  expect((screen.getByLabelText(/^Search, e.g./) as HTMLInputElement).value).toBe('service:payment');
 
   fireEvent.click(screen.getByText('Payment timed out'));
   expect(screen.getByText('ORD-1')).toBeTruthy();
   expect(screen.getByRole('link', { name: 'Open trace' }).getAttribute('href')).toBe('/trace?t=t1');
+});
+
+it('runs a typed query only on Enter, with field tokens as filters', async () => {
+  render(<LogViewComponent component={{ id: 'lv', type: 'logview', properties: { queryName: 'logs', facetFields: 'severity,service' } } as any} editMode={false} />);
+  await screen.findByText('Payment timed out');
+  calls.length = 0;
+  const input = screen.getByLabelText(/^Search, e.g./) as HTMLInputElement;
+  fireEvent.change(input, { target: { value: '-severity:DEBUG "timed out"' } });
+  expect(calls).toHaveLength(0);
+  fireEvent.keyDown(input, { key: 'Enter' });
+  await waitFor(() => expect(calls.some((c) => c.params.view === 'lines' && c.params.q === 'timed out'
+    && c.params.exclude === '{"severity":["DEBUG"]}')).toBe(true));
 });
 
 it('lists traces and opens one as a waterfall with its spans', async () => {

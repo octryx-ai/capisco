@@ -1,15 +1,15 @@
 import React, { useEffect, useLayoutEffect, useMemo, useRef, useState } from 'react';
 import { useTranslation } from 'react-i18next';
-import { RotateCw, SlidersHorizontal } from 'lucide-react';
+import { RotateCw, SlidersHorizontal, ZoomOut } from 'lucide-react';
 import { useAppBuilderStore } from '../store';
 import { resolveFilterDefault } from '../utils/filterDefaults';
 import { tenantError, tenantOptions, tenantsLoaded, useTenants } from '../utils/tenants';
 import { resolveI18n } from '../utils/textResolve';
 import { useDarkMode } from '../utils/surface';
 import type { HeaderFilter, HeaderState, PageFiltersDef } from './model';
-import { defaultLiveOf, defaultTimeOf, isRelative, isSelect, liveOptionsOf, parsePageFilters, queryOptions, staticOptions } from './model';
+import { defaultLiveOf, defaultTimeOf, isRelative, isSelect, liveOptionsOf, parsePageFilters, queryOptions, staticOptions, zoomedOut } from './model';
 import { stateFromSearch } from './url';
-import { publishHeader, resetHeader } from './state';
+import { HEADER_SET, publishHeader, resetHeader } from './state';
 import { liveText } from './labels';
 import { HeaderField } from './HeaderField';
 import { TimeRangePicker } from './TimeRangePicker';
@@ -98,6 +98,16 @@ const HeaderBar: React.FC<{ def: PageFiltersDef; editMode: boolean }> = ({ def, 
       document.removeEventListener(FILTERS_RESET, reapply);
       resetHeader();
     };
+  }, [def]);
+
+  // a widget zoomed into a range (or asked for another live interval): taken over like the viewer's own pick
+  useEffect(() => {
+    const take = (e: Event) => {
+      const patch = (e as CustomEvent<Partial<HeaderState>>).detail || {};
+      commit({ ...stateRef.current, ...patch, values: { ...stateRef.current.values, ...(patch.values || {}) } });
+    };
+    document.addEventListener(HEADER_SET, take);
+    return () => document.removeEventListener(HEADER_SET, take);
   }, [def]);
 
   // the bounds of a relative range follow the clock (a live rerun of "last 15 minutes" reads fresh bounds)
@@ -193,6 +203,17 @@ const HeaderBar: React.FC<{ def: PageFiltersDef; editMode: boolean }> = ({ def, 
       <div className="apb-pf__time">
         {def.time && (
           <TimeRangePicker time={def.time} value={shown.time ?? defaultTimeOf(def.time)} locale={locale} onChange={token => change({ time: token })} />
+        )}
+        {def.time && def.time.custom !== false && (
+          <button
+            type="button"
+            className="apb-pf-icon"
+            onClick={() => change({ time: zoomedOut(def.time!, shown.time ?? defaultTimeOf(def.time!)) })}
+            aria-label={t('pageFilters.zoomOut', { defaultValue: 'Zoom out (twice the range)' })}
+            title={t('pageFilters.zoomOut', { defaultValue: 'Zoom out (twice the range)' })}
+          >
+            <ZoomOut size={14} aria-hidden="true" />
+          </button>
         )}
         {(def.live || !editMode) && (
           <div className={`apb-pf-refresh${shown.live && shown.live !== 'off' ? ' apb-pf-refresh--on' : ''}`} role="group" aria-label={liveLabel}>

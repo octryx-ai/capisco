@@ -22,7 +22,10 @@ export const useTelemetryCall = (queryName: string | undefined) => {
     if (!queryName || !def || !providerId) throw new Error('Choose a telemetry page query.');
     const params: Record<string, string | number | boolean> = { ...resolveProviderParams(def) };
     Object.entries(own).forEach(([k, v]) => {
-      if (v === undefined || v === null || v === '') delete params[k];
+      if (k === 'include' || k === 'exclude') {
+        const merged = mergeFilters(params[k], v);
+        if (merged) params[k] = merged; else delete params[k];
+      } else if (v === undefined || v === null || v === '') delete params[k];
       else params[k] = v;
     });
     const body: Record<string, unknown> = { queryName, pageId: (window as any).appBuilderPageId || undefined, params };
@@ -44,7 +47,23 @@ export const useTelemetryCall = (queryName: string | undefined) => {
     const rows = Array.isArray(payload?.rows) ? payload.rows : Array.isArray(payload?.data) ? payload.data : [];
     return { rows, more: payload?.hasMore === true };
   }, [queryName, def, providerId]);
-  return { call, ready: !!providerId, providerId };
+  const pageParams = def ? resolveProviderParams(def) : {};
+  return { call, ready: !!providerId, providerId, pageParams };
+};
+
+const readFilters = (v: unknown): Record<string, string[]> => {
+  if (!v) return {};
+  try {
+    const raw = typeof v === 'string' ? JSON.parse(v) : v;
+    return raw && typeof raw === 'object' && !Array.isArray(raw) ? raw : {};
+  } catch { return {}; }
+};
+
+/** The page query's own filters stay; the widget adds filters on fields the page query leaves open. */
+export const mergeFilters = (page: unknown, own: unknown): string | undefined => {
+  const fixed = readFilters(page);
+  const out = { ...readFilters(own), ...fixed };
+  return filterParam(Object.fromEntries(Object.entries(out).map(([k, v]) => [k, (Array.isArray(v) ? v : [v]).map(String)])));
 };
 
 /** Filters as the providers read them: a JSON object of field to values, or nothing. */

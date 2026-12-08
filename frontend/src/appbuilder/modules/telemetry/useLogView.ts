@@ -1,7 +1,11 @@
 import { useCallback, useEffect, useMemo, useRef, useState } from 'react';
 import { filterParam, useTelemetryCall } from './telemetryApi';
-import { groupFacets, histogramBars, toggleFilter, type Facet, type HistogramBar } from './logModel';
-import type { LogRow } from './LogLine';
+import { groupFacets, histogramBars, type Facet, type HistogramBar, type LogRow } from './logModel';
+import { parseQuery, toggleToken } from './queryLanguage';
+import { stepFor, stepMillis } from './seriesModel';
+import { useTimeWindow, type Window } from './useTimeWindow';
+
+export { windowOf } from './useTimeWindow';
 
 export interface LogViewOptions {
   queryName?: string;
@@ -12,81 +16,75 @@ export interface LogViewOptions {
   initialQuery?: string;
   initialTraceId?: string;
   initialFilters?: Record<string, string[]>;
+  width: number;
 }
 
-const RELATIVE = /^-(\d+)([smhd])$/;
-const UNIT: Record<string, number> = { s: 1000, m: 60000, h: 3600000, d: 86400000 };
-
-/** The window a range stands for right now: a relative key (-1h) or an explicit pair of epoch ms. */
-export const windowOf = (range: string | { from: number; to: number }, now = Date.now()) => {
-  if (typeof range !== 'string') return range;
-  const m = RELATIVE.exec(range);
-  return { from: now - (m ? Number(m[1]) * UNIT[m[2]] : 3600000), to: now };
+/** The query a view starts with: its configured filters as tokens, then its search text. */
+export const startQuery = (o: Pick<LogViewOptions, 'initialQuery' | 'initialTraceId' | 'initialFilters'>): string => {
+  let q = '';
+  Object.entries(o.initialFilters || {}).forEach(([f, values]) => values.forEach((v) => { q = toggleToken(q, f, v); }));
+  if (o.initialTraceId) q = `${q} trace:${o.initialTraceId}`.trim();
+  return `${q} ${o.initialQuery || ''}`.trim();
 };
 
-/** State and loading of a log view: lines, facets and volume for the same search, live polling with pause. */
+/** State and loading of a log view: one query text, lines, facets and volume for it, following the page's time range. */
 export const useLogView = (o: LogViewOptions) => {
   const { call, ready } = useTelemetryCall(o.queryName);
-  const [range, setRange] = useState<string | { from: number; to: number }>(o.defaultRange || '-1h');
-  const [search, setSearch] = useState(o.initialQuery || '');
-  const [include, setInclude] = useState<Record<string, string[]>>(o.initialFilters || {});
-  const [exclude, setExclude] = useState<Record<string, string[]>>({});
-  const [traceId, setTraceId] = useState(o.initialTraceId || '');
-  const [live, setLive] = useState(false);
+  const tw = useTimeWindow(o.defaultRange || '-1h', o.liveSeconds);
+  const [query, setQuery] = useState(() => startQuery(o));
   const [lines, setLines] = useState<LogRow[]>([]);
   const [more, setMore] = useState(false);
   const [facets, setFacets] = useState<Facet[]>([]);
   const [bars, setBars] = useState<HistogramBar[]>([]);
-  const [win, setWin] = useState(() => windowOf(o.defaultRange || '-1h'));
+  const [win, setWin] = useState<Window>(() => tw.now());
+  const [stepMs, setStepMs] = useState(60000);
   const [loading, setLoading] = useState(false);
   const [error, setError] = useState<string | null>(null);
   const abort = useRef<AbortController | null>(null);
   const fieldsKey = o.facetFields.join(',');
-
-  const base = useMemo(() => ({
-    q: search.trim() || undefined,
-    include: filterParam(include),
-    exclude: filterParam(exclude),
-    traceId: traceId || undefined
-  }), [search, include, exclude, traceId]);
+  const parsed = useMemo(() => parseQuery(query), [query]);
+  const width = Math.round(o.width / 100) * 100;
 
   const load = useCallback(async () => {
     if (!ready) return;
     abort.current?.abort();
     const controller = new AbortController();
     abort.current = controller;
-    const w = windowOf(range);
-    const params = { ...base, from: String(w.from), to: String(w.to) };
+    const w = tw.now();
+    const step = stepFor(w.from, w.to, width || 800, 7);
+    const params = {
+      from: String(w.from), to: String(w.to), q: parsed.text || undefined, traceId: parsed.traceId,
+      include: filterParam({ ...tw.filters, ...parsed.include }), exclude: filterParam(parsed.exclude)
+    };
     setLoading(true);
-    setError(null);
     try {
       const [l, f, h] = await Promise.all([
         call({ ...params, view: 'lines' }, o.limit, controller.signal),
-        fieldsKey ? call({ ...params, view: 'facets', fields: fieldsKey, top: 8 }, 500, controller.signal) : Promise.resolve({ rows: [], more: false }),
-        call({ ...params, view: 'histogram' }, 5000, controller.signal)
+        fieldsKey ? call({ ...params, view: 'facets', fields: fieldsKey, top: 10 }, 500, controller.signal) : Promise.resolve({ rows: [], more: false }),
+        call({ ...params, view: 'histogram', step }, 5000, controller.signal)
       ]);
       if (controller.signal.aborted) return;
       setWin(w);
+      setStepMs(stepMillis(step));
       setLines(l.rows as LogRow[]);
       setMore(l.more);
       setFacets(groupFacets(f.rows, o.facetFields));
       setBars(histogramBars(h.rows));
+      setError(null);
     } catch (e: any) {
       if (!controller.signal.aborted) setError(e?.message || String(e));
     } finally {
       if (!controller.signal.aborted) setLoading(false);
     }
-  }, [ready, range, base, call, o.limit, fieldsKey]);
+  }, [ready, tw.key, parsed, call, o.limit, fieldsKey, width]);
 
   useEffect(() => { void load(); }, [load]);
   useEffect(() => () => abort.current?.abort(), []);
-
-  // Live: only relative ranges move with the clock; new lines arrive by reloading the same search.
   useEffect(() => {
-    if (!live || typeof range !== 'string') return;
-    const timer = window.setInterval(() => { void load(); }, Math.max(2, o.liveSeconds) * 1000);
+    if (!tw.liveMs) return undefined;
+    const timer = window.setInterval(() => { if (document.visibilityState !== 'hidden') void load(); }, tw.liveMs);
     return () => window.clearInterval(timer);
-  }, [live, range, load, o.liveSeconds]);
+  }, [tw.liveMs, load]);
 
   const context = useCallback(async (row: LogRow) => {
     const answer = await call({ view: 'context', at: String(Date.parse(row.time)), service: row.service, before: 15, after: 15 }, 40);
@@ -94,18 +92,8 @@ export const useLogView = (o: LogViewOptions) => {
   }, [call]);
 
   return {
-    ready, range, setRange, search, setSearch, include, exclude, traceId, setTraceId, live, setLive,
-    lines, more, facets, bars, win, loading, error, reload: load, context,
-    stepMs: bars.length > 1 ? bars[1].start - bars[0].start : 60000,
-    filter: (field: string, value: string, out: boolean) => {
-      if (out) {
-        setExclude((x) => toggleFilter(x, field, value));
-        setInclude((x) => ({ ...x, [field]: (x[field] || []).filter((v) => v !== value) }));
-      } else {
-        setInclude((x) => toggleFilter(x, field, value));
-        setExclude((x) => ({ ...x, [field]: (x[field] || []).filter((v) => v !== value) }));
-      }
-    },
-    clearFilters: () => { setInclude({}); setExclude({}); setTraceId(''); }
+    ready, tw, query, setQuery, parsed, lines, more, facets, bars, win, stepMs, loading, error, reload: load, context,
+    toggle: (field: string, value: string, exclude = false) => setQuery((q) => toggleToken(q, field, value, exclude))
   };
 };
+

@@ -39,7 +39,8 @@ public class TelemetryViews {
             new Column("attributes", json, "Attributes"), new Column("resource", json, "Resource"),
             new Column("source", string, "From"), new Column("target", string, "To"),
             new Column("calls", number, "Calls"), new Column("error_rate", number, "Error rate (%)"),
-            new Column("p95_ms", number, "p95 (ms)"), new Column("target_status", string, "Status of the called service"));
+            new Column("p95_ms", number, "p95 (ms)"), new Column("target_status", string, "Status of the called service"),
+            new Column("p50_ms", number, "Median (ms)"), new Column("per_second", number, "Calls per second"));
     private static final List<Column> METRIC = List.of(new Column("time", timestamp, "Time"),
             new Column("name", string, "Metric"), new Column("service", string, "Service"),
             new Column("series", string, "Series"), new Column("value", number, "Value"), new Column("unit", string, "Unit"));
@@ -66,13 +67,15 @@ public class TelemetryViews {
 
     @Bean TelemetryProvider telemetryTraces(TelemetrySources s) {
         return new TelemetryProvider("telemetry.traces", "Telemetry: traces",
-                "Traces by their root span (view list), the spans of one trace (trace) or the calls between services "
-                        + "(edges, for the graph widget).", TRACE,
-                List.of(new Param("view", false, "View", List.of("list", "trace", "edges"), 10),
-                        new Param("traceId", false, "Trace", null, 64), new Param("minDurationMs", false, "At least (ms)", null, 9)),
+                "Traces by their root span (view list), the spans of one trace (trace), the calls between services "
+                        + "(edges, for the graph widget) or calls, errors and latency per service over time (rates).", TRACE,
+                List.of(new Param("view", false, "View", List.of("list", "trace", "edges", "rates"), 10),
+                        new Param("traceId", false, "Trace", null, 64), new Param("minDurationMs", false, "At least (ms)", null, 9),
+                        new Param("step", false, "Bucket (e.g. 1m)", null, 10)),
                 true, true, (r, p, limit) -> switch (p.getOrDefault("view", "list")) {
                     case "trace" -> trace(r, p);
                     case "edges" -> edges(r, p, limit);
+                    case "rates" -> rates(r, p, limit);
                     default -> traces(r, p, limit);
                 }, s);
     }
@@ -150,6 +153,17 @@ public class TelemetryViews {
                     "target_status", rate >= 5 ? "critical" : rate > 0 ? "warning" : "ok");
         }).toList();
         return new Rows(rows, false, "Service edges");
+    }
+
+    private static Rows rates(TelemetryReader r, Map<String, String> p, int limit) {
+        TelemetryQuery q = TelemetryParams.query(p, limit, CLOCK.instant());
+        Duration step = TelemetryParams.step(p.get("step"), TelemetryParams.autoStep(q.from(), q.to()));
+        double seconds = Math.max(1, step.toSeconds());
+        var rows = r.spanStats(q, step).stream().map(x -> row("time", x.start().toString(), "service", x.service(),
+                "calls", x.calls(), "errors", x.errors(), "per_second", round(x.calls() / seconds),
+                "error_rate", round(x.calls() == 0 ? 0 : 100.0 * x.errors() / x.calls()),
+                "p50_ms", round(x.p50Ms()), "p95_ms", round(x.p95Ms()))).toList();
+        return new Rows(rows, false, "Per " + step.toSeconds() + " s");
     }
 
     private static Rows metrics(TelemetryReader r, Map<String, String> p, int limit) {

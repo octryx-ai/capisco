@@ -91,10 +91,15 @@ final class TelemetrySql {
 
     /** The 95th percentile of an expression. */
     String p95(String expression) {
+        return quantile(expression, "0.95");
+    }
+
+    /** A percentile ({@code level} between 0 and 1, as text) of an expression. */
+    String quantile(String expression, String level) {
         return switch (dialect.name()) {
-            case "clickhouse" -> "quantile(0.95)(" + expression + ")";
-            case "trino" -> "approx_percentile(" + expression + ", 0.95)";
-            default -> "percentile_cont(0.95) WITHIN GROUP (ORDER BY " + expression + ")";
+            case "clickhouse" -> "quantile(" + level + ")(" + expression + ")";
+            case "trino" -> "approx_percentile(" + expression + ", " + level + ")";
+            default -> "percentile_cont(" + level + ") WITHIN GROUP (ORDER BY " + expression + ")";
         };
     }
 

@@ -9,6 +9,30 @@ export const RANGES = [
 
 export type Tone = 'critical' | 'warning' | 'info' | 'muted';
 
+export interface LogRow {
+  time: string;
+  severity: string;
+  service: string;
+  body: string;
+  trace_id?: string;
+  span_id?: string;
+  host?: string;
+  attributes?: unknown;
+  resource?: unknown;
+}
+
+/** The value of a column of a log line: a top-level field, attr.<key> or resource.<key>. */
+export const cellOf = (row: LogRow, field: string): string => {
+  if (field.startsWith('attr.')) return attributePairs(row.attributes).find(([k]) => k === field.slice(5))?.[1] ?? '';
+  if (field.startsWith('resource.')) return attributePairs(row.resource).find(([k]) => k === field.slice(9))?.[1] ?? '';
+  const v = (row as unknown as Record<string, unknown>)[field];
+  return v === undefined || v === null ? '' : String(v);
+};
+
+/** Chart colours of the severity tones, from the chart theme so both light and dark read. */
+export const toneColor = (tone: Tone, theme: { status: { critical: string; warning: string }; sequential: string[]; deemphasis: string }) =>
+  tone === 'critical' ? theme.status.critical : tone === 'warning' ? theme.status.warning : tone === 'info' ? theme.sequential[5] : theme.deemphasis;
+
 /** The tone of a severity text (OpenTelemetry names, syslog names, numbers as text). */
 export const severityTone = (severity: string): Tone => {
   const s = String(severity || '').toUpperCase();

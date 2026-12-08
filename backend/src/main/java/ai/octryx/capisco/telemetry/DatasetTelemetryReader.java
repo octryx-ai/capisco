@@ -171,6 +171,23 @@ final class DatasetTelemetryReader implements TelemetryReader {
     }
 
     @Override
+    public List<SpanStats> spanStats(TelemetryQuery q, Duration step) {
+        need(TelemetryShape.SPANS);
+        long seconds = Math.max(1, step.toSeconds());
+        if (Duration.between(q.from(), q.to()).toSeconds() / seconds > 2000) {
+            throw new IllegalArgumentException("Too many buckets: choose a longer step.");
+        }
+        String b = sql.bucketMillis(w.col("time"), seconds), svc = w.col("service"), dur = duration();
+        String status = settings.has("status") ? w.col("status") : sql.text("");
+        String s = "SELECT " + b + " AS b, " + svc + " AS service, count(*) AS calls, " + sql.countIf(status + " = 'Error'")
+                + " AS errors, " + sql.quantile(dur, "0.5") + " AS p50, " + sql.p95(dur) + " AS p95 FROM " + relation
+                + w.where(q, "name") + " GROUP BY " + b + ", " + svc + " ORDER BY b";
+        return runner.run(s, 20000).stream().map(r -> new SpanStats(Instant.ofEpochMilli(number(r.get("b")).longValue()),
+                text(r.get("service")), number(r.get("calls")).longValue(), number(r.get("errors")).longValue(),
+                number(r.get("p50")).doubleValue(), number(r.get("p95")).doubleValue())).toList();
+    }
+
+    @Override
     public List<String> metricNames(TelemetryQuery q) {
         need(TelemetryShape.METRICS);
         String s = "SELECT DISTINCT " + w.col("name") + " AS name FROM " + relation + w.where(q, "name")

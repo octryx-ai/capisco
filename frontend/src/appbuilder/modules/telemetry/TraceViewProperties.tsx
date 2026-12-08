@@ -4,6 +4,7 @@ import { MousePointerClick, Activity } from 'lucide-react';
 import type { ComponentPropertiesProps } from '../registry';
 import { DataSourceSection, SpecSection, type FieldItem } from '../../components/props';
 import { RANGES } from './logModel';
+import { useTelemetryQueries } from './telemetryProps';
 
 /** Trace view settings: the telemetry.traces page query, a fixed trace, range, log link and span actions. */
 export function TraceViewProperties(p: ComponentPropertiesProps) {
@@ -16,11 +17,15 @@ export function TraceViewProperties(p: ComponentPropertiesProps) {
       kind: 'row', items: [
         { kind: 'select', key: 'defaultRange', fallback: '-1h', label: t('props.traceview.defaultRange', { defaultValue: 'Range' }),
           options: RANGES.map((r) => ({ value: r.key, label: t(`widget.telemetry.range${r.key}`, { defaultValue: r.label }) })) },
-        { kind: 'number', key: 'limit', placeholder: '100', label: t('props.traceview.limit', { defaultValue: 'Traces' }) }
+        { kind: 'number', key: 'limit', placeholder: '300', label: t('props.traceview.limit', { defaultValue: 'Traces' }) }
       ]
-    }
+    },
+    { key: 'initialSearch', placeholder: 'status:Error duration>500ms', label: t('props.traceview.initialSearch', { defaultValue: 'Start with search (optional)' }) }
   ];
+  const logQueries = useTelemetryQueries('telemetry.logs', t('props.traceview.noLogQuery', { defaultValue: 'No logs next to the trace' }));
   const act: FieldItem[] = [
+    { kind: 'select', key: 'logQueryName', fallback: '', options: logQueries,
+      label: t('props.traceview.logQueryName', { defaultValue: 'Logs of a trace from (page query of telemetry.logs)' }) },
     { key: 'logLink', placeholder: '/app/ops/logs?trace={trace_id}',
       label: t('props.traceview.logLink', { defaultValue: 'Logs of a span at (page link with {trace_id}, {span_id})' }) },
     {

@@ -1,10 +1,13 @@
 import React from 'react';
-import { ScrollText, Activity } from 'lucide-react';
+import { ScrollText, Activity, LineChart, Gauge } from 'lucide-react';
 import { ComponentModule, WIDGET_TITLE_FIELD } from '../registry';
 import { LogViewComponent } from './LogViewComponent';
 import { LogViewProperties } from './LogViewProperties';
 import { TraceViewComponent } from './TraceViewComponent';
 import { TraceViewProperties } from './TraceViewProperties';
+import { TimeSeriesComponent } from './TimeSeriesComponent';
+import { StatComponent } from './StatComponent';
+import { StatProperties, TimeSeriesProperties } from './TimeSeriesProperties';
 
 export const LogViewModule: ComponentModule = {
   type: 'logview',
@@ -28,7 +31,9 @@ export const LogViewModule: ComponentModule = {
       initialSearch: '',
       initialFilters: '',
       traceId: '',
+      columns: '',
       traceLink: '',
+      traceQueryName: '',
       lineActions: ''
     }
   })
@@ -51,9 +56,48 @@ export const TraceViewModule: ComponentModule = {
       queryName: '',
       traceId: '',
       defaultRange: '-1h',
-      limit: 100,
+      limit: 300,
+      initialSearch: '',
+      logQueryName: '',
       logLink: '',
       spanActions: ''
     }
+  })
+};
+
+export const TimeSeriesModule: ComponentModule = {
+  type: 'timeseries',
+  icon: React.createElement(LineChart, { size: 20 }),
+  label: 'Time series',
+  category: 'Data',
+  sectionedProperties: true,
+  contentField: WIDGET_TITLE_FIELD,
+  render: props => React.createElement(TimeSeriesComponent, props),
+  renderProperties: props => React.createElement(TimeSeriesProperties, props),
+  createNew: () => ({
+    id: `timeseries-${Date.now()}`,
+    type: 'timeseries',
+    content: 'Time series',
+    properties: {
+      queryName: '', timeField: 'time', seriesField: 'series', valueField: 'value', display: 'line', stacked: false,
+      unit: 'short', decimals: '', legend: 'list', chartHeight: 220, thresholds: '', defaultRange: '-1h'
+    }
+  })
+};
+
+export const TelemetryStatModule: ComponentModule = {
+  type: 'telemetrystat',
+  icon: React.createElement(Gauge, { size: 20 }),
+  label: 'Telemetry value',
+  category: 'Data',
+  sectionedProperties: true,
+  contentField: WIDGET_TITLE_FIELD,
+  render: props => React.createElement(StatComponent, props),
+  renderProperties: props => React.createElement(StatProperties, props),
+  createNew: () => ({
+    id: `telemetrystat-${Date.now()}`,
+    type: 'telemetrystat',
+    content: 'Value',
+    properties: { queryName: '', valueField: 'value', reduce: 'avg', unit: 'short', decimals: '', thresholds: '', caption: '', defaultRange: '-1h' }
   })
 };

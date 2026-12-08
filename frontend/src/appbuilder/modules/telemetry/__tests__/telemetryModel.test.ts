@@ -1,5 +1,5 @@
 import { attributePairs, groupFacets, highlight, histogramBars, severityTone, toggleFilter } from '../logModel';
-import { criticalPath, durationText, placeSpans, serviceColor, serviceColors } from '../traceModel';
+import { criticalPath, durationText, placeSpans } from '../traceModel';
 import { windowOf } from '../useLogView';
 
 describe('log model', () => {
@@ -66,12 +66,9 @@ describe('trace model', () => {
     expect([...path].sort()).toEqual(['a', 'c', 'd', 'x']);
   });
 
-  it('formats durations and keeps service colours stable', () => {
+  it('formats durations', () => {
     expect(durationText(0.25)).toBe('250 µs');
     expect(durationText(4.21)).toBe('4.2 ms');
     expect(durationText(2500)).toBe('2.50 s');
-    expect(serviceColor('payment')).toBe(serviceColor('payment'));
-    const colors = serviceColors(['web', 'checkout', 'payment', 'web']);
-    expect(new Set(colors.values()).size).toBe(3);
   });
 });

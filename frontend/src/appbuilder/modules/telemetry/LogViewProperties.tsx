@@ -4,6 +4,7 @@ import { ListFilter, MousePointerClick } from 'lucide-react';
 import type { ComponentPropertiesProps } from '../registry';
 import { DataSourceSection, SpecSection, type FieldItem } from '../../components/props';
 import { RANGES } from './logModel';
+import { useTelemetryQueries } from './telemetryProps';
 
 /** Log view settings: the telemetry.logs page query, facets, range, live interval, trace link and line actions. */
 export function LogViewProperties(p: ComponentPropertiesProps) {
@@ -24,9 +25,17 @@ export function LogViewProperties(p: ComponentPropertiesProps) {
     { key: 'initialSearch', placeholder: 'timeout', label: t('props.logview.initialSearch', { defaultValue: 'Start with search (optional)' }) },
     { kind: 'code', key: 'initialFilters', rows: 2, placeholder: '{"severity":["ERROR","WARN"]}',
       label: t('props.logview.initialFilters', { defaultValue: 'Start with filters (JSON, optional)' }) },
-    { key: 'traceId', placeholder: '{{params.trace}}', label: t('props.logview.traceId', { defaultValue: 'Only this trace (optional)' }) }
+    { key: 'traceId', placeholder: '{{params.trace}}', label: t('props.logview.traceId', { defaultValue: 'Only this trace (optional)' }) },
+    { key: 'columns', placeholder: 'attr.http.route,host', label: t('props.logview.columns', { defaultValue: 'Extra columns (comma-separated)' }) },
+    { kind: 'row', items: [
+      { kind: 'toggle', key: 'showHistogram', boolean: true, defaultOn: true, label: t('props.logview.showHistogram', { defaultValue: 'Volume chart' }) },
+      { kind: 'toggle', key: 'showFacets', boolean: true, defaultOn: true, label: t('props.logview.showFacets', { defaultValue: 'Facets' }) }
+    ] }
   ];
+  const traceQueries = useTelemetryQueries('telemetry.traces', t('props.logview.noTraceQuery', { defaultValue: 'No trace in the side window' }));
   const act: FieldItem[] = [
+    { kind: 'select', key: 'traceQueryName', fallback: '', options: traceQueries,
+      label: t('props.logview.traceQueryName', { defaultValue: 'Trace of a line from (page query of telemetry.traces)' }) },
     { key: 'traceLink', placeholder: '/app/ops/trace?trace={trace_id}',
       label: t('props.logview.traceLink', { defaultValue: 'Open trace at (page link with {trace_id})' }) },
     {

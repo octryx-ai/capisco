@@ -1,80 +1,34 @@
-import React, { useRef, useState } from 'react';
-import { HistogramBar, severityTone, Tone } from './logModel';
-
-const FILL: Record<Tone, string> = {
-  critical: 'var(--cs-danger, #cd4246)',
-  warning: 'var(--cs-warn, #c87619)',
-  info: 'var(--cs-ok, #238551)',
-  muted: 'var(--apb-muted, #8f99a8)'
-};
+import React, { useMemo } from 'react';
+import { useVizTheme } from '../../viz';
+import { severityOrder, severityTone, toneColor, type HistogramBar } from './logModel';
+import { TimeSeriesChart, type Series } from './TimeSeriesChart';
 
 interface Props {
+  id: string;
   bars: HistogramBar[];
   from: number;
   to: number;
   stepMs: number;
-  onRange: (from: number, to: number) => void;
+  onRange?: (from: number, to: number) => void;
   label: string;
 }
 
-const clock = (ms: number) => new Date(ms).toLocaleTimeString([], { hour: '2-digit', minute: '2-digit' });
-
-/** Log volume per bucket, stacked by severity; dragging across it narrows the time range. */
-export const LogHistogram: React.FC<Props> = ({ bars, from, to, stepMs, onRange, label }) => {
-  const box = useRef<HTMLDivElement>(null);
-  const [drag, setDrag] = useState<{ a: number; b: number } | null>(null);
-  const span = Math.max(1, to - from);
-  const max = Math.max(1, ...bars.map((b) => b.total));
-  const width = Math.max(0.2, (stepMs / span) * 100 * 0.85);
-  const at = (clientX: number) => {
-    const r = box.current!.getBoundingClientRect();
-    return Math.min(1, Math.max(0, (clientX - r.left) / Math.max(1, r.width)));
-  };
-  const finish = () => {
-    if (drag && Math.abs(drag.b - drag.a) > 0.01) {
-      const [a, b] = [Math.min(drag.a, drag.b), Math.max(drag.a, drag.b)];
-      onRange(Math.round(from + a * span), Math.round(from + b * span));
-    }
-    setDrag(null);
-  };
+/** Log volume per bucket as stacked bars by severity, with axes, the shared crosshair and drag-to-zoom. */
+export const LogHistogram: React.FC<Props> = ({ id, bars, from, to, stepMs, onRange, label }) => {
+  const theme = useVizTheme();
+  const { series, times } = useMemo(() => {
+    const by = new Map<string, Map<number, number>>();
+    bars.forEach((b) => b.parts.forEach((p) => {
+      const key = p.severity || '–';
+      if (!by.has(key)) by.set(key, new Map());
+      by.get(key)!.set(b.start, (by.get(key)!.get(b.start) || 0) + p.count);
+    }));
+    const list: Series[] = [...by.entries()].sort(([a], [b]) => severityOrder(a, b))
+      .map(([key, points]) => ({ key, label: key, color: toneColor(severityTone(key), theme), points }));
+    return { series: list, times: bars.map((b) => b.start) };
+  }, [bars, theme]);
   return (
-    <div>
-      <div
-        ref={box}
-        className="apb-tel-hist"
-        role="img"
-        aria-label={label}
-        onMouseDown={(e) => { const x = at(e.clientX); setDrag({ a: x, b: x }); }}
-        onMouseMove={(e) => drag && setDrag({ ...drag, b: at(e.clientX) })}
-        onMouseUp={finish}
-        onMouseLeave={() => drag && finish()}
-      >
-        <svg viewBox="0 0 100 64" preserveAspectRatio="none">
-          {bars.map((bar) => {
-            const x = ((bar.start - from) / span) * 100;
-            let y = 64;
-            return (
-              <g key={bar.start}>
-                {bar.parts.map((p) => {
-                  const h = (p.count / max) * 62;
-                  y -= h;
-                  return <rect key={p.severity} x={x} y={y} width={width} height={h} style={{ fill: FILL[severityTone(p.severity)] }} />;
-                })}
-                <title>{`${clock(bar.start)}: ${bar.total}`}</title>
-              </g>
-            );
-          })}
-          {drag && (
-            <rect x={Math.min(drag.a, drag.b) * 100} y={0} width={Math.abs(drag.b - drag.a) * 100} height={64}
-              style={{ fill: 'var(--cs-accent, #2d72d2)', opacity: 0.18 }} />
-          )}
-        </svg>
-      </div>
-      <div className="apb-tel-hist-axis">
-        <span>{clock(from)}</span>
-        <span>{clock(from + span / 2)}</span>
-        <span>{clock(to)}</span>
-      </div>
-    </div>
+    <TimeSeriesChart id={id} series={series} times={times} from={from} to={to} stepMs={stepMs} display="bars" stacked
+      unit="short" decimals={0} height={96} onZoom={onRange} label={label} />
   );
 };

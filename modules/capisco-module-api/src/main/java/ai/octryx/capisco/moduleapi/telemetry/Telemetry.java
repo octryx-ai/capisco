@@ -38,6 +38,10 @@ public final class Telemetry {
                               Map<String, String> attributes) {
     }
 
+    /** Requests, errors and latency of one service in one time bucket, from its spans. */
+    public record SpanStats(Instant start, String service, long calls, long errors, double p50Ms, double p95Ms) {
+    }
+
     /** How often a field holds a value among the matching rows. */
     public record FacetValue(String field, String value, long count) {
     }

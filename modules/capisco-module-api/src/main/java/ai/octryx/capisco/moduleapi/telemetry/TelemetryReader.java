@@ -55,6 +55,11 @@ public interface TelemetryReader {
         throw new UnsupportedOperationException("This source has no traces.");
     }
 
+    /** Calls, errors and latency per bucket of {@code step} and service, from the matching spans. */
+    default List<SpanStats> spanStats(TelemetryQuery q, Duration step) {
+        throw new UnsupportedOperationException("This source has no traces.");
+    }
+
     /** The names of the metrics in the window. */
     default List<String> metricNames(TelemetryQuery q) {
         throw new UnsupportedOperationException("This source has no metrics.");

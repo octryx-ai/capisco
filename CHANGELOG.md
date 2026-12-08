@@ -1,5 +1,27 @@
 # Changelog
 
+## v0.0.7 (2026-12-09)
+
+What a data platform built on Capisco needs from the core: applications embedded in pages at the whole width,
+buttons that pass what the page shows to their workflow, and who may read and who queried a table.
+
+### App Builder
+
+- Iframe widget: `fill: window` fills the visible area below its top edge, so the page does not scroll away when the
+  embedded application takes the focus; a full-screen toggle; the address follows page parameters; `showHint: false`
+  also hides the waiting notice while the address is incomplete.
+- Page surface `canvasSurface: edge`: the page drops the shell's margin and a container holding an embedded
+  application runs from the navigation to the window's edge without a tile frame.
+- Button workflows: texts in `additionalPayload` and the defaults of `requestFields` may name page parameters
+  (`${param.x}`), resolved at click time.
+
+### Connectors and data
+
+- Connector calls know their user (`ConnectorCall.caller` in the module API), so a connector can act for the
+  signed-in person.
+- Page providers `data.usage` (who queried a table through Capisco, from the query log; administrators see all
+  users, others themselves) and `data.access` (the datasets on a table with the groups of their access lists).
+
 ## v0.0.6 (2026-12-08)
 
 Monitoring in Capisco: logs, traces and metrics on ordinary pages, from ClickHouse with the OpenTelemetry tables or

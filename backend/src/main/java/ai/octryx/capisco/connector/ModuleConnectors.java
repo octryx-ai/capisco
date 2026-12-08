@@ -102,6 +102,11 @@ public class ModuleConnectors {
         return List.copyOf(out);
     }
 
+    /** The module's own connector behind the id wrapper, to ask what else it implements (a telemetry source). */
+    static Connector unwrap(Connector connector) {
+        return connector instanceof FixedId f ? f.delegate() : connector;
+    }
+
     /** A module connector with the id it answered first; everything else is the module's own. */
     record FixedId(String id, Connector delegate) implements Connector {
         @Override public String label() { return delegate.label(); }

@@ -1,6 +1,6 @@
 # Changelog
 
-## Unreleased
+## v0.0.6 (2026-12-08)
 
 Monitoring in Capisco: logs, traces and metrics on ordinary pages, from ClickHouse with the OpenTelemetry tables or
 from module sources, under the tenant rules.
@@ -31,6 +31,17 @@ from module sources, under the tenant rules.
 - Page time range: a zoom-out button, and widgets can set the range (written into the address).
 - A button that starts a workflow by name shows the answer of the workflow's response node.
 - A module connector that is also a telemetry source is found behind the core's connector wrapper.
+- Charts keep small values apart (0.005 and 0.01) and draw a plain axis when every value is zero.
+
+### Modules for telemetry sources
+
+capisco-modules 0.0.5 adds Loki, Tempo and Elasticsearch/OpenSearch connectors and lets the Prometheus connector feed
+the time series widgets; each one is registered like any connector and named in a page query as `connector:<name>`.
+
+### Upgrade notes
+
+- No migration step: the dataset column `telemetry` is added on start.
+- Modules built against the module API 0.0.5 keep working; telemetry sources need 0.0.6.
 
 ## v0.0.5 (2026-12-08)
 

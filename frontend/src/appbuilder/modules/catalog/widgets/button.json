@@ -37,7 +37,7 @@
       "name": "mainAction", "in": "properties", "type": "json-object",
       "default": {"requiresSelection":false,"allowMultiSelect":false,"dataVariable":"capiscoSelectedRow","inputVariableName":"selectedRow"},
       "setByCreateNew": true, "required": false,
-      "description": "Workflow run on click (the LAST step of the click order, see pitfalls). Without workflowName/workflowId the click ends in an error toast 'No workflow selected' unless another mode returned earlier.",
+      "description": "Workflow run on click (the LAST step of the click order, see pitfalls). Without workflowName/workflowId the click ends in an error toast 'No workflow selected' unless another mode returned earlier. Texts in additionalPayload and the defaults of requestFields may name page parameters (${param.x}), resolved at click time.",
       "structure": {
         "shape": {
           "workflowName": "string - workflow to run by NAME (POST /internal/workflow/execute/{name}/with-user, user context attached). Wins over workflowId.",

@@ -29,5 +29,11 @@
   "props.iframe.sectionDisplay": "Display",
   "props.iframe.sectionSandbox": "Sandbox",
   "props.iframe.summarySandboxOn": "active",
-  "props.iframe.summarySandboxOff": "off"
+  "props.iframe.summarySandboxOff": "off",
+  "props.iframe.fill": "Size of the frame",
+  "props.iframe.fillFixed": "Fixed height",
+  "props.iframe.fillWindow": "Fill the window below",
+  "props.iframe.showHint": "Hint \"forbids embedding\"",
+  "props.iframe.showHintOn": "Show",
+  "props.iframe.showHintOff": "Hide (the app allows embedding)"
 }

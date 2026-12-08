@@ -282,13 +282,21 @@ public class ConnectorRegistry implements PageDataProviderSource, PageActionSour
         var b = require(id, OperationKind.READ);
         requireRole(b.target().config().readRoles(), "denied");
         try {
-            var rows = b.operation().read(new ConnectorCall(b.target(), params, limit));
+            var rows = b.operation().read(new ConnectorCall(b.target(), params, limit, false, callerName()));
             auditRead(b, params, via, null);
             return rows;
         } catch (RuntimeException e) {
             auditRead(b, params, via, e);
             throw e;
         }
+    }
+
+    /** The signed-in user a call acts for (a workflow run sets its user), or null when there is none. */
+    static String callerName() {
+        var auth = SecurityContextHolder.getContext().getAuthentication();
+        if (auth == null || !auth.isAuthenticated() || auth instanceof AnonymousAuthenticationToken) return null;
+        String name = auth.getName();
+        return name == null || name.isBlank() ? null : name;
     }
 
     private void auditRead(Bound b, Map<String, String> params, String via, RuntimeException failure) {
@@ -317,7 +325,7 @@ public class ConnectorRegistry implements PageDataProviderSource, PageActionSour
         var params = validate(id, raw);
         String details = "target=" + b.target().targetRef() + " via=admin-test params=" + new TreeSet<>(params.keySet());
         try {
-            var rows = b.operation().read(new ConnectorCall(b.target(), params, limit));
+            var rows = b.operation().read(new ConnectorCall(b.target(), params, limit, false, callerName()));
             audit.record("CONNECTOR_TEST", b.id(), details);
             return new TestResult(b.id(), b.operation().columns().stream().map(c -> c.name()).toList(),
                     rows.rows(), rows.hasMore());
@@ -333,7 +341,7 @@ public class ConnectorRegistry implements PageDataProviderSource, PageActionSour
         requireRole(b.target().config().writeRoles(), "denied");
         String details = "target=" + b.target().targetRef() + " via=" + via + " params=" + new TreeSet<>(params.keySet());
         try {
-            var result = b.operation().write(new ConnectorCall(b.target(), params, 1));
+            var result = b.operation().write(new ConnectorCall(b.target(), params, 1, false, callerName()));
             audit.record("CONNECTOR_WRITE", b.id(), details);
             return result;
         } catch (RuntimeException e) {

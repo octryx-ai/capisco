@@ -32,6 +32,14 @@ export const useLogView = (o: LogViewOptions) => {
   const { call, ready } = useTelemetryCall(o.queryName);
   const tw = useTimeWindow(o.defaultRange || '-1h', o.liveSeconds);
   const [query, setQuery] = useState(() => startQuery(o));
+  // the configured start (filters, search, trace from page parameters) changed: start from it again
+  const start = startQuery(o);
+  const lastStart = useRef(start);
+  useEffect(() => {
+    if (start === lastStart.current) return;
+    lastStart.current = start;
+    setQuery(start);
+  }, [start]);
   const [lines, setLines] = useState<LogRow[]>([]);
   const [more, setMore] = useState(false);
   const [facets, setFacets] = useState<Facet[]>([]);

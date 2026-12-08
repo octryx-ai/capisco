@@ -37,6 +37,15 @@
       "description": "String 'true': do not load until the listenTo variable holds a row (even if the URL has no ${column})."
     },
     {
+      "name": "fill", "in": "properties", "type": "enum", "default": "", "setByCreateNew": false, "required": false,
+      "description": "'' = the height property; 'window' = the frame fills the rest of the window below its top edge (viewer only, follows window size). The header has a full-screen button in either case.",
+      "values": ["","window"]
+    },
+    {
+      "name": "showHint", "in": "properties", "type": "string", "default": "true", "setByCreateNew": false, "required": false,
+      "description": "String; 'false' hides the line 'If nothing appears, the target application forbids embedding' for apps known to allow embedding, and the 'Waiting for values' notice while the URL is incomplete (the frame stays empty until a button sets the value)."
+    },
+    {
       "name": "sandboxFlags", "in": "properties", "type": "string", "default": "allow-scripts allow-forms allow-popups allow-same-origin",
       "setByCreateNew": false, "required": false,
       "description": "Space-separated sandbox rights when sandbox is on. Without allow-same-origin the target cannot use its cookies/session (login breaks)."

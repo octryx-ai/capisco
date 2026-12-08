@@ -21,6 +21,7 @@ import { CanvasInsertSlot } from './pagecanvas/CanvasInsertSlot';
 import { PageBlueprintPicker } from './pagecanvas/PageBlueprintPicker';
 import { EmptyAppNotice } from './pagecanvas/EmptyAppNotice';
 import { PageCrossFilterStrip } from './pagecanvas/PageCrossFilterStrip';
+import './pagecanvas/edge.css';
 
 export { cloneContainerData } from './pagecanvas/canvasCloning';
 
@@ -113,6 +114,7 @@ export const Canvas: React.FC = () => {
     <div
       ref={canvasRef}
       className={`app-builder-canvas-outer ${settings.presentationPreset === 'workbench' ? 'apb-workbench-canvas' : ''}
+        ${!editMode && (settings as any).canvasSurface === 'edge' ? 'apb-edge-canvas' : ''}
         ${editMode ? 'edit-mode' : 'preview-mode'}`}
       style={{ ...resolvedThemeStyle, ...canvasStyle }}
       onClick={() => {

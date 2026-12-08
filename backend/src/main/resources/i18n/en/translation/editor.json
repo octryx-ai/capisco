@@ -248,6 +248,7 @@
   "editor.appearanceRow": "List row",
   "editor.canvasSurface": "Page surface",
   "editor.canvasSurfaceCard": "One card around the content",
+  "editor.canvasSurfaceEdge": "Edge to edge (embedded apps take the whole width)",
   "editor.canvasSurfaceNone": "None (tiles on the page)",
   "editor.repeatEmptyText": "Text when there are no rows",
   "editor.repeatKeyField": "Key field (stable identity)",

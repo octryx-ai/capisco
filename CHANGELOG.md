@@ -30,6 +30,7 @@ from module sources, under the tenant rules.
 
 - Page time range: a zoom-out button, and widgets can set the range (written into the address).
 - A button that starts a workflow by name shows the answer of the workflow's response node.
+- A module connector that is also a telemetry source is found behind the core's connector wrapper.
 
 ## v0.0.5 (2026-12-08)
 

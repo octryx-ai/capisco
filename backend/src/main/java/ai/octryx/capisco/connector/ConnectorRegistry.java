@@ -267,13 +267,14 @@ public class ConnectorRegistry implements PageDataProviderSource, PageActionSour
         if (targetRef == null || targetRef.isBlank()) return Optional.empty();
         var found = current().operations().values().stream()
                 .filter(b -> targetRef.equals(b.target().targetRef()))
-                .filter(b -> b.connector() instanceof ai.octryx.capisco.moduleapi.telemetry.TelemetryConnector)
+                .filter(b -> ModuleConnectors.unwrap(b.connector()) instanceof ai.octryx.capisco.moduleapi.telemetry.TelemetryConnector)
                 .findFirst();
         if (found.isEmpty()) return Optional.empty();
         Bound b = found.get();
         requireRole(b.target().config().readRoles(), "denied");
         auditRead(b, Map.of(), "telemetry", null);
-        return Optional.of(((ai.octryx.capisco.moduleapi.telemetry.TelemetryConnector) b.connector()).telemetry(b.target()));
+        var source = (ai.octryx.capisco.moduleapi.telemetry.TelemetryConnector) ModuleConnectors.unwrap(b.connector());
+        return Optional.of(source.telemetry(b.target()));
     }
 
     /** As above; {@code via} names the caller in the audit trail (page, workflow). */

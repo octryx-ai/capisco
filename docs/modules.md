@@ -159,6 +159,23 @@ public final class InboxWorkflow implements WorkflowExtensionProvider {
   `execute(NodeCall)`; the result becomes the node's variable. An exception, or `success=false` with `error`, fails
   the node. `NodeCall` names the workflow's workspace and the user the run acts for.
 
+## Telemetry sources
+
+A connector whose targets are telemetry sources (Prometheus, Loki, Tempo, Elasticsearch ...) also implements
+`TelemetryConnector`. For a registered target it returns a `TelemetryReader` that answers the shapes of
+`ai.octryx.capisco.moduleapi.telemetry`: log lines, facets, log volume, the lines around a line, traces, the spans of
+one trace, service edges, span stats, metric names and metric series. Methods a source cannot answer keep their
+default, which throws `UnsupportedOperationException`; the widget then says the source has no such data.
+
+- **Tenants first.** Every method returns only rows of the caller's tenants and throws when it cannot add that
+  condition (a tenant label in LogQL, a tenant attribute in TraceQL, a term filter in Elasticsearch).
+- **Read-only, bounded.** `TelemetryQuery` carries the window (at most 31 days) and the row limit (at most 5000);
+  keep to them and to the target's timeouts.
+- **Masking.** Attributes the target masks come back as `***` and are refused as filters.
+
+Pages name the target as `connector:<target name>` in the `source` param of a telemetry page query; the host checks
+the reader's right on the target and audits the read. See [Telemetry and monitoring](telemetry.md).
+
 ## Account and settings UI
 
 The host renders account forms and node forms from `SettingField` lists, so a module needs no frontend for

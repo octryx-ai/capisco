@@ -4,11 +4,11 @@
     "text", "heading", "html", "divider", "icon", "image", "input", "textarea", "select", "multiselect", "checkbox", "radiogroup", "switch",
     "datepicker", "slider", "rating", "filepicker", "button", "form", "formbuilder", "parameterform", "approvalpanel", "querymonitor",
     "filterbar", "card", "modal", "accordion", "stat", "progress", "tabs", "dynamictabs", "breadcrumb", "buttongroup", "aggrid",
-    "delimitedtable", "comment", "conversation", "objectfields", "servicetargets", "logview", "traceview", "document", "chart",
-    "contentviewtable", "list", "keyvalue", "timeline", "countrycontext", "countryhistory", "referencecomparison", "recordtimeline",
-    "recordsummary", "signallist", "tree", "badge", "jsonviewer", "contextlinks", "codeviewer", "iframe", "pivot", "roc", "confusion",
-    "bignumber", "funnel", "gauge", "scatter", "heatmap", "histogram", "graph", "radar", "treemap", "sparkline", "sankey", "waterfall",
-    "statetimeline", "eventtimeline", "boxplot", "geomap", "wordcloud", "chord", "parcoords", "calendarheatmap", "sunburst", "partition",
-    "choropleth", "timeseriestable", "bullet", "gantt", "horizon", "pagebreak", "toc"
+    "delimitedtable", "comment", "conversation", "objectfields", "servicetargets", "logview", "traceview", "timeseries", "telemetrystat",
+    "document", "chart", "contentviewtable", "list", "keyvalue", "timeline", "countrycontext", "countryhistory", "referencecomparison",
+    "recordtimeline", "recordsummary", "signallist", "tree", "badge", "jsonviewer", "contextlinks", "codeviewer", "iframe", "pivot", "roc",
+    "confusion", "bignumber", "funnel", "gauge", "scatter", "heatmap", "histogram", "graph", "radar", "treemap", "sparkline", "sankey",
+    "waterfall", "statetimeline", "eventtimeline", "boxplot", "geomap", "wordcloud", "chord", "parcoords", "calendarheatmap", "sunburst",
+    "partition", "choropleth", "timeseriestable", "bullet", "gantt", "horizon", "pagebreak", "toc"
   ]
 }

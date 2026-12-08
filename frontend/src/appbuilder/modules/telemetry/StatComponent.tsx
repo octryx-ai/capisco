@@ -63,7 +63,7 @@ export const StatComponent: React.FC<ComponentRenderProps> = ({ component, editM
   const title = component.content ? resolveI18n(String(component.content)) : '';
 
   if (!data.ready) {
-    return editMode ? <p className="apb-tel-status" style={{ padding: 8 }}>{t('widget.stat.choose', { defaultValue: 'Choose a page query of a telemetry provider.' })}</p> : null;
+    return editMode ? <p className="apb-tel-status" style={{ padding: 8 }}>{t('widget.telemetrystat.choose', { defaultValue: 'Choose a page query of a telemetry provider.' })}</p> : null;
   }
   // counts: a bucket without rows had none, so the trend drops to zero there instead of bridging the gap
   const ordered = reduce === 'sum' ? zeroFilled(points, data.win, data.stepMs) : [...points.entries()];

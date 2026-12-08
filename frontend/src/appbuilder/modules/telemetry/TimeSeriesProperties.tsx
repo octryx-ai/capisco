@@ -57,26 +57,26 @@ export function StatProperties(p: ComponentPropertiesProps) {
   const { t } = useTranslation();
   const card = { component: p.component, containerId: p.containerId, onUpdateComponent: p.onUpdateComponent };
   const fields: FieldItem[] = [
-    { key: 'valueField', placeholder: 'calls  or  errors/calls', label: t('props.stat.valueField', { defaultValue: 'Value column (a/b = share of two sums in %)' }) },
+    { key: 'valueField', placeholder: 'calls  or  errors/calls', label: t('props.telemetrystat.valueField', { defaultValue: 'Value column (a/b = share of two sums in %)' }) },
     { kind: 'row', items: [
-      { kind: 'select', key: 'reduce', fallback: 'avg', label: t('props.stat.reduce', { defaultValue: 'Over the range' }), options: [
-        { value: 'avg', label: t('props.stat.avg', { defaultValue: 'Mean' }) }, { value: 'sum', label: t('props.stat.sum', { defaultValue: 'Total' }) },
-        { value: 'max', label: t('props.stat.max', { defaultValue: 'Highest' }) }, { value: 'min', label: t('props.stat.min', { defaultValue: 'Lowest' }) },
-        { value: 'last', label: t('props.stat.last', { defaultValue: 'Last' }) }] },
+      { kind: 'select', key: 'reduce', fallback: 'avg', label: t('props.telemetrystat.reduce', { defaultValue: 'Over the range' }), options: [
+        { value: 'avg', label: t('props.telemetrystat.avg', { defaultValue: 'Mean' }) }, { value: 'sum', label: t('props.telemetrystat.sum', { defaultValue: 'Total' }) },
+        { value: 'max', label: t('props.telemetrystat.max', { defaultValue: 'Highest' }) }, { value: 'min', label: t('props.telemetrystat.min', { defaultValue: 'Lowest' }) },
+        { value: 'last', label: t('props.telemetrystat.last', { defaultValue: 'Last' }) }] },
       { kind: 'select', key: 'unit', fallback: 'short', label: t('props.timeseries.unit', { defaultValue: 'Unit' }), options: unitOptions(t) }
     ] },
     { kind: 'row', items: [
       { kind: 'number', key: 'decimals', placeholder: 'auto', label: t('props.timeseries.decimals', { defaultValue: 'Decimals' }) },
       { key: 'thresholds', placeholder: '1:warning, 5:critical', label: t('props.timeseries.thresholds', { defaultValue: 'Thresholds (value:warning or value:critical)' }) }
     ] },
-    { key: 'caption', placeholder: 'all services', label: t('props.stat.caption', { defaultValue: 'Caption (optional)' }) },
+    { key: 'caption', placeholder: 'all services', label: t('props.telemetrystat.caption', { defaultValue: 'Caption (optional)' }) },
     rangeItem(t)
   ];
   return (
     <>
-      <DataSourceSection id="stat.data" {...card} datasets={p.datasets} ownQuery={false}
-        labels={{ pageQueryHint: t('props.stat.queryHint', { defaultValue: 'A page query of a telemetry provider with a time column.' }) }} />
-      <SpecSection id="stat.view" defaultOpen titleSlot icon={<Gauge />} title={t('props.stat.section', { defaultValue: 'Value' })}
+      <DataSourceSection id="telemetrystat.data" {...card} datasets={p.datasets} ownQuery={false}
+        labels={{ pageQueryHint: t('props.telemetrystat.queryHint', { defaultValue: 'A page query of a telemetry provider with a time column.' }) }} />
+      <SpecSection id="telemetrystat.view" defaultOpen titleSlot icon={<Gauge />} title={t('props.telemetrystat.section', { defaultValue: 'Value' })}
         items={fields} {...card} summary={(v) => [v.valueField || 'value', v.reduce || 'avg'].join(' · ')} />
     </>
   );

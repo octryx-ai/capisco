@@ -7,6 +7,7 @@ import DatasetSelectionStep from './DatasetSelectionStep';
 import DatasetColumnsStep from './DatasetColumnsStep';
 import DatasetMetricsStep from './DatasetMetricsStep';
 import DatasetAccessStep from './DatasetAccessStep';
+import DatasetTelemetrySection from './DatasetTelemetrySection';
 import React, { useState, useEffect, useMemo, useCallback } from 'react';
 import { useAuth } from '../../../context/AuthContext';
 import { toast } from 'react-toastify';
@@ -289,7 +290,12 @@ const DatasetForm = ({ isOpen, onClose, datasetId, workspaceId, workspaceKey }) 
           />
         );
       case 3:
-        return <DatasetColumnsStep translate={translate} columns={columns} handleColumnsUpdate={handleColumnsUpdate} />;
+        return (
+          <>
+            <DatasetColumnsStep translate={translate} columns={columns} handleColumnsUpdate={handleColumnsUpdate} />
+            <DatasetTelemetrySection translate={translate} datasetId={datasetId} getBackendUrl={getBackendUrl} getApiHeaders={getApiHeaders} />
+          </>
+        );
       case 4:
         return (
           <DatasetMetricsStep

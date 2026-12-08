@@ -2,7 +2,7 @@
   "type": "logview",
   "label": "Log view",
   "category": "Data",
-  "purpose": "Search, filter and read the LOG LINES of a telemetry source (ClickHouse with the OpenTelemetry tables, Loki, Elasticsearch ... through one provider): full-text search with highlighting, facets with counts (click keeps a value, minus leaves it out), log volume per severity (drag to narrow the time range), live mode with pause, the lines around a line, a jump to its trace and actions that START WORKFLOWS with the line. Use traceview for traces, graph on telemetry.traces (view edges) for a service map, chart on telemetry.metrics for metrics.",
+  "purpose": "Search, filter and read the LOG LINES of a telemetry source (ClickHouse with the OpenTelemetry tables, Loki, Elasticsearch ... through one provider): a SEARCH LINE with field:value tokens, -field:value exclusions and quoted text plus suggestions, facets with counts and share bars that write into the search line, log volume per severity with axes (drag to zoom the page's time range), a table with chosen columns, and a SIDE WINDOW per line with its fields (filter, leave out, show as column), the lines around it, its TRACE as a waterfall and actions that START WORKFLOWS. Follows the page's time range, live refresh and filters. Use traceview for traces, timeseries for metrics and rates.",
   "data": {
     "needsQuery": true,
     "queryProperty": "queryName",
@@ -44,7 +44,7 @@
       "default": "-1h",
       "setByCreateNew": true,
       "required": false,
-      "description": "Start range: -15m, -1h, -6h, -24h or -7d."
+      "description": "Range when the page has no time range of its own: -15m, -1h, -6h, -24h or -7d."
     },
     {
       "name": "limit",
@@ -62,7 +62,7 @@
       "default": 5,
       "setByCreateNew": true,
       "required": false,
-      "description": "Live mode reloads every this many seconds (at least 2)."
+      "description": "Live reload interval in seconds when the page has no time range of its own (at least 2)."
     },
     {
       "name": "initialSearch",
@@ -71,7 +71,7 @@
       "default": "",
       "setByCreateNew": true,
       "required": false,
-      "description": "Search text the view starts with; ${param.x} allowed."
+      "description": "Search the view starts with, in the search language, e.g. severity:ERROR \"timed out\"; ${param.x} allowed."
     },
     {
       "name": "initialFilters",
@@ -92,6 +92,15 @@
       "description": "Only the lines of this trace, e.g. {{params.trace}}; the user can remove it."
     },
     {
+      "name": "columns",
+      "in": "properties",
+      "type": "string",
+      "default": "",
+      "setByCreateNew": true,
+      "required": false,
+      "description": "Extra columns of the table, comma-separated: attr.<key>, resource.<key> or host; viewers can add more from the side window."
+    },
+    {
       "name": "traceLink",
       "in": "properties",
       "type": "string",
@@ -99,6 +108,15 @@
       "setByCreateNew": true,
       "required": false,
       "description": "Page link for 'Open trace' with {trace_id}, e.g. /app/ops/trace?trace={trace_id}; empty = no link."
+    },
+    {
+      "name": "traceQueryName",
+      "in": "properties",
+      "type": "string",
+      "default": "",
+      "setByCreateNew": true,
+      "required": false,
+      "description": "Page query of telemetry.traces: the side window of a line shows its trace as a waterfall. Empty = no trace tab."
     },
     {
       "name": "lineActions",
@@ -133,12 +151,15 @@
       "liveSeconds": 5,
       "initialSearch": "timed out",
       "traceLink": "/app/ops/trace?trace={trace_id}",
-      "lineActions": "[{\"label\":\"Open incident\",\"workflow\":{\"workflowName\":\"Open incident from log line\"}}]"
+      "lineActions": "[{\"label\":\"Open incident\",\"workflow\":{\"workflowName\":\"Open incident from log line\"}}]",
+      "columns": "attr.http.route",
+      "traceQueryName": "traces"
     }
   },
   "pitfalls": [
     "The page query must use the provider telemetry.logs; a SQL query does not work.",
     "Facet fields over masked attributes are refused by the server.",
-    "Live mode works only with a relative range; a range dragged in the volume chart stops it."
+    "On a page with 'Time range & filters' the widget follows the page and shows no range of its own; header filters apply only when their name (or field) is a telemetry field such as service or severity.",
+    "Typed search runs on Enter, not on every key."
   ]
 }

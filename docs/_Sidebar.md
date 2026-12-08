@@ -15,6 +15,7 @@
 - [Ontology](ontology.md)
 - [Ontology file](ontology-file.md)
 - [Connectors](connectors.md)
+- [Telemetry and monitoring](telemetry.md)
 
 **Team work**
 - [Overview](team-work.md)

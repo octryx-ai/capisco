@@ -60,5 +60,6 @@
   "pageFilters.settings.optionsQuery": "Options from a page query",
   "pageFilters.settings.applyButton": "Changes wait for an \"Apply\" button",
   "pageFilters.settings.applyHint": "Off: a selection applies at once, a text on Enter.",
-  "pageFilters.settings.remove": "Remove time range & filters from the page"
+  "pageFilters.settings.remove": "Remove time range & filters from the page",
+  "pageFilters.zoomOut": "Zoom out (twice the range)"
 }

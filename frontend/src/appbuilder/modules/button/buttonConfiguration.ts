@@ -6,6 +6,7 @@ import * as IoIcons from 'react-icons/io';
 import * as HiIcons from 'react-icons/hi';
 import * as BsIcons from 'react-icons/bs';
 import * as FiIcons from 'react-icons/fi';
+import { resolveAll } from '../../utils/textResolve';
 import {
   ButtonModuleProperties,
   ButtonSize,
@@ -238,7 +239,8 @@ export const resolveSelectionData = (action: WorkflowTriggerConfig) => {
   return globalValue ?? null;
 };
 
-/** Workflow input: the selection under its key, the request dialog's values, then the fixed additional payload. */
+/** Workflow input: the selection under its key, the request dialog's values, then the fixed additional payload, whose
+ * texts may name page parameters (${param.dag}) so a button on a detail page passes what the page shows. */
 export const buildPayload = (action: WorkflowTriggerConfig, selectionData: any, inputs?: Record<string, string>) => {
   const payload: Record<string, any> = {};
   const key = action.inputVariableName || (Array.isArray(selectionData) ? 'selectedRows' : 'selectedRow');
@@ -253,7 +255,9 @@ export const buildPayload = (action: WorkflowTriggerConfig, selectionData: any, 
       const additional = typeof action.additionalPayload === 'string'
         ? JSON.parse(action.additionalPayload)
         : action.additionalPayload;
-      Object.assign(payload, additional);
+      Object.entries(additional || {}).forEach(([name, value]) => {
+        payload[name] = typeof value === 'string' ? resolveAll(value, null) : value;
+      });
     } catch (error) {
       console.warn('Failed to parse additional payload for button workflow configuration:', error);
     }

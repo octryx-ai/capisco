@@ -45,3 +45,32 @@ describe('IframeComponent', () => {
     expect((screen.getByTitle('App') as HTMLIFrameElement).getAttribute('src')).toBe('/notebooks/hub/capisco-login?ticket=x');
   });
 });
+
+describe('IframeComponent without its value yet', () => {
+  it('shows no waiting notice when hints are off', async () => {
+    const { render, screen } = await import('@testing-library/react');
+    const React = await import('react');
+    const { IframeComponent } = await import('../IframeComponent');
+    render(React.createElement(IframeComponent as any, {
+      component: { id: 'f', type: 'iframe', content: 'Lab', properties: { url: '${param.lab}', showHint: 'false' } },
+      editMode: false
+    }));
+    expect(screen.queryByText(/Waiting for values/)).toBeNull();
+  });
+});
+
+describe('IframeComponent filling the window once its address arrives', () => {
+  it('measures again when the frame appears', async () => {
+    const { render, screen, act } = await import('@testing-library/react');
+    const React = await import('react');
+    const { IframeComponent } = await import('../IframeComponent');
+    const { setPageParam } = await import('../../../utils/pageParams');
+    Object.defineProperty(window, 'innerHeight', { configurable: true, value: 1000 });
+    vi.spyOn(HTMLElement.prototype, 'getBoundingClientRect').mockReturnValue({ top: 200 } as DOMRect);
+    const component = { id: 'f', type: 'iframe', content: 'Lab', properties: { url: '${param.lab}', fill: 'window', sandbox: 'false' } };
+    const view = render(React.createElement(IframeComponent as any, { component, editMode: false }));
+    await act(async () => { setPageParam('lab', 'https://app.example/lab'); window.dispatchEvent(new Event('page-param-changed')); });
+    view.rerender(React.createElement(IframeComponent as any, { component: { ...component }, editMode: false }));
+    expect((screen.getByTitle('Lab') as HTMLIFrameElement).style.height).toBe('776px');
+  });
+});

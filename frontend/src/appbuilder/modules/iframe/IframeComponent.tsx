@@ -12,17 +12,40 @@ import { safeUrl } from '../../utils/safeHtml';
 
 const DEFAULT_SANDBOX = 'allow-scripts allow-forms allow-popups allow-same-origin';
 
+/** The page's scrolling area: the nearest ancestor that scrolls and is at least half the window high (a widget's own
+ * small scroll box does not count), or null when the document itself scrolls. */
+const scrollParent = (el: HTMLElement | null): HTMLElement | null => {
+  for (let p = el?.parentElement; p; p = p.parentElement) {
+    const overflow = getComputedStyle(p).overflowY;
+    if ((overflow === 'auto' || overflow === 'scroll') && p.clientHeight >= window.innerHeight / 2) return p;
+  }
+  return null;
+};
+
 /**
- * Height that fills the window below the frame's top edge (fill 'window'), following window resizes and content
- * above it changing height; null when the widget keeps its configured height.
+ * Height that fills the visible area below the frame's top edge (fill 'window') so the page does not scroll - the
+ * embedded app taking the focus would otherwise scroll the page header away; follows resizes and content above.
  */
-const useWindowFill = (enabled: boolean, box: React.RefObject<HTMLDivElement>): number | null => {
+const useWindowFill = (enabled: boolean, box: React.RefObject<HTMLDivElement>, shown: string): number | null => {
   const [height, setHeight] = useState<number | null>(null);
   useEffect(() => {
     if (!enabled) return undefined;
     const measure = () => {
-      const top = box.current ? box.current.getBoundingClientRect().top : 0;
-      setHeight(Math.max(420, Math.floor(window.innerHeight - Math.max(0, top) - 24)));
+      const el = box.current;
+      if (!el) return;
+      const scroller = scrollParent(el);
+      const rect = el.getBoundingClientRect();
+      const viewTop = scroller ? scroller.getBoundingClientRect().top : 0;
+      const viewHeight = scroller ? scroller.clientHeight : window.innerHeight;
+      const scrolled = scroller ? scroller.scrollTop : window.scrollY;
+      const top = rect.top - viewTop + scrolled;
+      // what the page shows below the frame: from its bottom to the end of the content (not of an empty area)
+      const area = scroller || document.body;
+      const pad = parseFloat(getComputedStyle(area).paddingBottom) || 0;
+      const contentBottom = Array.from(area.children).reduce(
+        (end, child) => Math.max(end, (child.getBoundingClientRect().bottom || 0) - viewTop + scrolled), 0) + pad;
+      const below = Math.max(24, contentBottom - (top + (rect.height || 0)));
+      setHeight(Math.max(420, Math.floor(viewHeight - top - below)));
     };
     measure();
     window.addEventListener('resize', measure);
@@ -32,7 +55,7 @@ const useWindowFill = (enabled: boolean, box: React.RefObject<HTMLDivElement>): 
       window.removeEventListener('resize', measure);
       observer?.disconnect();
     };
-  }, [enabled, box]);
+  }, [enabled, box, shown]);
   return height;
 };
 
@@ -51,7 +74,6 @@ export const IframeComponent: React.FC<ComponentRenderProps> = ({ component, edi
   const box = useRef<HTMLDivElement>(null);
   const frameBox = useRef<HTMLDivElement>(null);
   const [fullscreen, setFullscreen] = useState(false);
-  const fillHeight = useWindowFill(props.fill === 'window' && !editMode, frameBox);
   const showHint = props.showHint !== 'false';
 
   useEffect(() => {
@@ -114,6 +136,8 @@ export const IframeComponent: React.FC<ComponentRenderProps> = ({ component, edi
   }, [template, row, paramsVersion]);
 
   const ready = !!url && missingValues.length === 0 && (!requireSelection || !!row);
+  // measured again once the frame is there (it appears when its address is complete)
+  const fillHeight = useWindowFill(props.fill === 'window' && !editMode, frameBox, ready ? url : '');
 
   const open = useCallback(() => {
     if (!ready) return;
@@ -231,6 +255,8 @@ export const IframeComponent: React.FC<ComponentRenderProps> = ({ component, edi
       {!editMode &&
         !ready &&
         template !== '' &&
+        props.showHint !== 'false' &&
+        props.showHint !== false &&
         hint(
           missingValues.length > 0
             ? t('widget.iframe.waitingFor', {

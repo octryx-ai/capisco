@@ -35,7 +35,7 @@
     },
     {
       "name": "showHint", "in": "properties", "type": "string", "default": "true", "setByCreateNew": false, "required": false,
-      "description": "String; 'false' hides the line 'If nothing appears, the target application forbids embedding' for apps known to allow embedding."
+      "description": "String; 'false' hides the line 'If nothing appears, the target application forbids embedding' for apps known to allow embedding, and the 'Waiting for values' notice while the URL is incomplete (the frame stays empty until a button sets the value)."
     },
     {
       "name": "sandbox", "in": "properties", "type": "boolean", "default": "true", "setByCreateNew": true, "required": false,

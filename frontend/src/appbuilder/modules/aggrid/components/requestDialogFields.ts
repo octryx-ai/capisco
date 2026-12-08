@@ -1,6 +1,6 @@
 import type { TFunc } from '../../../../utils/translateFunction';
 import { getBackendUrl, getAuthHeaders } from '../../../utils/backend';
-import { resolveI18n } from '../../../utils/textResolve';
+import { resolveAll, resolveI18n } from '../../../utils/textResolve';
 import { serverError } from '../../../utils/serverError';
 
 /** One input of a request dialog shown before an action runs. */
@@ -36,12 +36,13 @@ export const parseRequestFields = (json: string | undefined): RequestField[] => 
   }
 };
 
-/** Start values: the default, else the first fixed option, so a select never shows one value and sends another. */
+/** Start values: the default (page parameters resolved), else the first fixed option, so a select never shows one value
+ * and sends another. */
 export const initialRequestValues = (fields: RequestField[]): Record<string, string> => {
   const initial: Record<string, string> = {};
   fields.forEach(f => {
     const first = f.type === 'select' && Array.isArray(f.options) && f.options.length > 0 ? f.options[0] : undefined;
-    initial[f.name] = f.default ?? (first === undefined ? '' : typeof first === 'string' ? first : first.value);
+    initial[f.name] = f.default != null ? resolveAll(String(f.default), null) : (first === undefined ? '' : typeof first === 'string' ? first : first.value);
   });
   return initial;
 };

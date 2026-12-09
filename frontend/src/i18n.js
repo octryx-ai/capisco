@@ -259,7 +259,14 @@ export const loadLanguageTranslations = async (langCode) => {
     }
     
     if (!current()) return false;
-    if (!Object.keys(processedTranslations.core || {}).length) return false;
+    if (!Object.keys(processedTranslations.core || {}).length) {
+      // A language without texts yet (a fresh installation seeds English only, a browser asks for German) shows
+      // English instead of failing the sign-in.
+      if (langCode === 'en') return false;
+      console.warn(`No texts for language "${langCode}", English is shown`);
+      const english = await loadLanguageTranslations('en');
+      return current() && english;
+    }
     // English is the source of every text and the fallback: a key a language does not have yet shows in English,
     // not as a raw key. So English is always loaded next to the chosen language.
     if (langCode !== 'en') {

@@ -150,6 +150,23 @@ describe('confirmed auth and real i18next bundle lifecycle', () => {
     expect(http.get).toHaveBeenCalledWith(expect.stringContaining('authenticated=true'), { headers: { Authorization: 'Bearer old-token' } });
   });
 
+  it('a language without texts shows English instead of failing the sign-in', async () => {
+    fetch.mockResolvedValue(response({}, false));
+    mount();
+    await screen.findByText('Signed out');
+    await act(async () => {
+      await i18n.changeLanguage('de');
+    });
+    // a fresh installation has English only: German comes back empty
+    http.get.mockImplementation(async (url) => ({ data: String(url).includes('/de') ? {} : bundle('English') }));
+    fetch.mockResolvedValue(response(session('Fresh')));
+    await act(async () => {
+      expect(await auth.login('Fresh', 'test-only')).toBe(true);
+    });
+    expect(await screen.findByText('Ready Fresh')).toBeInTheDocument();
+    expect(screen.getByText('No / Choose')).toBeInTheDocument();
+  });
+
   it('password login loads core after a signed-out start and retains language and roles', async () => {
     fetch.mockResolvedValue(response({}, false));
     mount();
